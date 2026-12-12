@@ -1,4 +1,5 @@
 import AVFAudio
+import CryptoKit
 import Foundation
 import UIKit
 
@@ -37,20 +38,6 @@ struct AstraDictation {
         return url
     }
 
-    var isEnabled: Bool {
-        get { relay != nil && defaults?.bool(forKey: Self.key) == true }
-        nonmutating set {
-            defaults?.set(newValue && relay != nil, forKey: Self.key)
-            if !newValue {
-                defaults?.removeObject(forKey: Self.streamKey)
-                defaults?.removeObject(forKey: Self.phraseKey)
-                defaults?.removeObject(forKey: Self.workKey)
-                clearReports()
-                clearHandoff()
-            }
-        }
-    }
-
     var streamsAudio: Bool {
         get { isEnabled && defaults?.bool(forKey: Self.streamKey) == true }
         nonmutating set {
@@ -65,8 +52,8 @@ struct AstraDictation {
     }
 
     var usesWorkContext: Bool {
-        get { isEnabled && defaults?.bool(forKey: Self.workKey) == true }
-        nonmutating set { defaults?.set(newValue && isEnabled, forKey: Self.workKey) }
+        get { isEnabled && provider.context && defaults?.bool(forKey: Self.workKey) == true }
+        nonmutating set { defaults?.set(newValue && isEnabled && provider.context, forKey: Self.workKey) }
     }
 
     var work: AstraWork { usesWorkContext && maySend ? .general : .off }
@@ -83,18 +70,21 @@ struct AstraDictation {
                      allowed: @escaping () -> Bool,
                      confirmed: @escaping (TimeInterval) -> Bool = { _ in true },
                      status: @escaping (AstraStatus) -> Void) -> AstraStream? {
-        guard let relay, streamsAudio, maySend, allowed() else { return nil }
+        let permit = providerPermit
+        guard let relay = providerURL, streamsAudio, maySend, allowed(),
+              attempt?.isCurrent != false else { return nil }
         // Freeze consent at start. Enabling phrases cannot upgrade a live recording.
         let mode: AstraUpload.Mode = transcribesPhrases ? .phrases(verbatim: verbatim) : .onStop
         let snapshot = attempt?.work ?? work
         guard permitsWork(snapshot) else { return nil }
-        let stream = AstraStream(file: file, url: relay, mode: mode, work: snapshot) { request in
+        let stream = AstraStream(file: file, url: relay, mode: mode, work: snapshot, permit: permit) { request in
             try Task.checkCancellation()
-            guard permitsWork(snapshot), maySend, permitsStream(mode), allowed() else { throw URLError(.cancelled) }
+            guard permitsWork(snapshot), maySend, permitsStream(mode), permit == providerPermit,
+                  allowed() else { throw URLError(.cancelled) }
             if let attempt { return try await attempt.send(request) }
             return try await transport(request)
         }
-        stream.start(allowed: { permitsWork(snapshot) && permitsStream(mode) && maySend && allowed() },
+        stream.start(allowed: { permitsWork(snapshot) && permitsStream(mode) && maySend && permit == providerPermit && allowed() },
                      confirmed: confirmed, status: status)
         return stream
     }
@@ -117,7 +107,8 @@ struct AstraDictation {
 
     /// Verify the TLS route and this phone's identity after confirmation, without audio.
     func ready(streaming: Bool = false, phrases: Bool = false, context: Bool = false) async -> Bool {
-        guard let relay, defaults != nil, !Task.isCancelled else { return false }
+        guard let relay = providerURL, defaults != nil, !Task.isCancelled,
+              !KeyboardIncognito.isOn(in: defaults), !context || provider.context else { return false }
         var request = URLRequest(url: relay)
         request.httpMethod = "GET"
         if context { AstraWork.general.apply(to: &request) }
@@ -125,7 +116,7 @@ struct AstraDictation {
             request.setValue(phrases ? AstraUpload.phraseVersion : AstraUpload.version, forHTTPHeaderField: "X-Jex-Stream")
         }
         request.timeoutInterval = 5
-        guard let data = try? await transport(request), !Task.isCancelled,
+        guard let data = try? await transport(request), !Task.isCancelled, relay == providerURL,
               let result = try? JSONDecoder().decode([String: Bool].self, from: data)
         else { return false }
         return result["ready"] == true && (!(streaming || phrases) || result["streaming"] == true)
@@ -151,10 +142,12 @@ struct AstraDictation {
         defer { stream?.cancel() }
         try Task.checkCancellation()
         let snapshot = stream?.work ?? attempt?.work ?? work
+        let permit = providerPermit
         func permitted() -> Bool {
-            maySend && permitsWork(snapshot) && (stream.map { permitsStream($0.mode) } ?? true) && allowed()
+            maySend && providerPermit == permit && attempt?.isCurrent != false && permitsWork(snapshot)
+                && (stream.map { $0.permit == permit && permitsStream($0.mode) } ?? true) && allowed()
         }
-        guard let relay, permitted() else { status(.onDevice); return nil }
+        guard let relay = providerURL, permitted() else { status(.onDevice); return nil }
         guard seconds >= 0.30 else { status(.tooShort); return nil }
         guard seconds <= snapshot.maxSeconds else { status(.tooLong); return nil }
         if let cause = stream?.failure {
@@ -265,5 +258,94 @@ struct AstraDictation {
                                     completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
             completionHandler(nil)
         }
+    }
+}
+
+extension AstraDictation {
+    private static let choiceKey = "astra.provider.v1"
+
+    /// Bind consent to the bundled relay. A named provider has a fresh permit
+    /// for each opt-in. Older builds see the legacy switch as off throughout.
+    private struct Choice: Codable {
+        let provider: AstraProvider
+        let relayDigest: Data
+        let permit: UUID?
+    }
+
+    private var relayDigest: Data? {
+        relay.map { Data(SHA256.hash(data: Data($0.absoluteString.utf8))) }
+    }
+
+    private var choice: Choice? {
+        guard let data = defaults?.data(forKey: Self.choiceKey),
+              let value = try? JSONDecoder().decode(Choice.self, from: data),
+              value.relayDigest == relayDigest, value.provider.valid else { return nil }
+        return value
+    }
+
+    /// A new install has no implied destination. Only a previously enabled
+    /// Astra build can have permission without a saved provider record.
+    var selectedProvider: AstraProvider? {
+        if let choice { return choice.provider }
+        guard relay != nil, let defaults, defaults.object(forKey: Self.choiceKey) == nil,
+              defaults.bool(forKey: Self.key) else { return nil }
+        return .legacy
+    }
+
+    var provider: AstraProvider { selectedProvider ?? .legacy }
+    var providerPermit: UUID? { choice?.permit }
+    var providerURL: URL? { relay.map { provider.url(on: $0) } }
+
+    var isEnabled: Bool {
+        get {
+            guard relay != nil, let defaults else { return false }
+            if defaults.object(forKey: Self.choiceKey) == nil {
+                return defaults.bool(forKey: Self.key) // Existing Astra installations.
+            }
+            guard let choice else { return false }
+            return choice.provider == .legacy ? defaults.bool(forKey: Self.key) : choice.permit != nil
+        }
+        nonmutating set {
+            guard let defaults, !newValue || !isEnabled else { return }
+            let selected = provider
+            let enable = newValue && relay != nil
+            // Clear any old opt-ins before activating a route, including
+            // settings left by a build with a different relay endpoint.
+            defaults.set(false, forKey: Self.key)
+            defaults.removeObject(forKey: Self.streamKey)
+            defaults.removeObject(forKey: Self.phraseKey)
+            defaults.removeObject(forKey: Self.workKey)
+            clearReports()
+            clearHandoff()
+            save(selected, permit: enable && selected != .legacy ? UUID() : nil)
+            if enable && selected == .legacy { defaults.set(true, forKey: Self.key) }
+        }
+    }
+
+    private func save(_ provider: AstraProvider, permit: UUID?) {
+        guard let relayDigest else { return }
+        let value = Choice(provider: provider, relayDigest: relayDigest, permit: permit)
+        if let data = try? JSONEncoder().encode(value) {
+            defaults?.set(data, forKey: Self.choiceKey)
+        }
+    }
+
+    func selectProvider(_ selection: AstraProvider) {
+        guard selection.valid, selection != selectedProvider else { return }
+        isEnabled = false
+        save(selection, permit: nil)
+    }
+
+    /// Only a deliberate provider-list request in Labs contacts the relay here.
+    /// No audio, diagnostics or model requests, even when already enabled.
+    func availableProviders() async throws -> [AstraProvider] {
+        guard let relay, defaults != nil, !KeyboardIncognito.isOn(in: defaults)
+        else { throw URLError(.userAuthenticationRequired) }
+        var request = URLRequest(url: relay.appendingPathComponent("providers"))
+        request.httpMethod = "GET"
+        request.timeoutInterval = 5
+        let data = try await transport(request)
+        try Task.checkCancellation()
+        return try AstraProvider.decodeList(data)
     }
 }

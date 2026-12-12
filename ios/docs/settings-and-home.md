@@ -11,9 +11,9 @@ Home fits one screen: the
 Hex header (with "Ready" or "Finish setup ›" on the right, swapping with the recording and warm-mic pills),
 Dictate, and four rows that each open a short page, then **iOS Settings ↗**
 (Hex's page in iOS Settings), **Run setup again** and **What's new** (see
-[What's new](#whats-new)), and last **Privacy
+[What's new](#whats-new-hexmobilewhatsnew)), and last **Privacy
 policy**, **Support**, **Send feedback** (only in a build with a report key; see
-[Send feedback](#send-feedback)), **Rate Hex on the App Store** and **Hex for Mac, Windows &
+[Send feedback](#send-feedback-hexmobilefeedback)), **Rate Hex on the App Store** and **Hex for Mac, Windows &
 Linux** (the desktop app, at `https://anoma.ly/hex`), then **Acknowledgements**.
 After 10 completed dictations (counted silently in the App Group under
 `successful_dictation_count`), the container app invokes Apple's native StoreKit review
@@ -71,16 +71,15 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   learned below the switch), and under **Advanced**, Record typing logs (off
   by default) with its Typing logs viewer while it's on; last, under **Feedback**, what
   Send feedback sends and when (only in a build with a report key).
-- **Labs** includes [Astra dictation](dictation.md#astra-dictation) under **Dictation**
-  only when the build contains a relay endpoint. **Stream while speaking** appears
-  after enabling Astra. **Transcribe during pauses** appears after enabling
-  streaming. Each starts off and needs separate confirmation. That last
-  switch lets the relay send phrases to OpenAI before Stop, including
-  during recordings you might later cancel.
-  Astra becomes the preferred engine for eligible short recordings, including
-  auto-start and shortcuts. **Astra diagnostics** shows recent attempts, a
-  relay check and a local clear button. Privacy explains the audio route and
-  the content-free timing reports.
+- **Labs › Dictation** includes **Provider** only when a relay is configured.
+  Choose an entry and enable [Remote dictation or Astra dictation](dictation.md#astra-dictation).
+  Switching provider turns remote dictation off and resets consent and recent
+  reports. **Work context** is available with prompt support. **Stream while
+  speaking** enables uploads during recording. **Transcribe during pauses**
+  appears after enabling streaming and permits early model calls even if you
+  later cancel. Each option starts off and requires confirmation. Diagnostics
+  show the provider, recent attempts, a relay check and a local clear button.
+  Privacy explains the audio route and timing reports.
 - **Other Labs** include **Dictation** options such as Voice isolation and Clean up with Apple Intelligence,
   **Languages**: Hinglish (Hindi in Latin letters), Greeklish (Greek in Latin letters),
   Korean keyboard (두벌식), Swipe typing in more languages (on until turned off) and German spatial autocorrect

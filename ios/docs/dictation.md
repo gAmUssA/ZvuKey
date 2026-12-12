@@ -49,32 +49,41 @@ never at a launch by itself.
 
 ## Astra dictation
 
-Private builds with a configured relay offer **Settings › Labs › Dictation › Astra dictation**.
-It starts off. Turning it on requires confirmation, then an HTTPS GET that checks the
-phone's identity with the relay. That check contains no audio. If it fails, the switch
-stays off. Turn it off to keep subsequent dictations local. An upload already made
-cannot be recalled.
+Astra is the original remote route. A build with a configured relay also
+offers **Settings › Labs › Dictation › Provider**. Open it to request the
+[available providers](../relay/providers.md) from that relay. The list contains names,
+opaque route IDs and a flag for prompt support. The private relay owns all
+service URLs, credentials and models. The app has no provider key.
 
-By default Jex prefers Astra for clips from 0.3 to 30 seconds in the app,
+Choose a provider, then turn on **Remote dictation** (**Astra dictation**
+on the original route). It starts off. Confirmation triggers a readiness
+check with no audio. If the check fails, the switch stays off. Turn it
+off to keep later dictations on the phone. Changing providers turns it off
+and clears the other switches, recent diagnostics and handoff permission.
+A warm keyboard session, shortcut or recording in progress cannot move
+to a newly selected provider. Jex never retries through another provider.
+Earlier uploads cannot be recalled.
+
+Jex prefers the enabled provider for clips from 0.3 to 30 seconds in the app,
 the keyboard, keyboard auto-start, warm sessions, Shortcuts and the Action
 Button. Jex keeps the local recognizer ready for fallback. The [route
 icon](keyboard.md#where-dictation-ran) shows which engine supplied the words.
 The phone sends mono 16 kHz PCM16 samples and the selected style.
 
-- **Astra on stop** is the default once you enable Astra. The phone waits until
+- **Send after stop** is the default when remote dictation is enabled. The phone waits until
   you finish, then sends one recording to your relay.
 - **Stream while speaking** has its own confirmation and audio-free relay check.
   It starts off, including on upgrade. It overlaps transfer to the relay with
   recording. A cloud with an up arrow appears when uploading starts. If you stop
   before any samples are available, Jex uses the original whole recording path.
-  With this switch alone the relay waits for Stop before calling OpenAI.
+  With this switch alone the relay waits for Stop before calling the provider.
 - **Transcribe during pauses** appears when streaming is on. It starts off and
   requires separate confirmation and a relay capability check. Turning off
-  streaming or Astra clears it. A filled cloud with an up arrow means that
-  phrases may go to OpenAI while you speak.
+  streaming or remote dictation clears it. A filled cloud with an up arrow means that
+  phrases may go to the provider while you speak.
 
 With phrase transcription on, the relay looks for sustained quiet after
-speech. It sends up to two pieces to Astra during capture, one at a time.
+speech. It sends up to two pieces to the provider during capture, one at a time.
 On Stop it can send a final piece while the previous one is still running.
 If only quiet remains it can return work already done. With no suitable
 pause it sends one clip at Stop. Each piece has its own context, so a cut
@@ -88,13 +97,14 @@ the style at the start. Switching into or out of Verbatim during a phrase
 stream uses the local engine for that recording.
 
 If you cancel, lose permission or exceed the selected time limit, the relay
-may have received audio. **In phrase mode OpenAI may also have received
+may have received audio. **In phrase mode the provider may also have received
 it.** Cancelling discards the result but cannot recall those requests. The
 relay accepts one recording at a time and six starts per minute. A timeout,
 empty piece or relay error uses the complete local recording without a retry.
 
-Jex inserts one final transcript. Plain dictation uses punctuation. Verbatim
-asks for `[pause]` and `[laughs]`. Existing local correction, style and translation
+Jex inserts one final transcript. On prompt-capable routes Plain asks for
+punctuation and Verbatim asks for `[pause]` and `[laughs]`. Audio-only routes
+use the provider’s own transcription defaults. Existing local correction, style and translation
 steps still apply. The iPhone supplies [Live words](#while-the-keyboard-records-live-words-settings--dictation-ios-26)
 where available. Jex sends no typed words, local vocabulary or partial text.
 
@@ -116,12 +126,12 @@ per-job digest is used to match the field on return.
 
 ### Work context
 
-In **Settings › Labs › Dictation**, turn on **Astra dictation**, then
-**Work context**. Jex checks for a profile on your relay without sending
-audio. The switch starts off and turning off Astra clears it. You can use
+In **Settings › Labs › Dictation**, enable a provider that supports prompts,
+then turn on **Work context**. Audio-only entries hide this switch. Jex checks for a profile on your relay without sending
+audio. The switch starts off and turning off remote dictation clears it. You can use
 it independently of streaming and phrase transcription.
 
-The relay gives Astra a short reference for your work, projects, fleet
+The relay gives the selected provider a short reference for your work, projects, fleet
 names and vocabulary. It uses the same profile for every piece of one
 dictation. The aim is to resolve names that sound alike while preserving
 ordinary speech. A question stays a question. The model can still make
@@ -142,23 +152,24 @@ usual 30-second limit.
 
 ### Diagnostics
 
-**Settings › Labs › Astra diagnostics** has an audio-free **Check relay**
+**Settings › Labs › Dictation diagnostics** (**Astra diagnostics** on the
+original route) shows the provider and has an audio-free **Check relay**
 button. This verifies phone access and the enabled upload protocol. It
 doesn't run the speech model. The latest 20 eligible attempts stay in the
-App Group until replaced, cleared on the phone or Astra is turned off.
+App Group until replaced, cleared on the phone or remote dictation is turned off.
 Each records the build, how capture started, whether iOS supplied a field ID,
 requested and actual upload modes, outcome, HTTP status, clip length, time
 from stop to engine decision and time to final text. A fresh random number
 links the phone and relay events for a single attempt.
 
 When Work context is on, **Check relay** also checks the profile. After
-an Astra result, **Work context used** confirms the relay included its
-profile. **Work context unavailable** means you still got an Astra
+a remote result, **Work context used** confirms the relay included its
+profile. **Work context unavailable** means you still got a remote
 transcript, but the relay could not confirm a profile. The phone stores
 only that outcome. Neither the profile nor the field category appears in
 the reports.
 
-In **Phrase mode**, the breakdown shows the number of Astra calls, how many
+In **Phrase mode**, the breakdown shows the number of provider calls, how many
 started before Stop and how many milliseconds of model work overlapped
 the upload. Zero early calls means no qualifying pause reached the relay
 in time. **Total after stop** includes the remaining wait and local processing.
@@ -185,7 +196,7 @@ Provide the ignored
 `ios/HEXShared/JexDictationRelay.plist` to XcodeGen. Its only entry is a string
 `Endpoint` containing the relay's HTTPS tailnet URL ending in `/v1/dictate`. Both
 the app and extension need this resource. It contains no key or other credentials.
-Omit it to hide the Lab and disable the entire path. Run `AstraDictationTests`,
+Omit it to hide the Lab and disable the entire path. Run `AstraProviderTests`, `AstraDictationTests`,
 `AstraRoutingTests`, `AstraStreamTests` and `DictationStateMachineTests`
 with synthetic audio. The standalone Mac smoke test in `ios/scripts` is separate
 from the app and uses synthesized speech only.

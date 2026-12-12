@@ -47,6 +47,18 @@ private enum CheckStream {
         let data = try await work.finish(pcm: longClip, verbatim: false, allowed: { true })
         let resultWithContext = try JSONDecoder().decode(WorkResponse.self, from: data)
         guard resultWithContext.context, resultWithContext.text == "Long clip." else { throw URLError(.badServerResponse) }
+
+        let catalog = try await send(URLRequest(url: url.appendingPathComponent("providers")))
+        let providers = try AstraProvider.decodeList(catalog)
+        guard providers.first == .legacy, providers.count == 2,
+              let provider = providers.last, provider.name == "Fixture", !provider.context,
+              let named = AstraUpload(url: provider.url(on: url), send: send)
+        else { throw URLError(.cannotParseResponse) }
+        defer { named.cancel() }
+        let samples = Data(repeating: 12, count: 32_000)
+        try named.append(samples.prefix(16_384))
+        let selected = try await named.finish(pcm: samples, verbatim: false, allowed: { true })
+        guard selected == Data(#"{"text":"Selected."}"#.utf8) else { throw URLError(.badServerResponse) }
     }
 
     private struct Response: Decodable {

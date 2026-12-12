@@ -1,38 +1,39 @@
-# Run Astra dictation on your own server
+# Set up optional remote dictation
 
-I use Jex as a personal keyboard. This is the setup behind the optional
-**Settings → Labs → Dictation → Astra dictation** switch. Build [Jex for
-your own iPhone](../../README.md#full-installation-instructions-ios) first
-with a shared App Group. You can skip the Gboard model entirely.
+Jex defaults to on-device speech. Skip this guide for a local-only build.
+For remote speech you need a shared App Group, a private Linux host and
+Tailscale on the host and phone. The optional Gboard typing model is
+independent of speech recognition.
+
+1. [Choose one or more providers](providers.md). This includes a local
+   speech server, OpenAI, Groq, other multipart endpoints and my Astra setup.
+2. [Install the relay](#2-set-up-the-relay) and check it from your phone.
+3. [Add the ignored endpoint plist](#3-build-and-try-the-lab) while
+   [building Jex](../../README.md#full-installation-instructions-ios).
+4. [Choose, enable, switch or disable a provider](providers.md#turn-it-on-switch-or-turn-it-off)
+   in Labs. Optionally add [Work context](#work-context).
 
 ## What happens to a recording
 
-1. Jex captures audio on the phone. By default it recognizes speech locally.
-   Enabling Astra makes your [relay](relay.mjs) the first choice for short
-   recordings, including keyboard auto-start, Shortcuts and the Action Button. The relay checks the phone’s Tailscale StableID and
-   owner login on every request.
-2. With **Astra dictation** on, Jex sends the finished samples and style
-   over HTTPS on Tailscale after you stop. **Stream while speaking** is a
-   separate opt-in that sends samples to the relay during capture. This
-   lets the connection open and most of the upload finish while you talk.
-   The relay can receive up to 30 seconds (60 with Work context) even if you cancel or keep talking
-   past the limit. Ordinary streaming never calls the model on an incomplete
-   upload.
-3. By default, the relay checks the completed recording on Stop and sends
-   it to the CLIProxyAPI Responses endpoint in a single request. Turning on
-   **Transcribe during pauses** lets the relay start sending audio to OpenAI
-   before Stop. It sends up to two early pieces and one remaining piece.
-   Cancelling cannot recall earlier calls. **Audio leaves your network.**
-   Each request to Astra includes a WAV built
-   in memory, `service_tier: "priority"`, low reasoning effort and
-   `store: false`. The provider decides which tier actually runs.
-   Your proxy may keep recordings or transcripts in logs, temporary files,
-   backups or quoted error messages.
-   Check retention on your own proxy and with your provider.
-4. Jex applies the usual local formatting and corrections. Plain mode uses
-   pauses for punctuation. Verbatim asks for `[pause]` and `[laughs]`.
-   If you lose connectivity, hit a limit or get an empty result, Jex runs
-   its local speech engine. A failed request can still have sent audio.
+1. The iPhone records speech. Enabling **Remote dictation** or **Astra
+   dictation** makes your selected provider the first choice for eligible
+   recordings, including keyboard auto-start, Shortcuts and the Action
+   Button. The [relay](relay.mjs) checks the phone's Tailscale StableID
+   and owner login on every request.
+2. The phone sends the finished samples and style over HTTPS after you
+   stop. **Stream while speaking** separately allows uploads to the relay
+   during capture. The relay can receive up to 30 seconds of audio (60
+   with Work context) even if you cancel or keep talking past the limit.
+3. Ordinary streaming waits for a verified Stop before calling the model.
+   **Transcribe during pauses** lets the relay send up to two early
+   pieces and one final piece. Cancelling cannot recall earlier calls.
+   A hosted provider receives audio outside your network. Check what
+   your relay, proxy and provider retain, including logs, temporary
+   files, backups and errors that quote input.
+4. Jex applies the usual local formatting and corrections. A connection
+   failure, limit or empty result sends the complete local recording
+   through the iPhone's speech engine. A failed request can still have
+   sent audio. The phone never retries with a different provider.
 
 The keyboard requires Full Access and a visible, ordinary text field at
 start and stop. If iOS omits the field ID, the same keyboard must remain
@@ -55,6 +56,58 @@ model installed. The preview comes from the phone. The final transcript
 can differ.
 
 ## 1. Check the model route
+
+Choose a [provider configuration](providers.md#configure-the-server).
+If you already have a multipart transcription service, go directly to
+[relay setup](#2-set-up-the-relay). You can also try the complete local
+example below before setting up a phone or hosted account.
+
+### Try whisper.cpp on CPU
+
+This quick check uses [whisper.cpp v1.8.3](https://github.com/ggml-org/whisper.cpp/tree/v1.8.3/examples/server)
+and `tiny.en`, a small English-only model. Run in an isolated environment as
+an unprivileged user with Git, CMake, a C++ compiler and curl or wget. Keep the server
+on loopback and leave file conversion off. The example server has no
+authentication. Keep the checkout and downloaded weights outside Jex.
+
+```sh
+git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git
+cd whisper.cpp
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=ON
+cmake --build build --config Release --target whisper-server -j 3
+sh models/download-ggml-model.sh tiny.en
+build/bin/whisper-server -m models/ggml-tiny.en.bin --no-gpu -t 2 \
+  --host 127.0.0.1 --port 8178 --inference-path /v1/audio/transcriptions
+```
+
+In another terminal on the same host, run this from your Jex checkout
+with Node 24.22 or later.
+
+```sh
+node ios/relay/check-local.mjs
+```
+
+The [check](check-local.mjs) sends a [synthetic fixture](../../tests/fixtures/vocabulary/README.md)
+through the relay's multipart adapter and checks the words in the response.
+Expect `PASS local transcription matched the synthetic sentence.` It uses no
+microphone, phone access or API key. It only tests the model connection.
+To use the server with your phone, replace the provider line
+in the [sample environment](relay.env.example) with this one.
+
+```ini
+JEX_PROVIDERS='[{"id":"local","name":"Whisper CPU","api":"transcriptions","url":"http://127.0.0.1:8178/v1/audio/transcriptions","model":"tiny.en","auth":"none"}]'
+```
+
+Follow [relay setup](#2-set-up-the-relay), removing the `proxy-client`
+credential line from the unit for this local-only example. Leave the speech
+server running while you use it. The server loads
+the model specified by `-m`. To try a different model, restart it with the
+new weights, update the model name in the relay and pass the port and model
+to the check, for example `node ios/relay/check-local.mjs 8178 base.en`.
+Small models can mishear words. Check your server's logs and test with
+your own vocabulary. Press Control-C in the first terminal to stop it.
+
+### Optional Astra check
 
 Use your own CLIProxyAPI server with an HTTPS `.ts.net` address. Give the
 relay a dedicated client credential limited to the audio model. Confirm
@@ -79,6 +132,8 @@ The live test checks that every synthesized word comes back in order.
 For other audio models, check their request schema and returned model ID.
 The exact audio envelope is in `transcribe()` in [relay.mjs](relay.mjs).
 
+### Offline transport check
+
 To check the phone’s upload protocol on a Mac before configuring a proxy,
 run `node ios/relay/check-stream.mjs` with Node 24 and Xcode installed.
 This compiles the same [Swift uploader](../HEXShared/AstraUpload.swift)
@@ -86,8 +141,11 @@ used by the app and talks to the relay handler on localhost. The client
 waits for the receiver to acknowledge six synthetic blocks individually
 before it can send the final bytes. It also sends a phrase followed by
 quiet and waits for the relay to start a test transcriber **before** it
-sends the last piece. The test checks sample order, style and the assembled
-response. It uses no microphone, credentials, Tailscale or external services.
+sends the last piece. The test checks sample order, style, a long recording
+with Work context, and the assembled response. It also loads the provider
+list with the [app’s decoder](../HEXShared/AstraProvider.swift) and checks
+that selecting a named route creates the expected WAV for a mock provider.
+It uses no microphone, credentials, Tailscale or external services.
 
 ## 2. Set up the relay
 
@@ -98,10 +156,14 @@ Use a phone-only network grant where practical. My existing tailnet
 already connects the phones, so the relay checks identity on every GET
 and POST. Other devices with network access receive 403.
 
-Run the offline tests from this directory. The relay has no npm dependencies.
+Start in `ios/relay` on the relay host. There are no npm dependencies.
+The tests and configuration check use synthetic data and loopback only.
+The two Tailscale commands look up the addresses and phone identity.
+Replace `PHONE_TAILSCALE_IP` with the phone's Tailscale address.
 
 ```sh
-node --test relay.test.mjs
+node --test relay.test.mjs providers.test.mjs
+node --env-file=relay.env.example relay.mjs check-config
 tailscale ip -4
 tailscale whois --json --proto=tcp PHONE_TAILSCALE_IP
 ```
@@ -117,8 +179,27 @@ Node at `/opt/jex-relay/node/bin/node` or update both Node paths in the
 unit. Make the Tailscale CLI available in the unit's PATH. Verify the
 service account can perform the same read-only whois lookup.
 
-Create a private `/etc/jex-dictation/relay.env` on the server. Replace
-the sample values. The relay does not need a provider API key.
+For a first install on a Debian-style host with Node 24.22+ already on the
+system PATH, the following commands create the account and files. The
+unit uses the installed Node binary. Update that copy when you update Node.
+If you already run this service, keep your existing account and back up
+your unit and environment file before upgrading.
+
+```sh
+sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin jexrelay
+sudo install -d -o root -g root -m 0755 /opt/jex-relay/node/bin
+sudo install -m 0755 "$(command -v node)" /opt/jex-relay/node/bin/node
+sudo install -m 0644 relay.mjs /opt/jex-relay/relay.mjs
+sudo install -d -o root -g root -m 0700 /etc/jex-dictation
+sudo install -m 0600 relay.env.example /etc/jex-dictation/relay.env
+sudo install -m 0644 jex-dictation.service /etc/systemd/system/jex-dictation.service
+sudo -u jexrelay tailscale whois --json --proto=tcp PHONE_TAILSCALE_IP
+```
+
+Edit the root-only `/etc/jex-dictation/relay.env` outside your checkout.
+In the copy of [relay.env.example](relay.env.example), set the first four values
+and follow the [provider and key instructions](providers.md). For my
+original Astra setup the complete file has this shape.
 
 ```ini
 JEX_HOST=100.64.0.1
@@ -130,34 +211,41 @@ JEX_PROXY=https://proxy.example.ts.net/v1/responses
 JEX_ACCEPT_PROXY_LOGGING=yes
 ```
 
-That last line matches my personal setup. It acknowledges existing proxy
-logging and does not change what CLIProxyAPI records. If you require
-log-free operation, omit that line. Only set `JEX_PROXY_PRIVACY_VERIFIED=yes`
+The last line acknowledges possible logging by your providers and proxies.
+It does not change their settings. Review retention before adding it to
+your configuration. If you require log-free operation, omit that line.
+Only set `JEX_PROXY_PRIVACY_VERIFIED=yes`
 after verifying that large, failed and cancelled requests leave no audio
 or transcripts in files, including errors quoting input. Without either
 setting the relay will refuse to start.
 
 - Provision the relay hostname’s TLS certificate and private key at
-  `/etc/jex-dictation/tls-cert` and `/etc/jex-dictation/tls-key`. Tailscale
-  HTTPS certificates work here. Arrange renewal and restart the service
+  `/etc/jex-dictation/tls-cert` and `/etc/jex-dictation/tls-key`. Follow
+  [Tailscale’s HTTPS guide](https://tailscale.com/kb/1153/enabling-https)
+  to issue a certificate for the relay's full `.ts.net` name. Keep the key
+  private. Arrange renewal and restart the service
   when credentials change.
-- Use systemd encrypted credentials for `proxy-client`. On the relay host,
+- For named providers follow [Install keys](providers.md#install-keys-and-check-the-configuration)
+  and adjust the credential lines in the unit. Only the original Astra
+  route uses `proxy-client`. For that route, on the relay host,
   pipe the dedicated CLIProxyAPI client key from your secret manager to
   `systemd-creds encrypt --name=proxy-client - /etc/credstore.encrypted/jex-relay-proxy-client`.
   Keep the key out of source, command arguments and the iOS bundle.
-- Install the unit in `/etc/systemd/system/`. Run `systemctl daemon-reload`
+- After editing the installed unit, run `systemctl daemon-reload`
   and `systemctl enable --now jex-dictation.service` as the host administrator.
   Its preflight loads the configuration and TLS credentials without making
   an upstream call. Check `systemctl status jex-dictation.service`.
 
-Visit `https://relay.example.ts.net:8465/v1/dictate` from an allowed phone
-using your real hostname. Expect `{"ready":true}`. This checks network,
-TLS and device identity without audio. It does not test model access.
+Visit `https://relay.example.ts.net:8465/v1/dictate/providers` from an
+allowed phone using your hostname. Expect a JSON array under `providers`.
+This checks the network, TLS and phone identity without calling a model.
+The original Astra path `/v1/dictate` returns `{"ready":true}` only if
+configured. A relay with exclusively named providers returns 409 there.
 
 ## Work context
 
 **Settings → Labs → Dictation → Work context** is optional and starts off.
-It gives Astra a reference for names and terminology in ordinary clips,
+It gives a prompt-capable provider a reference for names and terminology in ordinary clips,
 streams and individual phrases. For example, a project called Windward
 might sound like “wind word.” Give the name a short description so the
 model can distinguish a request about the project from a sailing lesson.
@@ -167,7 +255,7 @@ it or insert a name simply because the name appears in the list.
 The profile lives on your relay. Every opted-in model call includes it,
 up to three times in phrase mode, even before Stop if you enabled
 **Transcribe during pauses**. Review it as data you are willing to share
-with your proxy and OpenAI. They may retain the contents. Keep credentials,
+with your proxy and provider. They may retain the contents. Keep credentials,
 host addresses, client records, conversations, agent instructions and
 private documents out of it. Never commit your profile or put it in the app.
 
@@ -220,10 +308,10 @@ recognition working. It cannot retract information already sent.
 
 ### Try it and check the result
 
-Enable Astra first, then Work context. Jex checks the profile without
+Enable a prompt-capable provider first, then Work context. Jex checks the profile without
 sending audio. Dictate a sentence containing a project name, then a
 similar-sounding everyday word. Look for **Work context used** under
-**Labs → Astra diagnostics** on the resulting Astra attempts. This means
+**Dictation diagnostics** or **Astra diagnostics** on the resulting attempts. This means
 the relay supplied the profile. A substitution can still be wrong.
 The relay records only a boolean for profile availability. Neither the
 profile nor the destination hint appears in diagnostics.
@@ -257,12 +345,18 @@ stay the same. Incognito and protected fields always stay local.
 ## 3. Build and try the Lab
 
 From the repo root on your Mac, create the ignored configuration file.
-Replace the URL with the one you just checked. Use a new file for this step.
+Use your relay's base `/v1/dictate` URL even when using only named
+providers. Leave off `/providers`, the provider ID and any credentials.
+Replace the sample hostname first. If the file already exists, check
+its Endpoint in Xcode. Changing the relay host requires a new build.
+Changing the providers behind it only requires updating the relay.
 
 ```sh
 plist=ios/HEXShared/JexDictationRelay.plist
-plutil -create xml1 "$plist"
-plutil -insert Endpoint -string 'https://relay.example.ts.net:8465/v1/dictate' "$plist"
+if [ ! -e "$plist" ]; then
+  plutil -create xml1 "$plist"
+  plutil -insert Endpoint -string 'https://relay.example.ts.net:8465/v1/dictate' "$plist"
+fi
 git check-ignore "$plist"
 cd ios
 xcodegen generate
@@ -273,37 +367,33 @@ Build the HEXMobile scheme for your iPhone. XcodeGen includes the plist in
 both the app and keyboard. It contains only the endpoint. The Lab stays
 hidden if the file is missing or the endpoint is invalid.
 
-1. Keep Tailscale connected. Turn on **Settings → Labs → Dictation →
-   Astra dictation** in Jex and confirm. The switch stays off if the
-   phone cannot complete a fresh readiness check.
-2. Tap the mic or use auto-start in a normal text field. Look for a cloud
-   outline. Tap Done. A cloud with a checkmark beside **Undo dictation**
-   or in the dictation bar means Astra supplied the transcript. The icon
-   stays for four seconds. Tap it for details. Try Verbatim with a pause.
-   Usage carries
+1. Keep Tailscale connected. Open **Settings → Labs → Dictation →
+   Provider** in Jex. Select a name, enable **Remote dictation** or
+   **Astra dictation** and confirm. The switch stays off if the phone
+   cannot complete a fresh readiness check.
+2. Tap the mic in an ordinary text field. Look for a cloud outline and tap
+   Done. A checked cloud beside **Undo dictation** or in the dictation bar
+   means the provider supplied the transcript. Tap it within four seconds
+   for details. In my setup, Astra requests carry
    `X-Cliproxy-Agent: name=jex/dictation,row=dictation,role=relay`.
-3. Turn on **Stream while speaking** below Astra in Labs and confirm. Jex
-   checks that the relay supports streaming. Older relays still support
-   dictating after stop. With an updated relay, speak for several seconds
-   and watch for a cloud with an up arrow. Try cancelling mid-recording and check
-   that no model call was made.
-4. Optionally enable **Transcribe during pauses**. Confirm that you accept
-   sending speech to OpenAI during capture, including phrases you may later
-   cancel. Say a sentence, leave a clear pause and say a second sentence.
-   Look for a filled cloud with an up arrow. Check **Astra diagnostics** for
-   how many requests started before Stop. Speaking without a pause may
-   produce one call after Stop. A failed part falls back to the complete
-   recording on the phone.
+3. Turn on **Stream while speaking** and confirm. Look for a cloud with
+   an up arrow. Cancel mid-recording. With phrase transcription off,
+   the relay should make no model call.
+4. Optionally enable **Transcribe during pauses**. Read the disclosure
+   about sending speech before Stop. Try two sentences with a pause
+   between them. Check diagnostics for the number of calls that started
+   early. Speaking without a pause may produce one call after Stop.
 5. Enable Incognito and expect a phone icon and no diagnostic report.
    Turn Incognito off, disconnect Tailscale and repeat. A slashed cloud
    means local recognition took over after a failed remote attempt.
-   Turning off streaming also turns off phrase transcription. Turning off
-   Astra clears both choices, Work context and local reports. Removing the plist and
-   regenerating the project hides the switches in your next build.
+6. Disable streaming to clear phrase mode. Turn off remote dictation
+   to clear streaming, phrase mode, Work context and recent phone reports.
+   Removing the plist and regenerating the project hides the switches
+   in your next build.
 
 ### Check an attempt
 
-**Settings → Labs → Astra diagnostics → Check relay** tests your device's
+**Check relay** in **Dictation diagnostics** or **Astra diagnostics** tests your device's
 access with a GET. It sends no audio and consumes no inference quota.
 Only a completed dictation with a checked cloud confirms model access.
 
@@ -336,7 +426,9 @@ uploads, including cancelled streams, can still have a relay timing event.
 
 ## 4. Implement another client
 
-The relay listens on `/v1/dictate`. All modes send
+Use the [provider list and route protocol](providers.md#implement-a-different-provider-or-client).
+Substitute the selected provider path for `/v1/dictate` in the following
+audio examples. Metrics always stay at `/v1/dictate/metrics`. All modes send
 `Content-Type: application/octet-stream` over HTTPS. The audio is 16 kHz
 mono signed PCM16, little-endian, with no WAV header. Send 9,600 to
 960,000 audio bytes in whole samples by default (0.3 to 30 seconds). A successful
@@ -376,9 +468,9 @@ one whole recording after stop.
 
 ### Transcribe during pauses
 
-This third, separate opt-in lets Astra start **before Stop**. Existing iOS
+This third, separate opt-in lets the provider start **before Stop**. Existing iOS
 settings and ordinary streaming requests never select it. An early phrase
-can already have reached OpenAI and the proxy even if you later cancel,
+can already have reached the provider and proxy even if you later cancel,
 change focus or style, exceed the recording limit or lose the connection.
 The proxy may retain that audio or text. Aborting stops outstanding work
 and discards partial results. It cannot recall earlier requests.
@@ -395,8 +487,8 @@ and discards partial results. It cannot recall earlier requests.
 4. Up to two early calls run one at a time. After a valid stop the
    remaining speech can run alongside the last pending call. If only
    quiet remains, the relay can use work already done. With no clear
-   pause, Astra gets one recording after stop. Every call uses the
-   same model, prompt for the chosen style and priority tier. The standard timeout is 10 s.
+   pause, the provider gets one recording after stop. Every call uses the
+   same model and, where supported, the same style prompt. The standard timeout is 10 s.
    The standard limits are one recording slot, six starts per minute,
    30 s audio cap, 5 s idle limit and 35 s upload deadline.
 5. One successful response contains the assembled `text` and a `phrases`

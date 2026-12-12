@@ -1,16 +1,26 @@
 import SwiftUI
 
+extension AstraProvider {
+    var dictationTitle: String {
+        self == .legacy ? String(localized: "Astra dictation") : String(localized: "Remote dictation")
+    }
+
+    var diagnosticsTitle: String {
+        self == .legacy ? String(localized: "Astra diagnostics") : String(localized: "Dictation diagnostics")
+    }
+}
+
 extension AstraDictation {
-    static let workDisclosure = String(localized: "Jex can send up to 60 seconds of audio. Each OpenAI call includes your relay’s work profile, even before Stop if you use phrase transcription. Jex may indicate a message, search or post. App names and surrounding text stay private. Your proxy may keep audio, text and profile details. Incognito stays on this iPhone.")
+    static let workDisclosure = String(localized: "Jex can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. Jex may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone.")
 
     var streamDisclosure: String {
         let limit = usesWorkContext ? 60 : 30
-        return String(localized: "Your server receives up to \(limit) seconds as you speak, even if you cancel. Only finished recordings go to OpenAI. Your proxy may keep audio or text. Incognito stays on this iPhone.")
+        return String(localized: "Your server receives up to \(limit) seconds as you speak, even if you cancel. Only finished recordings go to \(provider.name). The relay or provider may keep audio or text. Incognito stays on this iPhone.")
     }
 
     var phraseDisclosure: String {
         let limit = usesWorkContext ? 60 : 30
-        return String(localized: "Your server can send phrases to OpenAI before you stop, even if you cancel or go over \(limit) seconds. Each recording can use up to three calls. Your proxy may keep audio or text. Incognito stays on this iPhone.")
+        return String(localized: "Your server can send phrases to \(provider.name) before you stop, even if you cancel or go over \(limit) seconds. Each recording can use up to three calls. The relay or provider may keep audio or text. Incognito stays on this iPhone.")
     }
 }
 
@@ -28,7 +38,7 @@ struct PrivacySettingsPage: View {
         if lab.transcribesPhrases { return lab.phraseDisclosure }
         if lab.streamsAudio { return lab.streamDisclosure }
         return lab.isEnabled
-            ? String(localized: "On in Labs. Short dictations, including auto-start and shortcuts, go through your private server to OpenAI. Incognito stays on this iPhone.")
+            ? String(localized: "On in Labs. Short dictations, including auto-start and shortcuts, go through your private server to \(lab.provider.name). Incognito stays on this iPhone.")
             : String(localized: "Off in Labs. Dictation stays on this iPhone.")
     }
 
@@ -102,7 +112,7 @@ struct PrivacySettingsPage: View {
             }
 
             if AstraDictation.endpoint != nil {
-                SettingsSectionHeader(title: "Astra dictation")
+                SettingsSectionHeader(title: AstraDictation().selectedProvider == .legacy ? "Astra dictation" : "Remote dictation")
                 if AstraDictation().usesWorkContext {
                     Text(AstraDictation.workDisclosure)
                         .font(.footnote)

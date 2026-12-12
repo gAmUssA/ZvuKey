@@ -10,6 +10,7 @@ struct ExperimentsSettingsPage: View {
     @State private var cleanupAvailability = AppleIntelligenceCleanupAvailability.current
     @State private var adaptiveTouchStatus = AdaptiveTouchStatus.sessionOnly
     @State private var showingDiagnostics = false
+    @State private var choosingProvider = false
     @State private var checkingAstra = false
     @State private var astraUnavailable = false
     @State private var confirmingAstra = false
@@ -57,6 +58,40 @@ struct ExperimentsSettingsPage: View {
     private var astraEnabled: Bool {
         _ = revision
         return AstraDictation().isEnabled
+    }
+
+    private var selectedProvider: AstraProvider? {
+        _ = revision
+        return AstraDictation().selectedProvider
+    }
+
+    private var provider: AstraProvider { selectedProvider ?? .legacy }
+
+    private var providerRow: some View {
+        Button { choosingProvider = true } label: {
+            HStack(spacing: 12) {
+                SettingsRowLabel(title: String(localized: "Provider"))
+                Spacer(minLength: 8)
+                Text(verbatim: selectedProvider?.name ?? String(localized: "Choose a provider"))
+                    .foregroundStyle(HexTheme.textMuted)
+                    .multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(HexTheme.textMuted)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(checkingAstra || checkingStream || checkingPhrases || checkingWork)
+        .sheet(isPresented: $choosingProvider) {
+            DictationProviderPicker(current: selectedProvider) { selection in
+                AstraDictation().selectProvider(selection)
+                revision += 1
+            }
+        }
     }
 
     private var suggestionBlocksOn: Bool {
@@ -116,7 +151,7 @@ struct ExperimentsSettingsPage: View {
                 workUnavailable = true
             }
         }
-        .alert("Share your work profile with OpenAI?", isPresented: $confirmingWork) {
+        .alert("Share your work profile with \(provider.name)?", isPresented: $confirmingWork) {
             Button("Cancel", role: .cancel) {}
             Button("Turn On") { checkingWork = true }
         } message: {
@@ -125,7 +160,7 @@ struct ExperimentsSettingsPage: View {
         .alert("Work context unavailable", isPresented: $workUnavailable) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Check Tailscale and the work profile on your relay. Astra can still transcribe without it.")
+            Text("Check Tailscale and the work profile on your relay. Dictation still works without a profile.")
         }
     }
 
@@ -160,7 +195,7 @@ struct ExperimentsSettingsPage: View {
         .alert("Streaming unavailable", isPresented: $streamUnavailable) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Check Tailscale and your relay version. Astra will still try after you stop.")
+            Text("Check Tailscale and your relay version. Jex will still try after you stop.")
         }
     }
 
@@ -168,7 +203,7 @@ struct ExperimentsSettingsPage: View {
         SettingsToggleRow(
             title: String(localized: "Transcribe during pauses"),
             detail: checkingPhrases ? String(localized: "Checking the private server…")
-                : String(localized: "Give Astra a head start at pauses. You get one transcript after you stop. The last words can still take a few seconds."),
+                : String(localized: "Transcribe completed phrases while you speak. You get one transcript after you stop."),
             isOn: toggleBinding({ AstraDictation().transcribesPhrases }, { on in
                 if on { confirmingPhrases = true } else { AstraDictation().transcribesPhrases = false }
             })
@@ -187,7 +222,7 @@ struct ExperimentsSettingsPage: View {
                 phrasesUnavailable = true
             }
         }
-        .alert("Send phrases to OpenAI before you stop?", isPresented: $confirmingPhrases) {
+        .alert("Send phrases to \(provider.name) before you stop?", isPresented: $confirmingPhrases) {
             Button("Cancel", role: .cancel) {}
             Button("Turn On") { checkingPhrases = true }
         } message: {
@@ -196,7 +231,7 @@ struct ExperimentsSettingsPage: View {
         .alert("Phrase transcription unavailable", isPresented: $phrasesUnavailable) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Check Tailscale and your relay version. Astra will still try after you stop.")
+            Text("Check Tailscale and your relay version. Jex will still try after you stop.")
         }
     }
 
@@ -206,9 +241,13 @@ struct ExperimentsSettingsPage: View {
 
         SettingsCard {
             if AstraDictation.endpoint != nil {
+                providerRow
+                SettingsDivider()
+            }
+            if let provider = selectedProvider {
                 SettingsToggleRow(
-                    title: String(localized: "Astra dictation"),
-                    detail: checkingAstra ? String(localized: "Checking the private server…") : String(localized: "Prefer Astra for short dictations, including auto-start. Tap the cloud or phone icon to see which engine ran."),
+                    title: provider.dictationTitle,
+                    detail: checkingAstra ? String(localized: "Checking the private server…") : String(localized: "Prefer this provider for short dictations, including auto-start. Tap the cloud or phone icon to see which engine ran."),
                     isOn: toggleBinding({ AstraDictation().isEnabled }, { on in
                         if on { confirmingAstra = true } else { AstraDictation().isEnabled = false }
                     })
@@ -229,18 +268,20 @@ struct ExperimentsSettingsPage: View {
                 .alert("Can’t reach your private server", isPresented: $astraUnavailable) {
                     Button("OK", role: .cancel) {}
                 } message: {
-                    Text("Check Tailscale and try again. Dictation is still on this iPhone.")
+                    Text("Check Tailscale and choose an available provider. Dictation is still on this iPhone.")
                 }
-                .alert("Send dictation audio to OpenAI?", isPresented: $confirmingAstra) {
+                .alert("Send dictation audio to \(provider.name)?", isPresented: $confirmingAstra) {
                     Button("Cancel", role: .cancel) {}
                     Button("Turn On") { checkingAstra = true }
                 } message: {
-                    Text("Dictations up to 30 seconds, including auto-start and shortcuts, go through your private server to OpenAI. Your proxy may log audio or text, even on failure. Jex shares timing and outcome with your server. Incognito stays on this iPhone.")
+                    Text("Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to \(provider.name). The relay or provider may keep audio or text, even on failure. Jex shares timing and outcome with the relay. Incognito stays on this iPhone.")
                 }
                 SettingsDivider()
                 if astraEnabled {
-                    workRow
-                    SettingsDivider()
+                    if provider.context {
+                        workRow
+                        SettingsDivider()
+                    }
                     streamRow
                     SettingsDivider()
                     if AstraDictation().streamsAudio {
@@ -248,7 +289,7 @@ struct ExperimentsSettingsPage: View {
                         SettingsDivider()
                     }
                     Button { showingDiagnostics = true } label: {
-                        SettingsLinkLabel(title: String(localized: "Astra diagnostics"))
+                        SettingsLinkLabel(title: provider.diagnosticsTitle)
                     }
                     .buttonStyle(.plain)
                     .sheet(isPresented: $showingDiagnostics) { AstraDiagnosticsView() }

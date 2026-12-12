@@ -1,0 +1,8 @@
+# Personal relay settings and work profiles belong outside the checkout.
+/relay.env
+/.env
+/context.json
+/providers.json
+/*.key
+/*.pem
+/*.cred

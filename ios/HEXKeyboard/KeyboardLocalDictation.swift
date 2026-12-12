@@ -760,6 +760,7 @@ final class KeyboardLocalDictation {
     }
 
     private func streamAudio(for job: Job, url: URL) {
+        guard job.attempt != nil else { return }
         job.stream = AstraDictation().startStream(file: url, verbatim: job.preferences.style == .verbatim,
                                                   attempt: job.attempt, allowed: { [weak self, weak job] in
             guard let self, let job, self.session.job === job, !job.interrupted else { return false }
@@ -1206,13 +1207,14 @@ final class KeyboardLocalDictation {
                     stream: job.stream, attempt: job.attempt, block: { job.route?.context.block },
                     status: { if job.astraStatus != nil { job.astraStatus = $0 } },
                     allowed: {
-                        guard let self, job.stoppedWithAstra, !job.interrupted,
+                        guard let self, job.attempt != nil, job.stoppedWithAstra, !job.interrupted,
                               self.session.job === job else { return false }
                         return job.route?.validate(self.astraField()) == true
                     }
                 )
                 let (heard, language, engine) = try await KeyboardTranscription.transcribe(
-                    url, hints: hints, audioSeconds: seconds, astra: remote
+                    url, hints: hints, audioSeconds: seconds, astra: remote,
+                    remoteEngine: job.attempt?.provider.engineName ?? "Astra"
                 )
                 // A recording left for the next keyboard stays until its text is held.
                 if !job.interrupted { try? FileManager.default.removeItem(at: url) }

@@ -58,6 +58,7 @@ actor AstraPCMReader {
 final class AstraStream {
     let mode: AstraUpload.Mode
     let work: AstraWork
+    let permit: UUID?
     private let reader: AstraPCMReader
     private let url: URL
     private let send: @MainActor (URLRequest) async throws -> Data
@@ -67,12 +68,13 @@ final class AstraStream {
     private var stopped = false
     private var isSending = false
 
-    init(file: URL, url: URL, mode: AstraUpload.Mode, work: AstraWork = .off,
+    init(file: URL, url: URL, mode: AstraUpload.Mode, work: AstraWork = .off, permit: UUID? = nil,
          send: @escaping @MainActor (URLRequest) async throws -> Data) {
         reader = AstraPCMReader(file)
         self.url = url
         self.mode = mode
         self.work = work
+        self.permit = permit
         self.send = send
     }
 

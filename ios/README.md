@@ -10,18 +10,20 @@ Dictation runs on the iPhone: Apple Speech on iOS 26+
 FluidAudio Parakeet V2 (iOS 18+, English), and `SFSpeechRecognizer` before
 iOS 26. The keyboard dictates by itself on iOS 26+ (in-keyboard dictation), or
 over the shared App Group in a warm session.
-Audio stays local by default. Personal builds can offer [Astra dictation](relay/README.md)
-in Labs. Enabling it covers auto-start and shortcuts. A second switch starts
-the upload while you speak. **Transcribe during pauses** separately allows
-the relay to send phrases to OpenAI before Stop. Cancelled recordings may
-already have reached the model. Tap the [keyboard icon](docs/keyboard.md#where-dictation-ran)
-to check the route. **Labs → Astra diagnostics** shows the latest attempts
-and the same content-free timings that go to your private relay. Jex removes
-each capture file after inference, cancellation, or failure.
+Audio stays on the phone by default. Personal builds can offer
+[remote dictation](docs/dictation.md#astra-dictation) in Labs.
+Configure [one or more providers](relay/providers.md),
+then open **Settings → Labs → Dictation → Provider**. Enable **Remote
+dictation** or the original **Astra dictation** switch. Turn it off to go
+local. Changing providers also resets the opt-ins and recent phone reports.
 
-[Work context](relay/README.md#work-context) is a separate opt-in. It gives
-Astra names and project details from a file on your relay and allows up to
-60 seconds of audio. The private profile stays out of the app and source.
+You can turn on streaming while you speak, then enable early phrase
+transcription. Early calls can include phrases you later cancel.
+[Work context](docs/dictation.md#work-context) requires prompt support and raises the limit to 60 seconds.
+Tap the [keyboard icon](docs/keyboard.md#where-dictation-ran) to check the
+route. Diagnostics show recent attempts. Jex sends content-free timing and
+outcome reports to your relay and removes capture files after inference,
+cancellation or failure.
 
 This README is the map. Signing details live in [`Signing/README.md`](Signing/README.md), optional
 neural LM notes live in [`NeuralLM/README.md`](NeuralLM/README.md), and each area's spec lives in

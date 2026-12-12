@@ -12,6 +12,7 @@ nonisolated struct AstraContext: Codable, Equatable, Sendable {
     var namedField: Bool?
     var block: AstraStatus?
     var work: AstraWork?
+    var permit: UUID?
 }
 
 /// Keep document IDs inside the extension. Some editors expose ordinary input
@@ -26,6 +27,7 @@ struct AstraField: Equatable {
     let secure: Bool?
     let block: AstraStatus?
     let work: AstraWork
+    let permit: UUID?
 
     init(appearance: UUID, document: UUID?, visible: Bool, fullAccess: Bool,
          secure: Bool?, content: UITextContentType?, keyboard: UIKeyboardType?,
@@ -35,6 +37,7 @@ struct AstraField: Equatable {
         self.keyboard = keyboard
         self.content = content
         self.secure = secure
+        permit = lab.providerPermit
         if !lab.isEnabled || !fullAccess {
             block = .onDevice
         } else if !lab.maySend {
@@ -77,13 +80,13 @@ final class AstraKeyboardRoute {
         document = field.document
         context = AstraContext(source: warm ? (automatic ? .warmAuto : .warm)
                                            : (automatic ? .keyboardAuto : .keyboard),
-                               namedField: field.document != nil, block: field.block, work: field.work)
+                               namedField: field.document != nil, block: field.block, work: field.work, permit: field.permit)
     }
 
     @discardableResult
     func validate(_ field: AstraField?) -> Bool {
         guard permitted else { return false }
-        guard let field, field.block == nil, field.appearance == initial.appearance else {
+        guard let field, field.block == nil, field.appearance == initial.appearance, field.permit == initial.permit else {
             context.block = field?.block ?? .fieldChanged
             return false
         }
@@ -110,6 +113,7 @@ extension AstraDictation {
         let match: Data
         var started: Bool
         var work: AstraWork?
+        var providerPermit: UUID?
 
         static func match(_ job: String, _ document: UUID) -> Data {
             Data(SHA256.hash(data: Data((job + document.uuidString).utf8)))
@@ -128,14 +132,15 @@ extension AstraDictation {
 
     func prepareHandoff(job: String, field: AstraField, now: TimeInterval) {
         clearHandoff()
-        guard maySend, field.block == nil, let document = field.document, UUID(uuidString: job) != nil else { return }
+        guard maySend, field.block == nil, field.permit == providerPermit,
+              let document = field.document, UUID(uuidString: job) != nil else { return }
         let permit = Handoff(job: job, time: now, match: Handoff.match(job, document), started: false,
-                             work: field.work)
+                             work: field.work, providerPermit: field.permit)
         defaults?.set(try? JSONEncoder().encode(permit), forKey: Self.handoffKey)
     }
 
     func startHandoff(job: String, now: TimeInterval) -> Bool {
-        guard maySend, var permit = handoff, permit.job == job, !permit.started,
+        guard maySend, var permit = handoff, permit.job == job, !permit.started, permit.providerPermit == providerPermit,
               (0...KeyboardLaunchRequest.handoffWindow).contains(now - permit.time) else { return false }
         permit.started = true
         defaults?.set(try? JSONEncoder().encode(permit), forKey: Self.handoffKey)
@@ -148,6 +153,7 @@ extension AstraDictation {
         guard let permit = handoff, permit.job == job else { return false }
         clearHandoff()
         guard maySend, permit.started, field.block == nil, let document = field.document,
+              permit.providerPermit == providerPermit, field.permit == providerPermit,
               permitsWork(permit.work ?? .off),
               (0...(KeyboardLaunchRequest.handoffWindow + (permit.work ?? .off).maxSeconds)).contains(now - permit.time)
         else { return false }

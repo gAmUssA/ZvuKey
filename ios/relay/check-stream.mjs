@@ -6,20 +6,39 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { handler, parseWorkContext } from './relay.mjs'
+import { configuration, handler, parseWorkContext, transcribe } from './relay.mjs'
 
 const scratch = mkdtempSync(join(tmpdir(), 'jex-stream-'))
 const program = join(scratch, 'check-stream')
 const parts = []
 let calls = 0
 let workCalls = 0
+let providerCalls = 0
 const profile = parseWorkContext(Buffer.from('{"vocabulary":["Windward"]}'))
 let bytes = 0
 let client
 const receive = handler(
-  { enabled: true, nodes: new Set(['fixture']), login: 'test' },
+  configuration({
+    JEX_HOST: '100.64.0.1', JEX_PORT: '8465', JEX_NODES: 'fixture', JEX_LOGIN: 'test',
+    JEX_ACCEPT_PROXY_LOGGING: 'yes', JEX_PROXY: 'https://proxy.example.ts.net/v1/responses', JEX_MODEL: 'original',
+    JEX_PROVIDERS: JSON.stringify([{ id: 'local', name: 'Fixture', api: 'transcriptions', auth: 'none',
+      url: 'http://127.0.0.1:8000/v1/audio/transcriptions', model: 'test-model' }])
+  }),
   async () => ({ Node: { StableID: 'fixture' }, UserProfile: { LoginName: 'test' } }),
-  async (session, audio, style) => {
+  async (session, audio, style, signal) => {
+    if (session.choice) {
+      assert.equal(style, 'plain')
+      return transcribe(session, audio, style, signal, async (url, options) => {
+        assert.equal(url.pathname, '/v1/audio/transcriptions')
+        assert.equal(options.body.get('model'), 'test-model')
+        assert.equal(options.body.has('prompt'), false)
+        const file = options.body.get('file')
+        assert.equal(file.type, 'audio/wav')
+        assert.deepEqual(Buffer.from(await file.arrayBuffer()).subarray(44), Buffer.alloc(32_000, 12))
+        providerCalls++
+        return Response.json({ text: 'Selected.' })
+      })
+    }
     if (session.workContext) {
       assert.equal(session.workContext, profile)
       assert.equal(session.destination, 'search')
@@ -49,7 +68,7 @@ const server = createServer((req, res) => {
     async *[Symbol.asyncIterator]() {
       for await (const block of req) {
         yield block
-        if (req.headers['x-jex-stream'] !== 'pcm16-v1' || req.headers['x-jex-context']) continue
+        if (req.url !== '/v1/dictate' || req.headers['x-jex-stream'] !== 'pcm16-v1' || req.headers['x-jex-context']) continue
         bytes += block.length
         if (bytes % 16_384 === 0) {
           assert.equal(calls, 0)
@@ -62,7 +81,7 @@ const server = createServer((req, res) => {
 
 try {
   execFileSync('swiftc', ['-swift-version', '6', '-parse-as-library',
-    '../HEXShared/AstraUpload.swift', 'CheckStream.swift', '-o', program],
+    '../HEXShared/AstraProvider.swift', '../HEXShared/AstraUpload.swift', 'CheckStream.swift', '-o', program],
   { cwd: import.meta.dirname, stdio: 'inherit' })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -79,6 +98,8 @@ try {
   console.log('PASS early phrase before stop, tail after stop, byte-for-byte PCM, one ordered result')
   assert.equal(workCalls, 1)
   console.log('PASS long work recording, limited destination hint and profile acknowledgment')
+  assert.equal(providerCalls, 1)
+  console.log('PASS provider list, named route, exact multipart WAV and one matched response')
 } finally {
   server.close()
   server.closeAllConnections()

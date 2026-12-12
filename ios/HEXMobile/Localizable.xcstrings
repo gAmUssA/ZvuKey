@@ -21,16 +21,6 @@
         }
       }
     },
-    "Astra calls %lld · Started before stop %lld · Overlap %lld ms" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Astra 调用 %lld 次 · 停止前已开始 %lld 次 · 与录音重叠 %lld 毫秒"
-          }
-        }
-      }
-    },
     "Transcribe during pauses" : {
       "localizations" : {
         "zh-Hans" : {
@@ -41,42 +31,12 @@
         }
       }
     },
-    "Give Astra a head start at pauses. You get one transcript after you stop. The last words can still take a few seconds." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Astra 会在停顿时提前转写。停止后，你会收到完整的听写结果。最后几个字可能仍需等待几秒。"
-          }
-        }
-      }
-    },
-    "Send phrases to OpenAI before you stop?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止录音前就将音频片段发送给 OpenAI？"
-          }
-        }
-      }
-    },
     "Phrase transcription unavailable" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分段转写不可用"
-          }
-        }
-      }
-    },
-    "Your server can send phrases to OpenAI before you stop, even if you cancel or go over 30 seconds. Each recording can use up to three calls. Your proxy may keep audio or text. Incognito stays on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的服务器可能在停止录音前就向 OpenAI 发送音频片段，即使你取消录音或录音超过 30 秒。每次录音最多会调用三次模型。代理可能保留音频或文本。隐身模式下仅在此 iPhone 上听写。"
           }
         }
       }
@@ -97,26 +57,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已请求边说边上传"
-          }
-        }
-      }
-    },
-    "Waiting for Astra" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在等待 Astra"
-          }
-        }
-      }
-    },
-    "Transcribed by Astra" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "由 Astra 转写"
           }
         }
       }
@@ -227,36 +167,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "音频格式不兼容 · 本机听写"
-          }
-        }
-      }
-    },
-    "Prefer Astra for short dictations, including auto-start. Tap the cloud or phone icon to see which engine ran." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "短听写优先使用 Astra，包括自动开始的听写。轻点云朵或手机图标可查看所用的引擎。"
-          }
-        }
-      }
-    },
-    "Dictations up to 30 seconds, including auto-start and shortcuts, go through your private server to OpenAI. Your proxy may log audio or text, even on failure. Jex shares timing and outcome with your server. Incognito stays on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最长 30 秒的听写（包括自动开始和快捷指令）会通过你的私人服务器发送给 OpenAI。即使失败，代理也可能记录音频或文本。Jex 会向服务器报告耗时和结果状态。隐身模式下仅在此 iPhone 上听写。"
-          }
-        }
-      }
-    },
-    "On in Labs. Short dictations, including auto-start and shortcuts, go through your private server to OpenAI. Incognito stays on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已在实验室开启。短听写（包括自动开始和快捷指令）会通过你的私人服务器发送给 OpenAI。隐身模式下仅在此 iPhone 上听写。"
           }
         }
       }
@@ -511,32 +421,12 @@
         }
       }
     },
-    "Your server receives up to 30 seconds as you speak, even if you cancel. Only finished short recordings go to OpenAI. Your proxy may keep audio or text. Incognito stays on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "说话时，你的服务器会接收最多 30 秒的录音，即使取消也一样。只有已完成的短录音才会发给 OpenAI。代理可能保留录音或文本。隐身模式下仅在此 iPhone 上听写。"
-          }
-        }
-      }
-    },
     "Streaming unavailable" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法实时上传"
-          }
-        }
-      }
-    },
-    "Check Tailscale and your relay version. Astra will still try after you stop." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 和中继服务器版本。停止录音后仍会尝试使用 Astra。"
           }
         }
       }
@@ -551,42 +441,12 @@
         }
       }
     },
-    "Astra on stop" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止后用 Astra"
-          }
-        }
-      }
-    },
     "Streaming to relay" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在上传到中继服务器"
-          }
-        }
-      }
-    },
-    "Astra unavailable · On-device" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Astra 不可用 · 本机听写"
-          }
-        }
-      }
-    },
-    "Over 30s · On-device" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "超过 30 秒 · 本机听写"
           }
         }
       }
@@ -607,16 +467,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法连接到你的私人服务器"
-          }
-        }
-      }
-    },
-    "Check Tailscale and try again. Dictation is still on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 并重试。听写仍在此 iPhone 上进行。"
           }
         }
       }
@@ -647,16 +497,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Astra 听写"
-          }
-        }
-      }
-    },
-    "Send dictation audio to OpenAI?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将听写录音发送给 OpenAI？"
           }
         }
       }
@@ -8493,6 +8333,406 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新建议“%@”"
+          }
+        }
+      }
+    },
+    "%@ on stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止后用 %@"
+          }
+        }
+      }
+    },
+    "%@ unavailable · On-device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不可用 · 本机听写"
+          }
+        }
+      }
+    },
+    "Audio only · No work context" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅音频 · 不支持工作上下文"
+          }
+        }
+      }
+    },
+    "Can’t load providers. Check Tailscale, Incognito and access to your relay." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载服务提供方。请检查 Tailscale、隐身模式和中继服务器的访问权限。"
+          }
+        }
+      }
+    },
+    "Check Tailscale and choose an available provider. Dictation is still on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 Tailscale 并选择可用的服务提供方。听写仍在此 iPhone 上进行。"
+          }
+        }
+      }
+    },
+    "Check Tailscale and the work profile on your relay. Dictation still works without a profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 Tailscale 和中继服务器上的工作资料。没有工作资料也可以听写。"
+          }
+        }
+      }
+    },
+    "Check Tailscale and your relay version. Jex will still try after you stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查 Tailscale 和中继服务器版本。停止录音后，Jex 仍会尝试转写。"
+          }
+        }
+      }
+    },
+    "Check the relay connection and work profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查中继服务器连接和工作资料。"
+          }
+        }
+      }
+    },
+    "Checking the work profile…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查工作资料…"
+          }
+        }
+      }
+    },
+    "Checking your relay…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查中继服务器…"
+          }
+        }
+      }
+    },
+    "Dictation diagnostics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写诊断"
+          }
+        }
+      }
+    },
+    "Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to %@. The relay or provider may keep audio or text, even on failure. Jex shares timing and outcome with the relay. Incognito stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长 30 秒的听写（包括自动开始和快捷指令）会通过你的中继服务器发送给 %@。即使转写失败，中继服务器或服务提供方也可能保留音频或文本。Jex 会向中继服务器报告耗时和结果状态。隐身模式下仅在此 iPhone 上听写。"
+          }
+        }
+      }
+    },
+    "Jex can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. Jex may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jex 最多可发送 60 秒的录音。每次请求都包含中继服务器上的工作资料。如果你使用分段转写，停止录音前就可能发送这些资料。Jex 可能会注明是消息、搜索还是帖子。应用名称和光标附近的文本不会发送。中继服务器或服务提供方可能保留音频、文本和工作资料。隐身模式下仅在此 iPhone 上听写。"
+          }
+        }
+      }
+    },
+    "On in Labs. Short dictations, including auto-start and shortcuts, go through your private server to %@. Incognito stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在实验室开启。短听写（包括自动开始和快捷指令）会通过你的私人服务器发送给 %@。隐身模式下仅在此 iPhone 上听写。"
+          }
+        }
+      }
+    },
+    "Over the recording limit · On-device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过录音时限 · 本机听写"
+          }
+        }
+      }
+    },
+    "Prefer this provider for short dictations, including auto-start. Tap the cloud or phone icon to see which engine ran." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短听写优先使用此服务，包括自动开始的听写。轻点云朵或手机图标可查看所用的引擎。"
+          }
+        }
+      }
+    },
+    "Provider" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务提供方"
+          }
+        }
+      }
+    },
+    "Provider calls %lld · Started before stop %lld · Overlap %lld ms" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务调用 %lld 次 · 停止前已开始 %lld 次 · 与录音重叠 %lld 毫秒"
+          }
+        }
+      }
+    },
+    "Relay and work profile ready" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继服务器和工作资料已就绪"
+          }
+        }
+      }
+    },
+    "Remote dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程听写"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择"
+          }
+        }
+      }
+    },
+    "Send dictation audio to %@?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将听写录音发送给 %@？"
+          }
+        }
+      }
+    },
+    "Send phrases to %@ before you stop?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止录音前就将音频片段发送给 %@？"
+          }
+        }
+      }
+    },
+    "Share your work profile with %@?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 %@ 共享你的工作资料？"
+          }
+        }
+      }
+    },
+    "Switch provider" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换服务提供方"
+          }
+        }
+      }
+    },
+    "Switch provider?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换服务提供方？"
+          }
+        }
+      }
+    },
+    "Switching to %@ turns off remote dictation, Work context and streaming. It clears recent diagnostics on this iPhone. Confirm the new provider in Labs before dictating." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到 %@ 会关闭远程听写、工作上下文和流式上传，并清除此 iPhone 上的近期诊断记录。请在实验室中确认新的服务提供方后再听写。"
+          }
+        }
+      }
+    },
+    "The saved provider is unavailable. Choose a provider and turn dictation on again in Labs." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存的服务提供方不可用。请选择服务提供方，然后在实验室中重新开启听写。"
+          }
+        }
+      }
+    },
+    "This relay has no provider list. It supports the original Astra setup." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此中继服务器没有服务提供方列表，支持原来的 Astra 配置。"
+          }
+        }
+      }
+    },
+    "Transcribe completed phrases while you speak. You get one transcript after you stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说话时转写已说完的片段。停止录音后，你会收到完整的听写结果。"
+          }
+        }
+      }
+    },
+    "Transcribed by %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 %@ 转写"
+          }
+        }
+      }
+    },
+    "Use your relay’s names, projects and technical terms. Dictate for up to 60 seconds." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用中继服务器上的名称、项目和技术术语。最长可听写 60 秒。"
+          }
+        }
+      }
+    },
+    "Waiting for %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 %@"
+          }
+        }
+      }
+    },
+    "Work context" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作上下文"
+          }
+        }
+      }
+    },
+    "Work context unavailable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作上下文不可用"
+          }
+        }
+      }
+    },
+    "Work context used" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用工作上下文"
+          }
+        }
+      }
+    },
+    "Your relay lists the providers you configured. Checking this list sends no audio. Choose a provider, then enable dictation in Labs." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继服务器会列出你配置的服务提供方。查看列表不会发送音频。请选择服务提供方，然后在实验室中开启听写。"
+          }
+        }
+      }
+    },
+    "Your server can send phrases to %@ before you stop, even if you cancel or go over %lld seconds. Each recording can use up to three calls. The relay or provider may keep audio or text. Incognito stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的服务器可能在停止录音前就向 %@ 发送音频片段，即使你取消录音或录音超过 %lld 秒。每段录音最多调用三次服务。中继服务器或服务提供方可能保留音频或文本。隐身模式下仅在此 iPhone 上听写。"
+          }
+        }
+      }
+    },
+    "Your server receives up to %lld seconds as you speak, even if you cancel. Only finished recordings go to %@. The relay or provider may keep audio or text. Incognito stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说话时，你的服务器会接收最多 %lld 秒的录音，即使取消也一样。只有完成的录音才会发给 %@。中继服务器或服务提供方可能保留音频或文本。隐身模式下仅在此 iPhone 上听写。"
+          }
+        }
+      }
+    },
+    "Choose a provider" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择服务提供方"
           }
         }
       }

@@ -101,12 +101,25 @@ final class DictationStateMachineTests: XCTestCase {
     }
 
     func testAstraManualAndWarmCaptureRespectConsentAndFallback() async throws {
+        try await checkManualAndWarmCapture(provider: .legacy)
+    }
+
+    private let namedProvider = AstraProvider(id: String(repeating: "a", count: 32), name: "Studio", context: true)
+
+    func testNamedProviderManualAndWarmCaptureRespectConsentAndFallback() async throws {
+        try await checkManualAndWarmCapture(provider: namedProvider)
+    }
+
+    private func checkManualAndWarmCapture(provider: AstraProvider) async throws {
         let audio = StateTestAudioManager()
         let local = StateTestTranscriber()
         let bridge = KeyboardBridge(defaults: defaults)
         var astra = AstraDictation(defaults: defaults, relay: URL(string: "https://relay.example.ts.net/v1/dictate"))
         var requests = 0
-        astra.transport = { _ in
+        astra.selectProvider(provider)
+        let expected = provider.url(on: try XCTUnwrap(astra.relay))
+        astra.transport = { request in
+            XCTAssertEqual(request.url, expected)
             requests += 1
             if requests == 2 { throw URLError(.timedOut) }
             return Data(#"{"text":"lighthouse"}"#.utf8)
@@ -154,25 +167,45 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(controller.transcriptStatus, .timedOut)
         for (start, stop) in [(true, false), (false, true), (true, true)] {
             let job = UUID().uuidString
-            bridge.send(.start, jobID: job, allowsAstra: start)
+            let context = provider == .legacy ? nil : AstraContext(source: .warm, permit: astra.providerPermit)
+            bridge.send(.start, jobID: job, allowsAstra: start, astraContext: context)
             controller.processPendingKeyboardCommandForTesting()
             try await finishSample(job: job, permit: stop)
             XCTAssertTrue(controller.transcript.lowercased().contains(start && stop ? "lighthouse" : "verified"))
             XCTAssertEqual(bridge.snapshot().resultAstraStatus, start && stop ? .astra : .onDevice)
+        }
+        if provider != .legacy {
+            // An older keyboard cannot authorize the newly selected service.
+            let job = UUID().uuidString
+            bridge.send(.start, jobID: job, allowsAstra: true)
+            controller.processPendingKeyboardCommandForTesting()
+            try await finishSample(job: job)
+            XCTAssertEqual(bridge.snapshot().resultAstraStatus, .onDevice)
         }
         XCTAssertEqual(requests, 3)
         controller.endWarmSession()
     }
 
     func testAstraShortcutAndTrustedHandoffUseTheLabButAURLCannotAuthorizeSpeech() async throws {
+        try await checkShortcutAndHandoff(provider: .legacy)
+    }
+
+    func testNamedProviderShortcutAndTrustedHandoffNeverUseTheDefaultRoute() async throws {
+        try await checkShortcutAndHandoff(provider: namedProvider)
+    }
+
+    private func checkShortcutAndHandoff(provider: AstraProvider) async throws {
         let audio = StateTestAudioManager()
         let local = StateTestTranscriber()
         let bridge = KeyboardBridge(defaults: defaults)
         var lab = AstraDictation(defaults: defaults, relay: URL(string: "https://relay.example.ts.net/v1/dictate"))
+        lab.selectProvider(provider)
+        let expected = provider.url(on: try XCTUnwrap(lab.relay))
         lab.isEnabled = true
         lab.usesWorkContext = true
         var requests = 0
         lab.transport = { request in
+            XCTAssertEqual(request.url, expected)
             XCTAssertEqual(request.httpBody?.count, 32000)
             XCTAssertNotNil(request.value(forHTTPHeaderField: "X-Jex-Attempt"))
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Jex-Context"), "work-v1")

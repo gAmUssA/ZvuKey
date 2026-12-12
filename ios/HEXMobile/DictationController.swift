@@ -620,7 +620,7 @@ final class DictationController {
         startRecording(keyboardJobID: jobID, styleOverride: style, allowsAstra: allowed,
                        astraContext: AstraContext(source: .handoff, namedField: allowed ? true : nil,
                                                   block: allowed ? nil : .onDevice,
-                                                  work: allowed ? astra.handoffWork : .off))
+                                                  work: allowed ? astra.handoffWork : .off, permit: astra.providerPermit))
     }
 
     func startRecording(
@@ -647,8 +647,9 @@ final class DictationController {
         let effectiveStyle = styleOverride ?? style
         let usesCleanup = cleanupSettings.isEnabled
         let context = astraContext ?? AstraContext(source: keyboardJobID == nil ? .app : .warm,
-                                                   work: keyboardJobID == nil ? astra.work : .off)
-        let startedWithAstra = allowsAstra && context.block == nil && astra.maySend
+                                                   work: keyboardJobID == nil ? astra.work : .off,
+                                                   permit: keyboardJobID == nil ? astra.providerPermit : nil)
+        let startedWithAstra = allowsAstra && context.block == nil && astra.maySend && context.permit == astra.providerPermit
         let language = transcriptionLanguageID
         let activeEngine = engine
         let preferences = DictationPipeline.Preferences.current(
@@ -716,7 +717,7 @@ final class DictationController {
                 let startedAt = now()
                 let attempt = startedWithAstra ? AstraAttempt(lab: astra, context: context) : nil
                 // A cold handoff can only upload once an explicit stop confirms it.
-                let stream = startedWithAstra && context.source != .handoff ? astra.startStream(
+                let stream = attempt != nil && context.source != .handoff ? astra.startStream(
                     file: captureURL, verbatim: effectiveStyle == .verbatim, attempt: attempt,
                     allowed: { [weak self] in self?.jobGeneration == captureGeneration },
                     confirmed: { [weak self] readAt in
@@ -736,7 +737,7 @@ final class DictationController {
                     keyboardJobID: keyboardJobID,
                     preferences: preferences,
                     usesCleanup: usesCleanup,
-                    allowsAstra: startedWithAstra,
+                    allowsAstra: attempt != nil,
                     astraContext: context,
                     attempt: attempt,
                     stream: stream,
@@ -908,7 +909,7 @@ final class DictationController {
                 if keyboardJobID != nil {
                     let dictationStages: DictationStages? = TypingLogSettings().isEnabled
                         ? DictationStages(
-                            engine: remote == nil ? self.engineName : "Astra",
+                            engine: remote == nil ? self.engineName : (session.attempt?.provider.engineName ?? "Astra"),
                             language: self.transcriptionLanguage,
                             style: session.preferences.style.rawValue,
                             recordedMS: Int((finalDuration * 1000).rounded()),
@@ -1377,7 +1378,8 @@ final class DictationController {
                 try? await waitUntilReady(timeoutSeconds: 10)
             }
             guard phase == .ready else { return nil }
-            startRecording(allowsAstra: true, astraContext: AstraContext(source: .shortcut, work: astra.work),
+            startRecording(allowsAstra: true, astraContext: AstraContext(source: .shortcut, work: astra.work,
+                                                                         permit: astra.providerPermit),
                            copyToPasteboard: true)
             return ""
 

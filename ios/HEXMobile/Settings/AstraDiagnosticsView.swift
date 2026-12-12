@@ -16,6 +16,7 @@ struct AstraDiagnosticsView: View {
         NavigationStack {
             List {
                 Section {
+                    LabeledContent("Provider", value: lab.provider.name)
                     Button {
                         checking = true
                         result = nil
@@ -52,7 +53,7 @@ struct AstraDiagnosticsView: View {
                     }
                 }
             }
-            .navigationTitle("Astra diagnostics")
+            .navigationTitle(lab.provider.diagnosticsTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -100,7 +101,7 @@ struct AstraDiagnosticsView: View {
                       systemImage: applied ? "checkmark.circle" : "exclamationmark.circle")
             }
             if let stats = record.phrases {
-                Text("Astra calls \(stats.calls) · Started before stop \(stats.early) · Overlap \(stats.overlapMs) ms")
+                Text("Provider calls \(stats.calls) · Started before stop \(stats.early) · Overlap \(stats.overlapMs) ms")
             }
             Text("Audio \(report.audioMs) ms · Decision \(report.decisionMs) ms · Total after stop \(report.resultMs) ms")
             Text(verbatim: "#\(report.reference) · \(report.build)")

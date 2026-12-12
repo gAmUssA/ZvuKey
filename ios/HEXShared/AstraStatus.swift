@@ -21,19 +21,21 @@ nonisolated enum AstraStatus: String, Codable, Sendable, CaseIterable {
         }
     }
 
-    var label: String {
+    @MainActor var label: String { label(for: AstraDictation().provider) }
+
+    func label(for provider: AstraProvider) -> String {
         switch self {
-        case .afterStop: String(localized: "Astra on stop")
+        case .afterStop: String(localized: "\(provider.engineName) on stop")
         case .streaming: String(localized: "Streaming to relay")
         case .phrases: String(localized: "Streaming for phrase transcription")
-        case .sending: String(localized: "Waiting for Astra")
-        case .astra: String(localized: "Transcribed by Astra")
+        case .sending: String(localized: "Waiting for \(provider.engineName)")
+        case .astra: String(localized: "Transcribed by \(provider.engineName)")
         case .onDevice: String(localized: "Upload permission unconfirmed · On-device")
         case .incognito: String(localized: "Incognito · On-device")
         case .protectedField: String(localized: "Protected field · On-device")
         case .fieldChanged: String(localized: "Field changed · On-device")
         case .interrupted: String(localized: "Upload interrupted · On-device")
-        case .unavailable: String(localized: "Astra unavailable · On-device")
+        case .unavailable: String(localized: "\(provider.engineName) unavailable · On-device")
         case .offline: String(localized: "Can’t reach relay · Check Tailscale")
         case .timedOut: String(localized: "Relay timed out · On-device")
         case .denied: String(localized: "Relay denied access · On-device")

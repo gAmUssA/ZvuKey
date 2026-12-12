@@ -90,7 +90,7 @@ targets:
                 - hexwords
               public.mime-type:
                 - application/vnd.anomaly.hex-words+json
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. Optional Astra dictation sends audio to OpenAI through your private server.
+        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
         NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
@@ -164,7 +164,7 @@ targets:
       path: HEXKeyboard/Info.plist
       properties:
         CFBundleDisplayName: Jex
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. Optional Astra dictation sends audio to OpenAI through your private server.
+        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
         NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -296,7 +296,7 @@ targets:
                 - hexwords
               public.mime-type:
                 - application/vnd.anomaly.hex-words+json
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. Optional Astra dictation sends audio to OpenAI through your private server.
+        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
         NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
@@ -351,7 +351,7 @@ targets:
       path: HEXResearchKeyboard/Info.plist
       properties:
         CFBundleDisplayName: Hex Research Keyboard
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. Optional Astra dictation sends audio to OpenAI through your private server.
+        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
         NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

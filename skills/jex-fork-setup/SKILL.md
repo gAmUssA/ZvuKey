@@ -59,6 +59,15 @@ Pick a reverse-DNS prefix you own (e.g. `com.yourname.jex`).
 
 If using **no-App-Group mode**, you can skip App Group portal setup and pass `HEX_APP_ENTITLEMENTS=Signing/none.entitlements HEX_KEYBOARD_ENTITLEMENTS=Signing/none.entitlements` at build time.
 
+### Optional remote dictation
+
+Skip this step for a local-only build. For shared remote dictation use an
+App Group, [set up a relay](../../ios/relay/README.md) and [choose providers](../../ios/relay/providers.md)
+before running XcodeGen. Keep provider keys and the optional work profile
+on the server. The ignored `ios/HEXShared/JexDictationRelay.plist` contains
+only the private HTTPS relay URL at `/v1/dictate`. Verify the plist is
+ignored and present in the app and keyboard after building.
+
 ## Step 4: Generate the project and build
 
 ```sh
@@ -116,3 +125,4 @@ xcodebuild -project HEXMobile.xcodeproj \
 2. Enable **Settings › General › Keyboard › Keyboards › Add New Keyboard… › Jex**.
 3. Open **Jex** in that list and toggle **Allow Full Access** on.
 4. Confirm the Passwords chip on a login field, space-bar horizontal + vertical cursor movement, and voice dictation.
+5. For a relay build, open **Settings → Labs → Dictation → Provider**, choose an entry and enable **Remote dictation** or **Astra dictation**. Check the cloud icon and diagnostics, then turn it off to verify local speech. Changing providers requires a fresh opt-in.

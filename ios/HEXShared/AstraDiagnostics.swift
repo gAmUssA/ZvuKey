@@ -39,6 +39,7 @@ nonisolated struct AstraReport: Codable, Equatable, Sendable {
 @MainActor
 final class AstraAttempt {
     let work: AstraWork
+    let provider: AstraProvider
     private let attempt = UInt32.random(in: .min ... .max)
     private let context: AstraContext
     private let lab: AstraDictation
@@ -53,9 +54,12 @@ final class AstraAttempt {
     private var decisionMs = 0
     private var finished = false
 
+    var isCurrent: Bool { context.permit == lab.providerPermit }
+
     init?(lab: AstraDictation, context: AstraContext) {
-        guard lab.maySend, context.block == nil else { return nil }
+        guard lab.maySend, context.block == nil, context.permit == lab.providerPermit else { return nil }
         self.lab = lab
+        provider = lab.provider
         self.context = context
         // Older bridge commands lack the new consent snapshot.
         work = context.work ?? .off
@@ -63,6 +67,7 @@ final class AstraAttempt {
     }
 
     func send(_ request: URLRequest) async throws -> Data {
+        guard isCurrent, lab.maySend, request.url == lab.providerURL else { throw URLError(.cancelled) }
         var request = request
         request.setValue(String(attempt), forHTTPHeaderField: "X-Jex-Attempt")
         if request.value(forHTTPHeaderField: "X-Jex-Stream") == AstraUpload.phraseVersion {
@@ -111,7 +116,7 @@ final class AstraAttempt {
     /// This runs after local fallback and formatting. Diagnostics never hold
     /// up insertion, consume a dictation slot or retry an audio request.
     func finish(completed: Bool) {
-        guard !finished, lab.maySend, !Task.isCancelled, let outcome, stoppedAt != nil else { return }
+        guard !finished, lab.maySend, isCurrent, !Task.isCancelled, let outcome, stoppedAt != nil else { return }
         finished = true
         switch outcome {
         case .astra, .unavailable, .offline, .timedOut, .denied, .busy, .tooLong, .tooShort,
@@ -160,8 +165,9 @@ extension AstraDictation {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 3
         request.httpBody = body
+        let permit = providerPermit
         Task { @MainActor in
-            guard maySend else { return }
+            guard maySend, permit == providerPermit else { return }
             _ = try? await reportTransport(request)
         }
     }

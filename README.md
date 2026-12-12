@@ -5,47 +5,53 @@ Jex is an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex)
 > **No third-party weights or binaries are distributed in this repository.**
 > Jex builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
 
-## Optional Astra dictation
+## Choose where dictation runs
 
-I use this as a personal keyboard. The source is here so you can build your
-own version. The default build keeps dictation on your iPhone.
+**On-device is the default.** To keep it that way, follow the
+[iPhone build instructions](#full-installation-instructions-ios) and skip the
+relay. You don't need a server, API key or optional typing model.
 
-My **Settings → Labs → Dictation → Astra dictation** switch sends short
-recordings over Tailscale to a relay I run, then through CLIProxyAPI to
-OpenAI. Astra hears the original audio. In Verbatim mode it can mark pauses
-and laughter. If the server is unavailable, Jex uses local speech recognition.
+I use this as a personal keyboard. My private build points at a relay I
+run over Tailscale, then CLIProxyAPI and Astra. The public source includes
+the relay so you can choose your own setup.
 
-By default the phone waits until I stop to send the recording. I can also
-turn on **Stream while speaking** to upload to my relay during recording.
-My relay may already have part of a cancelled recording. With just these
-two switches on, Astra gets one complete clip after I stop.
+| Option | Setup |
+| --- | --- |
+| iPhone only | Leave remote dictation off. Apple Speech and Parakeet work locally. |
+| Your own speech server | [Try whisper.cpp on CPU](ios/relay/README.md#try-whispercpp-on-cpu) or [run Speaches](ios/relay/providers.md#local-speech-server). |
+| OpenAI, Groq or another compatible endpoint | [Configure the transcription API](ios/relay/providers.md#hosted-transcription) with your own server-side key. |
+| My Astra setup | [Use a private Responses proxy](ios/relay/providers.md#astra-through-cliproxyapi). |
+| Switch among them | [List multiple providers on one relay](ios/relay/providers.md#several-providers-on-one-relay). |
 
-**Transcribe during pauses** is a separate opt-in. My relay can start
-sending completed phrases to OpenAI while I’m still talking, even if
-I later cancel. It makes up to three model calls, then joins the pieces
-in order. Jex inserts one transcript after I stop. This can save time
-on longer dictations. The last words still take time when I speak right
-up to the button.
+**[Set up a private relay and build Jex](ios/relay/README.md)**, then open
+**Settings → Labs → Dictation → Provider**. Pick a name and turn on **Remote
+dictation** or **Astra dictation**. Turn that switch off at any time to go
+back to on-device speech. Switching providers turns it off too. Check the
+new destination before enabling it again. The list comes from your server,
+so you can update it without rebuilding the phone app. A build without the
+private relay plist hides these controls.
 
-**[Work context](ios/relay/README.md#work-context)** gives Astra a short
-reference for the projects, people and technical terms I talk about.
-I keep that file on my relay and update it as projects change. The
-keyboard can indicate a message, search or post. It sends no app name
-or text around the cursor. Turning this on raises the audio limit from
-30 to 60 seconds. The proxy and OpenAI get the profile on each model call.
-The switch starts off. The setup guide includes a fictional example.
+Jex prefers the selected provider for eligible recordings, including
+auto-start and shortcuts. If it fails, Jex uses the iPhone. Tap the
+[cloud or phone icon](ios/docs/keyboard.md#where-dictation-ran) to see
+which engine ran. Labs diagnostics show the last 20 attempts and send
+timing and outcome reports to your private relay. Reports contain no
+audio or text.
 
-With the Lab on, Jex prefers Astra for eligible clips, including
-auto-start and the Action Button. A cloud with a checkmark means Astra
-supplied the words. Tap the [icon](ios/docs/keyboard.md#where-dictation-ran)
-to see why the phone took over. **Labs → Astra diagnostics** shows the last
-20 eligible attempts. My private relay receives matching timing and outcome
-reports. They contain no audio or text.
+Each extra switch starts off.
 
-[Set up your own relay and enable the Lab](ios/relay/README.md). The example
-includes the server, tests and systemd unit. You supply your own private
-endpoint, model access and signing. The switch stays hidden until you
-configure a relay. Proxy logs can contain recordings or transcripts.
+- **Stream while speaking** uploads to your relay during capture. Otherwise
+  the phone waits for Stop.
+- **Transcribe during pauses** lets your relay send up to two early phrases
+  and a final piece to the provider. Jex inserts one transcript. A cancelled
+  recording can already have reached the provider.
+- **[Work context](ios/relay/README.md#work-context)** gives a prompt-capable
+  provider names and project details from your server on each call and
+  raises the audio limit from 30 to 60 seconds. Jex can indicate a message,
+  search or post. App names and text around the cursor stay private.
+
+Review the provider and proxy retention policies. They may keep audio,
+transcripts or the work profile, including on failure.
 
 ## What Jex adds over upstream Hex iOS
 
@@ -194,6 +200,12 @@ uvx --from tflite --with numpy --with marisa-trie \
 ```
 
 With `--check`, the script prints sample next-word predictions (for phrases like `"thank"`, `"see you"`, `"let me"`, `"I want to go"`, `"can you"`) to confirm the weights and vocabulary table decoded cleanly. The output is ~6.6 MB (`JXLM` v1 format). Clean up `/tmp/gboard-lm` once done.
+
+### Optional remote dictation
+
+If you want [a provider other than the iPhone](#choose-where-dictation-runs),
+configure a shared App Group and add your [ignored relay plist](ios/relay/README.md#3-build-and-try-the-lab)
+before generating the project. Omit the file for a local-only build.
 
 ### 4. Generate the Xcode project and install on your iPhone
 
