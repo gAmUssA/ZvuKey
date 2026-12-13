@@ -43,7 +43,7 @@ targets:
         excludes: [Info.plist]
       - HEXShared
       - HEXActivity
-      - path: ../app/AppIcon.icon
+      - path: AppIcon.icon
         buildPhase: resources
       # Jex: the neural language model, copied in from outside the repository (ios/NeuralLM/README.md).
       - path: NeuralLM
@@ -135,7 +135,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           if [ "$CONFIGURATION" = "Release" ]; then
-            "$SRCROOT/../scripts/audit-ios-privacy.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
+            "$SRCROOT/scripts/audit-ios-privacy.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
           fi
       - name: Check the Jex name in the built app
         basedOnDependencyAnalysis: false
@@ -225,14 +225,14 @@ targets:
     platform: iOS
     sources:
       - HEXMobileTests
-      - path: ../tests/fixtures/vocabulary/audio/term-hex-1.wav
+      - path: Fixtures/vocabulary/audio/term-hex-1.wav
         buildPhase: resources
       # The Hex words file's shared cases, read in place (HexWordsSharedCasesTests).
-      - path: ../tests/fixtures/hex-words
+      - path: Fixtures/hex-words
         type: folder
         buildPhase: resources
       # Cleanup BPE tokenizer parity fixtures shared with Rust (CleanupV3Tests).
-      - path: ../src/dictation/cleanup/v2/fixtures
+      - path: Fixtures/cleanup/fixtures
         type: folder
         buildPhase: resources
     dependencies:
@@ -258,7 +258,7 @@ targets:
         excludes: [Info.plist]
       - HEXShared
       - HEXActivity
-      - path: ../app/AppIcon.icon
+      - path: AppIcon.icon
         buildPhase: resources
     dependencies:
       - package: FluidAudio

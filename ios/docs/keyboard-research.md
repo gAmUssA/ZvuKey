@@ -15,7 +15,7 @@ The two call sites in the shared app UI are guarded with that flag. The research
 the network transport. Public `HEXMobile` and `HEXKeyboard` never compile them.
 
 `HEXMobile/PrivacyInfo.xcprivacy` is unchanged. The research host has its own
-manifest. Every public **Release** build runs `scripts/audit-ios-privacy.sh`
+manifest. Every public **Release** build runs `ios/scripts/audit-ios-privacy.sh`
 after embedding extensions. The gate checks:
 
 - Generated target dependencies, source/resource phases and all configurations.
@@ -32,8 +32,8 @@ The source-only check is useful before building, but is explicitly **not** binar
 
 ```sh
 xcodegen generate --spec ios/project.yml
-scripts/audit-ios-privacy.sh --source-only
-scripts/audit-ios-privacy.sh /path/to/HEX.app
+ios/scripts/audit-ios-privacy.sh --source-only
+ios/scripts/audit-ios-privacy.sh /path/to/HEX.app
 ```
 
 ## First sprint on an iPhone
@@ -145,17 +145,18 @@ No live upload is necessary to run the drill or export a drop.
 
 ## Verification
 
-Run Xcode work on an admitted worker:
+Run these commands on a Mac from the repository root. Set `SIM_UDID` to an
+available iPhone simulator and use the base project for the research targets.
 
 ```sh
-hivemind run --kind xcode-test --fetch -- sh -c \
-  'xcodegen generate --spec ios/project.yml && xcodebuild test -project ios/HEXMobile.xcodeproj -scheme HEXMobileResearch -only-testing:HEXResearchTests CODE_SIGNING_ALLOWED=NO'
-
-hivemind run --kind xcode-build -- sh -c \
-  'xcodegen generate --spec ios/project.yml && xcodebuild build -project ios/HEXMobile.xcodeproj -scheme HEXMobile -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO'
-
-hivemind run --kind xcode-build -- sh -c \
-  'xcodegen generate --spec ios/project.yml && xcodebuild build -project ios/HEXMobile.xcodeproj -scheme HEXMobileResearch -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO'
+cd ios
+xcodegen generate
+xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobileResearch \
+  -destination "id=$SIM_UDID" -only-testing:HEXResearchTests CODE_SIGNING_ALLOWED=NO
+for scheme in HEXMobile HEXMobileResearch; do
+  xcodebuild build -project HEXMobile.xcodeproj -scheme "$scheme" \
+    -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO
+done
 ```
 
 The sieve tests include fake passwords, OTP digits, medical prose, UUIDs, malicious

@@ -1,8 +1,22 @@
-# Jex: the neural language model is copied in at build time, never committed (NeuralLM/README.md).
-NeuralLM/*.bin
-
-# Personal vocabulary exports
-*.hexwords
-
-# Local project choices and XcodeGen output for a personal build.
+# Generated Xcode files and local build products
+/*DerivedData/
+/build/
+/HEXMobile.xcodeproj/
 /.jex-personal/
+/scripts/.build-german-capitals/
+
+# Private build inputs
+/HEXMobile/Feedback.local.xcconfig
+/HEXShared/JexDictationRelay.plist
+/NeuralLM/*.bin
+
+# Only the shared test cases belong in Git
+*.hexwords
+!/Fixtures/hex-words/files/*.hexwords
+
+# Local signing and exported builds
+*.p8
+*.p12
+*.mobileprovision
+*.xcarchive/
+*.ipa

@@ -1,7 +1,7 @@
 import XCTest
 @testable import HEX
 
-/// Every shared case in `tests/fixtures/hex-words/` (read in place, a folder resource of this
+/// Every shared case in `Fixtures/hex-words/` (read in place, a folder resource of this
 /// target): `read.json`, the phone's cases in `merge.json` and `write.json` (the desktop's are
 /// the desktop app's to run), and `hex-words.schema.json` against what the writer writes.
 /// Each test prints `HEX-WORDS <file>: <passed>/<run> (<n> desktop cases not run)`.

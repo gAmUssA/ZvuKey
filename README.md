@@ -2,7 +2,7 @@
 
 Jex is an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex) (MIT), built for local on-device voice dictation and fast everyday typing.
 
-> **No third-party weights or binaries are distributed in this repository.**
+> **The optional Gboard neural model is not included.**
 > Jex builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
 
 **Building your own?** [Generate your personal Xcode project](#2-configure-signing-bundle-ids-and-app-group)
@@ -105,8 +105,11 @@ on iPhone, so the exporter leaves them out unless you pass `--include-sounds-lik
 
 ### 1. Clone the repo
 
+The entire iPhone project lives in [`ios/`](ios/README.md). A shallow
+clone skips the older Hex history and includes everything needed to build.
+
 ```sh
-git clone https://github.com/joelhooks/jex.git
+git clone --depth 1 https://github.com/joelhooks/jex.git
 cd jex
 ```
 
@@ -284,51 +287,23 @@ For manual provisioning profiles (or CI/OTA signing), pass `HEX_CODE_SIGN_STYLE=
 
 ## Maintaining your own fork & tracking upstream Hex
 
-Jex is designed to be forked and maintained as a personal iOS keyboard build. Because Jex only touches `ios/` (plus `scripts/audit-ios-privacy.py` and docs) and preserves upstream `anomalyco/hex`'s full commit history, pulling upstream improvements is straightforward.
+Jex keeps its app, keyboard, widgets, tests and optional dictation relay under
+`ios/`. Follow [Bringing Hex updates into Jex](ios/docs/upstream.md) to
+identify and import individual iOS changes. A full merge from Hex can
+restore unrelated projects. After importing, rerun the
+[personal project generator](ios/Signing/README.md) without flags to pick
+up changes to `ios/project.yml`.
 
-### 1. Set up your personal fork and remotes
-
-Keep signing choices local with the [personal project generator](ios/Signing/README.md).
-After merging, rerun it without flags to pick up changes to `ios/project.yml`.
-
-Upstream Hex uses **`dev`** as its default branch (there is no `main` upstream). Configure remotes so you can pull from both upstream Hex and Jex:
-
-```sh
-git remote add upstream https://github.com/anomalyco/hex.git
-git remote add jex https://github.com/joelhooks/jex.git   # if you forked into your own repo
-git fetch upstream
-```
-
-### 2. Monitor upstream `anomalyco/hex`
-
-Check what changed in iOS since your last merge:
-
-```sh
-git fetch upstream
-git log --oneline HEAD..upstream/dev -- ios/
-```
-
-You can also watch [anomalyco/hex releases](https://github.com/anomalyco/hex/releases) and `docs/releases/` for major dictation, FluidAudio, or keyboard updates.
-
-### 3. Merge upstream updates cleanly
-
-Merge on a branch so you can test and benchmark before updating `main`:
-
-```sh
-git checkout -b sync/upstream-$(date +%Y%m%d)
-git merge upstream/dev
-```
-
-Typical conflict hotspots to check during a merge:
+### Check these files when importing changes
 
 - **`ios/project.yml`** — keep the parameterized signing variables (`HEX_BUNDLE_ID_PREFIX`, `HEX_CODE_SIGN_STYLE`), the optional `NeuralLM/jex-lm.bin` resource on both `HEXMobile` and `HEXKeyboard`, and `SWIFT_VERSION: 5.0` on `HEXMobileTests`.
 - **`ios/HEXMobile/Settings/ExperimentsSettingsPage.swift` & `ios/HEXShared/RetiredLabs.swift`** — decide whether to expose new upstream Labs switches or retire them in `RetiredLabs`.
 - **`ios/HEXShared/FullKeyboard/TypingDecoder.swift` & `AutocorrectEngine*.swift`** — preserve `ContextLanguageModel` blending and the protected-field literal fence (credential, email, OTP, and card fields must stay literal before any scorer runs).
 - **`ios/HEXMobile/Localizable.xcstrings`** — update any new user-facing `"Hex"` strings to `"Jex"`.
 
-### 4. Verify before installing on your phone
+### Verify before installing on your phone
 
-Run these checks after every upstream merge or Gboard pack refresh:
+Run these checks after every upstream import or Gboard pack refresh:
 
 1. **Branding check:** `python3 ios/scripts/check-jex-name.py source ios` (fails if any user-facing `"Hex"` string slipped in).
 2. **Project gen + unit tests:**
@@ -337,10 +312,10 @@ Run these checks after every upstream merge or Gboard pack refresh:
    cd ios
    xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
    ```
-3. **Typing accuracy A/B:** run `ios/scripts/typing-gate.py` with `TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1` and compare before vs. after (and `TEST_RUNNER_JEX_NEURAL_LM=0` vs. `1`). Upstream typing-model changes can occasionally regress accuracy when combined with `jex-lm.bin`, so measure before adopting them.
+3. **Typing accuracy A/B:** run the [typing gate](ios/benchmark/typing/README.md) with both deterministic hashing variables set and compare before vs. after (and `TEST_RUNNER_JEX_NEURAL_LM=0` vs. `1`). Upstream typing-model changes can occasionally regress accuracy when combined with `jex-lm.bin`, so measure before adopting them.
 4. **On-device smoke test:** install on your iPhone and verify space-bar cursor movement (left/right and up/down at paragraph edges), the Passwords chip on email/login fields, voice dictation, and Full Access.
 
-### 5. Refreshing the Gboard language pack later
+### Refreshing the Gboard language pack later
 
 Google periodically updates the `en-840` dictionary pack inside newer Gboard Android APKs. To refresh `jex-lm.bin`, re-run [Step 3](#3-optional-neural-language-model-jex-lmbin) on a newer signed Gboard APK, confirm sample predictions with `--check`, and run `ios/scripts/typing-gate.py` to make sure the new weights improve (or at least don't regress) word error rate before rebuilding.
 
@@ -350,11 +325,11 @@ Google periodically updates the `en-840` dictionary pack inside newer Gboard And
 
 If you're maintaining your own fork with an AI coding agent (or by hand), Jex ships its engineering principles and repeatable workflow skills in the repository:
 
-- **[`PRINCIPLES.md`](PRINCIPLES.md)** — The seven design and engineering principles governing Jex (local-first privacy, typing feel & cursor physics, literal protected fields, deterministic benchmarking, BYO weights & clean licensing, narrow upstream merge lane, and keeping personal signing secrets out of public repos).
+- **[`PRINCIPLES.md`](PRINCIPLES.md)** — The seven design and engineering principles governing Jex (local-first privacy, typing feel & cursor physics, literal protected fields, deterministic benchmarking, BYO weights & clean licensing, iPhone-only scope, and keeping personal signing secrets out of public repos).
 - **[`ios/AGENTS.md`](ios/AGENTS.md)** — Agent guide for the Jex iOS codebase, file map, invariants, and verification commands.
 - **[`skills/jex-fork-setup/SKILL.md`](skills/jex-fork-setup/SKILL.md)** — Forking Jex, configuring signing/bundle IDs/App Group (or no-App-Group mode), building, and installing on an iPhone.
 - **[`skills/jex-gboard-lm/SKILL.md`](skills/jex-gboard-lm/SKILL.md)** — Pulling a signed Gboard Android APK, verifying its signature and manifest checksums, converting `en-840` to `ios/NeuralLM/jex-lm.bin`, and A/B benchmarking it.
-- **[`skills/jex-upstream-sync/SKILL.md`](skills/jex-upstream-sync/SKILL.md)** — Monitoring `anomalyco/hex` (`dev`), triaging and merging upstream commits, resolving Jex conflict hotspots, and running the verification gate.
+- **[`skills/jex-upstream-sync/SKILL.md`](skills/jex-upstream-sync/SKILL.md)** — Monitoring `anomalyco/hex` (`dev`), selecting and applying upstream iOS patches, resolving Jex conflict hotspots, and running the verification gate.
 
 ---
 
@@ -365,4 +340,4 @@ inspired the keyboard hints, near-miss Delete gesture, inline diagnostics,
 personal setup flow and [live speech experiment](ios/relay/scribe-live.md).
 
 - iOS architecture, keyboard behavior, dictation, build/test, and verification docs live in [`ios/README.md`](ios/README.md) and [`ios/docs/`](ios/docs/).
-- This repository is forked from [anomalyco/hex](https://github.com/anomalyco/hex) (MIT License; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). Desktop (macOS/Windows/Linux) and CLI sources from upstream remain intact; see [`docs/README.md`](docs/README.md) for upstream documentation.
+- This repository is forked from [anomalyco/hex](https://github.com/anomalyco/hex) (MIT License; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). For desktop Hex, Android, the CLI and the SDK, see [upstream Hex](https://github.com/anomalyco/hex/tree/dev).

@@ -818,7 +818,7 @@ dictation fixes in use (applied and not switched off in Typing insights) marked 
 learned fix for words a replacement already covers is left out. `madeBy.version` is the app's
 `CFBundleShortVersionString` (`MARKETING_VERSION`).
 
-**Opening a file** (`.hexwords`, `docs/specs/hex-words.md`, code in `HEXShared/HexWords/`).
+**Opening a file** (`.hexwords`, [file format](specs/hex-words.md), code in `HEXShared/HexWords/`).
 Hex declares `anomaly.hex.words` (conforming to `public.json`, extension `hexwords`, MIME type
 `application/vnd.anomaly.hex-words+json`) and owns it as a document type that is copied in
 (`LSSupportsOpeningDocumentsInPlace` NO), so AirDrop, Files and Open in Hex arrive in
@@ -849,7 +849,7 @@ import and whether the sheet turned Custom vocabulary on. It is offered after Ad
 **Undo last import** while both lists are still exactly as the import left them, so editing
 either list (Word replacements, the vocabulary list, Keyboard › Vocabulary, or the keyboard's Add
 to vocabulary) or importing again ends it. It survives a restart and never holds the file.
-`HexWordsSharedCasesTests` runs the spec's shared cases from `tests/fixtures/hex-words/`.
+`HexWordsSharedCasesTests` runs the spec's shared cases from [the shared fixtures](../Fixtures/hex-words/).
 
 ## Dictation language (Settings › Dictation › Dictation language, iOS 26+)
 

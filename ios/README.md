@@ -39,7 +39,7 @@ neural LM notes live in [`NeuralLM/README.md`](NeuralLM/README.md), and each are
 | [`docs/settings-and-home.md`](docs/settings-and-home.md) | Home's screen, the four Settings pages, the Labs list, and every `--snap-state` scene |
 | [`docs/build-and-test.md`](docs/build-and-test.md) | Prerequisites, generating the project, the cleanup tagger's and the typing model's downloads, the emoji index, replaying real typing |
 | [`docs/verification.md`](docs/verification.md) | What the simulator proves, what needs a physical iPhone, and the measured numbers behind each check |
-| [`docs/releasing.md`](docs/releasing.md) | TestFlight releases: marketing version, App Store versions, tags and the Xcode Cloud workflow |
+| [`docs/releasing.md`](docs/releasing.md) | Upstream TestFlight process and iPad layout notes |
 | [`docs/acknowledgements.md`](docs/acknowledgements.md) | Third-party data, models and their licences, shown in Settings › Acknowledgements |
 | [`docs/typing-logs.md`](docs/typing-logs.md) | Record typing logs: files, NDJSON schema and events |
 | [`docs/keyboard-research.md`](docs/keyboard-research.md) | Internal typing drills, zero-prose session drops, and public binary privacy gate |
@@ -53,10 +53,14 @@ neural LM notes live in [`NeuralLM/README.md`](NeuralLM/README.md), and each are
 | `HEXShared/` | Shared by both: the full keyboard engine, layouts, typing models, cleanup, Dot Scope |
 | `HEXActivity/`, `HEXWidgets/` | ActivityKit attributes and intents, the Live Activity and Control Center widgets |
 | `HEXMobileTests/` | Unit tests, run with `xcodebuild test` |
-| `benchmark/`, `scripts/` | Typing replays; build-time helpers for the emoji index and typing models |
+| `AppIcon.icon/`, `Fixtures/` | Xcode icon and test resources |
+| [`benchmark/typing/`](benchmark/typing/README.md), `scripts/` | Typing replays; build-time helpers for the emoji index and typing models |
 | `ci_scripts/` | Xcode Cloud's post-clone step |
 
 ## Build and test
+
+All Xcode inputs live here. See the [upstream guide](docs/upstream.md) for
+bringing changes from Hex into this iPhone-only checkout.
 
 For an iPhone build, [configure a personal project](Signing/README.md)
 once. The commands below reuse it when present, otherwise they generate

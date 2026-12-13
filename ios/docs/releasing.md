@@ -1,8 +1,10 @@
-# Internal TestFlight releases
+# Upstream Hex TestFlight releases
 
 Part of [Hex for iPhone](../README.md).
 
-Versions, tags and the Xcode Cloud workflow that ships Hex to TestFlight.
+This page describes the upstream Hex service. Jex uses [its own signing
+setup](../Signing/README.md). Jex builds do not use the upstream tag script,
+release schedule or TestFlight team.
 
 [Hex Mobile in App Store Connect](https://appstoreconnect.apple.com/apps/6836837368/testflight/ios)
 uses Anomaly's signing team. The GitHub **Release Hex Mobile** workflow checks

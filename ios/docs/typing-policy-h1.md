@@ -32,8 +32,8 @@ a unigram cost no greater than ten nats, and a title-case proper-name suffix or
 `I`. It is rejected at an attached code/operator boundary. Ordinary code nouns
 such as `Data`, `View`, `Model` and `Name` do not qualify as names.
 
-`en.names` is a byte-identical copy of the existing
-`android/app/src/main/assets/typing/en.capitals` capitalization-share table:
+[`en.names`](../HEXKeyboard/TypingModel/en.names) matches upstream Hex’s
+English capitalization-share table byte for byte:
 20,581 rows, 236,102 bytes, SHA-256
 `f56f6e2f834bcac12f8363968c03587f9c28af6328fb10b4c457a8391753bfe5`.
 It is memory-mapped through `HexWordList`; a share of at least 90% supplies name
@@ -87,7 +87,7 @@ pronoun Space-versus-punctuation commits and undo. Existing autocorrect,
 precision and retroactive-repair tests also pass: 116 targeted XCTest cases,
 zero failures, followed by both gate replays.
 
-The optional `TypingPolicyStrataTests` reads `tools/typing-lm/eval-suites/` without
+The optional `TypingPolicyStrataTests` reads [the policy cases](../benchmark/typing/eval-suites/) without
 modifying it. It measures the focus token's Space decision and following-word
 revision at exact key centers, scored case-insensitively like the quality gate,
 not a full-field touch replay (existing spellings such as `sqlite` → `SQLite` remain):
@@ -101,9 +101,16 @@ not a full-field touch replay (existing spellings such as `sqlite` → `SQLite` 
 All 40 mixed/snake-case traps stay literal. These focus-level counts are not
 directly comparable to another platform's whole-field replay.
 
-Run XCTest only through `hivemind run --kind xcode-test`. Prepare/replay/score with
-`ios/scripts/typing-gate.py run <output> en --destination "id=$SIM_UDID"` on the
-leased worker. Set `TEST_RUNNER_HEX_TYPING_GATE_CONTEXT_MARGIN=7` for the margin
-ablation. Strata replay takes `TEST_RUNNER_HEX_H1_SUITES=<suite directory>` and
-`TEST_RUNNER_HEX_H1_OUTPUT=<report.json>`. The source privacy audit and
-`python3 scripts/code-shape.py` pass; the binary privacy audit was not run.
+To replay the [typing gate](../benchmark/typing/README.md) with a fixed margin,
+set `TEST_RUNNER_HEX_TYPING_GATE_CONTEXT_MARGIN=7`. Run the separate policy
+cases from `ios/` after generating the Xcode project. Set `SIM_UDID` to
+your simulator identifier.
+
+```sh
+mkdir -p build
+TEST_RUNNER_HEX_H1_SUITES="$PWD/benchmark/typing/eval-suites" \
+TEST_RUNNER_HEX_H1_OUTPUT="$PWD/build/typing-policy.json" \
+  xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
+  -destination "id=$SIM_UDID" -only-testing:HEXMobileTests/TypingPolicyStrataTests \
+  CODE_SIGNING_ALLOWED=NO
+```

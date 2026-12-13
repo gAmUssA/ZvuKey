@@ -1,0 +1,31 @@
+English, Spanish, German, French and Italian keyboard language models (.hextm): derived from Google Books Ngram
+Viewer, version 3 (2020-02-17), by Google and the Google Books Ngram contributors.
+https://storage.googleapis.com/books/ngrams/books/datasetsv3.html
+Creative Commons Attribution 3.0 Unported: https://creativecommons.org/licenses/by/3.0/
+Changes: lowercased and summed word and word-pair counts for 1980–2019, filtered
+spellings, selected informative pairs, and quantized probabilities into HXTM v3.
+The English, Spanish, German, French and Italian capitalization lists (.capitals) come from the same corpus's
+word counts for 1980–2019: the share of each word written with a capital first letter.
+The Spanish, German, French and Italian validity lists (.valid) come from the same word counts:
+spellings outside each model used at least 3,000 times (German: 10,000), with each word's count
+quantized to a cost.
+
+German, French and Italian use their corpus's alphabetic spellings; no external dictionary. French and
+Italian keep the books' elided forms ("c'est", "dell'anno") and leave out the same letters run together.
+English literal validity also uses SCOWL words, proper names, uppercase forms and abbreviations
+outside the frequency model, lowercased and sorted; these spellings carry no word probabilities.
+English spellings: SCOWL 2020.12.07, sizes through 70; Kevin Atkinson and contributors.
+Permission and individual source notices: scowl.txt. https://wordlist.aspell.net/
+English words newer than the books and their spellings (en.hextm, en.spellings): word counts and
+spellings from the Leipzig Corpora Collection's downloadable English news corpora (eng_news_2023_1M,
+eng_news_2024_1M and eng_news_2025_1M), Leipzig University and the Saxon Academy of Sciences and
+Humanities in Leipzig: D. Goldhahn, T. Eckart and U. Quasthoff, Building Large Monolingual
+Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages, LREC 2012.
+https://wortschatz-leipzig.de/en/download
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Full licence: cc-by-4.0.txt. Changes: counted each word, the sites using it and its spellings, and
+kept the words the books and SCOWL lack that at least 100 sites use.
+Spanish spellings: RLA-ES Hunspell dictionaries (es_ES and es_MX), coordinated by Santiago Bosio,
+used under Mozilla Public License 1.1. The frequency model filters by these spellings;
+the original dictionaries are unmodified. See mpl-1.1.txt, rla-LICENSE.md and rla-README_hunspell_es.txt.
+Source files: https://github.com/LibreOffice/dictionaries/tree/762abe74008b94b2ff06db6f4024b59a8254c467/es

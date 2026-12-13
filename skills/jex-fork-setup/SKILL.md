@@ -6,7 +6,7 @@ license: MIT
 
 # Jex personal fork & iOS build setup
 
-Use this skill to take a fresh clone or fork of Jex all the way to a signed build installed on an iPhone, while keeping personal signing details safe and keeping the upstream merge path clean.
+Use this skill to take a fresh clone or fork of Jex all the way to a signed build installed on an iPhone, while keeping personal signing details safe and keeping the project self-contained.
 
 ## Guardrails
 
@@ -25,15 +25,11 @@ xcodegen --version      # XcodeGen 2.46.0+ (brew install xcodegen)
 
 If the user is on Linux, you can edit config, docs, and scripts locally, then sync or push to a macOS host for `xcodegen` and `xcodebuild`.
 
-## Step 2: Configure remotes
+## Step 2. Check the checkout
 
-Set up remotes so the personal fork can pull from upstream Hex (`dev` branch — there is no `main` upstream) and optionally from `joelhooks/jex`:
-
-```sh
-git remote -v
-git remote add upstream https://github.com/anomalyco/hex.git
-git fetch upstream
-```
+Use `git remote -v` to confirm this is the intended Jex fork. A shallow
+checkout of Jex is sufficient. Only fetch upstream Hex when
+[importing a specific iOS change](../../ios/docs/upstream.md).
 
 ## Step 3. Generate the personal project
 
@@ -102,7 +98,7 @@ xcodebuild -project HEXMobile.xcodeproj \
 
 1. Branding check: `python3 ios/scripts/check-jex-name.py source ios`
 2. Privacy boundary check (Release builds run this automatically as a post-build script; set `HEX_BUNDLE_ID_PREFIX` to your prefix if running manually):
-   `HEX_BUNDLE_ID_PREFIX=net.yourdomain.jex ./scripts/audit-ios-privacy.sh --source-only`
+   `HEX_BUNDLE_ID_PREFIX=net.yourdomain.jex ./ios/scripts/audit-ios-privacy.sh --source-only`
 3. Simulator unit tests:
    `xcodebuild test -project ios/HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"`
 

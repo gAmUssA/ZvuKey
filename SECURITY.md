@@ -1,10 +1,8 @@
-# Security
+# Reporting a security issue
 
-Report vulnerabilities through
-[GitHub private vulnerability reporting](https://github.com/anomalyco/hex/security/advisories/new).
-Do not include secrets, private transcripts, browsing history, or unredacted Hex
-diagnostic logs in a public issue.
+Report a Jex issue privately to the repository owner. For issues shared with
+upstream Hex, use [Hex's private reporting form](https://github.com/anomalyco/hex/security/advisories/new).
 
-Custom command handlers and npm dependencies execute locally with the user's
-normal permissions. They are supervised for lifecycle and bounded IPC, but they
-are not sandboxed.
+Include the app version, iOS version, enabled options and reproduction steps
+using synthetic text or audio. Keep credentials, signing profiles, endpoints,
+recordings, transcripts, typing history and raw diagnostic logs private.

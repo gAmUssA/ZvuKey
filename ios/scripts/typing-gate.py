@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The typing quality gate for the iOS keyboard, on the same held-out inputs and scoring as
-android/benchmark/typing/quality-gate.py (#2374).
+upstream Hex (#2374).
 
-  python3 scripts/typing-gate.py run --destination 'id=<SIM_UDID>' [en es de fr it nb]
+  python3 scripts/typing-gate.py run --destination 'id=<SIM_UDID>' [en es de fr it nb pl]
   python3 scripts/typing-gate.py prepare OUT [langs]      # inputs only
   python3 scripts/typing-gate.py score OUT [langs]        # score outputs already in OUT
 
-`prepare` reads the Android benchmark's held-out sentences (held-out/<lang>.tsv.gz, the accent
+`prepare` reads the benchmark's held-out sentences (held-out/<lang>.tsv.gz, the accent
 supplements) and its accent-keys.json, critical-cases.json and thresholds.json; it writes OUT/input.json
 for the opt-in TypingGateReplayTests, which types every input through FullKeyboardEngine on the
 simulator and writes OUT/output-<lang>.json. `run` does all three, one xcodebuild per language (a
@@ -14,7 +14,7 @@ fresh process each, so one language's UITextChecker state never meets another's)
 HEXMobileTests/RealThumbGateTests whenever `en` is included (without altering typing-quality.json
 or thresholds).
 
-Inputs, as quality-gate.py builds them:
+Inputs, as upstream Hex builds them:
 - noisy: the 2,000 sentences' hit keys and taps, moved onto Hex's layout key by key from the
   synthetic layout they were made on (402 pt wide, rows at y 66.5 / 122.5 / 178.5, space bar
   64.76…303.1 x 212…257); a tap Hex's keys don't take as a letter or space (outside them, or on
@@ -25,7 +25,7 @@ Inputs, as quality-gate.py builds them:
 - critical: the named cases, at the key centres;
 - lowercase: each reference typed all lowercase at the key centres, the keyboard's shift left as
   it is (it capitalises a sentence's start), for the capitals report below.
-Scoring is quality-gate.py's: word edits case-insensitively; correct words changed on the clean
+Scoring follows upstream Hex: word edits case-insensitively; correct words changed on the clean
 pass; accent words bucketed by whether the plain spelling is in the model or <lang>.valid.
 iOS also reports capitals, which the three numbers can't see as they ignore case: on the lowercase
 pass, of the reference words after a sentence's first with a capital (names, "I"), how many come
@@ -45,11 +45,11 @@ import sys
 import unicodedata
 
 IOS = Path(__file__).resolve().parents[1]
-BENCH = IOS.parent / 'android/benchmark/typing'
+BENCH = IOS / 'benchmark/typing'
 MODELS = IOS / 'HEXKeyboard/TypingModel'
 # HEX_GATE_HELD_OUT: another held-out directory in the same format (scripts/make-noisy-set.py).
 HELD_OUT = Path(os.environ.get('HEX_GATE_HELD_OUT') or BENCH / 'held-out')
-ANDROID_MODELS = IOS.parent / 'android/app/src/main/assets/typing'
+LEXICONS = BENCH / 'lexicons'
 LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'nb', 'pl']
 ROW_Y, SPACE = [66.5, 122.5, 178.5], [64.76, 212.0, 238.34, 45.0]
 ROWS = {'en': ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], 'es': ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'],
@@ -109,7 +109,7 @@ def model_words(path):
 
 
 def lists_dir(lang):
-    return MODELS if any((MODELS / (lang + ext)).exists() for ext in ('.valid', '.validb')) else ANDROID_MODELS
+    return MODELS if any((MODELS / (lang + ext)).exists() for ext in ('.valid', '.validb')) else LEXICONS
 
 
 def prepare(out, langs):
@@ -200,7 +200,7 @@ def score(out, langs):
     for lang in langs:
         outputs = json.loads((out / f'output-{lang}.json').read_text(encoding='utf-8'))
         lists = lists_dir(lang)
-        scored = model_words(lists / (lang + '.hextm'))
+        scored = model_words(MODELS / (lang + '.hextm'))
         packed = lists / (lang + '.validb')
         if packed.exists():
             import runpy

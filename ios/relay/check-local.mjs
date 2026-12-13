@@ -11,7 +11,7 @@ if (!/^\d{1,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535 || ex
   process.exit(1)
 }
 
-const fixture = new URL('../../tests/fixtures/vocabulary/', import.meta.url)
+const fixture = new URL('../Fixtures/vocabulary/', import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', fixture), 'utf8'))
 const expected = manifest.clips.find(clip => clip.id === 'distractor-02')
 const wav = readFileSync(new URL('audio/distractor-02.wav', fixture))

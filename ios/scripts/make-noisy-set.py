@@ -5,7 +5,7 @@ typing-gate.py with HEX_GATE_HELD_OUT pointing at OUTDIR.
   python3 -I scripts/make-noisy-set.py SENTENCES.txt OUTDIR [--scale 1.3] [--seed 7] [--repeat 3]
 
 Each tap is sampled from per-key offsets and per-row spread measured on the English held-out set's
-own taps (Android benchmark, en.tsv.gz: rows whose hit keys line up one to one with the reference),
+own taps (benchmark/typing/held-out/en.tsv.gz: rows whose hit keys line up one to one with the reference),
 times --scale (1.0 is that set's typist; above it is faster, sloppier thumbs). 2% of spaces are
 missed. Sentences keep their case (each letter typed on its key, shift not modelled) and are stripped to letters, apostrophes and spaces; --repeat types each
 one that many times with fresh noise. Keep personal sentences out of the repository."""
@@ -13,7 +13,7 @@ import argparse, gzip, random, re, statistics
 from pathlib import Path
 
 IOS = Path(__file__).resolve().parents[1]
-HELD = IOS.parent / 'android/benchmark/typing/held-out/en.tsv.gz'
+HELD = IOS / 'benchmark/typing/held-out/en.tsv.gz'
 ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 ROW_Y, PITCH, TOP = [66.5, 122.5, 178.5], 39.5, 44.5
 SPACE = (64.76, 212.0, 238.34, 45.0)

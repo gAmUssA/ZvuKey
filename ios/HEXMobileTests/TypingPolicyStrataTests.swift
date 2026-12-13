@@ -3,7 +3,8 @@ import XCTest
 @testable import HEX
 
 /// Read-only replay of the independently authored policy strata. Opt in with
-/// TEST_RUNNER_HEX_H1_SUITES=<tools/typing-lm/eval-suites> and HEX_H1_OUTPUT=<json>.
+/// TEST_RUNNER_HEX_H1_SUITES pointing to benchmark/typing/eval-suites and
+/// TEST_RUNNER_HEX_H1_OUTPUT pointing to the JSON report to write.
 @MainActor
 final class TypingPolicyStrataTests: XCTestCase {
     private struct Item: Decodable {

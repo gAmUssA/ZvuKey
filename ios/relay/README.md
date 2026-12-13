@@ -87,7 +87,7 @@ with Node 24.22 or later.
 node ios/relay/check-local.mjs
 ```
 
-The [check](check-local.mjs) sends a [synthetic fixture](../../tests/fixtures/vocabulary/README.md)
+The [check](check-local.mjs) sends a [synthetic fixture](../Fixtures/vocabulary/README.md)
 through the relay's multipart adapter and checks the words in the response.
 Expect `PASS local transcription matched the synthetic sentence.` It uses no
 microphone, phone access or API key. It only tests the model connection.

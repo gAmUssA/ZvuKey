@@ -349,7 +349,8 @@ def load_hxtm(path: Path):
     return lang, words, vocab_u8, pairs_u8
 
 
-REPO_ROOT = HERE.parents[1]
+IOS = HERE.parent
+BENCH = IOS / "benchmark/typing"
 
 
 def load_protected_words(held_out: Path, critical: Path, extra_words: Path, never_suggest: Path) -> set[str]:
@@ -379,23 +380,23 @@ def load_protected_words(held_out: Path, critical: Path, extra_words: Path, neve
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--input-hextm", type=Path, default=REPO_ROOT / "android/app/src/main/assets/typing/en.hextm")
-    ap.add_argument("--android-valid", type=Path, default=REPO_ROOT / "android/app/src/main/assets/typing/en.valid")
-    ap.add_argument("--capitals", type=Path, default=REPO_ROOT / "android/app/src/main/assets/typing/en.capitals")
-    ap.add_argument("--held-out", type=Path, default=REPO_ROOT / "android/benchmark/typing/held-out/en.tsv.gz")
-    ap.add_argument("--critical-cases", type=Path, default=REPO_ROOT / "android/benchmark/typing/critical-cases.json")
+    ap.add_argument("--input-hextm", type=Path, default=BENCH / "lexicons/en.hextm")
+    ap.add_argument("--input-valid", "--android-valid", type=Path, default=BENCH / "lexicons/en.valid")
+    ap.add_argument("--capitals", type=Path, default=IOS / "HEXKeyboard/TypingModel/en.names")
+    ap.add_argument("--held-out", type=Path, default=BENCH / "held-out/en.tsv.gz")
+    ap.add_argument("--critical-cases", type=Path, default=BENCH / "critical-cases.json")
     ap.add_argument("--extra-words", type=Path, default=HERE / "en-extra-words.tsv")
-    ap.add_argument("--never-suggest", type=Path, default=REPO_ROOT / "ios/HEXShared/FullKeyboard/never-suggest.tsv")
-    ap.add_argument("--out-hextm", type=Path, default=REPO_ROOT / "ios/HEXKeyboard/TypingModel/en.hextm")
-    ap.add_argument("--out-ios-valid", type=Path, default=REPO_ROOT / "ios/HEXKeyboard/TypingModel/en.valid")
+    ap.add_argument("--never-suggest", type=Path, default=IOS / "HEXShared/FullKeyboard/never-suggest.tsv")
+    ap.add_argument("--out-hextm", type=Path, default=IOS / "HEXKeyboard/TypingModel/en.hextm")
+    ap.add_argument("--out-ios-valid", type=Path, default=IOS / "HEXKeyboard/TypingModel/en.valid")
     args = ap.parse_args()
 
     lang, orig_words, orig_vocab_u8, orig_pairs_u8 = load_hxtm(args.input_hextm)
     orig_set = set(orig_words)
     protected = load_protected_words(args.held_out, args.critical_cases, args.extra_words, args.never_suggest)
-    android_valid = [
+    input_valid = [
         w.strip()
-        for w in args.android_valid.read_text(encoding="utf-8").splitlines()
+        for w in args.input_valid.read_text(encoding="utf-8").splitlines()
         if w.strip()
     ]
     capitals = {}
@@ -501,12 +502,12 @@ def main():
             if len(wl) >= 2 and all(c in LETTERS for c in wl):
                 CLEAN_MODERN.setdefault(wl, 12.2)
 
-    # Also pull clean non-capitalized modern words from android en.valid that match tech/modern stems
+    # Also pull clean non-capitalized modern words from the source en.valid that match tech/modern stems
     # until net-new additions outside orig_set == 1,200!
     new_modern_only = {w: c for w, c in CLEAN_MODERN.items() if w not in orig_set}
     boosted_existing = {w: c for w, c in CLEAN_MODERN.items() if w in orig_set}
 
-    # Add curated compound/modern SCOWL words from android_valid (never archaic!) to reach exactly 1,200 new words
+    # Add curated compound/modern SCOWL words from input_valid (never archaic!) to reach exactly 1,200 new words
     modern_prefixes = (
         "auto", "micro", "multi", "hyper", "cyber", "meta", "neuro", "bio", "geo", "nano",
         "crypto", "tele", "video", "audio", "photo", "cloud", "web", "net", "data", "code",
@@ -519,7 +520,7 @@ def main():
         "link", "cast", "stream", "bot", "bots", "ops", "kit", "box", "pad", "bar", "view",
     )
     candidates_from_valid = []
-    for w in android_valid:
+    for w in input_valid:
         if w in orig_set or w in new_modern_only or w in CURATED_ARCHAIC:
             continue
         if w.endswith("eth") or w.endswith("est") and w not in MODERN_ETH_ALLOW:
@@ -654,7 +655,7 @@ def main():
     # Target byte size: ~80,000 B (79,000..81,920 B)
     valid_pool = []
     seen_valid = set()
-    for w in android_valid:
+    for w in input_valid:
         if w in new_vocab_u8 or w in evicted_set or w in CURATED_ARCHAIC or w in seen_valid:
             continue
         if len(w) < 4 or len(w) > 18 or not all(c in LETTERS for c in w):

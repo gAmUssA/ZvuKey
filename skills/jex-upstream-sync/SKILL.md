@@ -1,29 +1,21 @@
 ---
 name: jex-upstream-sync
-description: Monitor upstream anomalyco/hex (`dev`) and merge upstream iOS keyboard and dictation updates into a Jex fork without breaking Jex's neural LM, Gboard-style hints, vertical space-bar cursor, protected-field fencing, Passwords chip, or Jex branding. Use when asked to check upstream Hex, sync or merge upstream dev, triage new upstream commits, or resolve Jex merge conflicts.
+description: Monitor upstream anomalyco/hex (`dev`) and import selected upstream iOS keyboard and dictation updates into a Jex fork without breaking Jex's neural LM, Gboard-style hints, vertical space-bar cursor, protected-field fencing, Passwords chip, or Jex branding. Use when asked to check upstream Hex, import changes from upstream dev, triage new upstream commits, or resolve Jex merge conflicts.
 license: MIT
 ---
 
 # Syncing Jex with upstream `anomalyco/hex`
 
-Use this skill to monitor upstream Hex, decide what to take or decline, merge cleanly on a branch, and verify every Jex invariant before updating `main` or shipping to a phone.
+Use this skill to monitor upstream Hex, decide what to take or decline, apply patches on a branch, and verify every Jex invariant before updating `main` or shipping to a phone.
 
-## Step 1: Inspect what changed upstream
+## Step 1. Review the iOS changes
 
-Upstream Hex uses **`dev`** (never `main`). Ensure `upstream` is configured and inspect new commits, focusing on `ios/` first:
+Use the [iOS import guide](../../ios/docs/upstream.md) for the last reviewed
+Hex revision, fetch command and relocated paths. Inspect the changes in both
+`ios/` and the upstream resources that Jex keeps in `ios/Fixtures/`,
+`ios/scripts/` and `ios/benchmark/typing/`.
 
-```sh
-git remote get-url upstream || git remote add upstream https://github.com/anomalyco/hex.git
-git fetch upstream
-
-# Overview of all new commits vs. iOS-only commits
-git rev-list --count HEAD..upstream/dev
-git log --oneline HEAD..upstream/dev -- ios/
-```
-
-Also skim `docs/releases/` in `upstream/dev` for major dictation, FluidAudio, or keyboard changes.
-
-## Step 2: Triage before merging
+## Step 2. Triage the candidates
 
 Categorize upstream `ios/` commits against [`PRINCIPLES.md`](../../PRINCIPLES.md):
 
@@ -32,14 +24,12 @@ Categorize upstream `ios/` commits against [`PRINCIPLES.md`](../../PRINCIPLES.md
 - **Retire rather than delete:** if upstream adds a new Labs switch Jex doesn't want exposed, keep upstream's code path intact and add its settings key to `ios/HEXShared/RetiredLabs.swift` so future merges stay conflict-free.
 - **Keep protected fields fenced:** if upstream adds new keyboard surfaces (clipboard history, smart suggestions, auto-formatting), ensure credential, email, OTP, and card fields stay literal and isolated before the new surface runs.
 
-## Step 3: Merge on a dedicated branch
+## Step 3. Apply selected patches
 
-Never merge directly onto `main` without passing verification first:
-
-```sh
-git checkout -b sync/upstream-$(date +%Y%m%d)
-git merge upstream/dev
-```
+Use the [per-commit procedure](../../ios/docs/upstream.md#import-one-change)
+on a clean branch. Never merge the full Hex branch into Jex. Record each
+upstream commit and port required data or script changes to their new paths.
+Review the staged paths and check that the Xcode project stays self-contained.
 
 ### Known conflict hotspots
 

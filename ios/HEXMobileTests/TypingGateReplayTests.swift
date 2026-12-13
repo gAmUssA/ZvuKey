@@ -2,10 +2,9 @@ import UIKit
 import XCTest
 @testable import HEX
 
-/// The typing quality gate's replay on the iOS engine: the Android benchmark's held-out inputs
-/// (`android/benchmark/typing/held-out`, #2374) typed through `FullKeyboardEngine` with the
-/// language's bundled model, as `android/benchmark/typing/quality-gate.py` types them through
-/// Android's. Opt-in: it skips unless `HEX_TYPING_GATE` names a folder `scripts/typing-gate.py
+/// Replay the held-out typing cases in `benchmark/typing/held-out` through
+/// `FullKeyboardEngine` with each language's bundled model.
+/// Opt-in: it skips unless `HEX_TYPING_GATE` names a folder `scripts/typing-gate.py
 /// prepare` wrote (xcodebuild passes it as `TEST_RUNNER_HEX_TYPING_GATE`), with
 /// `HEX_TYPING_GATE_LANGUAGE` the one language to type; `scripts/typing-gate.py run` does both and
 /// scores the outputs it writes there (`output-<lang>.json`). German reads its model as with its

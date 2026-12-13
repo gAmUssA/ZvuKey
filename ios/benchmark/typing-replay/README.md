@@ -24,7 +24,7 @@ dataset's own space bar.
 Every subcommand writes the same JSON object and prints sentences, touches and
 what it skipped to stderr:
 
-```sh
+```text
 python3 convert.py <dataset> <input…> -o recording.json [--limit N]
 ```
 

@@ -1,11 +1,11 @@
 # Jex iOS Agent Guide
 
-This file covers the Jex iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](../PRINCIPLES.md) alongside this guide before making changes. Upstream Hex's root [`AGENTS.md`](../AGENTS.md) covers the shared Rust desktop/CLI codebase.
+This file covers the Jex iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](../PRINCIPLES.md) alongside this guide before making changes.
 
 ## Scope & boundaries
 
-- **Jex lives in `ios/`** (plus `scripts/audit-ios-privacy.py`, root `README.md`, `PRINCIPLES.md`, and `skills/jex-*`). Do not make incidental changes to upstream desktop, CLI, or Android files.
-- **Canonical upstream:** `anomalyco/hex` on branch `dev` (there is no upstream `main`). Keep upstream commit history intact so `git merge upstream/dev` stays clean.
+- **Jex lives in `ios/`** (plus root `README.md`, `PRINCIPLES.md`, and `skills/jex-*`). Keep build inputs inside `ios/`.
+- **Canonical upstream:** `anomalyco/hex` on branch `dev` (there is no upstream `main`). Use the [iOS import guide](docs/upstream.md) to bring in individual changes.
 - **No weights or secrets in Git:** `ios/NeuralLM/*.bin` is gitignored. Never commit `jex-lm.bin`, downloaded APKs/packs, private typing fixtures, Apple Team IDs, provisioning profiles, or personal hostnames/paths.
 
 ## Included skills

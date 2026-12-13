@@ -39,9 +39,10 @@ These principles guide every feature, upstream merge, and tuning decision in Jex
 - Proprietary or copyleft keyboards are reference material for public behavior and UX ideas only — never copy their code, never decrypt binaries, and never redistribute their assets.
 - Jex must always build and run cleanly without `jex-lm.bin`, falling back gracefully to Hex's built-in typing model.
 
-## 6. Keep the upstream merge lane narrow
+## 6. Keep Jex iPhone-only
 
-- Confine Jex customizations to `ios/` (plus `scripts/audit-ios-privacy.py` and Jex docs/skills). Avoid incidental edits to upstream desktop, Rust, or Android code so `git merge upstream/dev` stays painless.
+- Keep Xcode inputs, tests and helpers self-contained under `ios/`.
+- [Review and import selected iOS changes](ios/docs/upstream.md) from Hex. Keep other platforms out of the fork.
 - Keep upstream Hex's underlying storage keys and code paths intact when pruning UI: retire unwanted Labs switches in `ios/HEXShared/RetiredLabs.swift` so saved user settings migrate cleanly and upstream merges don't conflict.
 - Keep user-facing copy branded **Jex** everywhere a person reads it, verified by `ios/scripts/check-jex-name.py`.
 

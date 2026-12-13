@@ -362,18 +362,18 @@ the dictionary when typed in lowercase or corrected to, and words newer than the
 `en.spellings` (Android's too) spells the words with a capital inside or the dictionary may lack
 ("iPhone", "GitHub", "OpenAI"), which they take typed in lowercase, corrected to, swiped or in the
 strip (`AutocorrectEngine+Spellings`); `de.hextm` is the German model Android builds and ships
-(`android/benchmark/typing/build-layout-model.py`), the same v3 format and, on iOS,
+([upstream model builder](https://github.com/anomalyco/hex/blob/dev/android/benchmark/typing/build-layout-model.py)), the same v3 format and, on iOS,
 off until the experiment below is turned on. `fr.hextm` is Android's French model, built
 the same way from Google Books v3's French shards (corpus spellings, with the books'
 elided forms such as "c'est") and byte-identical to
-`android/app/src/main/assets/typing/fr.hextm` (its `SHA256SUMS` hash). On the held-out
+the upstream French model. On the held-out
 French replay (2,000 Tatoeba sentences typed on AZERTY, scored as
-`android/benchmark/typing/quality-gate.py` does) it makes 76.4% fewer word errors than
+the [typing gate](../benchmark/typing/README.md) does) it makes 76.4% fewer word errors than
 the raw taps (35.3% with `UITextChecker` alone), changes 0.10% of correctly typed words
 (0.56%) and restores 81.1% of the accents left out where the plain spelling is in neither
 the model nor `fr.valid` (78.7%), short of the gate's 85%. Canada's and Switzerland's French don't read it yet (`fr-CA`, `fr-CH`).
 Beside a model, a language with its own word list (`HEXKeyboard/TypingModel/<code>.valid`,
-Android's `android/benchmark/typing/build-valid-words.py` output for French, Italian,
+the [upstream word list builder](https://github.com/anomalyco/hex/blob/dev/android/benchmark/typing/build-valid-words.py) output for French, Italian,
 Portuguese and Norwegian Bokmål; Polish's packed list is `pl.validb`) takes what
 is a word from the model and that list alone, not from `UITextChecker` (`HexWordList`,
 memory-mapped and searched in place; `SystemTextChecker.ownWords`), and a missing system
@@ -407,7 +407,7 @@ use without Apple's word data (it takes any letters for a word), and the list re
 the held-out Polish replay (`scripts/typing-gate.py run … pl`): 85.98% fewer word errors than
 the raw taps, 0.22% of correctly typed words changed, 95.46% of the marks
 restored where the plain spelling is no word, 5/5 critical cases. `pl.capitals`
-(`android/benchmark/typing/build-capitals.py pl`, case counted in ParlaMint) gives names
+([upstream capitalization builder](https://github.com/anomalyco/hex/blob/dev/android/benchmark/typing/build-capitals.py) for Polish, case counted in ParlaMint) gives names
 their capital: of the names typed all lowercase, 10.65% come out capitalised (0% with the
 phone's dictionary on the simulator, which has no Polish word data, and 0% without the list).
 With English as the second language, Polish makes 85.0% fewer errors (86.4% alone: English
@@ -418,7 +418,7 @@ takes "cos", "troche", "beda" as its words) and English is unchanged.
 Off by default (`experiments.germanSpatialAutocorrect`, App Group), and only while
 Spatial autocorrect is on too. With both on, the Deutsch layout reads taps with
 `HEXKeyboard/TypingModel/de.hextm`, byte-identical to
-`android/app/src/main/assets/typing/de.hextm` and the hash its `SHA256SUMS` lists: the
+the upstream German model: the
 word list feeds the decoder, the letter odds and the strip, and a bilingual partner may
 read German taps too. German's model is lowercase throughout, so a noun takes its capital
 from the list beside it, whether the decoder corrected it or it was typed right ("hsus"
@@ -650,8 +650,8 @@ keyboard, the strip and autocorrect never offer slurs, and offer swear words onl
 with Suggest swear words on (off by default; App Store rating 4+). The list
 (`HEXShared/FullKeyboard/never-suggest.tsv`: layout, `slur` or `swear`, spelling or
 two-word expression; `*` lines apply to every layout) is LDNOOBW as curated for Hex
-for Android, entry for entry the same as `android/app/src/main/assets/typing/never-suggest.tsv`
-(see Acknowledgements below); change both together. `OffensiveWords` is checked when a
+for Android (see [Acknowledgements](acknowledgements.md)). Review the upstream list
+when importing keyboard changes. `OffensiveWords` is checked when a
 suggestion is looked up: `UITextChecker`'s guesses and completions, learned fixes, and
 Spatial autocorrect's readings (`TypingDecoder.NeverSuggest`, so the models still score
 them as words). An expression is blocked only as the pair ("blow job"), never its words
@@ -1781,7 +1781,7 @@ emoji font draws them. Nothing leaves the iPhone.
 ## GPU Dot Scope (`HEXShared/DotScope.swift`, `DotScopeShader.metal`)
 
 Both `HEXMobile` and `HEXKeyboard` render Hex's desktop menu-bar braided
-oscilloscope (`src/rune_hud/dot_scope.rs`, `src/rune_hud.wgsl`) at native display
+oscilloscope in [desktop Hex](https://github.com/anomalyco/hex/tree/dev/src/rune_hud) at native display
 refresh via `CAMetalLayer` + `CADisplayLink`, pausing at 0% CPU/GPU once
 settled in idle. The keyboard extension mounts it only while a capture or
 transcription is active and shows a static `Canvas` dot row at rest, so a
