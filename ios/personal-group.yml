@@ -1,0 +1,19 @@
+# Same local project as standalone, with one shared group on app and keyboard.
+include: [personal.yml]
+settings:
+  base:
+    HEX_APP_ENTITLEMENTS: .jex-personal/app.entitlements
+    HEX_KEYBOARD_ENTITLEMENTS: .jex-personal/keyboard.entitlements
+targets:
+  HEXMobile:
+    entitlements:
+      path: .jex-personal/app.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - "group.${JEX_BUNDLE_ID}"
+  HEXKeyboard:
+    entitlements:
+      path: .jex-personal/keyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - "group.${JEX_BUNDLE_ID}"

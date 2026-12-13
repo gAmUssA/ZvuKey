@@ -52,11 +52,11 @@ final class AstraStreamTests: XCTestCase {
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Jex-Stream"), "pcm16-v1")
             return Data(#"{"ready":true}"#.utf8)
         }
-        let unsupported = await lab.ready(streaming: true)
-        XCTAssertFalse(unsupported)
+        let unsupported = await lab.checkRelay(streaming: true)
+        XCTAssertEqual(unsupported, .missingStreaming)
         lab.transport = { _ in Data(#"{"ready":true,"streaming":true}"#.utf8) }
-        let supported = await lab.ready(streaming: true)
-        XCTAssertTrue(supported)
+        let supported = await lab.checkRelay(streaming: true)
+        XCTAssertEqual(supported, .ready)
         XCTAssertFalse(lab.streamsAudio)
         lab.streamsAudio = true
         XCTAssertTrue(lab.streamsAudio)
@@ -82,11 +82,11 @@ final class AstraStreamTests: XCTestCase {
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Jex-Stream"), "pcm16-phrases-v1")
             return Data(#"{"ready":true,"streaming":true}"#.utf8)
         }
-        let oldRelay = await lab.ready(phrases: true)
-        XCTAssertFalse(oldRelay)
+        let oldRelay = await lab.checkRelay(phrases: true)
+        XCTAssertEqual(oldRelay, .missingPhrases)
         lab.transport = { _ in Data(#"{"ready":true,"streaming":true,"phrases":true}"#.utf8) }
-        let upgraded = await lab.ready(phrases: true)
-        XCTAssertTrue(upgraded)
+        let upgraded = await lab.checkRelay(phrases: true)
+        XCTAssertEqual(upgraded, .ready)
         XCTAssertFalse(lab.transcribesPhrases)
 
         let existing = try XCTUnwrap(lab.startStream(file: file, allowed: { true }, status: { _ in }))

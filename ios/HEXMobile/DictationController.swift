@@ -646,9 +646,12 @@ final class DictationController {
         transcriptionTask = nil
         let effectiveStyle = styleOverride ?? style
         let usesCleanup = cleanupSettings.isEnabled
-        let context = astraContext ?? AstraContext(source: keyboardJobID == nil ? .app : .warm,
+        var context = astraContext ?? AstraContext(source: keyboardJobID == nil ? .app : .warm,
                                                    work: keyboardJobID == nil ? astra.work : .off,
                                                    permit: keyboardJobID == nil ? astra.providerPermit : nil)
+        if keyboardJobID == nil {
+            context.keyboardHints = KeyboardSpeechHints(defaults: astra.defaults).active ? true : nil
+        }
         let startedWithAstra = allowsAstra && context.block == nil && astra.maySend && context.permit == astra.providerPermit
         let language = transcriptionLanguageID
         let activeEngine = engine
@@ -784,7 +787,7 @@ final class DictationController {
         }
     }
 
-    func finishRecording(allowsAstra: Bool = false, astraBlock: AstraStatus? = nil) {
+    func finishRecording(allowsAstra: Bool = false, astraBlock: AstraStatus? = nil, keyboardHints: Bool = false) {
         guard case .recording(let session) = capture else { return }
 
         if session.astraContext.source == .handoff { astra.clearHandoff() }
@@ -854,9 +857,13 @@ final class DictationController {
                 if let remote {
                     rawText = remote
                 } else {
-                    rawText = try await activeTranscriber.transcribe(
-                        captureURL, vocabulary: session.preferences.recognitionHints
+                    let hints = await KeyboardSpeechHints(defaults: astra.defaults).adding(
+                        to: session.preferences.recognitionHints, language: session.language,
+                        eligible: session.engine.isAppleSpeech && session.astraContext.keyboardHints == true
+                            && (keyboardJobID == nil || keyboardHints)
                     )
+                    try Task.checkCancellation()
+                    rawText = try await activeTranscriber.transcribe(captureURL, vocabulary: hints)
                 }
                 guard let self, self.jobGeneration == captureGeneration, !Task.isCancelled else {
                     return
@@ -1143,7 +1150,8 @@ final class DictationController {
                 return
             }
             guard capture.isRecording, capture.keyboardJobID == command.jobID else { return }
-            finishRecording(allowsAstra: command.allowsAstra == true, astraBlock: command.astraContext?.block)
+            finishRecording(allowsAstra: command.allowsAstra == true, astraBlock: command.astraContext?.block,
+                            keyboardHints: command.astraContext?.keyboardHints == true)
         case .cancel:
             if case .opening(_, let jobID) = capture, jobID == command.jobID {
                 cancelCurrentJob()

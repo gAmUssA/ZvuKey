@@ -3,3 +3,6 @@ NeuralLM/*.bin
 
 # Personal vocabulary exports
 *.hexwords
+
+# Local project choices and XcodeGen output for a personal build.
+/.jex-personal/

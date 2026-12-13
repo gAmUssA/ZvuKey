@@ -13,8 +13,8 @@ import Foundation
 final class LearnedWordsStore {
     nonisolated static let defaultsKey = "keyboard.learnedWords"
     nonisolated static let scopedPrefix = defaultsKey + "."
-    static let maxWords = 10_000
-    static let maxBytes = 256 * 1024
+    nonisolated static let maxWords = 10_000
+    nonisolated static let maxBytes = 256 * 1024
     /// Keyboard sessions a word no dictionary knows is typed and left to stand in before it
     /// is learned: one slip left in a message is one session, the same one again in another
     /// is rare, and a third in a third is rarer than the word being yours.
@@ -203,6 +203,17 @@ final class LearnedWordsStore {
         }
         save()
         if wasPending { writePending() }
+        noteSpeechUse(key, new: true)
+    }
+
+    func canCountForSpeech(_ word: String) -> Bool {
+        wordSet.contains(word.lowercased()) && KeyboardSpeechHints(defaults: defaults).active
+    }
+
+    func noteSpeechUse(_ word: String, new: Bool = false) {
+        dropIfErased()
+        KeyboardSpeechHints(defaults: defaults).note(word.lowercased(), in: storageKey, today: today,
+                                                      new: new, learned: wordSet)
     }
 
     private var today: Int {

@@ -536,7 +536,7 @@ nonisolated final class FootprintPeak: @unchecked Sendable {
 @available(iOS 26.0, *)
 enum KeyboardTranscription {
     static func transcribe(_ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
-                           remoteEngine: String = "Astra") async throws -> (String, SpeechLanguage, String) {
+                           remoteEngine: String = "Astra", keyboardHints: Bool = false) async throws -> (String, SpeechLanguage, String) {
         if let astra {
             let settings = LanguageSettings()
             let locale = settings.effectiveDictationLanguage ?? settings.wantedDictationLanguage() ?? "en-US"
@@ -554,7 +554,7 @@ enum KeyboardTranscription {
             return (parakeet.text, parakeet.language, parakeet.engine)
         }
         let started = Date()
-        let (text, language) = try await KeyboardSpeech.transcribe(url, hints: hints)
+        let (text, language) = try await KeyboardSpeech.transcribe(url, hints: hints, keyboardHints: keyboardHints)
         if KeyboardParakeetSettings().isEnabled {
             KeyboardProbeLog.shared.write(String(
                 format: "parakeet: dictation engine=apple transcribe=%.2f s audio=%.1f s %@",

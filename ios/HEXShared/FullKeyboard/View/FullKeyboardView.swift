@@ -366,6 +366,7 @@ final class FullKeyboardView: UIView {
             engine.deletesSwipedWordsLetterByLetter = initialSettings.deletesSwipedWordsLetterByLetter
             engine.quickAccentsEnabled = initialSettings.quickAccents
             stripView.pullUndoEnabled = initialSettings.pullDownToUndoAutocorrect
+            plane.slideToDelete = initialSettings.slideToDelete
             syncEmojiShortcodes()
             hidesWordSuggestions = initialSettings.hideWordSuggestions
             syncHexPlacement()

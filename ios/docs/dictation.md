@@ -47,6 +47,35 @@ the keyboard alike (a TestFlight tester who turned it off dictated, iOS 27.0.1, 
 Before iOS 26 Hex asks for it as it gets `SFSpeechRecognizer` ready (setup, or Set up),
 never at a launch by itself.
 
+## Keyboard words in dictation
+
+For names you type regularly, turn on **Settings › Privacy › Learn how I type**
+and **Settings › Labs › Dictation › Keyboard words in dictation**. The Lab starts
+off. It helps Apple's on-device speech recognizer, including when a remote
+attempt falls back to Apple Speech. It leaves Parakeet, translation, live
+previews, cleanup rules and the relay's [Work context](#work-context) alone.
+For exact spelling or a phrase, use **Settings › Dictation › Custom vocabulary**.
+
+Jex gives the recognizer your vocabulary and corrections first. It fills
+any remaining slots, up to 100 total, with single words the keyboard has
+already learned. A word gets three credits when learned, then one per day
+you use it and leave it in place through the next word. Credits halve
+every 30 days. For ties, newer words come first. Among the first 1,000
+candidates, names missing from the bundled typing dictionary take priority.
+Active suggestion blocks, pending words, numbers, handles and stretched
+spellings stay out. The recognizer decides whether a hint fits the audio.
+
+The keyboard and app need shared settings. The keyboard also needs Full
+Access, a normal text field and the same field at the start and end. Jex
+skips hints for Incognito, protected fields, recovered keyboard recordings
+and a cold handoff to the app. Only the local recognizer gets the extra
+words. Neither provider requests nor diagnostics receive the list.
+
+Turning off the Lab clears the extra usage scores (up to 500 words per
+learned list). The keyboard keeps its learned words. **Delete what Jex
+learned** in Privacy clears both. Turning off **Learn how I type** pauses
+use and scoring.
+
 ## Astra dictation
 
 Astra is the original remote route. A build with a configured relay also
@@ -151,6 +180,22 @@ cannot recall audio or hints already sent. The next recording uses the
 usual 30-second limit.
 
 ### Diagnostics
+
+With remote dictation on, look directly below its switch in Labs. The
+latest eligible attempt shows the provider, the outcome and how long
+you waited after Stop, including local processing. **On-device** means
+the iPhone supplied the words. **No transcript** means the attempt
+finished without usable text. A private recording adds no entry, so
+the last eligible attempt can be older than the last tap.
+
+- **Can't reach the relay** — check Tailscale and connectivity.
+- **Access denied** — check the phone allowlist and login on the relay.
+- **Relay busy** — let the previous recording finish and try again.
+- **The provider changed** (HTTP 409) — open **Provider**, choose the
+  current entry and confirm remote dictation again. Jex won't redirect
+  your audio automatically.
+- **Over the recording limit** — shorten the recording or check whether
+  your provider supports [Work context](#work-context) for longer clips.
 
 **Settings › Labs › Dictation diagnostics** (**Astra diagnostics** on the
 original route) shows the provider and has an audio-free **Check relay**

@@ -72,7 +72,11 @@ python3 ios/scripts/check-jex-name.py source ios
 
 # 2. Regenerate project and run full iOS unit test suite (macOS)
 cd ios
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=<SIM_UDID>"
 

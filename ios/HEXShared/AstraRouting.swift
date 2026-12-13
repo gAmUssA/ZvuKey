@@ -13,6 +13,8 @@ nonisolated struct AstraContext: Codable, Equatable, Sendable {
     var block: AstraStatus?
     var work: AstraWork?
     var permit: UUID?
+    /// Local App Group command only. Never send words or this flag to a provider.
+    var keyboardHints: Bool?
 }
 
 /// Keep document IDs inside the extension. Some editors expose ordinary input
@@ -28,6 +30,7 @@ struct AstraField: Equatable {
     let block: AstraStatus?
     let work: AstraWork
     let permit: UUID?
+    let allowsKeyboardHints: Bool
 
     init(appearance: UUID, document: UUID?, visible: Bool, fullAccess: Bool,
          secure: Bool?, content: UITextContentType?, keyboard: UIKeyboardType?,
@@ -38,14 +41,17 @@ struct AstraField: Equatable {
         self.content = content
         self.secure = secure
         permit = lab.providerPermit
+        let connected = visible && (document != nil || secure != nil || keyboard != nil || content != nil)
+        let eligible = connected && AstraDictation.permitsField(fullAccess: fullAccess, secure: secure,
+                                                                content: content, keyboard: keyboard)
+        allowsKeyboardHints = eligible && content != .telephoneNumber && KeyboardSpeechHints(defaults: lab.defaults).active
         if !lab.isEnabled || !fullAccess {
             block = .onDevice
         } else if !lab.maySend {
             block = .incognito
-        } else if !visible || (document == nil && secure == nil && keyboard == nil && content == nil) {
+        } else if !connected {
             block = .fieldChanged
-        } else if !AstraDictation.permitsField(fullAccess: fullAccess, secure: secure,
-                                                content: content, keyboard: keyboard) {
+        } else if !eligible {
             block = .protectedField
         } else {
             block = nil
@@ -80,11 +86,20 @@ final class AstraKeyboardRoute {
         document = field.document
         context = AstraContext(source: warm ? (automatic ? .warmAuto : .warm)
                                            : (automatic ? .keyboardAuto : .keyboard),
-                               namedField: field.document != nil, block: field.block, work: field.work, permit: field.permit)
+                               namedField: field.document != nil, block: field.block, work: field.work, permit: field.permit,
+                               keyboardHints: field.allowsKeyboardHints ? true : nil)
     }
 
     @discardableResult
     func validate(_ field: AstraField?) -> Bool {
+        // Local personalization also works with the relay off. Losing focus
+        // revokes it permanently for this recording, independently of upload.
+        if context.keyboardHints == true,
+           field?.allowsKeyboardHints != true || field?.appearance != initial.appearance
+            || field?.document != initial.document || field?.keyboard != initial.keyboard
+            || field?.content != initial.content || field?.secure != initial.secure {
+            context.keyboardHints = nil
+        }
         guard permitted else { return false }
         guard let field, field.block == nil, field.appearance == initial.appearance, field.permit == initial.permit else {
             context.block = field?.block ?? .fieldChanged

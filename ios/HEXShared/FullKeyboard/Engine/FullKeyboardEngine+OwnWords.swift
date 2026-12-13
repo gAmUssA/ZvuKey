@@ -13,6 +13,7 @@ extension FullKeyboardEngine {
     struct StagedOwnWord: Equatable {
         var word: String
         var tail: String
+        var alreadyLearned = false
 
         static let tailLength = 48
     }
@@ -27,7 +28,18 @@ extension FullKeyboardEngine {
         stagedOwnWord = nil
         guard learning != nil, target.isSecureTextEntry != true, let before else { return }
         if let staged, Self.follows(staged, in: before, ending: token) {
-            autocorrect.noteStood(staged.word)
+            if staged.alreadyLearned {
+                autocorrect.learnedWords.noteSpeechUse(staged.word)
+            } else {
+                autocorrect.noteStood(staged.word)
+            }
+        }
+        // A learned word (including a swipe) only counts when the next word
+        // confirms it stood. Never feed it back through tap learning.
+        if let token, before.hasSuffix(token), autocorrect.learnedWords.canCountForSpeech(token) {
+            stagedOwnWord = StagedOwnWord(word: token, tail: String(before.suffix(StagedOwnWord.tailLength)),
+                                          alreadyLearned: true)
+            return
         }
         // Its taps are read with the centres the decoder reads them with: Adaptive touch's, or
         // the keys' moved by Learn how I type's tap offsets.

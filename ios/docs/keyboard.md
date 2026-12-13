@@ -65,6 +65,11 @@ limit to 60 seconds. A keyboard can hint at a message, search or post.
 It sends no app name or text from the field. **Work context used** in
 diagnostics confirms the profile accompanied the transcription.
 
+The [diagnostics row](dictation.md#diagnostics) under the remote switch shows
+the last eligible result and the wait after Stop. To help Apple Speech
+recognize words you often type, use [Keyboard words in dictation](dictation.md#keyboard-words-in-dictation).
+This list stays on the phone even with a relay configured.
+
 ## Auto-start
 
 Settings › Keyboard › Auto-start (`FullKeyboardSettings.dictationBarAutoStart`)
@@ -1594,6 +1599,21 @@ letter added, dropped or swapped, or a letter typed squarely on its key: at a sp
 are slips, before a slash they may be `usr` and `tmp`. The word after a slash is read as
 before: not at all. Delete after such a fix takes the slash and offers the word back, as
 after a mark.
+
+## Slide onto Delete
+
+Turn on **Settings › Labs › Typing › Slide onto Delete** to rescue a
+near miss on the full keyboard. If your thumb lands on a neighboring
+letter, slide into the visible Delete key. Jex cancels the letter and
+presses Delete once. Rest there to repeat or slide left to delete words.
+The usual [autocorrect undo](#delete-after-an-autocorrection-full-keyboard)
+still applies. The Lab starts off.
+
+A tap on the letter still types it. A gap beside Delete, a second finger,
+an open accent menu, a flick or a path away from the adjacent letters
+doesn't qualify. A short stroke that already started swipe typing can
+only switch to Delete if it ends on the key. Ordinary word swipes keep
+their usual behavior.
 
 ## Delete after an autocorrection (full keyboard)
 

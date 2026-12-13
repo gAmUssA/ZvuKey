@@ -46,15 +46,15 @@ final class AstraDictationTests: XCTestCase {
             XCTAssertEqual(request.url, self.relay)
             return Data(#"{"ready":true}"#.utf8)
         }
-        let ready = await lab.ready()
-        XCTAssertTrue(ready)
+        let ready = await lab.checkRelay()
+        XCTAssertEqual(ready, .ready)
         XCTAssertFalse(lab.isEnabled)
         lab.transport = { _ in throw URLError(.notConnectedToInternet) }
-        let failed = await lab.ready()
-        XCTAssertFalse(failed)
+        let failed = await lab.checkRelay()
+        XCTAssertEqual(failed, .offline)
         lab.transport = { _ in Data("{}".utf8) }
-        let wrong = await lab.ready()
-        XCTAssertFalse(wrong)
+        let wrong = await lab.checkRelay()
+        XCTAssertEqual(wrong, .unavailable)
     }
 
     func testFieldPolicy() {

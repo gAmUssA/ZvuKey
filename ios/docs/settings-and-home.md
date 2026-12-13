@@ -80,25 +80,17 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   later cancel. Each option starts off and requires confirmation. Diagnostics
   show the provider, recent attempts, a relay check and a local clear button.
   Privacy explains the audio route and timing reports.
-- **Other Labs** include **Dictation** options such as Voice isolation and Clean up with Apple Intelligence,
-  **Languages**: Hinglish (Hindi in Latin letters), Greeklish (Greek in Latin letters),
-  Korean keyboard (두벌식), Swipe typing in more languages (on until turned off) and German spatial autocorrect
-  (greyed, its value kept, unless Autocorrect and Spatial autocorrect are on); **Keyboard
-  layout**: Comma and period keys, Dvorak punctuation keys, Quick accents, ABC under the
-  emoji key, Key colors (its Color menu below the switch while it's on) and Join the
-  keyboard when unfolded (only on a foldable iPhone, `FullKeyboardView.isFoldable`);
-  **Typing**: Smart context autocorrect (on until turned off on 6 GB+ iPhones, where the app
-  auto-downloads its typing model over Wi-Fi; below it while it is on, or while its model is
-  on the iPhone: where the model stands and Download, Cancel, Try again or Remove; greyed,
-  with "Needs an iPhone with 6 GB of memory", where it can't run), Adaptive touch (on until
-  turned off; below it while it is on, its status, Shift key targets — on until turned off —
-  and Reset touch learning), Two-thumb selection, Trackpad haptics (on until turned off),
-  Steadier key haptics (on until turned off), Delete swiped words letter by letter, Hide word
-  suggestions, Emoji shortcodes and Learn each language separately. Six Labs switches are on
-  until turned off for new/unset users while preserving any explicit stored off choice:
-  Adaptive touch, Shift key targets, Smart context autocorrect, Swipe typing in more
-  languages, Trackpad haptics, and Steadier key haptics.
-  Last, **Send feedback**, for testers to say how an experiment went (only with a report key).
+  The [diagnostics row](dictation.md#diagnostics) under the switch shows
+  the latest eligible result, time after Stop and a next step on failure.
+- **Labs › Dictation** also offers [Keyboard words in dictation](dictation.md#keyboard-words-in-dictation),
+  Voice isolation and Clean up with Apple Intelligence on supported devices.
+  Keyboard words require **Privacy › Learn how I type** and stay on the phone.
+- **Labs › Keys** has Comma and period keys and Key colors.
+- **Labs › Typing** has Learn where I tap, Two-thumb selection, Steadier
+  key haptics, Pull down to undo autocorrect, [Slide onto Delete](keyboard.md#slide-onto-delete),
+  Emoji shortcodes and Don't suggest words. Slide onto Delete and Keyboard
+  words in dictation are independent and both start off.
+- **Send feedback** appears in builds with a report key.
 
 Simulator scenes: `--snap-state settings-home` (ready), `settings-whats-new` (Home with What's new open), `setup` (keyboard
 added, Full Access not confirmed yet), `setup-sheet`, `setup-sheet-microphone`

@@ -1269,6 +1269,40 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(arguments, [[], ["OpenCode"]])
     }
 
+    func testKeyboardHintsReachLocalRecognitionOnlyWithPermissionAtBothEnds() async throws {
+        let transcriber = ControlledTranscriber()
+        let hints = KeyboardSpeechHints(defaults: defaults)
+        LearnedWordsStore(defaults: defaults).learn("moonquill")
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: KeyboardBridge(defaults: defaults),
+            astra: AstraDictation(defaults: defaults, relay: nil),
+            transcriber: transcriber, transcriberFactory: { transcriber }, autoPrepareOnInit: false,
+            customVocabularySettings: CustomVocabularySettings(defaults: defaults),
+            learnedDictationCorrections: { _ in [] }
+        )
+        controller.prepareModel()
+        try await settle()
+        for (start, stop) in [(false, true), (true, false), (true, true)] {
+            hints.isEnabled = start
+            controller.startRecording()
+            try await settle()
+            hints.isEnabled = stop
+            controller.finishRecording()
+            try await settle()
+            controller.clearTranscript()
+        }
+        for stop in [false, true] {
+            controller.startRecording(keyboardJobID: UUID().uuidString,
+                                      astraContext: AstraContext(source: .warm, keyboardHints: true))
+            try await settle()
+            controller.finishRecording(keyboardHints: stop)
+            try await settle()
+            controller.clearTranscript()
+        }
+        let arguments = await transcriber.vocabularyArguments
+        XCTAssertEqual(arguments, [[], [], ["moonquill"], [], ["moonquill"]])
+    }
+
     func testCustomVocabularySurvivesCasualFormatting() async throws {
         let now = 70_000.0
         let audio = FakeAudioManager()

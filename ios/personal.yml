@@ -1,0 +1,34 @@
+# XcodeGen overlay used by scripts/personal-project.py. Keep the generated
+# property lists separate so configuring a fork never rewrites tracked files.
+include: [project.yml]
+settings:
+  base:
+    DEVELOPMENT_TEAM: "${JEX_TEAM}"
+    HEX_BUNDLE_ID_PREFIX: "${JEX_BUNDLE_ID}"
+    HEX_APP_ENTITLEMENTS: Signing/none.entitlements
+    HEX_KEYBOARD_ENTITLEMENTS: Signing/none.entitlements
+targets:
+  HEXMobile:
+    info:
+      path: .jex-personal/app.plist
+      properties:
+        JexBundlePrefix: $(HEX_BUNDLE_ID_PREFIX)
+        CFBundleURLTypes:REPLACE:
+          - CFBundleTypeRole: Editor
+            CFBundleURLName: $(HEX_BUNDLE_ID_PREFIX).keyboard-session
+            CFBundleURLSchemes:
+              - $(HEX_BUNDLE_ID_PREFIX).dictation
+  HEXKeyboard:
+    info:
+      path: .jex-personal/keyboard.plist
+      properties:
+        JexBundlePrefix: $(HEX_BUNDLE_ID_PREFIX)
+  HEXWidgets:
+    info:
+      path: .jex-personal/widgets.plist
+  HEXMobileResearch:
+    info:
+      path: .jex-personal/research.plist
+  HEXKeyboardResearch:
+    info:
+      path: .jex-personal/research-keyboard.plist

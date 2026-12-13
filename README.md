@@ -5,6 +5,9 @@ Jex is an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex)
 > **No third-party weights or binaries are distributed in this repository.**
 > Jex builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
 
+**Building your own?** [Generate your personal Xcode project](#2-configure-signing-bundle-ids-and-app-group)
+with one command. Your signing choices stay out of Git.
+
 ## Choose where dictation runs
 
 **On-device is the default.** To keep it that way, follow the
@@ -34,9 +37,10 @@ private relay plist hides these controls.
 Jex prefers the selected provider for eligible recordings, including
 auto-start and shortcuts. If it fails, Jex uses the iPhone. Tap the
 [cloud or phone icon](ios/docs/keyboard.md#where-dictation-ran) to see
-which engine ran. Labs diagnostics show the last 20 attempts and send
-timing and outcome reports to your private relay. Reports contain no
-audio or text.
+which engine ran. Right under the remote switch, [diagnostics](ios/docs/dictation.md#diagnostics)
+show your last eligible result, the wait after Stop and what to try if
+the phone took over. Tap for the last 20 attempts or an audio-free relay
+check. Timing and outcome reports go to your relay without audio or text.
 
 Each extra switch starts off.
 
@@ -53,7 +57,13 @@ Each extra switch starts off.
 Review the provider and proxy retention policies. They may keep audio,
 transcripts or the work profile, including on failure.
 
+For true incremental recognition, see the [Scribe v3 Live investigation](ios/relay/scribe-live.md).
+The offline experiment doesn't add a provider to the app.
+
 ## What Jex adds over upstream Hex iOS
+
+- **[Keyboard words in dictation](ios/docs/dictation.md#keyboard-words-in-dictation)** in Labs lets Apple Speech use names the keyboard has learned. These hints stay on the iPhone. Your custom vocabulary comes first.
+- **[Slide onto Delete](ios/docs/keyboard.md#slide-onto-delete)** in Labs lets you recover from landing on a neighboring letter. Slide onto the key once to delete, then hold to repeat.
 
 - **Gboard-style key hints** on English QWERTY letter keys (`1–0`, `@#$%&-():`, `"' ,.!?/`), with long-press callouts opening directly on the hint.
 - **Space-bar cursor control** with a fixed character grid horizontally and line-by-line vertical movement (including across one-sided/nil proxy context at paragraph edges), plus configurable cursor speed and long-press delay.
@@ -90,7 +100,8 @@ on iPhone, so the exporter leaves them out unless you pass `--include-sounds-lik
 - macOS with **Xcode 26+** and iOS 18+ SDK (iOS 26+ recommended for in-keyboard Apple Speech dictation)
 - **[XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+** (`brew install xcodegen`)
 - An **Apple Developer account** (a paid membership is required for App Group sharing between the host app and keyboard extension; a free account can build in no-App-Group mode using `ios/Signing/none.entitlements`)
-- Optional, for converting `jex-lm.bin`: **[uv](https://docs.astral.sh/uv/)** (for `uvx`), `xz`, `python3`, and [`apkeep`](https://github.com/EFForg/apkeep) (or any verified Gboard Android APK)
+- **Python 3** for the project generator. It uses only the standard library.
+- Optional, for converting `jex-lm.bin`: **[uv](https://docs.astral.sh/uv/)** (for `uvx`), `xz` and [`apkeep`](https://github.com/EFForg/apkeep) (or any verified Gboard Android APK)
 
 ### 1. Clone the repo
 
@@ -101,21 +112,27 @@ cd jex
 
 ### 2. Configure signing, bundle IDs, and App Group
 
-Jex defaults to placeholder identifiers (`com.example.jex` and `group.com.example.jex`) and Automatic signing. Replace them with your own reverse-DNS bundle ID prefix and Apple Developer Team ID:
+In Xcode, sign in to your Apple account. From the repository root, use
+your ten-character Apple Developer Team ID and a lowercase reverse-DNS
+identifier you own. Replace the example values first.
 
-1. Register App IDs in the Apple Developer portal (or let Xcode automatic signing register them for you):
-   - `<YOUR_PREFIX>` (host app, with **App Groups** enabled)
-   - `<YOUR_PREFIX>.keyboard` (keyboard extension, with **App Groups** enabled)
-   - `<YOUR_PREFIX>.widgets` (Live Activity / Control Center widgets)
-   - App Group identifier: `group.<YOUR_PREFIX>` assigned to both the host app and keyboard App IDs.
-2. Update the identifier in these files (replacing `com.example.jex` with your prefix):
-   - `ios/project.yml` (`DEVELOPMENT_TEAM` and `HEX_BUNDLE_ID_PREFIX`)
-   - `ios/HEXMobile/HEXMobile.entitlements` (`group.<YOUR_PREFIX>`)
-   - `ios/HEXKeyboard/HEXKeyboard.entitlements` (`group.<YOUR_PREFIX>`)
-   - `ios/HEXShared/KeyboardBridge.swift` (`KeyboardBridge.appGroup`)
-   - `ios/HEXMobile/KeyboardSetup.swift` (`KeyboardSetupMonitor.keyboardBundleID`)
+```sh
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+```
 
-See [`ios/Signing/README.md`](ios/Signing/README.md) for manual provisioning profile overrides and the **no-App-Group** mode (`ios/Signing/none.entitlements`, which lets the keyboard run standalone with Apple Speech if you don't have an App Group capability).
+The generator configures Automatic signing, the app, keyboard and widget
+bundle IDs, the handoff URL scheme and `group.net.yourdomain.jex` for the
+app and keyboard. It writes the local project and ignored `ios/.jex-personal/`
+files. Xcode handles provisioning when you build.
+
+**Using a free account?** Add `--no-app-group` to the command. That gives
+you a standalone keyboard with Apple Speech on supported devices. Shared
+settings, keyboard access to the app's models and relay setup require an
+App Group. See the [signing guide](ios/Signing/README.md) for both modes,
+manual profiles and troubleshooting.
+
+To regenerate with the same settings, run `python3 ios/scripts/personal-project.py`.
+Plain `xcodegen generate` restores the placeholder project.
 
 ### 3. Optional: neural language model (`jex-lm.bin`)
 
@@ -205,32 +222,32 @@ With `--check`, the script prints sample next-word predictions (for phrases like
 
 If you want [a provider other than the iPhone](#choose-where-dictation-runs),
 configure a shared App Group and add your [ignored relay plist](ios/relay/README.md#3-build-and-try-the-lab)
-before generating the project. Omit the file for a local-only build.
+before the final build. Omit the file for a local-only build.
 
-### 4. Generate the Xcode project and install on your iPhone
+### 4. Install on your iPhone
+
+If you added the model or relay file after step 2, regenerate once from the
+repository root so Xcode sees the new resources.
 
 ```sh
-cd ios
-xcodegen generate
+python3 ios/scripts/personal-project.py
 ```
 
 #### Option A: Install with Xcode (simplest)
 
 1. Open `ios/HEXMobile.xcodeproj` in Xcode.
-2. Select your Apple Developer Team under **Signing & Capabilities** for `HEXMobile`, `HEXKeyboard`, and `HEXWidgets` (if you didn't already set `DEVELOPMENT_TEAM` in `ios/project.yml`).
+2. Verify your Team under **Signing & Capabilities** for `HEXMobile`, `HEXKeyboard` and `HEXWidgets`.
 3. Plug in your iPhone, choose the `HEXMobile` scheme and your device, and press **Run** (`⌘R`).
 
 #### Option B: Build from the command line
 
 ```sh
+python3 ios/scripts/personal-project.py
 cd ios
-xcodegen generate
 xcodebuild -project HEXMobile.xcodeproj \
   -scheme HEXMobile \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  DEVELOPMENT_TEAM=<YOUR_TEAM_ID> \
-  HEX_BUNDLE_ID_PREFIX=<YOUR_PREFIX> \
   -archivePath build/Jex.xcarchive \
   archive
 ```
@@ -252,8 +269,8 @@ For manual provisioning profiles (or CI/OTA signing), pass `HEX_CODE_SIGN_STYLE=
 - **Emoji index:** Pre-generated and committed under `ios/`. If you edit `ios/scripts/emoji-aliases-en.txt`, regenerate it with `ios/scripts/build-emoji-data.py`.
 - **Unit tests (iOS Simulator):**
   ```sh
+  python3 ios/scripts/personal-project.py
   cd ios
-  xcodegen generate
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
     -destination "id=<SIM_UDID>"
   ```
@@ -271,7 +288,8 @@ Jex is designed to be forked and maintained as a personal iOS keyboard build. Be
 
 ### 1. Set up your personal fork and remotes
 
-If you want to commit your own Apple Developer Team ID, bundle IDs, and signing profiles, keep your personal fork **private** (or keep signing values out of Git by passing them on the `xcodebuild` command line).
+Keep signing choices local with the [personal project generator](ios/Signing/README.md).
+After merging, rerun it without flags to pick up changes to `ios/project.yml`.
 
 Upstream Hex uses **`dev`** as its default branch (there is no `main` upstream). Configure remotes so you can pull from both upstream Hex and Jex:
 
@@ -315,7 +333,8 @@ Run these checks after every upstream merge or Gboard pack refresh:
 1. **Branding check:** `python3 ios/scripts/check-jex-name.py source ios` (fails if any user-facing `"Hex"` string slipped in).
 2. **Project gen + unit tests:**
    ```sh
-   cd ios && xcodegen generate
+   python3 ios/scripts/personal-project.py
+   cd ios
    xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
    ```
 3. **Typing accuracy A/B:** run `ios/scripts/typing-gate.py` with `TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1` and compare before vs. after (and `TEST_RUNNER_JEX_NEURAL_LM=0` vs. `1`). Upstream typing-model changes can occasionally regress accuracy when combined with `jex-lm.bin`, so measure before adopting them.
@@ -340,6 +359,10 @@ If you're maintaining your own fork with an AI coding agent (or by hand), Jex sh
 ---
 
 ## Documentation & upstream Hex
+
+[mgonto/Gontex](https://github.com/mgonto/gontex/tree/364f0864cca2ab5852bfe146c962760ce0ebcc9f)
+inspired the keyboard hints, near-miss Delete gesture, inline diagnostics,
+personal setup flow and [live speech experiment](ios/relay/scribe-live.md).
 
 - iOS architecture, keyboard behavior, dictation, build/test, and verification docs live in [`ios/README.md`](ios/README.md) and [`ios/docs/`](ios/docs/).
 - This repository is forked from [anomalyco/hex](https://github.com/anomalyco/hex) (MIT License; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). Desktop (macOS/Windows/Linux) and CLI sources from upstream remain intact; see [`docs/README.md`](docs/README.md) for upstream documentation.

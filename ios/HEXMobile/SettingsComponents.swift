@@ -170,6 +170,7 @@ struct SettingsToggleRow: View {
 /// A row that opens something: a page (chevron) or another app (arrow).
 struct SettingsLinkLabel: View {
     let title: String
+    var detail: String?
     var icon: String?
     var trailingIcon = "chevron.right"
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
@@ -182,10 +183,10 @@ struct SettingsLinkLabel: View {
                     .font(.body)
                     .foregroundStyle(HexTheme.textMuted)
                     .frame(width: iconWidth)
+                    .accessibilityHidden(true)
             }
-            Text(title)
-                .font(.body)
-                .foregroundStyle(HexTheme.textBase)
+            SettingsRowLabel(title: title, detail: detail)
+                .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             Image(systemName: trailingIcon)
                 .font(.subheadline.weight(.medium))

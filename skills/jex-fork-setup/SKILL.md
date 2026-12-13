@@ -10,7 +10,7 @@ Use this skill to take a fresh clone or fork of Jex all the way to a signed buil
 
 ## Guardrails
 
-- **Public vs. private fork:** Never commit a real Apple Developer Team ID, provisioning profile name, device UDID, or private server hostname to a **public** repository. If the user wants those committed for one-command builds, ensure their personal fork is **private**; otherwise pass signing overrides on the `xcodebuild` command line or configure them in Xcode locally.
+- Keep Team IDs, profile names, device identifiers and private hosts out of Git. Use the local, ignored `ios/.jex-personal/` directory for project generation.
 - **No model weights in Git:** `ios/NeuralLM/*.bin` is gitignored. Never commit `jex-lm.bin` (use `jex-gboard-lm` if the user wants it locally).
 
 ## Step 1: Check prerequisites
@@ -18,6 +18,7 @@ Use this skill to take a fresh clone or fork of Jex all the way to a signed buil
 Verify the macOS build host has:
 
 ```sh
+python3 --version
 xcodebuild -version     # Xcode 26+
 xcodegen --version      # XcodeGen 2.46.0+ (brew install xcodegen)
 ```
@@ -34,45 +35,33 @@ git remote add upstream https://github.com/anomalyco/hex.git
 git fetch upstream
 ```
 
-## Step 3: Choose App Group mode vs. no-App-Group mode
+## Step 3. Generate the personal project
 
-| Mode | Apple account | What works | Entitlements |
-| --- | --- | --- | --- |
-| **App Group (recommended)** | Paid Apple Developer membership | Shared settings between host app and keyboard, on-device Parakeet V2 dictation in keyboard, Full Access status sync | `HEXMobile/HEXMobile.entitlements` + `HEXKeyboard/HEXKeyboard.entitlements` |
-| **No App Group** | Free or paid (wildcard profile) | Standalone keyboard container; Apple Speech dictation works, settings are not shared with host app | `Signing/none.entitlements` for both targets |
+From the repository root, substitute the owner's Team ID and unique lowercase reverse-DNS bundle ID.
 
-### Wiring your own bundle ID prefix & App Group
+```sh
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+```
 
-Pick a reverse-DNS prefix you own (e.g. `com.yourname.jex`).
-
-1. In Apple Developer Portal (or via Xcode Automatic Signing), ensure:
-   - App ID `<prefix>` with **App Groups** capability
-   - App ID `<prefix>.keyboard` with **App Groups** capability
-   - App ID `<prefix>.widgets`
-   - App Group `group.<prefix>` assigned to both `<prefix>` and `<prefix>.keyboard`
-2. Update the placeholder `com.example.jex` / `group.com.example.jex` in these five files:
-   - `ios/project.yml` (`DEVELOPMENT_TEAM` and `HEX_BUNDLE_ID_PREFIX`)
-   - `ios/HEXMobile/HEXMobile.entitlements` (`group.<prefix>`)
-   - `ios/HEXKeyboard/HEXKeyboard.entitlements` (`group.<prefix>`)
-   - `ios/HEXShared/KeyboardBridge.swift` (`KeyboardBridge.appGroup`)
-   - `ios/HEXMobile/KeyboardSetup.swift` (`KeyboardSetupMonitor.keyboardBundleID`)
-
-If using **no-App-Group mode**, you can skip App Group portal setup and pass `HEX_APP_ENTITLEMENTS=Signing/none.entitlements HEX_KEYBOARD_ENTITLEMENTS=Signing/none.entitlements` at build time.
+- For shared settings, keep the default App Group. Check that the paid team can provision `<prefix>` and `<prefix>.keyboard` with `group.<prefix>` and provision `<prefix>.widgets`.
+- For a standalone keyboard, including a free personal team, add `--no-app-group`. The keyboard uses its own container and Apple Speech on supported devices. Skip shared models and remote dictation.
+- The [signing guide](../../ios/Signing/README.md) describes the ignored files and how to change modes. Keep the tracked project spec, Swift constants and entitlements unchanged.
 
 ### Optional remote dictation
 
 Skip this step for a local-only build. For shared remote dictation use an
 App Group, [set up a relay](../../ios/relay/README.md) and [choose providers](../../ios/relay/providers.md)
-before running XcodeGen. Keep provider keys and the optional work profile
+before the final generation step. Keep provider keys and the optional work profile
 on the server. The ignored `ios/HEXShared/JexDictationRelay.plist` contains
 only the private HTTPS relay URL at `/v1/dictate`. Verify the plist is
 ignored and present in the app and keyboard after building.
 
-## Step 4: Generate the project and build
+## Step 4. Regenerate after adding optional resources and build
+
+Use the saved choices. Plain `xcodegen generate` would restore the placeholders.
 
 ```sh
-cd ios
-xcodegen generate
+python3 ios/scripts/personal-project.py
 ```
 
 ### Automatic signing (Xcode GUI or CLI)
@@ -82,12 +71,11 @@ Open `ios/HEXMobile.xcodeproj` in Xcode, verify your Team under **Signing & Capa
 Or archive from CLI:
 
 ```sh
+cd ios
 xcodebuild -project HEXMobile.xcodeproj \
   -scheme HEXMobile \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  DEVELOPMENT_TEAM=<YOUR_TEAM_ID> \
-  HEX_BUNDLE_ID_PREFIX=<YOUR_PREFIX> \
   -archivePath build/Jex.xcarchive \
   archive
 ```
@@ -97,12 +85,11 @@ xcodebuild -project HEXMobile.xcodeproj \
 Override the build settings exposed in `ios/project.yml`:
 
 ```sh
+cd ios
 xcodebuild -project HEXMobile.xcodeproj \
   -scheme HEXMobile \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  DEVELOPMENT_TEAM=<YOUR_TEAM_ID> \
-  HEX_BUNDLE_ID_PREFIX=<YOUR_PREFIX> \
   HEX_CODE_SIGN_STYLE=Manual \
   HEX_PROFILE_APP="<app profile name>" \
   HEX_PROFILE_KEYBOARD="<keyboard profile name>" \
@@ -115,7 +102,7 @@ xcodebuild -project HEXMobile.xcodeproj \
 
 1. Branding check: `python3 ios/scripts/check-jex-name.py source ios`
 2. Privacy boundary check (Release builds run this automatically as a post-build script; set `HEX_BUNDLE_ID_PREFIX` to your prefix if running manually):
-   `HEX_BUNDLE_ID_PREFIX=<YOUR_PREFIX> ./scripts/audit-ios-privacy.sh --source-only`
+   `HEX_BUNDLE_ID_PREFIX=net.yourdomain.jex ./scripts/audit-ios-privacy.sh --source-only`
 3. Simulator unit tests:
    `xcodebuild test -project ios/HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"`
 

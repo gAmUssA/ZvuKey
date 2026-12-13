@@ -372,3 +372,19 @@ What the simulator proves and what only a physical iPhone can.
 - **No iOS CI:** Custom vocabulary is covered by unit tests only. No CI job
   compiles or tests the iOS targets, so these checks run only in a local
   `xcodebuild test`.
+
+## Dictation hints, diagnostics and Delete
+
+- Run `KeyboardSpeechHintTests`, `AstraRoutingTests` and `DictationControllerTests`
+  for ranking, deletion, privacy and local fallback. Run `AstraProviderTests`,
+  `AstraStreamTests` and `AstraDictationTests` for route checks, report labels
+  and timings. These tests use synthetic data and fake transports.
+- Run `DeleteRetargetTests` and `FullKeyboardEngineTests` for the near miss,
+  hold, swipe, rollover, accents and cancellation. The simulator Labs scene
+  `--snap-state experiments` exposes both switches without a relay.
+- On an iPhone, test a tap next to Delete, a short slide onto it and a word
+  swipe ending nearby. Check that switching the Lab off restores the original
+  gesture. Use an ordinary text field for speech checks. Test a made-up name
+  with Apple Speech, then verify that Incognito adds no remote report. With
+  a configured relay, open [diagnostics](dictation.md#diagnostics) after an
+  eligible attempt and compare the result with the keyboard icon.

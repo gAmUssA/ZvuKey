@@ -146,8 +146,8 @@ final class AstraProviderTests: XCTestCase {
         }
         var report: URLRequest?
         lab.reportTransport = { request in report = request; return Data() }
-        let ready = await lab.ready(context: true)
-        XCTAssertTrue(ready)
+        let ready = await lab.checkRelay(context: true)
+        XCTAssertEqual(ready, .ready)
         lab.isEnabled = true
         lab.usesWorkContext = true
         let attempt = try XCTUnwrap(AstraAttempt(lab: lab, context: .init(source: .shortcut, work: lab.work,
@@ -170,8 +170,8 @@ final class AstraProviderTests: XCTestCase {
         XCTAssertTrue(lab.recent.isEmpty)
         lab.usesWorkContext = true
         XCTAssertFalse(lab.usesWorkContext)
-        let supported = await lab.ready(context: true)
-        XCTAssertFalse(supported)
+        let supported = await lab.checkRelay(context: true)
+        XCTAssertEqual(supported, .missingProfile)
         XCTAssertEqual(methods.count, 2)
     }
 
@@ -261,8 +261,63 @@ final class AstraProviderTests: XCTestCase {
             XCTAssertEqual(request.url, self.cloud.url(on: self.relay))
             throw AstraHTTPError(status: 409)
         }
-        let result = try await lab.transcript(file: file, seconds: 1, verbatim: false, allowed: { true })
+        let attempt = try XCTUnwrap(AstraAttempt(lab: lab, context: .init(source: .app, permit: lab.providerPermit)))
+        let result = try await lab.transcript(file: file, seconds: 1, verbatim: false, attempt: attempt, allowed: { true })
         XCTAssertNil(result)
+        attempt.finish(completed: true)
+        let report = try XCTUnwrap(lab.recent.first?.report)
+        XCTAssertEqual(report.outcome, .unavailable) // Existing wire schema.
+        XCTAssertEqual(report.explanation, AstraReadiness.providerChanged.message)
+        XCTAssertTrue(report.summary(for: cloud).contains("Studio"))
+        XCTAssertTrue(report.summary(for: cloud).contains("On-device"))
         XCTAssertEqual(calls, 1)
+    }
+
+    func testRelayCheckDistinguishesFailuresAndNeverEnablesOrReports() async {
+        lab.selectProvider(cloud)
+        for (http, reason) in [(401, AstraReadiness.denied), (403, .denied), (409, .providerChanged),
+                               (429, .busy), (504, .timedOut), (502, .unavailable)] {
+            lab.transport = { _ in throw AstraHTTPError(status: http) }
+            let check = await lab.checkRelay()
+            XCTAssertEqual(check, reason)
+        }
+        lab.transport = { _ in
+            self.lab.selectProvider(self.local)
+            return Data(#"{"ready":true}"#.utf8)
+        }
+        let stale = await lab.checkRelay()
+        XCTAssertEqual(stale, .providerChanged)
+        var calls = 0
+        lab.transport = { _ in
+            calls += 1
+            self.defaults.set(true, forKey: KeyboardIncognito.key)
+            return Data(#"{"ready":true}"#.utf8)
+        }
+        let changed = await lab.checkRelay()
+        let privateCheck = await lab.checkRelay()
+        XCTAssertEqual(changed, .incognito)
+        XCTAssertEqual(privateCheck, .incognito)
+        XCTAssertEqual(calls, 1)
+        XCTAssertFalse(lab.isEnabled)
+        XCTAssertTrue(lab.recent.isEmpty)
+    }
+
+    func testLatestAttemptUsesTotalWaitAndNeverClaimsSuccessWithoutAResult() {
+        func report(_ outcome: AstraStatus, completed: Bool, wait: Int) -> AstraReport {
+            AstraReport(attempt: 1, build: 2, source: .app, namedField: nil, wantsStream: false,
+                        mode: .clip, outcome: outcome, http: 0, audioMs: 8000, decisionMs: 45,
+                        resultMs: wait, completed: completed)
+        }
+        let success = report(.astra, completed: true, wait: 2840)
+        XCTAssertTrue(success.summary(for: cloud).contains("Transcribed by Studio"))
+        XCTAssertTrue(success.summary(for: cloud).contains("2.8"))
+        XCTAssertNil(success.explanation)
+        let fallback = report(.offline, completed: true, wait: 830)
+        XCTAssertTrue(fallback.summary(for: cloud).contains("830"))
+        XCTAssertEqual(fallback.explanation, AstraReadiness.offline.message)
+        let failed = report(.astra, completed: false, wait: 3000)
+        XCTAssertEqual(failed.resultLabel(for: cloud), String(localized: "No transcript"))
+        XCTAssertNotEqual(failed.resultSymbol, success.resultSymbol)
+        XCTAssertNotNil(failed.explanation)
     }
 }

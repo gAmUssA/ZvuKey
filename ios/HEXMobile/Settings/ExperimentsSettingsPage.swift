@@ -6,23 +6,21 @@ import SwiftUI
 /// promoted or pinned off (`RetiredLabs`).
 struct ExperimentsSettingsPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var phase
     @State private var revision = 0
     @State private var cleanupAvailability = AppleIntelligenceCleanupAvailability.current
     @State private var adaptiveTouchStatus = AdaptiveTouchStatus.sessionOnly
     @State private var showingDiagnostics = false
     @State private var choosingProvider = false
     @State private var checkingAstra = false
-    @State private var astraUnavailable = false
+    @State private var relayFailure: AstraReadiness?
     @State private var confirmingAstra = false
     @State private var confirmingStream = false
     @State private var checkingStream = false
-    @State private var streamUnavailable = false
     @State private var confirmingPhrases = false
     @State private var checkingPhrases = false
-    @State private var phrasesUnavailable = false
     @State private var confirmingWork = false
     @State private var checkingWork = false
-    @State private var workUnavailable = false
     @State private var confirmingTouchReset = false
 
     private func toggleBinding(_ get: @escaping () -> Bool, _ set: @escaping (Bool) -> Void) -> Binding<Bool> {
@@ -121,6 +119,20 @@ struct ExperimentsSettingsPage: View {
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: adaptiveTouchOn)
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: keyboardThemesOn)
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: suggestionBlocksOn)
+        .onChange(of: phase) { _, next in
+            if next == .active { revision += 1 }
+        }
+        .alert("Relay check failed", isPresented: Binding(
+            get: { relayFailure != nil },
+            set: { if !$0 { relayFailure = nil } }
+        ), presenting: relayFailure) { reason in
+            if reason == .providerChanged {
+                Button("Choose a provider") { choosingProvider = true }
+            }
+            Button("OK", role: .cancel) {}
+        } message: { reason in
+            Text(reason.message)
+        }
         .onAppear {
             cleanupAvailability = AppleIntelligenceCleanupAvailability.current
             refreshAdaptiveTouchStatus()
@@ -141,14 +153,14 @@ struct ExperimentsSettingsPage: View {
         .task(id: checkingWork) {
             guard checkingWork else { return }
             let lab = AstraDictation()
-            let ready = await lab.ready(streaming: lab.streamsAudio, phrases: lab.transcribesPhrases, context: true)
+            let check = await lab.checkRelay(streaming: lab.streamsAudio, phrases: lab.transcribesPhrases, context: true)
             guard !Task.isCancelled else { return }
             checkingWork = false
-            if ready && lab.isEnabled {
+            if check == .ready && lab.isEnabled {
                 lab.usesWorkContext = true
                 revision += 1
-            } else {
-                workUnavailable = true
+            } else if check != .ready {
+                relayFailure = check
             }
         }
         .alert("Share your work profile with \(provider.name)?", isPresented: $confirmingWork) {
@@ -156,11 +168,6 @@ struct ExperimentsSettingsPage: View {
             Button("Turn On") { checkingWork = true }
         } message: {
             Text(AstraDictation.workDisclosure)
-        }
-        .alert("Work context unavailable", isPresented: $workUnavailable) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Check Tailscale and the work profile on your relay. Dictation still works without a profile.")
         }
     }
 
@@ -176,14 +183,15 @@ struct ExperimentsSettingsPage: View {
         .disabled(checkingStream || checkingPhrases || checkingWork)
         .task(id: checkingStream) {
             guard checkingStream else { return }
-            let ready = await AstraDictation().ready(streaming: true)
+            let lab = AstraDictation()
+            let check = await lab.checkRelay(streaming: true, context: lab.usesWorkContext)
             guard !Task.isCancelled else { return }
             checkingStream = false
-            if ready {
-                AstraDictation().streamsAudio = true
+            if check == .ready {
+                lab.streamsAudio = true
                 revision += 1
             } else {
-                streamUnavailable = true
+                relayFailure = check
             }
         }
         .alert("Stream to your private server?", isPresented: $confirmingStream) {
@@ -191,11 +199,6 @@ struct ExperimentsSettingsPage: View {
             Button("Turn On") { checkingStream = true }
         } message: {
             Text(AstraDictation().streamDisclosure)
-        }
-        .alert("Streaming unavailable", isPresented: $streamUnavailable) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Check Tailscale and your relay version. Jex will still try after you stop.")
         }
     }
 
@@ -212,14 +215,14 @@ struct ExperimentsSettingsPage: View {
         .task(id: checkingPhrases) {
             guard checkingPhrases else { return }
             let lab = AstraDictation()
-            let ready = await lab.ready(phrases: true)
+            let check = await lab.checkRelay(phrases: true, context: lab.usesWorkContext)
             guard !Task.isCancelled else { return }
             checkingPhrases = false
-            if ready && lab.streamsAudio {
+            if check == .ready && lab.streamsAudio {
                 lab.transcribesPhrases = true
                 revision += 1
-            } else {
-                phrasesUnavailable = true
+            } else if check != .ready {
+                relayFailure = check
             }
         }
         .alert("Send phrases to \(provider.name) before you stop?", isPresented: $confirmingPhrases) {
@@ -227,11 +230,6 @@ struct ExperimentsSettingsPage: View {
             Button("Turn On") { checkingPhrases = true }
         } message: {
             Text(AstraDictation().phraseDisclosure)
-        }
-        .alert("Phrase transcription unavailable", isPresented: $phrasesUnavailable) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Check Tailscale and your relay version. Jex will still try after you stop.")
         }
     }
 
@@ -255,20 +253,15 @@ struct ExperimentsSettingsPage: View {
                 .disabled(checkingAstra || checkingStream || checkingPhrases || checkingWork)
                 .task(id: checkingAstra) {
                     guard checkingAstra else { return }
-                    let ready = await AstraDictation().ready()
+                    let check = await AstraDictation().checkRelay()
                     guard !Task.isCancelled else { return }
                     checkingAstra = false
-                    if ready {
+                    if check == .ready {
                         AstraDictation().isEnabled = true
                         revision += 1
                     } else {
-                        astraUnavailable = true
+                        relayFailure = check
                     }
-                }
-                .alert("Can’t reach your private server", isPresented: $astraUnavailable) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text("Check Tailscale and choose an available provider. Dictation is still on this iPhone.")
                 }
                 .alert("Send dictation audio to \(provider.name)?", isPresented: $confirmingAstra) {
                     Button("Cancel", role: .cancel) {}
@@ -278,6 +271,17 @@ struct ExperimentsSettingsPage: View {
                 }
                 SettingsDivider()
                 if astraEnabled {
+                    let lab = AstraDictation()
+                    let last = lab.recent.first?.report
+                    Button { showingDiagnostics = true } label: {
+                        SettingsLinkLabel(title: provider.diagnosticsTitle,
+                                          detail: lab.maySend ? last?.summary(for: provider) ?? String(localized: "No recent attempts")
+                                                              : AstraReadiness.incognito.message,
+                                          icon: last?.resultSymbol)
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $showingDiagnostics, onDismiss: { revision += 1 }) { AstraDiagnosticsView() }
+                    SettingsDivider()
                     if provider.context {
                         workRow
                         SettingsDivider()
@@ -288,14 +292,17 @@ struct ExperimentsSettingsPage: View {
                         phraseRow
                         SettingsDivider()
                     }
-                    Button { showingDiagnostics = true } label: {
-                        SettingsLinkLabel(title: provider.diagnosticsTitle)
-                    }
-                    .buttonStyle(.plain)
-                    .sheet(isPresented: $showingDiagnostics) { AstraDiagnosticsView() }
-                    SettingsDivider()
                 }
             }
+
+            SettingsToggleRow(
+                title: String(localized: "Keyboard words in dictation"),
+                detail: String(localized: "Give Apple Speech names and words you often type. They stay on this iPhone. Requires Learn how I type."),
+                isOn: toggleBinding({ KeyboardSpeechHints().isEnabled }, { KeyboardSpeechHints().isEnabled = $0 })
+            )
+            .disabled(KeyboardBridge.sharedDefaults == nil)
+
+            SettingsDivider()
 
             SettingsToggleRow(
                 title: String(localized: "Voice isolation"),
@@ -428,6 +435,14 @@ struct ExperimentsSettingsPage: View {
                 title: String(localized: "Pull down to undo autocorrect"),
                 detail: String(localized: "Drag down from the suggestion bar right after a correction to put your word back"),
                 isOn: keyboardBinding(\.pullDownToUndoAutocorrect)
+            )
+
+            SettingsDivider()
+
+            SettingsToggleRow(
+                title: String(localized: "Slide onto Delete"),
+                detail: String(localized: "Missed Delete? Slide from a neighboring letter onto the Delete key. Hold there to repeat."),
+                isOn: keyboardBinding(\.slideToDelete)
             )
 
             SettingsDivider()

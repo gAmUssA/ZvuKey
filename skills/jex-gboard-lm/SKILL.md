@@ -113,7 +113,11 @@ Before installing a refreshed `jex-lm.bin`, compare word error rate and clean-wo
 
 ```sh
 cd ios
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 
 # With jex-lm.bin
 SWIFT_DETERMINISTIC_HASHING=1 TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1 \

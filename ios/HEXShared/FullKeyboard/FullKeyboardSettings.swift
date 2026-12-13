@@ -165,6 +165,7 @@ struct FullKeyboardSettings {
         static let emojiShortcodes = "experiments.emojiShortcodes"
         static let smartContextAutocorrect = "experiments.smartContextAutocorrect"
         static let pullDownToUndoAutocorrect = "experiments.pullDownToUndoAutocorrect"
+        static let slideToDelete = "experiments.slideToDelete"
     }
 
     private let defaults: UserDefaults?
@@ -552,6 +553,11 @@ struct FullKeyboardSettings {
     var pullDownToUndoAutocorrect: Bool {
         get { defaults?.object(forKey: Key.pullDownToUndoAutocorrect) as? Bool ?? false }
         nonmutating set { defaults?.set(newValue, forKey: Key.pullDownToUndoAutocorrect) }
+    }
+
+    var slideToDelete: Bool {
+        get { defaults?.bool(forKey: Key.slideToDelete) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.slideToDelete) }
     }
 
     /// Settings › Keyboard › Auto-start: when the dictation bar starts dictating by itself.

@@ -24,6 +24,8 @@ Load the matching skill in `skills/` before running its workflow:
 - **Space-bar cursor (horizontal + vertical):** `HEXShared/FullKeyboard/SpaceCursor.swift`, `HEXShared/FullKeyboard/SpaceCursorLines.swift`, `HEXShared/FullKeyboard/Engine/FullKeyboardEngine+Trackpad.swift`, `HEXMobileTests/SpaceCursor*Tests.swift`.
 - **Protected-field fencing & Passwords chip:** `HEXShared/FullKeyboard/KeyboardClipboard.swift`, `HEXShared/FullKeyboard/Autocorrect/`, `HEXMobileTests/PasswordsChipTests.swift`, `HEXMobileTests/KeyboardClipboardTests.swift`.
 - **Incognito, one-shot keep & pruned Labs:** `HEXShared/RetiredLabs.swift`, `HEXMobile/Settings/ExperimentsSettingsPage.swift`, `HEXMobile/Settings/KeyboardSettingsPage.swift`, `HEXMobileTests/KeyboardIncognitoTests.swift`, `HEXMobileTests/OneShotKeepTests.swift`, `HEXMobileTests/RetiredLabsTests.swift`.
+- **Personal builds:** Run `python3 ios/scripts/personal-project.py` to regenerate a configured checkout. Use `python3 -B ios/scripts/test-personal-project.py` for the generator checks. Keep `ios/.jex-personal/` ignored.
+- **Local Labs:** `KeyboardSpeechHints.swift` only supplies Apple Speech. Run `KeyboardSpeechHintTests` and `DeleteRetargetTests` when changing the speech or gesture rules.
 - **Signing & project spec:** `project.yml`, `Signing/README.md`, `Signing/none.entitlements`, `HEXMobile/HEXMobile.entitlements`, `HEXKeyboard/HEXKeyboard.entitlements`, `HEXShared/KeyboardBridge.swift`, `HEXMobile/KeyboardSetup.swift`.
 
 ## Invariants
@@ -43,7 +45,11 @@ python3 ios/scripts/check-jex-name.py source ios
 
 # 2. Generate Xcode project and run unit tests (macOS with Xcode 26+ and XcodeGen)
 cd ios
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=<SIM_UDID>"
 

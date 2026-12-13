@@ -32,6 +32,40 @@ nonisolated struct AstraReport: Codable, Equatable, Sendable {
     let completed: Bool
 
     var reference: String { String(attempt) }
+
+    var resultSymbol: String { completed ? outcome.symbol : "exclamationmark.triangle" }
+
+    func resultLabel(for provider: AstraProvider) -> String {
+        guard completed else { return String(localized: "No transcript") }
+        return outcome == .astra ? outcome.label(for: provider) : String(localized: "On-device")
+    }
+
+    var explanation: String? {
+        if http == 409 { return AstraReadiness.providerChanged.message }
+        switch outcome {
+        case .astra:
+            return completed ? nil : String(localized: "The provider replied, but Jex couldn’t finish the transcript.")
+        case .tooLong:
+            return String(localized: "Over the recording limit. Try a shorter recording.")
+        case .tooShort:
+            return String(localized: "Record at least 0.3 seconds.")
+        case .invalidAudio:
+            return String(localized: "Jex couldn’t read the audio. Record again.")
+        case .interrupted:
+            return String(localized: "Upload interrupted. Check your connection and record again.")
+        default:
+            return AstraReadiness(fallback: outcome).message
+        }
+    }
+
+    func summary(for provider: AstraProvider) -> String {
+        let wait = Duration.milliseconds(resultMs).formatted(.units(
+            allowed: [resultMs < 1000 ? .milliseconds : .seconds], width: .abbreviated,
+            fractionalPart: .show(length: resultMs < 1000 ? 0 : 1)))
+        let latest = String(localized: "Last attempt · \(resultLabel(for: provider)) · \(wait) after stop")
+        guard let explanation else { return latest }
+        return latest + "\n" + provider.engineName + " · " + explanation
+    }
 }
 
 /// In-memory until a non-private recording finishes. A stream and its stop

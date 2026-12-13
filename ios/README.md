@@ -58,11 +58,19 @@ neural LM notes live in [`NeuralLM/README.md`](NeuralLM/README.md), and each are
 
 ## Build and test
 
+For an iPhone build, [configure a personal project](Signing/README.md)
+once. The commands below reuse it when present, otherwise they generate
+a simulator project with placeholder identifiers.
+
 Prerequisites: Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+.
 
 ```sh
 cd ios
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 

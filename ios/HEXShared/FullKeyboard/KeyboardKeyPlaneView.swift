@@ -32,6 +32,10 @@ final class KeyboardKeyPlaneView: UIView {
     private var touchIDs: [ObjectIdentifier: Int] = [:]
     private var nextTouchID = 0
     private var deleteTimer: Timer?
+    var slideToDelete = false {
+        didSet { if !slideToDelete { deleteCandidate = nil } }
+    }
+    private var deleteCandidate: DeleteRetarget?
     private var deleteStartedAt: TimeInterval = 0
     /// Hold delete and slide left to delete word by word (`DeleteWordSwipe`).
     private(set) var deleteSwipe: DeleteWordSwipe?
@@ -670,9 +674,12 @@ final class KeyboardKeyPlaneView: UIView {
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             guard let id = id(for: touch, creating: false) else { continue }
-            if let swipe, let coalesced = event?.coalescedTouches(for: touch), coalesced.count > 1 {
+            if swipe != nil || deleteCandidate?.id == id,
+               let coalesced = event?.coalescedTouches(for: touch), coalesced.count > 1 {
                 for intermediate in coalesced.dropLast() {
-                    swipe.recordCoalesced(id: id, point: intermediate.location(in: self), time: intermediate.timestamp)
+                    let point = intermediate.location(in: self)
+                    trackDeletePath(id: id, point: point)
+                    swipe?.recordCoalesced(id: id, point: point, time: intermediate.timestamp)
                 }
             }
             moved(id: id, sample: TypingLogTouchSample(touch, in: self))
@@ -682,9 +689,13 @@ final class KeyboardKeyPlaneView: UIView {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
             guard let id = touchIDs.removeValue(forKey: ObjectIdentifier(touch)) else { continue }
-            if let swipe, swipe.owns(id), let coalesced = event?.coalescedTouches(for: touch), coalesced.count > 1 {
+            let ownsSwipe = swipe?.owns(id) == true
+            if ownsSwipe || deleteCandidate?.id == id,
+               let coalesced = event?.coalescedTouches(for: touch), coalesced.count > 1 {
                 for intermediate in coalesced.dropLast() {
-                    swipe.recordCoalesced(id: id, point: intermediate.location(in: self), time: intermediate.timestamp)
+                    let point = intermediate.location(in: self)
+                    trackDeletePath(id: id, point: point)
+                    if ownsSwipe { swipe?.recordCoalesced(id: id, point: point, time: intermediate.timestamp) }
                 }
             }
             ended(id: id, sample: TypingLogTouchSample(touch, in: self))
@@ -703,6 +714,7 @@ final class KeyboardKeyPlaneView: UIView {
     // and after a move, so the line names the key the finger slid onto.
 
     func began(id: Int, sample: TypingLogTouchSample) {
+        deleteCandidate = nil
         // A second finger on the trackpad: Two-thumb selection takes it, or it's ignored as
         // before (no click, no key). While its actions show, a touch only dismisses them.
         if engine.selectionActionsShown {
@@ -733,9 +745,9 @@ final class KeyboardKeyPlaneView: UIView {
             engine.touches[id] = active
             let kind = active.key.kind
             if kind == .delete {
-                startDeleteRepeat()
-                deleteSwipe?.finish()
-                deleteSwipe = DeleteWordSwipe(engine: engine, touchID: id, startX: sample.point.x)
+                holdDelete(id: id, at: sample.point)
+            } else if slideToDelete {
+                deleteCandidate = DeleteRetarget(id: id, down: sample.point, engine: engine)
             }
             if case .character = kind { armAccentTimer(for: id) }
             if kind == .space { armTrackpadHold(for: id) }
@@ -744,6 +756,10 @@ final class KeyboardKeyPlaneView: UIView {
     }
 
     func moved(id: Int, sample: TypingLogTouchSample) {
+        if retargetDelete(id: id, at: sample.point, lifting: false) {
+            typingLog?.touch(.moved, id: id, sample: sample, key: engine.touches[id]?.key, under: engine.layout.hitTest(sample.point))
+            return
+        }
         // Check row-2-to-space downward retargeting BEFORE swipe promotion so a low row-2
         // thumb slide onto Space never flashes the swipe trail.
         if swipe?.owns(id) != true,
@@ -768,7 +784,10 @@ final class KeyboardKeyPlaneView: UIView {
         let current = engine.touches[id]?.key
         typingLog?.touch(.moved, id: id, sample: sample, key: current, under: engine.layout.hitTest(sample.point))
         // A pulled key flicks: its hold opens no accents.
-        if engine.touches[id]?.flick != nil { cancelAccentTimer(for: id) }
+        if engine.touches[id]?.flick != nil {
+            if deleteCandidate?.id == id { deleteCandidate = nil }
+            cancelAccentTimer(for: id)
+        }
         if current?.kind != previousKey {
             cancelAccentTimer(for: id)
             if case .character = current?.kind {
@@ -782,6 +801,8 @@ final class KeyboardKeyPlaneView: UIView {
 
     func ended(id: Int, sample: TypingLogTouchSample) {
         cancelAccentTimer(for: id)
+        _ = retargetDelete(id: id, at: sample.point, lifting: true)
+        if deleteCandidate?.id == id { deleteCandidate = nil }
         if let swipe, swipe.owns(id) {
             typingLog?.touch(.ended, id: id, sample: sample, key: nil, under: engine.layout.hitTest(sample.point))
             swipe.ended(id: id, at: sample.point, time: sample.timestamp)
@@ -904,6 +925,7 @@ final class KeyboardKeyPlaneView: UIView {
     }
 
     func cancelled(id: Int, sample: TypingLogTouchSample) {
+        if deleteCandidate?.id == id { deleteCandidate = nil }
         cancelAccentTimer(for: id)
         if let swipe, swipe.owns(id) {
             typingLog?.touch(.cancelled, id: id, sample: sample, key: nil, under: engine.layout.hitTest(sample.point))
@@ -924,6 +946,7 @@ final class KeyboardKeyPlaneView: UIView {
             typingLog?.ui("touches_cancelled", [TypingLogField("count", .int(touchIDs.count))])
         }
         touchIDs.removeAll()
+        deleteCandidate = nil
         for work in accentHoldWork.values { work.cancel() }
         accentHoldWork.removeAll()
         stopDeleteRepeat()
@@ -932,6 +955,42 @@ final class KeyboardKeyPlaneView: UIView {
         swipe?.cancelAll()
         endFunctionLingers()
         engine.cancelAllTouches()
+    }
+
+    private func holdDelete(id: Int, at point: CGPoint) {
+        startDeleteRepeat()
+        deleteSwipe?.finish()
+        deleteSwipe = DeleteWordSwipe(engine: engine, touchID: id, startX: point.x)
+    }
+
+    /// Intermediate samples may disqualify a long swipe, but never press a key.
+    private func trackDeletePath(id: Int, point: CGPoint) {
+        guard deleteCandidate?.id == id else { return }
+        if deleteCandidate?.step(at: point, engine: engine) == .discard { deleteCandidate = nil }
+    }
+
+    private func retargetDelete(id: Int, at point: CGPoint, lifting: Bool) -> Bool {
+        guard deleteCandidate?.id == id else { return false }
+        let step = deleteCandidate?.step(at: point, engine: engine)
+        if step == .discard { deleteCandidate = nil }
+        guard step == .press else { return false }
+        if let swipe, swipe.owns(id) {
+            // An already-promoted stroke can still turn away before lift.
+            guard lifting else { return false }
+            swipe.cancelled(id: id)
+        } else {
+            guard let touch = engine.touches[id], !touch.committed, touch.key.character != nil,
+                  touch.flick == nil else { return false }
+            swipe?.forget(id)
+            cancelAccentTimer(for: id)
+            engine.touchCancelled(id: id)
+        }
+        deleteCandidate = nil
+        // Reuse Delete's normal press, including autocorrect undo and held-key behavior.
+        onKeyDown?(.delete)
+        engine.touchBegan(id: id, at: point, recordsTap: false)
+        holdDelete(id: id, at: point)
+        return true
     }
 
     private func finishDeleteSwipe(for id: Int) {

@@ -358,9 +358,15 @@ if [ ! -e "$plist" ]; then
   plutil -insert Endpoint -string 'https://relay.example.ts.net:8465/v1/dictate' "$plist"
 fi
 git check-ignore "$plist"
-cd ios
-xcodegen generate
-open HEXMobile.xcodeproj
+```
+
+Use the shared App Group option in the [signing guide](../Signing/README.md).
+For a configured checkout, regenerate with the saved identifiers. If you
+maintain your own XcodeGen spec, regenerate that spec instead.
+
+```sh
+python3 ios/scripts/personal-project.py
+open ios/HEXMobile.xcodeproj
 ```
 
 Build the HEXMobile scheme for your iPhone. XcodeGen includes the plist in
@@ -423,6 +429,10 @@ Clearing the phone leaves the server journal alone. No report contains
 audio, text, field IDs, network or device identifiers, or app names.
 A disconnected phone may have only a local record. Previously received
 uploads, including cancelled streams, can still have a relay timing event.
+
+For an offline investigation of a separate live provider protocol, see
+[Scribe v3 Live](scribe-live.md). The existing routes use request and
+response APIs.
 
 ## 4. Implement another client
 

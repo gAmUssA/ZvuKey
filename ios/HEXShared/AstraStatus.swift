@@ -67,3 +67,42 @@ nonisolated enum AstraStatus: String, Codable, Sendable, CaseIterable {
 nonisolated struct AstraHTTPError: Error {
     let status: Int
 }
+
+/// Presentation only. Neither provider names nor error descriptions belong in a report.
+nonisolated enum AstraReadiness: Error, Equatable {
+    case ready, incognito, providerChanged, offline, denied, busy, timedOut, unavailable
+    case missingStreaming, missingPhrases, missingProfile
+
+    init(error: Error) {
+        if let reason = error as? Self { self = reason }
+        else if (error as? AstraHTTPError)?.status == 409 { self = .providerChanged }
+        else { self = Self(fallback: .fallback(for: error)) }
+    }
+
+    init(fallback: AstraStatus) {
+        switch fallback {
+        case .offline: self = .offline
+        case .denied: self = .denied
+        case .busy: self = .busy
+        case .timedOut: self = .timedOut
+        case .incognito: self = .incognito
+        default: self = .unavailable
+        }
+    }
+
+    var message: String {
+        switch self {
+        case .ready: String(localized: "Relay ready")
+        case .incognito: String(localized: "Incognito keeps dictation on this iPhone. Turn it off to check the relay.")
+        case .providerChanged: String(localized: "The provider changed. Choose a provider in Labs and turn dictation on again.")
+        case .offline: String(localized: "Can’t reach the relay. Check Tailscale and your connection.")
+        case .denied: String(localized: "Access denied. Check that your relay allows this iPhone.")
+        case .busy: String(localized: "Relay busy. Wait a moment and try again.")
+        case .timedOut: String(localized: "Relay timed out. Check your connection and try again.")
+        case .unavailable: String(localized: "Check your relay and provider settings, then try again.")
+        case .missingStreaming: String(localized: "Update your relay to stream audio. You can still send recordings after stop.")
+        case .missingPhrases: String(localized: "Update your relay to transcribe during pauses. Streaming still works.")
+        case .missingProfile: String(localized: "Check the work profile on your relay. Dictation still works without it.")
+        }
+    }
+}

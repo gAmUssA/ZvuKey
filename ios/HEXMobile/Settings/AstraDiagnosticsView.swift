@@ -68,14 +68,9 @@ struct AstraDiagnosticsView: View {
             .task(id: checking) {
                 guard checking else { return }
                 let work = lab.usesWorkContext
-                let ready = await lab.ready(streaming: lab.streamsAudio, phrases: lab.transcribesPhrases, context: work)
+                let check = await lab.checkRelay(streaming: lab.streamsAudio, phrases: lab.transcribesPhrases, context: work)
                 guard !Task.isCancelled else { return }
-                if work {
-                    result = ready ? String(localized: "Relay and work profile ready")
-                        : String(localized: "Check the relay connection and work profile.")
-                } else {
-                    result = ready ? String(localized: "Relay ready") : String(localized: "Check Tailscale and the phone allowlist, then try again.")
-                }
+                result = work && check == .ready ? String(localized: "Relay and work profile ready") : check.message
                 checking = false
             }
         }
@@ -86,12 +81,12 @@ struct AstraDiagnosticsView: View {
         let report = record.report
         return VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Label(report.outcome.label, systemImage: report.outcome.symbol)
+                Label(report.resultLabel(for: lab.provider), systemImage: report.resultSymbol)
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 Text(record.at, style: .time).font(.caption)
             }
-            if !report.completed { Text("No transcript").font(.subheadline) }
+            if let explanation = report.explanation { Text(explanation).font(.subheadline) }
             Text([report.source.title, report.mode.title, report.http == 0 ? nil : "HTTP \(report.http)"]
                 .compactMap { $0 }.joined(separator: " · "))
             if report.namedField == false { Text("iOS supplied no field ID at start") }

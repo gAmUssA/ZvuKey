@@ -12,7 +12,7 @@ extension AutocorrectEngine {
     /// any script, apostrophes only between letters (the text's are straight here), not all
     /// capitals (an acronym space leaves alone anyway) and no letter three times running
     /// ("soooo", "ayeee" are how it felt, not words).
-    static func hasOwnWordShape(_ token: String) -> Bool {
+    nonisolated static func hasOwnWordShape(_ token: String) -> Bool {
         let characters = Array(token)
         guard (3...32).contains(characters.count), characters.first?.isLetter == true, characters.last?.isLetter == true else { return false }
         var run = 1

@@ -7,7 +7,7 @@ struct DictationProviderPicker: View {
     let onSelect: (AstraProvider) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var providers: [AstraProvider]?
-    @State private var unavailable = false
+    @State private var unavailable: AstraReadiness?
     @State private var olderRelay = false
     @State private var refresh = 0
     @State private var pending: AstraProvider?
@@ -41,10 +41,10 @@ struct DictationProviderPicker: View {
                             }
                             .buttonStyle(.plain)
                         }
-                    } else if unavailable {
-                        Text("Can’t load providers. Check Tailscale, Incognito and access to your relay.")
+                    } else if let reason = unavailable {
+                        Text(reason.message)
                         Button("Try again") {
-                            unavailable = false
+                            unavailable = nil
                             refresh += 1
                         }
                     } else {
@@ -72,7 +72,7 @@ struct DictationProviderPicker: View {
                     olderRelay = true
                     providers = [.legacy]
                 } catch {
-                    if !Task.isCancelled { unavailable = true }
+                    if !Task.isCancelled { unavailable = AstraReadiness(error: error) }
                 }
             }
             .alert("Switch provider?", isPresented: Binding(

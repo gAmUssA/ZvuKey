@@ -1,6 +1,226 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Slide onto Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑到删除键"
+          }
+        }
+      }
+    },
+    "Missed Delete? Slide from a neighboring letter onto the Delete key. Hold there to repeat." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没按准删除键？从旁边的字母滑到删除键，按住即可连续删除。"
+          }
+        }
+      }
+    },
+    "Keyboard words in dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在听写中使用键盘学到的词"
+          }
+        }
+      }
+    },
+    "Give Apple Speech names and words you often type. They stay on this iPhone. Requires Learn how I type." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Apple 语音识别参考你常输入的名字和词语。这些词语仅保存在此 iPhone 上。需要开启“学习我的打字习惯”。"
+          }
+        }
+      }
+    },
+    "Relay check failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继检查失败"
+          }
+        }
+      }
+    },
+    "On-device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在设备上转写"
+          }
+        }
+      }
+    },
+    "Last attempt · %@ · %@ after stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一次 · %1$@ · 停止后用时 %2$@"
+          }
+        }
+      }
+    },
+    "The provider replied, but Jex couldn’t finish the transcript." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务提供方已响应，但 Jex 未能完成转写。"
+          }
+        }
+      }
+    },
+    "Over the recording limit. Try a shorter recording." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音超出时长限制。请缩短录音。"
+          }
+        }
+      }
+    },
+    "Record at least 0.3 seconds." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请至少录制 0.3 秒。"
+          }
+        }
+      }
+    },
+    "Jex couldn’t read the audio. Record again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jex 无法读取音频。请重新录制。"
+          }
+        }
+      }
+    },
+    "Upload interrupted. Check your connection and record again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上传中断。请检查网络连接并重新录制。"
+          }
+        }
+      }
+    },
+    "Incognito keeps dictation on this iPhone. Turn it off to check the relay." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐身模式下仅在此 iPhone 上听写。关闭隐身模式后即可检查中继。"
+          }
+        }
+      }
+    },
+    "The provider changed. Choose a provider in Labs and turn dictation on again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务提供方已更改。请在实验室中选择服务提供方，再重新开启听写。"
+          }
+        }
+      }
+    },
+    "Can’t reach the relay. Check Tailscale and your connection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接中继。请检查 Tailscale 和网络连接。"
+          }
+        }
+      }
+    },
+    "Access denied. Check that your relay allows this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问被拒绝。请确认中继允许此 iPhone 访问。"
+          }
+        }
+      }
+    },
+    "Relay busy. Wait a moment and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继正忙。请稍后再试。"
+          }
+        }
+      }
+    },
+    "Relay timed out. Check your connection and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继连接超时。请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "Check your relay and provider settings, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查中继和服务提供方设置，然后重试。"
+          }
+        }
+      }
+    },
+    "Update your relay to stream audio. You can still send recordings after stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请更新中继以流式传输音频。你仍可在停止录音后发送音频。"
+          }
+        }
+      }
+    },
+    "Update your relay to transcribe during pauses. Streaming still works." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请更新中继以便在停顿时转写。流式传输仍可使用。"
+          }
+        }
+      }
+    },
+    "Check the work profile on your relay. Dictation still works without it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查中继上的工作资料。没有工作资料也能听写。"
+          }
+        }
+      }
+    },
     "Streaming for phrase transcription" : {
       "localizations" : {
         "zh-Hans" : {

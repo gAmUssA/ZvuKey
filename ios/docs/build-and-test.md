@@ -2,11 +2,17 @@
 
 Part of [Hex for iPhone](../README.md).
 
+For device installation, [set up a personal project](../Signing/README.md) first.
+
 Prerequisites: Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+.
 
 ```sh
 cd ios
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
@@ -42,7 +48,11 @@ From `ios/`, generate the project and run the optimized tests on one simulator.
 Use the same simulator, model files and build settings for both revisions.
 
 ```sh
-xcodegen generate
+if [ -f .jex-personal/project.json ]; then
+  python3 scripts/personal-project.py
+else
+  xcodegen generate
+fi
 TEST_RUNNER_JEX_PERFORMANCE=1 TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1 \
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=<SIM_UDID>" -parallel-testing-enabled NO SWIFT_OPTIMIZATION_LEVEL=-O \

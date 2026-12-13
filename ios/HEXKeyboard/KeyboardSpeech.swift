@@ -22,7 +22,7 @@ enum KeyboardSpeech {
     }
 
     /// The transcript and the language it was transcribed in.
-    static func transcribe(_ url: URL, hints: [String]) async throws -> (String, SpeechLanguage) {
+    static func transcribe(_ url: URL, hints base: [String], keyboardHints: Bool = false) async throws -> (String, SpeechLanguage) {
         let log = KeyboardProbeLog.shared
         // The same rule as the app's (Settings › Dictation language, else Automatic), so the
         // keyboard uses the assets Hex downloaded.
@@ -49,6 +49,8 @@ enum KeyboardSpeech {
         if language != picked || Date().timeIntervalSince(started) > 0.5 {
             log.write("speech assets ready (\(language.module.rawValue) \(language.identifier)) after \(String(format: "%.1f", Date().timeIntervalSince(started))) s \(KeyboardProbeLog.memory())")
         }
+        let hints = await KeyboardSpeechHints().adding(to: base, language: language.identifier, eligible: keyboardHints)
+        try Task.checkCancellation()
         let speech = AppleSpeechModule(language)
 
         // Labs › Two-language dictation: the same recording read by a second installed

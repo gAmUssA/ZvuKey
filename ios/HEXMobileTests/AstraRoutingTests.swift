@@ -30,6 +30,30 @@ final class AstraRoutingTests: XCTestCase {
         lab = nil
     }
 
+    func testSpeechHintsRequireTheSameOrdinaryFieldEvenWithTheRelayOff() throws {
+        lab.isEnabled = false
+        KeyboardSpeechHints(defaults: defaults).isEnabled = true
+        let id = UUID()
+        for warm in [false, true] {
+            let route = AstraKeyboardRoute(field: field(id), warm: warm, automatic: false)
+            XCTAssertFalse(route.permitted)
+            XCTAssertFalse(route.validate(field(id)))
+            XCTAssertEqual(route.context.keyboardHints, true)
+            XCTAssertNil(AstraAttempt(lab: lab, context: route.context))
+            for blocked in [field(id, visible: false), field(id, access: false), field(id, secure: true),
+                            field(id, keyboard: .URL), field(id, content: .emailAddress), field(id, content: .username),
+                            field(id, content: .oneTimeCode), field(id, content: .creditCardNumber)] {
+                XCTAssertFalse(blocked.allowsKeyboardHints)
+                let privateRoute = AstraKeyboardRoute(field: blocked, warm: warm, automatic: false)
+                privateRoute.validate(field(id))
+                XCTAssertNil(privateRoute.context.keyboardHints)
+            }
+            route.validate(field(UUID()))
+            route.validate(field(id))
+            XCTAssertNil(route.context.keyboardHints)
+        }
+    }
+
     private func field(_ id: UUID? = nil, appearance: UUID? = nil, visible: Bool = true, access: Bool = true,
                        secure: Bool? = false, keyboard: UIKeyboardType? = .default,
                        content: UITextContentType? = nil, returnKey: UIReturnKeyType? = nil) -> AstraField {
@@ -49,14 +73,14 @@ final class AstraRoutingTests: XCTestCase {
             XCTAssertNil(request.value(forHTTPHeaderField: "X-Jex-Destination"))
             return Data(#"{"ready":true}"#.utf8)
         }
-        let legacy = await lab.ready(context: true)
-        XCTAssertFalse(legacy)
+        let legacy = await lab.checkRelay(context: true)
+        XCTAssertEqual(legacy, .missingProfile)
         lab.transport = { _ in Data(#"{"ready":true,"context":false}"#.utf8) }
-        let unavailable = await lab.ready(context: true)
-        XCTAssertFalse(unavailable)
+        let unavailable = await lab.checkRelay(context: true)
+        XCTAssertEqual(unavailable, .missingProfile)
         lab.transport = { _ in Data(#"{"ready":true,"context":true}"#.utf8) }
-        let available = await lab.ready(context: true)
-        XCTAssertTrue(available)
+        let available = await lab.checkRelay(context: true)
+        XCTAssertEqual(available, .ready)
         XCTAssertFalse(lab.usesWorkContext)
         lab.usesWorkContext = true
         XCTAssertEqual(lab.work, .general)

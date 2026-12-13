@@ -106,9 +106,12 @@ struct AstraDictation {
     }
 
     /// Verify the TLS route and this phone's identity after confirmation, without audio.
-    func ready(streaming: Bool = false, phrases: Bool = false, context: Bool = false) async -> Bool {
-        guard let relay = providerURL, defaults != nil, !Task.isCancelled,
-              !KeyboardIncognito.isOn(in: defaults), !context || provider.context else { return false }
+    func checkRelay(streaming: Bool = false, phrases: Bool = false, context: Bool = false) async -> AstraReadiness {
+        guard let relay = providerURL, defaults != nil, !Task.isCancelled else { return .unavailable }
+        guard !KeyboardIncognito.isOn(in: defaults) else { return .incognito }
+        guard !context || provider.context else { return .missingProfile }
+        let permit = providerPermit
+        let selection = selectedProvider
         var request = URLRequest(url: relay)
         request.httpMethod = "GET"
         if context { AstraWork.general.apply(to: &request) }
@@ -116,11 +119,18 @@ struct AstraDictation {
             request.setValue(phrases ? AstraUpload.phraseVersion : AstraUpload.version, forHTTPHeaderField: "X-Jex-Stream")
         }
         request.timeoutInterval = 5
-        guard let data = try? await transport(request), !Task.isCancelled, relay == providerURL,
-              let result = try? JSONDecoder().decode([String: Bool].self, from: data)
-        else { return false }
-        return result["ready"] == true && (!(streaming || phrases) || result["streaming"] == true)
-            && (!phrases || result["phrases"] == true) && (!context || result["context"] == true)
+        let data: Data
+        do { data = try await transport(request) }
+        catch { return AstraReadiness(error: error) }
+        guard !Task.isCancelled else { return .unavailable }
+        guard !KeyboardIncognito.isOn(in: defaults) else { return .incognito }
+        guard relay == providerURL, selection == selectedProvider, permit == providerPermit else { return .providerChanged }
+        guard data.count <= 4096, let result = try? JSONDecoder().decode([String: Bool].self, from: data),
+              result["ready"] == true else { return .unavailable }
+        if (streaming || phrases) && result["streaming"] != true { return .missingStreaming }
+        if phrases && result["phrases"] != true { return .missingPhrases }
+        if context && result["context"] != true { return .missingProfile }
+        return .ready
     }
 
     /// A nil result uses the existing on-device path. Cancellation must end the whole job.
@@ -339,13 +349,14 @@ extension AstraDictation {
     /// Only a deliberate provider-list request in Labs contacts the relay here.
     /// No audio, diagnostics or model requests, even when already enabled.
     func availableProviders() async throws -> [AstraProvider] {
-        guard let relay, defaults != nil, !KeyboardIncognito.isOn(in: defaults)
-        else { throw URLError(.userAuthenticationRequired) }
+        guard let relay, defaults != nil else { throw URLError(.badURL) }
+        guard !KeyboardIncognito.isOn(in: defaults) else { throw AstraReadiness.incognito }
         var request = URLRequest(url: relay.appendingPathComponent("providers"))
         request.httpMethod = "GET"
         request.timeoutInterval = 5
         let data = try await transport(request)
         try Task.checkCancellation()
+        guard !KeyboardIncognito.isOn(in: defaults) else { throw AstraReadiness.incognito }
         return try AstraProvider.decodeList(data)
     }
 }

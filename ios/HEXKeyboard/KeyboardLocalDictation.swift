@@ -273,8 +273,10 @@ final class KeyboardLocalDictation {
     var astraField: () -> AstraField? = { nil }
 
     func checkAstraField() {
-        guard let job = session.job, let route = job.route, route.permitted,
-              !route.validate(astraField()) else { return }
+        guard let job = session.job, let route = job.route,
+              route.permitted || route.context.keyboardHints == true else { return }
+        let wasPermitted = route.permitted
+        guard !route.validate(astraField()), wasPermitted else { return }
         job.stream?.cancel()
         job.astraStatus = route.context.block
     }
@@ -1214,7 +1216,8 @@ final class KeyboardLocalDictation {
                 )
                 let (heard, language, engine) = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
-                    remoteEngine: job.attempt?.provider.engineName ?? "Astra"
+                    remoteEngine: job.attempt?.provider.engineName ?? "Astra",
+                    keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true
                 )
                 // A recording left for the next keyboard stays until its text is held.
                 if !job.interrupted { try? FileManager.default.removeItem(at: url) }

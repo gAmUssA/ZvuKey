@@ -383,7 +383,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        if astraWarmJob?.route.permitted == true { astraWarmJob?.route.validate(astraField) }
+        if let route = astraWarmJob?.route, route.permitted || route.context.keyboardHints == true {
+            route.validate(astraField)
+        }
         localDictation.checkAstraField()
         if isShown || isRetired { Self.onScreen.moved(keyboardID, to: currentDocument) }
         updateKeyboardTraits()

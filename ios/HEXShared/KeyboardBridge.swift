@@ -99,7 +99,7 @@ nonisolated enum KeyboardLaunchRequest: Equatable, Sendable {
     )
 
     init?(url: URL) {
-        guard url.scheme == "hex-dictation", url.host == "keyboard" else { return nil }
+        guard url.scheme == KeyboardBridge.launchScheme, url.host == "keyboard" else { return nil }
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let query = components?.queryItems ?? []
 
@@ -160,7 +160,7 @@ nonisolated enum KeyboardLaunchRequest: Equatable, Sendable {
 
     var url: URL {
         var components = URLComponents()
-        components.scheme = "hex-dictation"
+        components.scheme = KeyboardBridge.launchScheme
         components.host = "keyboard"
 
         var items: [URLQueryItem] = []
@@ -520,7 +520,11 @@ nonisolated enum KeyboardFullAccess: Equatable, Sendable {
 
 @MainActor
 struct KeyboardBridge {
-    nonisolated static let appGroup = "group.com.example.jex"
+    // A personal build stamps the same prefix into both bundles. Stock and
+    // previously configured projects retain their existing launch scheme.
+    nonisolated static let personalPrefix = Bundle.main.object(forInfoDictionaryKey: "JexBundlePrefix") as? String
+    nonisolated static let appGroup = personalPrefix.map { "group." + $0 } ?? "group.com.example.jex"
+    nonisolated static let launchScheme = personalPrefix.map { $0 + ".dictation" } ?? "hex-dictation"
     /// Single cached App Group UserDefaults handle across the app and keyboard extension,
     /// avoiding repeated CFPreferences suite setup on hot paths and timer ticks.
     nonisolated(unsafe) static let sharedDefaults: UserDefaults? = UserDefaults(suiteName: appGroup)
