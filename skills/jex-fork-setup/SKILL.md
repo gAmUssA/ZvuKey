@@ -36,7 +36,7 @@ checkout of ZvuKey is sufficient. Only fetch upstream Hex when
 From the repository root, substitute the owner's Team ID and unique lowercase reverse-DNS bundle ID.
 
 ```sh
-python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.zvukey
 ```
 
 - For shared settings, keep the default App Group. Check that the paid team can provision `<prefix>` and `<prefix>.keyboard` with `group.<prefix>` and provision `<prefix>.widgets`.
@@ -98,7 +98,7 @@ xcodebuild -project HEXMobile.xcodeproj \
 
 1. Branding check: `python3 ios/scripts/check-jex-name.py source ios`
 2. Privacy boundary check (Release builds run this automatically as a post-build script; set `HEX_BUNDLE_ID_PREFIX` to your prefix if running manually):
-   `HEX_BUNDLE_ID_PREFIX=net.yourdomain.jex ./ios/scripts/audit-ios-privacy.sh --source-only`
+   `HEX_BUNDLE_ID_PREFIX=net.yourdomain.zvukey ./ios/scripts/audit-ios-privacy.sh --source-only`
 3. Simulator unit tests:
    `xcodebuild test -project ios/HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"`
 

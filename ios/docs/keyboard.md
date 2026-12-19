@@ -1828,7 +1828,9 @@ emoji font draws them. Nothing leaves the iPhone.
 
 ## Recording meter
 
-The full keyboard and dictation bar read the existing microphone level.
+The full keyboard, dictation bar and app use the same meter during recording.
+Opening ZvuKey to start a cold dictation shows the same response to your
+voice as returning to the keyboard. Each view reads the existing microphone level.
 `HEXShared/RecordingWaveform.swift` keeps 18 recent loudness values in
 memory. New levels appear at the centre and travel outwards. Silence leaves
 a row of dots. Ending the recording, removing the view, or enabling Reduce
@@ -1854,7 +1856,7 @@ Pass `--split-landscape off` to reset the simulator preference.
 
 ## GPU Dot Scope (`HEXShared/DotScope.swift`, `DotScopeShader.metal`)
 
-The host app's desktop-style oscilloscope uses `CAMetalLayer` and
+The host app's idle and processing animation uses `CAMetalLayer` and
 `CADisplayLink`. The compact keyboard extension draws a static row of dots
 while idle and uses the recording meter above during capture. The home-indicator swipe cue's pipeline is
 compiled on first use, which only the app shows. Both layers turn off the Metal

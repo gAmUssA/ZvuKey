@@ -5,8 +5,10 @@ ZvuKey is an iPhone keyboard for typing and dictating in English and Russian. Th
 > **The optional Gboard neural model is not included.**
 > ZvuKey builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
 
-**Building your own?** [Generate your personal Xcode project](#2-configure-signing-bundle-ids-and-app-group)
-with one command. Your signing choices stay out of Git.
+[Build with an App Group](#2-configure-signing-bundle-ids-and-app-group) so
+the keyboard can read your language and split settings. Enable Full Access
+and grant microphone permission to use GigaAM from the keyboard. Basic
+typing works with Full Access off. Your signing choices stay out of Git.
 
 ## Type in English and Russian
 
@@ -141,14 +143,15 @@ cd ZvuKey
 
 In Xcode, sign in to your Apple account. From the repository root, use
 your ten-character Apple Developer Team ID and a lowercase reverse-DNS
-identifier you own. Replace the example values first.
+identifier you own. Replace the example values first. To update an existing
+installation, keep its bundle ID and App Group.
 
 ```sh
-python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.zvukey
 ```
 
 The generator configures Automatic signing, the app, keyboard and widget
-bundle IDs, the handoff URL scheme and `group.net.yourdomain.jex` for the
+bundle IDs, the handoff URL scheme and `group.net.yourdomain.zvukey` for the
 app and keyboard. It writes the local project and ignored `ios/.jex-personal/`
 files. Xcode handles provisioning when you build.
 

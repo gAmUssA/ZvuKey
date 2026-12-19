@@ -6307,12 +6307,12 @@
         }
       }
     },
-    "ZvuKey downloads its own speech models from Hugging Face; that request carries nothing about you or what you say, though Hugging Face sees your internet address, as with any website." : {
+    "ZvuKey downloads Parakeet and optional GigaAM models from Hugging Face. Hugging Face sees your IP address. Download requests contain no audio or typed text." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZvuKey 会从 Hugging Face 下载自己的语音模型；这个请求不包含任何关于你或你所说内容的信息，不过和访问任何网站一样，Hugging Face 会看到你的网络地址。"
+            "value" : "ZvuKey 会从 Hugging Face 下载 Parakeet 模型和可选的 GigaAM 模型。Hugging Face 可以看到你的 IP 地址。下载请求不包含音频或输入的文字。"
           }
         }
       }

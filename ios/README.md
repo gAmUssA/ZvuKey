@@ -13,7 +13,8 @@ Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика**.
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
 The containing app loads the selected model locally and returns completed
-text to the keyboard. With both downloads absent, the regular speech
+text to the keyboard through the [shared App Group](Signing/README.md).
+With both downloads absent, the regular speech
 settings apply.
 
 Dictation runs on the iPhone: Apple Speech on iOS 26+

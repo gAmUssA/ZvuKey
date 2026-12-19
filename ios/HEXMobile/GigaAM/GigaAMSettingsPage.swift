@@ -34,6 +34,7 @@ struct GigaAMSettingsRow: View {
 
 private struct GigaAMSettingsPage: View {
     let dictation: DictationController
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var downloads = GigaAMDownloads.shared
     @State private var removing: GigaAMModel?
     @State private var requesting: GigaAMModel?
@@ -150,18 +151,24 @@ private struct GigaAMSettingsPage: View {
     }
 
     private func controls(for model: GigaAMModel, selected: Bool, size: String) -> some View {
-        HStack(spacing: 14) {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
             if downloads.downloading == model {
                 if downloads.progress == 1 {
                     Text("Verifying GigaAM")
                 } else {
                     Text(downloads.progress, format: .percent.precision(.fractionLength(0)))
                 }
-                Spacer()
-                Button("Cancel") { downloads.cancel() }
+                if !stacked { Spacer() }
+                Button { downloads.cancel() } label: {
+                    Text("Cancel").frame(minHeight: 44).contentShape(Rectangle())
+                }
             } else if downloads.installed.contains(model) {
                 Text(size).foregroundStyle(HexTheme.textMuted)
-                Spacer()
+                if !stacked { Spacer() }
                 if selected {
                     if dictation.phase == .preparingModel {
                         ProgressView()
@@ -169,17 +176,24 @@ private struct GigaAMSettingsPage: View {
                         Text("Selected").foregroundStyle(HexTheme.success)
                     }
                 } else {
-                    Button("Remove", role: .destructive) { removing = model }
-                        .accessibilityLabel(Text("Remove \(model.name)"))
-                    Button("Use") { dictation.selectGigaAM(model) }
-                        .accessibilityLabel(Text("Use \(model.name)"))
-                        .buttonStyle(.borderedProminent)
+                    Button(role: .destructive) { removing = model } label: {
+                        Text("Remove").frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Text("Remove \(model.name)"))
+                    Button { dictation.selectGigaAM(model) } label: {
+                        Text("Use").frame(minWidth: 44)
+                    }
+                    .accessibilityLabel(Text("Use \(model.name)"))
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                 }
             } else {
                 Button {
                     requesting = model
                 } label: {
                     Label("Download \(size)", systemImage: "arrow.down.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Download \(model.name), \(size)"))
                 .disabled(downloads.downloading != nil)

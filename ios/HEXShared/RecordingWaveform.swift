@@ -53,7 +53,8 @@ final class RecordingWaveformView: UIView {
         isAccessibilityElement = false
         proxy.tickHandler = { [weak self] link in self?.tick(link.timestamp) }
         NotificationCenter.default.addObserver(
-            self, selector: #selector(refresh), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil
+            self, selector: #selector(refresh),
+            name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil
         )
     }
 
@@ -90,21 +91,22 @@ final class RecordingWaveformView: UIView {
         let interval = 1.0 / 30
         let delta = lastFrame == 0 ? interval : max(0, time - lastFrame)
         lastFrame = time
-        var db = loudness()
+        var decibels = loudness()
         #if DEBUG
         if demo {
             elapsed += Float(delta)
-            db = DotScopeSimulation.demoLoudness(at: elapsed) + 3
+            decibels = DotScopeSimulation.demoLoudness(at: elapsed) + 3
         }
         #endif
         // Limit catch-up after an interruption. Never replay a stale peak on resume.
         let count = min(RecordingEnvelope.radius + 1, max(1, Int((delta / interval).rounded())))
-        for _ in 0..<count { envelope.sample(decibels: db) }
+        for _ in 0..<count { envelope.sample(decibels: decibels) }
         setNeedsDisplay()
     }
 
     override func draw(_ rect: CGRect) {
-        guard phase != .hidden, let context = UIGraphicsGetCurrentContext(), bounds.height > 4, bounds.width > 4 else { return }
+        guard phase != .hidden, let context = UIGraphicsGetCurrentContext(),
+              bounds.height > 4, bounds.width > 4 else { return }
         let radius = min(RecordingEnvelope.radius, Int((bounds.width - 4) / 16))
         let pitch = min(10, (bounds.width - 4) / CGFloat(max(1, radius * 2)))
         let rest: CGFloat = 4.5
@@ -119,10 +121,10 @@ final class RecordingWaveformView: UIView {
             let taper = 1 - position * position * 0.76
             let height = rest + extent * taper * envelope.amplitude(at: distance)
             let half = (height - stroke) / 2
-            let x = bounds.midX + CGFloat(index) * pitch
+            let centerX = bounds.midX + CGFloat(index) * pitch
             context.setAlpha((phase == .recording ? 1 : 0.52) * (1 - 0.58 * position * position))
-            context.move(to: CGPoint(x: x, y: bounds.midY - half))
-            context.addLine(to: CGPoint(x: x, y: bounds.midY + half))
+            context.move(to: CGPoint(x: centerX, y: bounds.midY - half))
+            context.addLine(to: CGPoint(x: centerX, y: bounds.midY + half))
             context.strokePath()
         }
     }

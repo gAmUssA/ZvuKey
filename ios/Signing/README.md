@@ -15,14 +15,14 @@ Use one command for the mode you want.
 **Shared app and keyboard** requires a team with the App Groups capability.
 
 ```sh
-python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.zvukey
 ```
 
 **Standalone keyboard** works without the App Groups capability, including
 with a personal team.
 
 ```sh
-python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex --no-app-group
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.zvukey --no-app-group
 ```
 
 Open `ios/HEXMobile.xcodeproj`. Under **Signing & Capabilities**, verify the
@@ -33,20 +33,26 @@ profiles or sign binaries.
 
 | Item | Example |
 | --- | --- |
-| App | `net.yourdomain.jex` |
-| Keyboard | `net.yourdomain.jex.keyboard` |
-| Widgets | `net.yourdomain.jex.widgets` |
-| Shared App Group | `group.net.yourdomain.jex` |
-| Keyboard handoff scheme | `net.yourdomain.jex.dictation` |
+| App | `net.yourdomain.zvukey` |
+| Keyboard | `net.yourdomain.zvukey.keyboard` |
+| Widgets | `net.yourdomain.zvukey.widgets` |
+| Shared App Group | `group.net.yourdomain.zvukey` |
+| Keyboard handoff scheme | `net.yourdomain.zvukey.dictation` |
 
 For the shared build, the app and keyboard profiles must both include
 the same App Group. If automatic signing can't register it, use the Apple
 Developer portal to create the group and assign it to both App IDs.
-Enable **Allow Full Access** for the installed ZvuKey keyboard.
+For a keyboard installed over an existing build, keep its previous prefix.
+The examples above are for a new installation.
+
+A shared App Group lets the keyboard read the phonetic layout and
+landscape preferences. For [GigaAM](../docs/dictation.md#russian-and-english-on-device),
+enable **Allow Full Access** for the installed ZvuKey keyboard and grant
+microphone permission to the app.
 
 Standalone mode uses `Signing/none.entitlements` for both targets. The
 keyboard can use Apple Speech on supported devices. The app's settings,
-keyboard Labs choices, Parakeet models and [remote dictation](../relay/README.md)
+keyboard Labs choices, GigaAM handoff, Parakeet models and [remote dictation](../relay/README.md)
 setup can't cross into the standalone keyboard. Use a shared build for
 those features.
 

@@ -144,9 +144,10 @@ struct PrivacySettingsPage: View {
                     .padding(.horizontal, 16)
             }
 
-            // The one request Hex makes by itself, said as Android's Privacy page says its
-            // update check: the model downloads (Parakeet's files, from Hugging Face).
-            Text("ZvuKey downloads its own speech models from Hugging Face; that request carries nothing about you or what you say, though Hugging Face sees your internet address, as with any website.")
+            Text("""
+                ZvuKey downloads Parakeet and optional GigaAM models from Hugging Face. \
+                Hugging Face sees your IP address. Download requests contain no audio or typed text.
+                """)
                 .font(.footnote)
                 .foregroundStyle(HexTheme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

@@ -518,7 +518,6 @@ struct ContentView: View {
 
     private var stageBar: some View {
         let mode = appStageMode
-        let showScope = stageScopePhase != .hidden
         let showRecordingControls = mode == .recording
         let showIdleTrigger = mode == .idle || mode == .failed
         let showPreparing = mode == .preparing
@@ -539,16 +538,10 @@ struct ContentView: View {
         return ZStack {
             HexRecessedWell(isDark: true)
 
-            // Permanently mounted so phosphor trails and inset springs never reset mid-session.
-            DotScopeView(
-                phase: stageScopePhase,
-                tuning: .bar(leadingInset: leadInset, trailingInset: trailInset, fade: 28.0, spacing: 3.5),
-                drawPlate: false,
-                loudnessProvider: { [weak dictation] in dictation?.loudnessDB ?? -120.0 }
+            AppDictationScope(
+                dictation: dictation, phase: stageScopePhase,
+                leading: leadInset, trailing: trailInset, fade: 28
             )
-            .clipShape(Capsule())
-            .opacity(showScope ? 1.0 : 0.0)
-            .allowsHitTesting(false)
 
             HStack(spacing: 10) {
                 Button {
@@ -788,14 +781,10 @@ struct ContentView: View {
                             ZStack {
                                 HexRecessedWell(isDark: true)
 
-                                DotScopeView(
-                                    phase: handoffScopePhase,
-                                    tuning: .bar(leadingInset: leadInset, trailingInset: trailInset, fade: 30.0, spacing: 3.5),
-                                    drawPlate: false,
-                                    loudnessProvider: { [weak dictation] in dictation?.loudnessDB ?? -120.0 }
+                                AppDictationScope(
+                                    dictation: dictation, phase: handoffScopePhase,
+                                    leading: leadInset, trailing: trailInset, fade: 30
                                 )
-                                .clipShape(Capsule())
-                                .allowsHitTesting(false)
 
                                 HStack(spacing: 10) {
                                     Button {
