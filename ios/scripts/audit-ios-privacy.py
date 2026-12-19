@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail closed on research code, configuration, resources or symbols in the public app."""
 import hashlib
 import json
@@ -144,7 +143,7 @@ def main():
 
     app = pathlib.Path(args[0])
     assert app.is_dir() and app.suffix == ".app", "Pass the built public HEX.app"
-    bundle_prefix = os.environ.get("HEX_BUNDLE_ID_PREFIX", "com.example.jex")
+    bundle_prefix = os.environ.get("HEX_BUNDLE_ID_PREFIX", "io.gamov.zvukey")
     keyboard_bundle_id = f"{bundle_prefix}.keyboard"
     info = plistlib.loads((app / "Info.plist").read_bytes())
     assert info["CFBundleIdentifier"] == bundle_prefix, f"Not the public app (expected {bundle_prefix})"

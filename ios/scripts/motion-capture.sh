@@ -4,14 +4,18 @@
 # per-frame trace (motion-trace.ndjson) beside its .mov.
 # Usage: SIM_UDID=<udid> [LEASE_OUT=<dir>] scripts/motion-capture.sh [name-prefix]
 set -uo pipefail
-cd "${0:A:h}/.."
+cd "${0:A:h}/.." || exit 67
 : "${SIM_UDID:?}"
 tag=${1:-after}
 out=${LEASE_OUT:-${TMPDIR:-/tmp}/hex-motion}
 dd=${SIM_DD:-${TMPDIR:-/tmp}/hex-motion-dd}
 mkdir -p "$out"
-command -v xcodegen >/dev/null || brew install xcodegen
-xcodegen generate >/dev/null || exit 67
+command -v xcodegen >/dev/null || { echo "Install XcodeGen first." >&2; exit 67; }
+if [[ -f .jex-personal/project.json ]]; then
+  python3 scripts/personal-project.py >/dev/null || exit 67
+else
+  xcodegen generate >/dev/null || exit 67
+fi
 xcodebuild build -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=$SIM_UDID" \
   -derivedDataPath "$dd" -quiet > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | head -20; exit 65; }
 app=$(find "$dd/Build/Products" -maxdepth 2 -name 'HEX.app' -path '*iphonesimulator*' | head -1)
@@ -20,8 +24,9 @@ xcrun simctl boot "$SIM_UDID" 2>/dev/null
 xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
 xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2>/dev/null
 xcrun simctl install "$SIM_UDID" "$app" || exit 69
-bundle=anomaly.hex.mobile
-docs="$(xcrun simctl get_app_container "$SIM_UDID" $bundle data)/Documents"
+bundle=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist") || exit 69
+container=$(xcrun simctl get_app_container "$SIM_UDID" "$bundle" data) || exit 69
+docs="$container/Documents"
 
 run() { # name seconds args...
   local name=$1 secs=$2; shift 2

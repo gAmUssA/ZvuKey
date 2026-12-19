@@ -520,8 +520,8 @@ nonisolated enum KeyboardFullAccess: Equatable, Sendable {
 
 @MainActor
 struct KeyboardBridge {
-    // A personal build stamps the same prefix into both bundles. Stock and
-    // previously configured projects retain their existing launch scheme.
+    // Public builds stamp the same prefix in both bundles. The research
+    // targets keep their separate legacy container and launch scheme.
     nonisolated static let personalPrefix = Bundle.main.object(forInfoDictionaryKey: "JexBundlePrefix") as? String
     nonisolated static let appGroup = personalPrefix.map { "group." + $0 } ?? "group.com.example.jex"
     nonisolated static let launchScheme = personalPrefix.map { $0 + ".dictation" } ?? "hex-dictation"

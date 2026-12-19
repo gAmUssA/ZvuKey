@@ -11,18 +11,9 @@ targets:
   HEXMobile:
     info:
       path: .jex-personal/app.plist
-      properties:
-        JexBundlePrefix: $(HEX_BUNDLE_ID_PREFIX)
-        CFBundleURLTypes:REPLACE:
-          - CFBundleTypeRole: Editor
-            CFBundleURLName: $(HEX_BUNDLE_ID_PREFIX).keyboard-session
-            CFBundleURLSchemes:
-              - $(HEX_BUNDLE_ID_PREFIX).dictation
   HEXKeyboard:
     info:
       path: .jex-personal/keyboard.plist
-      properties:
-        JexBundlePrefix: $(HEX_BUNDLE_ID_PREFIX)
   HEXWidgets:
     info:
       path: .jex-personal/widgets.plist

@@ -10,10 +10,9 @@ final class KeyboardBridgeTests: XCTestCase {
         let types = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
         XCTAssertEqual(types.compactMap { $0["CFBundleURLSchemes"] as? [String] }.flatMap { $0 }, [KeyboardBridge.launchScheme])
         XCTAssertEqual(KeyboardParakeetNotice.opensHex.scheme, KeyboardBridge.launchScheme)
-        if KeyboardBridge.personalPrefix != nil {
-            XCTAssertEqual(KeyboardBridge.launchScheme, installed + ".dictation")
-            XCTAssertNil(KeyboardLaunchRequest(url: URL(string: "hex-dictation://keyboard/setup")!))
-        }
+        XCTAssertEqual(KeyboardBridge.personalPrefix, installed)
+        XCTAssertEqual(KeyboardBridge.launchScheme, installed + ".dictation")
+        XCTAssertNil(KeyboardLaunchRequest(url: URL(string: "hex-dictation://keyboard/setup")!))
     }
 
     func testSnapshotAvailabilityRequiresFreshHeartbeatAndActiveSession() {

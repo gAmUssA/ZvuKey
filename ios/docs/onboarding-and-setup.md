@@ -67,7 +67,7 @@ chosen (the dictation bar types only spaces and line breaks). Dictation needs
 Full Access (ZvuKey's App Group and the microphone): tapping the dictation key, or
 sliding for its menu, shows for 8 s in the suggestion strip "Allow Full
 Access to dictate" and "Settings › Apps › ZvuKey › Keyboards", with an **Open
-ZvuKey** chip (`hex-dictation://keyboard/setup`) that opens the app's setup
+ZvuKey** chip (`io.gamov.zvukey.dictation://keyboard/setup`) that opens the app's setup
 sheet. Nothing else opens ZvuKey without Full Access, and the strip shows no
 notice until the dictation key is tapped.
 
@@ -100,7 +100,7 @@ the `UIApplication` at the end of its responder chain
 ## Cold start (before iOS 26)
 
 Tapping **Dictate** opens the containing app
-(`hex-dictation://keyboard/record?...`) with a 10-second
+(`io.gamov.zvukey.dictation://keyboard/record?...`) with a 10-second
 handoff window and starts recording. ZvuKey never opens another app: the
 handoff screen shows a quiet "Swipe bar to return" cue over the home
 indicator, and you swipe back to the app you were typing in. The text goes in
