@@ -357,11 +357,12 @@ final class AutocorrectEngine {
     }
 
     /// Follows the keyboard layout. `available` is `UITextChecker.availableLanguages`.
-    func setLanguage(_ language: KeyboardLanguage, available: [String] = UITextChecker.availableLanguages) {
+    func setLanguage(_ keyboard: KeyboardLanguage, available: [String] = UITextChecker.availableLanguages) {
+        let language = keyboard.dictionaryLanguage
         self.language = language
         useOwnWords(TypingDecoderModel.bundled(language.rawValue))
         scopeLearnedWords()
-        layoutLanguage = language
+        layoutLanguage = keyboard
         acceptsAnyLetters = nil
         if partner?.language == language {
             partner = nil
@@ -531,7 +532,7 @@ final class AutocorrectEngine {
         case .dutch: ["ik", "het", "de"]
         case .romanian: ["eu", "nu", "am"]
         case .norwegian, .swedish: language == .norwegian ? ["jeg", "det", "vi"] : ["jag", "det", "vi"]
-        case .russian: ["я", "это", "мы"]
+        case .russian, .russianPhonetic: ["я", "это", "мы"]
         case .ukrainian: ["я", "це", "ми"]
         case .greek: ["θα", "δεν", "το"]
         case .serbianLatin: ["ja", "to", "da"]
@@ -557,7 +558,7 @@ final class AutocorrectEngine {
         case .dutch: ["en", "maar", "dat"]
         case .romanian: ["și", "dar", "că"]
         case .norwegian, .swedish: language == .norwegian ? ["og", "men", "jeg"] : ["och", "men", "jag"]
-        case .russian: ["и", "но", "что"]
+        case .russian, .russianPhonetic: ["и", "но", "что"]
         case .ukrainian: ["і", "але", "що"]
         case .greek: ["και", "αλλά", "που"]
         case .serbianLatin: ["i", "ali", "da"]
@@ -580,7 +581,7 @@ final class AutocorrectEngine {
         case .dutch: ["de", "en", "het", "van", "een", "ik"]
         case .romanian: ["de", "și", "în", "nu", "să", "la"]
         case .norwegian, .swedish: language == .norwegian ? ["og", "i", "det", "er", "på", "som"] : ["och", "i", "att", "det", "som", "en"]
-        case .russian: ["и", "в", "не", "на", "я", "что"]
+        case .russian, .russianPhonetic: ["и", "в", "не", "на", "я", "что"]
         case .ukrainian: ["і", "в", "не", "на", "що", "я"]
         case .greek: ["και", "να", "το", "θα", "δεν", "η"]
         case .serbianLatin: ["i", "je", "da", "u", "se", "na"]

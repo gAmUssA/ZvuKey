@@ -976,6 +976,36 @@
         }
       }
     },
+    "English and Russian" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语和俄语"
+          }
+        }
+      }
+    },
+    "Russian · ЙЦУКЕН" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语 · ЙЦУКЕН"
+          }
+        }
+      }
+    },
+    "Russian Phonetic · ЯШЕРТЫ or ЯВЕРТЫ" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语语音布局 · ЯШЕРТЫ 或 ЯВЕРТЫ"
+          }
+        }
+      }
+    },
     "More languages" : {
       "localizations" : {
         "zh-Hans" : {

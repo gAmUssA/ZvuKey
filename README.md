@@ -8,6 +8,17 @@ ZvuKey is an iPhone keyboard for typing and dictating in English and Russian. Th
 **Building your own?** [Generate your personal Xcode project](#2-configure-signing-bundle-ids-and-app-group)
 with one command. Your signing choices stay out of Git.
 
+## Type in English and Russian
+
+In **ZvuKey → Keyboard**, choose **Full**, then open **Languages** and tick
+**English**, **Русский** and **Русский (фонетика)**. Under **Layout**, set
+**Фонетика** to **ЯШЕРТЫ** (Apple QWERTY) or **ЯВЕРТЫ**.
+
+Swipe across the space bar to change keyboards. Hold it first to move the
+cursor. On ЯШЕРТЫ, tap the positions for `privet` to type `привет`. On
+ЯВЕРТЫ, use `priwet`. Hold **е** for **ё** and **ь** for **ъ**.
+See the [full key maps](ios/docs/keyboard.md#phonetic-russian).
+
 ## Choose where dictation runs
 
 **On-device is the default.** To keep it that way, follow the

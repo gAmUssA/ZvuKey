@@ -147,7 +147,8 @@ struct DictationLanguageRow: View {
                 preferred: preferred,
                 region: region
             ) else { continue }
-            names.append(name(for: identifier))
+            let label = name(for: identifier)
+            if !names.contains(label) { names.append(label) }
         }
         guard !names.isEmpty else { return nil }
         return String(localized: "Follows keyboard: \(names.joined(separator: " · "))")
@@ -230,8 +231,8 @@ struct KeyboardLanguagesRow: View {
 
 /// Settings › Keyboard › Languages: Automatic (the dictation language's layout, as before),
 /// or one or more languages ticked and dragged into order; with two or more the space bar
-/// switches between them, and Switch dictation too makes dictation follow. The iPhone's own
-/// keyboards' and languages' layouts are offered first. Ticking a language while Automatic
+/// switches between them, and Switch dictation too makes dictation follow. English and Russian
+/// come first, followed by the iPhone's other keyboards. Ticking a language while Automatic
 /// is on keeps Automatic's language beside it; unticking the last goes back to Automatic.
 struct KeyboardLanguagesPage: View {
     @State private var chosen = LanguageSettings().keyboardLanguages
@@ -244,8 +245,11 @@ struct KeyboardLanguagesPage: View {
     )
 
     var body: some View {
-        let onPhone = suggested.filter { !chosen.contains($0) }
-        let others = KeyboardLanguage.selectable().filter { !chosen.contains($0) && !onPhone.contains($0) }
+        let featured = [KeyboardLanguage.english, .russian, .russianPhonetic].filter { !chosen.contains($0) }
+        let onPhone = suggested.filter { !chosen.contains($0) && !featured.contains($0) }
+        let others = KeyboardLanguage.selectable().filter {
+            !chosen.contains($0) && !featured.contains($0) && !onPhone.contains($0)
+        }
         List {
             Section {
                 LanguageChoiceRow(
@@ -292,6 +296,33 @@ struct KeyboardLanguagesPage: View {
                 }
             }
 
+            if chosen.count > 1, #available(iOS 26.0, *) {
+                Section {
+                    Toggle(isOn: $switchDictation) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Switch dictation too")
+                                .font(.body)
+                                .foregroundStyle(HexTheme.textBase)
+                            Text("Dictate in the keyboard's language")
+                                .font(.footnote)
+                                .foregroundStyle(HexTheme.textMuted)
+                        }
+                    }
+                    .tint(HexTheme.success)
+                    .listRowBackground(HexTheme.bgBase)
+                }
+            }
+
+            if !featured.isEmpty {
+                Section {
+                    ForEach(featured, id: \.self) { language in
+                        languageRow(language)
+                    }
+                } header: {
+                    LanguageSectionHeader(title: "English and Russian")
+                }
+            }
+
             if !onPhone.isEmpty {
                 Section {
                     ForEach(onPhone, id: \.self) { language in
@@ -309,23 +340,6 @@ struct KeyboardLanguagesPage: View {
                     }
                 } header: {
                     LanguageSectionHeader(title: "More languages")
-                }
-            }
-
-            if chosen.count > 1, #available(iOS 26.0, *) {
-                Section {
-                    Toggle(isOn: $switchDictation) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Switch dictation too")
-                                .font(.body)
-                                .foregroundStyle(HexTheme.textBase)
-                            Text("Dictate in the keyboard's language")
-                                .font(.footnote)
-                                .foregroundStyle(HexTheme.textMuted)
-                        }
-                    }
-                    .tint(HexTheme.success)
-                    .listRowBackground(HexTheme.bgBase)
                 }
             }
         }
@@ -361,7 +375,7 @@ struct KeyboardLanguagesPage: View {
     private func layoutRow(_ language: KeyboardLanguage) -> some View {
         let current = language.offered(letterLayouts[language.rawValue].flatMap(KeyboardLetterLayout.init(rawValue:)))
         return HStack(spacing: 12) {
-            Text(language.displayName)
+            Text(language == .russianPhonetic ? language.shortName : language.displayName)
                 .font(.body)
                 .foregroundStyle(HexTheme.textBase)
             Spacer(minLength: 8)
@@ -381,6 +395,8 @@ struct KeyboardLanguagesPage: View {
             } label: {
                 LanguageMenuValue(value: language.layoutName(current))
             }
+            .accessibilityLabel(Text(language.displayName))
+            .accessibilityValue(Text(language.layoutName(current)))
         }
         .frame(minHeight: 34)
         .listRowBackground(HexTheme.bgBase)
@@ -389,7 +405,11 @@ struct KeyboardLanguagesPage: View {
 
     private func languageRow(_ language: KeyboardLanguage) -> some View {
         // The language's own name, and under it its name in the iPhone's language when that differs.
-        let local = Locale.current.localizedString(forIdentifier: language == .french ? "fr-FR" : language.rawValue)
+        let local: String? = switch language {
+        case .russian: String(localized: "Russian · ЙЦУКЕН")
+        case .russianPhonetic: String(localized: "Russian Phonetic · ЯШЕРТЫ or ЯВЕРТЫ")
+        default: Locale.current.localizedString(forIdentifier: language == .french ? "fr-FR" : language.rawValue)
+        }
         return LanguageChoiceRow(
             title: language.displayName,
             detail: local.flatMap { $0.caseInsensitiveCompare(language.displayName) == .orderedSame ? nil : $0 },

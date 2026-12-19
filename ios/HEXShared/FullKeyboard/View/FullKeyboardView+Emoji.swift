@@ -37,7 +37,7 @@ extension FullKeyboardView {
     var isShowingEmoji: Bool { emojiPanel != nil }
 
     func loadEmojiLibrary() -> EmojiLibrary? {
-        let language = engine.language.rawValue
+        let language = engine.language.dictionaryLanguage.rawValue
         if let library = emojiLibrary, library.language == language || !EmojiLibrary.languages.contains(language) {
             return library
         }

@@ -134,7 +134,7 @@ nonisolated struct LanguageSettings {
             var seen = Set<KeyboardLanguage>()
             let languages = newValue.filter { seen.insert($0).inserted }
             defaults?.set(languages.map(\.rawValue), forKey: Key.keyboardLanguages)
-            defaults?.set(languages.first?.rawValue, forKey: Key.keyboardLayout)
+            defaults?.set(languages.first?.dictionaryLanguage.rawValue, forKey: Key.keyboardLayout)
         }
     }
 

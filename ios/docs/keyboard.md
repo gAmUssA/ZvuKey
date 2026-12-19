@@ -795,14 +795,41 @@ appended on a utility queue every 2 s. Nothing is sent. The keyboards look
 the same with it on as with it off: it is only the switch. The schema is in
 [`typing-logs.md`](typing-logs.md).
 
+## Phonetic Russian
+
+Open **Keyboard → Full → Languages** and choose **English**, **Русский**
+and **Русский (фонетика)**. Drag the selected rows into the order you want.
+Slide across the space bar to cycle between them. Under **Layout → Фонетика**,
+choose either of the two phonetic maps. Each tap inserts one Cyrillic letter.
+Hold **е** for **ё**, **ь** for **ъ** or **#** for **№**.
+
+| Keyboard | Top | Middle | Bottom |
+| --- | --- | --- | --- |
+| English | qwertyuiop | asdfghjkl | zxcvbnm |
+| Русский | йцукенгшщзх | фывапролджэ | ячсмитьбю |
+| ЯШЕРТЫ | яшертыуиопэ | асдфгчйклжщ | зхцвбнмью |
+| ЯВЕРТЫ | явертыуиопш | асдфгхйклчщ | зьцжбнмэю |
+
+ЯШЕРТЫ matches Russian – QWERTY on the iOS 27.0 simulator. ЯВЕРТЫ keeps
+the 26 letter positions in the [Unicode phonetic layout](https://unicode.org/cldr/charts/43/keyboards/layouts/ru.html#ru-t-k0-chromeos-qwerty)
+and fits five extra letters at the ends of the rows. For **привет**, use
+the positions of **privet** on ЯШЕРТЫ or **priwet** on ЯВЕРТЫ.
+
+Both Russian keyboards report `ru-RU`, share spelling and learned words, and
+stay out of bilingual Latin autocorrect. **Switch dictation too** follows
+both as Russian. Automatic keeps choosing ЙЦУКЕН for Russian. The saved
+keyboard list distinguishes `ru` from `ru-phonetic`. The latter stores the
+chosen arrangement in the existing layout dictionary, as `own` or `yaverty`.
+The older single-layout setting still reads `ru`.
+
 ## Keyboard languages (Settings › Keyboard › Languages, with Full chosen)
 
 Automatic (the
 default, as before: the dictation language's layout, below), or one or more layouts ticked
 and dragged into order (`KeyboardLanguagesPage`, App Group `settings.keyboardLanguages`,
 which reads the one-layout `settings.keyboardLayout` until first written and writes its
-first language there). The layouts of the iPhone's own keyboards and preferred languages
-come first ("On this iPhone"); ticking one from Automatic keeps Automatic's language beside
+first language there). English and Russian appear first, followed by other keyboards and preferred
+languages on this iPhone. Ticking one from Automatic keeps Automatic's language beside
 it, and unticking the last goes back to Automatic. With two or more, the space bar names
 the current one ("Français", with the region only beside another French layout) and a
 quick swipe along it switches (left the next, right the one before): letters, accents
@@ -956,7 +983,7 @@ vowel on a held key, Z and Y swapped on the second (Apple's own Hungarian layout
 read on a simulator for this change); Srpski
 QWERTZ (ZvuKey's, though Apple now adds it as QWERTY), QWERTY, AZERTY. Norsk, Svenska (Apple's one software
 layout for it is "QWERTY-Swedish-Finnish", `InputMode_sv`), Русский, Українська and Ελληνικά keep their
-one layout (Apple also offers a phonetic "Russian – QWERTY", not built). The plain
+one layout. [Русский (фонетика)](#phonetic-russian) has two. The plain
 layouts are the same 26 letters in every language, with the language's bottom row and
 123 pages; only the letters move (`KeyboardLetterLayout`, `KeyboardLanguage.letterRows(_:)`).
 Holds and autocorrect stay the language's: English on QWERTZ (the TestFlight request,

@@ -854,6 +854,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .polish: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
             .romanian: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
             .russian: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"],
+            .russianPhonetic: ["яшертыуиопэ", "асдфгчйклжщ", "зхцвбнмью"],
             .ukrainian: ["йцукенгшщзхї", "фівапролджєʼ", "ячсмитьбюґ"],
             .greek: ["ερτυθιοπ´", "ασδφγηξκλ", "ζχψωβνμ"],
             .serbianLatin: ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
@@ -891,6 +892,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .norwegian: [.own],
             .swedish: [.own],
             .russian: [.own],
+            .russianPhonetic: [.own, .yaverty],
             .ukrainian: [.own],
             .greek: [.own],
             .czech: [.own, .qwerty],
@@ -930,7 +932,7 @@ final class KeyboardLayoutTests: XCTestCase {
         ]
         for language in KeyboardLanguage.allCases where !language.typesOnCzechKeys {
             // Each French keyboard's own layout is Apple's "– French" one, with the apostrophe key.
-            for letters in language.letterLayouts where letters != .own && letters != .dvorak && !(language.isFrench && letters == language.defaultLetterLayout) {
+            for letters in language.letterLayouts where plain[letters] != nil && !(language.isFrench && letters == language.defaultLetterLayout) {
                 let layout = KeyboardLayout(width: 402, language: language, letters: letters)
                 for row in 0..<3 {
                     XCTAssertEqual(self.letters(layout, row: row).joined(), plain[letters]?[row], "\(language) \(letters) row \(row + 1)")
@@ -2488,6 +2490,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .spanish: ["ñ", "a", "o", "n"],
             .german: ["ü", "ö", "ä", "s", "a", "u"],
             .russian: ["й", "е", "х", "ж", "э", "ь", "ю", "я"],
+            .russianPhonetic: ["е", "ь", "ю", "я", "щ", "ж"],
             .ukrainian: ["й", "ї", "є", "ʼ", "ґ"],
             .serbianLatin: ["c", "d", "s", "z"],
             .polish: ["a", "c", "e", "l", "n", "o", "s", "z"],
@@ -2941,8 +2944,8 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(KeyboardLanguage.serbianLatin.inputModeLanguage, "sr-Latn-RS")
         XCTAssertEqual(
             Set(KeyboardLanguage.allCases.map(\.inputModeLanguage)).count,
-            KeyboardLanguage.allCases.count,
-            "one identifier each"
+            KeyboardLanguage.allCases.count - 1,
+            "only the two Russian keyboards share an identifier"
         )
     }
 

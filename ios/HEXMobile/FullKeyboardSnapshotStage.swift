@@ -6,8 +6,8 @@ import UIKit
 /// `--snap-state full-keyboard-<state>[-dark|-dark-field]` is passed on Simulator.
 /// `-dark` is a dark app; `-dark-field` is a light app whose field asks for a dark keyboard.
 /// The layout follows `--dictation-language` (Automatic, English, without it), or
-/// `--keyboard-layout nb|sv|es|de|it|fr|fr-CA|fr-CH|pt|pl|cs|sk|hu|nl|ro|ru|uk|el|sr-Latn|ko|en` pins it; drafts are in the layout's language.
-/// `--keyboard-letters qwerty|qwertz|azerty|dvorak|own` arranges its letters (its own without it).
+/// `--keyboard-layout nb|sv|es|de|it|fr|fr-CA|fr-CH|pt|pl|cs|sk|hu|nl|ro|ru|ru-phonetic|uk|el|sr-Latn|ko|en` pins it; drafts are in the layout's language.
+/// `--keyboard-letters qwerty|qwertz|azerty|dvorak|own|yaverty` arranges its letters (its own without it).
 /// `--accent-key ø` (or Cyrillic `е`, `ь`, `ʼ`, Greek `α`, `σ`, `t` on Romanian, `o` on Hungarian, or `j` on Dutch) picks the key the `accents` state holds; `--emoji-query kiss` what `emoji-search` types.
 /// Emoji states (`emoji`, `emoji-search`, `emoji-tones`, `emoji-food`, `emoji-strip`) turn
 /// Settings › Keyboard › Emoji on with a seeded history; `emoji-probe` prints the panel's
@@ -187,7 +187,7 @@ struct FullKeyboardSnapshotStage: View {
             case "accents": Self.accentKey == "t" ? "Mul" : "Cas"
             default: "Întârzii zece minute, "
             }
-        case .russian:
+        case .russian, .russianPhonetic:
             return switch state {
             case "inserted": "Опаздываю на десять минут, буду дома в 19:30. Начинайте без меня."
             case "numbers": "Опаздываю на десять минут, буду дома в 19:3"

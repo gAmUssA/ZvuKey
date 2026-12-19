@@ -419,7 +419,7 @@ extension FullKeyboardEngineTests {
             // holds č and ć, Romanian's s ș. Czech's e opens with ě before e, so its r (ř).
             let held: String = switch language {
             case .ukrainian: "ʼ"
-            case .russian: "е"
+            case .russian, .russianPhonetic: "е"
             case .serbianLatin: "c"
             case .romanian: "s"
             case .czech: "r"
