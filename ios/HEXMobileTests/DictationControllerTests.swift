@@ -227,6 +227,100 @@ final class DictationControllerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
+    func testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay() async throws {
+        let languages = LanguageSettings(defaults: defaults)
+        languages.dictationLanguage = "ru-RU"
+        let bridge = KeyboardBridge(defaults: defaults)
+        let normal = ControlledTranscriber()
+        let missing = GigaAMFiles(directory: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+        var loads = 0
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: bridge,
+            astra: AstraDictation(defaults: defaults),
+            transcriberFactory: {
+                loads += 1
+                if let choice = languages.gigaAMChoice() { return GigaAMTranscriber(choice: choice, files: missing) }
+                return normal
+            },
+            autoPrepareOnInit: false, languageSettings: languages
+        )
+        controller.selectGigaAM(.developer)
+        try await waitUntil { controller.phase == .ready }
+        XCTAssertEqual(loads, 2)
+        XCTAssertEqual(controller.engine, .appleSpeech)
+        XCTAssertNil(languages.gigaAMModel)
+        XCTAssertNil(controller.selectedGigaAM)
+        XCTAssertEqual(languages.dictationLanguage, "ru-RU")
+        XCTAssertEqual(controller.gigaAMNotice, GigaAMError.integrity.errorDescription)
+        XCTAssertTrue(bridge.isModelInstalled)
+        XCTAssertFalse(AstraDictation(defaults: defaults).isEnabled)
+    }
+
+    func testKeyboardHandoffDeliversSyntheticRussianFromGigaAM() async throws {
+        guard let path = ProcessInfo.processInfo.environment["ZVUKEY_GIGAAM_FIXTURES"] else {
+            throw XCTSkip("Set ZVUKEY_GIGAAM_FIXTURES for the offline keyboard handoff.")
+        }
+        let directory = URL(fileURLWithPath: path, isDirectory: true)
+        let audio = FakeAudioManager()
+        let bridge = KeyboardBridge(defaults: defaults)
+        let languages = LanguageSettings(defaults: defaults)
+        languages.keyboardLanguages = [.english, .russian, .russianPhonetic]
+        languages.currentKeyboardLanguage = .english
+        languages.dictationFollowsKeyboard = true
+        let normal = ControlledTranscriber()
+        var loads = 0
+        let controller = DictationController(
+            audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+            transcriberFactory: {
+                loads += 1
+                guard let choice = languages.gigaAMChoice() else { return normal }
+                return GigaAMTranscriber(choice: choice, files: GigaAMFiles(directory: directory))
+            },
+            autoPrepareOnInit: false, languageSettings: languages
+        )
+        controller.selectGigaAM(.multilingual)
+        try await waitUntil(seconds: 30) { controller.phase == .ready }
+        XCTAssertEqual(controller.engine, .gigaAM(.multilingual))
+        XCTAssertTrue(controller.transcriptionLanguageID.hasPrefix("en"))
+        XCTAssertEqual(controller.warmDuration, .off)
+        languages.currentKeyboardLanguage = .russianPhonetic
+        let job = "synthetic-russian"
+        controller.handleKeyboardLaunch(.startRecording(
+            jobID: job, requestedAt: Date().timeIntervalSince1970, style: .verbatim
+        ))
+        try await waitUntil { controller.isRecording }
+        XCTAssertEqual(controller.transcriptionLanguageID, "ru-RU")
+        XCTAssertEqual(loads, 1, "A swipe between Russian and English reuses the same local decoder")
+        XCTAssertEqual(bridge.snapshot().jobID, job)
+        let capture = try XCTUnwrap(audio.createdCaptures.last)
+        try Data(contentsOf: directory.appending(path: "mixed.wav")).write(to: capture.url)
+        capture.currentTime = 4.1
+        bridge.send(.stop, jobID: job, sentAt: Date().timeIntervalSince1970)
+        try await waitUntil(seconds: 20) { bridge.snapshot().hasDeliverableResult() }
+        try checkGigaAMResult(controller: controller, audio: audio, capture: capture, bridge: bridge)
+        controller.selectGigaAM(nil)
+        try await waitUntil { controller.phase == .ready }
+        XCTAssertEqual(controller.engine, .appleSpeech)
+        XCTAssertNil(languages.gigaAMModel)
+    }
+
+    private func checkGigaAMResult(
+        controller: DictationController, audio: FakeAudioManager, capture: FakeAudioCapture, bridge: KeyboardBridge
+    ) throws {
+        let result = try XCTUnwrap(bridge.snapshot().transcript).lowercased()
+        XCTAssertTrue(result.contains("открой"))
+        XCTAssertTrue(result.contains("github"))
+        XCTAssertTrue(result.contains("docker"))
+        XCTAssertTrue(result.contains("сервер"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: capture.url.path))
+        XCTAssertFalse(audio.isKeepaliveRunning)
+        // Completed results outlive the recording and have a stable delivery ID of their own.
+        XCTAssertNil(bridge.snapshot().jobID)
+        let delivery = try XCTUnwrap(bridge.snapshot().resultID)
+        controller.publishKeyboardSnapshot()
+        XCTAssertEqual(bridge.snapshot().resultID, delivery)
+    }
+
     func testStaleTranscriptionAfterSessionEndCannotClobberNewerCaptureOrDeleteItsFile() async throws {
         let now = 1_000.0
         let audio = FakeAudioManager()
@@ -4216,7 +4310,8 @@ final class SpeechModelInstallTests: XCTestCase {
             let shown = SpeechModelNeedsHex.keyboardError(for: error, language: "en-US", settings: settings)
             XCTAssertEqual(shown as? SpeechModelNeedsHex, SpeechModelNeedsHex(language: "en-US"), "\(error)")
             XCTAssertEqual(UserFacingError.message(for: shown, context: .transcription), "Download English in ZvuKey to dictate")
-            XCTAssertTrue(settings.keyboardNeedsHex(), "a dictation tap says so with Open ZvuKey, and ZvuKey downloads it")
+            XCTAssertTrue(settings.keyboardNeedsHex(),
+                "a dictation tap says so with Open ZvuKey, and ZvuKey downloads it")
         }
         // Hebrew picked by hand on an English iPhone: the keyboard's install failing names
         // English to try, but Hex set nothing aside, so Hex downloads Hebrew too.

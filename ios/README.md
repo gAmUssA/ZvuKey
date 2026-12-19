@@ -8,11 +8,18 @@ Control Center widget extension). For end-to-end setup, signing, and optional ne
 In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН and
 [phonetic Russian](docs/keyboard.md#phonetic-russian) can all stay selected.
 Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика**.
+[Split in landscape](docs/keyboard.md#split-in-landscape) puts a space bar under each thumb.
+
+Open **Dictation → Russian and English** for
+[GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
+The containing app loads the selected model locally and returns completed
+text to the keyboard. With both downloads absent, the regular speech
+settings apply.
 
 Dictation runs on the iPhone: Apple Speech on iOS 26+
 (`SpeechTranscriber`, or `DictationTranscriber` for the languages it lacks),
 FluidAudio Parakeet V2 (iOS 18+, English), and `SFSpeechRecognizer` before
-iOS 26. The keyboard dictates by itself on iOS 26+ (in-keyboard dictation), or
+iOS 26. With the standard models the keyboard dictates by itself on iOS 26+ (in-keyboard dictation), or
 over the shared App Group in a warm session.
 Audio stays on the phone by default. Personal builds can offer
 [remote dictation](docs/dictation.md#astra-dictation) in Labs.

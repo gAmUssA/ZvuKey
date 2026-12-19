@@ -4,6 +4,13 @@ Part of [ZvuKey for iPhone](../README.md).
 
 The app shows these under Settings › Acknowledgements (`HEXMobile/AcknowledgementsView.swift`).
 
+- **GigaAM and transcribe.cpp**. The iPhone app uses the
+  [transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
+  decoder with optional downloads of
+  [GigaAM Multilingual v2](https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf)
+  and [GigaAM Dev](https://huggingface.co/alesha-pro/GigaAM-Dev-GGUF).
+  The app bundles [the notices](../HEXMobile/GigaAM/GigaAMNotices.txt) for the
+  decoder, ggml, miniz, Silero and the models. Model weights stay out of Git.
 - **Google Books Ngram data:** English, Spanish, German, French and Italian keyboard
   word and word-pair frequencies (.hextm), English, German, French and Italian capitalization
   shares (.names/.capitals), and French and Italian validity lists (.valid) come from Google

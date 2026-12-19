@@ -1,16 +1,9 @@
 import Foundation
 
-/// Getting the engine Hex dictates with ready: `prepareModel`, and Settings › Dictation ›
-/// Model: Multilingual (Parakeet Ultra) downloading and loading beside the engine that dictates
-/// meanwhile, including what the app does with it in the background.
+/// Prepare the selected speech engine and recover when an optional model fails to load.
 extension DictationController {
     // MARK: - Model Preparation
 
-    /// Settings › Dictation › Model set to Multilingual or English. Multilingual: the engine
-    /// Hex dictates with stays while Parakeet Ultra downloads and loads beside it; a load that
-    /// ended Hex gets another try. English: the download stops (deleted unless complete, so a
-    /// switch back needs none), and Hex prepares the engine it picks without it if Ultra was
-    /// the one dictating (now, or once the dictation in flight is done).
     /// Settings › Labs › 14-language speech model toggled, retried, or removed. Keeps the user's
     /// current engine dictating while downloading or compiling; unloads cleanly when turned off or
     /// removed while active.
@@ -48,6 +41,8 @@ extension DictationController {
         }
     }
 
+    /// Keep dictating during an Ultra download. Switching to English cancels a
+    /// partial download and replaces Ultra once the active dictation finishes.
     func multilingualParakeetChanged() {
         let settings = MultilingualParakeetSettings()
         if settings.isEnabled {
@@ -81,6 +76,7 @@ extension DictationController {
     /// `fallbacksLeft` bounds how often Automatic moves on to another language after one
     /// whose model won't install here; each move sets a language aside, so it can't loop.
     func prepareModel(fallbacksLeft: Int = 2, candidate preset: (any LocalTranscribing)? = nil) {
+        discardIncompatibleGigaAM(replacing: preset != nil)
         preparedEngineSettings = engineSettings()
         modelPrepGeneration &+= 1
         let prepGen = modelPrepGeneration
@@ -111,10 +107,13 @@ extension DictationController {
             do {
                 let candidate = try await self.prepareCandidate(preset, generation: prepGen)
                 guard self.modelPrepGeneration == prepGen else { return }
+                let language = await candidate.languageName
+                let identifier = await candidate.languageIdentifier
+                guard self.modelPrepGeneration == prepGen else { return }
                 self.languageOffer = nil
                 self.transcriber = candidate
-                self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = await candidate.languageIdentifier
+                self.transcriptionLanguage = language
+                self.transcriptionLanguageID = identifier
                 self.keyboardBridge.setModelInstalled(true)
                 self.isModelReady = true
                 self.transition(model: .ready)
@@ -134,15 +133,7 @@ extension DictationController {
                 self.syncMultilingualParakeet()
             } catch {
                 guard self.modelPrepGeneration == prepGen else { return }
-                if self.preparingCohereNano, fallbacksLeft > 0, !(error is CancellationError) {
-                    self.cohereNanoFailedToLoad(error)
-                    self.prepareModel(fallbacksLeft: fallbacksLeft - 1)
-                    return
-                }
-                if self.preparingMultilingualParakeet, fallbacksLeft > 0, !(error is CancellationError) {
-                    // Parakeet Ultra didn't load: the engine Hex uses without it dictates, and
-                    // Hex says why, with Try again.
-                    self.multilingualParakeetFailedToLoad(error)
+                if fallbacksLeft > 0, self.setAsideOptionalModel(after: error) {
                     self.prepareModel(fallbacksLeft: fallbacksLeft - 1)
                     return
                 }
@@ -169,6 +160,20 @@ extension DictationController {
                 self.syncMultilingualParakeet()
             }
         }
+    }
+
+    private func setAsideOptionalModel(after error: Error) -> Bool {
+        guard !(error is CancellationError) else { return false }
+        if engine.isGigaAM {
+            setAsideGigaAM(error)
+        } else if preparingCohereNano {
+            cohereNanoFailedToLoad(error)
+        } else if preparingMultilingualParakeet {
+            multilingualParakeetFailedToLoad(error)
+        } else {
+            return false
+        }
+        return true
     }
 
     /// Ends a preparation that has said nothing new for too long, in plain words with Try
@@ -218,6 +223,10 @@ extension DictationController {
         let candidate: any LocalTranscribing
         if let preset {
             candidate = preset
+        } else if let current = transcriber as? GigaAMTranscriber,
+                  let choice = languageSettings.gigaAMChoice(), current.engine == .gigaAM(choice.model) {
+            await current.useLanguage(choice.language)
+            candidate = current
         } else {
             candidate = await transcriberFactory()
         }
@@ -266,7 +275,7 @@ extension DictationController {
                 self.transcriber = candidate
                 self.engine = candidate.engine
                 self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = await candidate.languageIdentifier
+                self.transcriptionLanguageID = candidate.languageIdentifier
                 self.languageOffer = nil
                 self.isModelReady = true
                 self.keyboardBridge.setModelInstalled(true)
@@ -306,7 +315,7 @@ extension DictationController {
                 self.transcriber = candidate
                 self.engine = candidate.engine
                 self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = await candidate.languageIdentifier
+                self.transcriptionLanguageID = candidate.languageIdentifier
                 self.languageOffer = nil
                 self.isModelReady = true
                 self.keyboardBridge.setModelInstalled(true)

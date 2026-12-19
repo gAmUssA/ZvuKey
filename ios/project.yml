@@ -11,6 +11,8 @@ options:
     mkdir -p HEXMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm &&
     cp Package.resolved HEXMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 packages:
+  TranscribeCpp:
+    path: TranscribeCpp
   FluidAudio:
     url: https://github.com/FluidInference/FluidAudio.git
     exactVersion: 0.18.5
@@ -51,6 +53,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: FluidAudio
+      - package: TranscribeCpp
+        product: CTranscribe
       - target: HEXKeyboard
         embed: true
       - target: HEXWidgets
@@ -262,6 +266,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: FluidAudio
+      - package: TranscribeCpp
+        product: CTranscribe
       - target: HEXKeyboardResearch
         embed: true
     configFiles:

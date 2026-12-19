@@ -27,7 +27,7 @@ struct DictationLanguageRow: View {
                         .font(.body)
                         .foregroundStyle(HexTheme.textBase)
                         .settingsRowTitle()
-                    if dictation.dictationLanguage == nil, let detail = followsKeyboard ?? automaticName {
+                    if dictation.dictationLanguage == nil, let detail = followsKeyboard ?? automaticLanguageName {
                         Text(detail)
                             .font(.footnote)
                             .foregroundStyle(HexTheme.textMuted)
@@ -66,14 +66,14 @@ struct DictationLanguageRow: View {
                         }
                     }
                     Divider()
-                    ForEach(options) { option in
+                    ForEach(menuLanguages, id: \.self) { identifier in
                         Button {
-                            dictation.setDictationLanguage(option.id)
+                            dictation.setDictationLanguage(identifier)
                         } label: {
-                            if dictation.dictationLanguage == option.id {
-                                Label(name(for: option.id), systemImage: "checkmark")
+                            if dictation.dictationLanguage == identifier {
+                                Label(name(for: identifier), systemImage: "checkmark")
                             } else {
-                                Text(name(for: option.id))
+                                Text(name(for: identifier))
                             }
                         }
                     }
@@ -94,6 +94,9 @@ struct DictationLanguageRow: View {
             }
         }
         .onChange(of: dictation.dictationLanguage) { _, _ in
+            refreshLanguageChoices()
+        }
+        .onChange(of: dictation.selectedGigaAM) { _, _ in
             refreshLanguageChoices()
         }
         // The keyboard may have switched the language while Hex was away: re-read the
@@ -154,6 +157,19 @@ struct DictationLanguageRow: View {
         return String(localized: "Follows keyboard: \(names.joined(separator: " · "))")
     }
 
+    private var automaticLanguageName: String? {
+        guard dictation.selectedGigaAM != nil, let choice = dictation.languageSettings.gigaAMChoice() else {
+            return automaticName
+        }
+        return name(for: choice.language)
+    }
+
+    private var menuLanguages: [String] {
+        let identifiers = options.map(\.id)
+        guard dictation.selectedGigaAM != nil else { return identifiers }
+        return dictation.languageSettings.includingGigaAM(identifiers)
+    }
+
     private var selectedName: String {
         guard let id = dictation.dictationLanguage else { return String(localized: "Automatic") }
         return name(for: id)
@@ -163,7 +179,7 @@ struct DictationLanguageRow: View {
     private func name(for id: String) -> String {
         if let hinglish = HinglishSettings().name(for: id) { return hinglish }
         if let greeklish = GreeklishSettings().name(for: id) { return greeklish }
-        return SpeechLanguagePicker.shortNames(for: [id], among: options.map(\.id))[id]
+        return SpeechLanguagePicker.shortNames(for: [id], among: menuLanguages)[id]
             ?? SpeechLanguagePicker.displayName(for: id)
     }
 }

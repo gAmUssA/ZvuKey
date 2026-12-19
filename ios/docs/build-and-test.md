@@ -16,6 +16,74 @@ fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
+## Check GigaAM with synthetic speech
+
+Xcode resolves the [local Swift package](../TranscribeCpp/Package.swift) to
+the pinned transcribe.cpp iPhone and simulator binaries. The decoder is an
+app dependency. Both models are optional. The normal test suite exercises
+routing, silence, cancellation, corruption and local fallback without
+downloading either file.
+
+For real decoding and a keyboard handoff, run the following from `ios/` on
+a Mac with the Milena system voice available (`say -v '?'`). Set `SIM_UDID`
+to your own disposable iPhone simulator. The two files total about 1.08 GB.
+All output stays in the ignored build directory. Both voice commands write
+to files and never play audio.
+
+```sh
+set -eu
+fixtures="$PWD/build/gigaam-fixtures"
+mkdir -p "$fixtures"
+(
+  cd "$fixtures"
+  curl --fail --location --proto '=https' --retry 2 --output gigaam.gguf \
+    'https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/900498822f139362454a97a487a9e9778ca57b01/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf'
+  curl --fail --location --proto '=https' --retry 2 --output gigaam-dev.gguf \
+    'https://huggingface.co/alesha-pro/GigaAM-Dev-GGUF/resolve/102584fc3d286fb9bbfdffdec223141fe8000a2f/GigaAM-Dev-Q8_0.gguf'
+  shasum -a 256 -c <<'DIGESTS'
+7918692c4479aef98a73df426df7d0487919676880f5ce667d8c484413cfaf03  gigaam.gguf
+058bf20a7e3ad2184b25178aa4ec00fcaf6f7622d4563641521d0e98f6b7448b  gigaam-dev.gguf
+DIGESTS
+  say -v Milena -r 145 -o greeting.aiff 'Привет, как дела? Сегодня мы проверяем русскую речь на телефоне.'
+  say -v Milena -r 155 -o mixed.aiff 'Открой GitHub и запусти Docker. Потом проверь логи на сервере.'
+  afconvert -f WAVE -d LEI16@16000 -c 1 greeting.aiff greeting.wav
+  afconvert -f WAVE -d LEI16@16000 -c 1 mixed.aiff mixed.wav
+)
+TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$fixtures" \
+  xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
+  -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+  -only-testing:HEXMobileTests/GigaAMTests \
+  -only-testing:HEXMobileTests/DictationControllerTests/testKeyboardHandoffDeliversSyntheticRussianFromGigaAM \
+  -only-testing:HEXMobileTests/DictationControllerTests/testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay
+```
+
+The tests exercise both real decoders, six repetitions separated by pauses,
+a language switch on the same loaded model, a synthetic microphone and the
+keyboard's Stop command. The separate network test stays skipped unless
+you set `TEST_RUNNER_ZVUKEY_TEST_DOWNLOAD=1`. It downloads Dev again, verifies
+backup exclusion and removes the test file. Never point this setup at
+personal recordings or the app's installed model directory.
+
+For a physical phone, use the [personal build](../Signing/README.md).
+Enable Full Access, leave remote dictation off, install a model and try
+this in Airplane Mode.
+
+1. From Notes, try each Russian layout and English in portrait and split
+   landscape. Slide each space bar to switch. Tap in the gap and confirm
+   that the field stays unchanged.
+2. With warming off, tap Dictate, open ZvuKey and return to Notes. Check
+   Cancel, then repeat and finish with ✓. Expect one insertion, no audio
+   retained by the app and no lingering microphone indicator.
+3. Choose a short warming interval and repeat without leaving Notes.
+   Interrupt the recording, try Reduce Motion, rotate during a recording
+   and confirm that an earlier result never lands in a different field.
+4. Compare both models' memory use, time to first recording, background
+   completion and technical names. Return to **Standard speech models**
+   before removing downloads. A simulator run cannot establish those
+   device limits.
+
+## Other fixtures and optional models
+
 The emoji index files are generated and committed: after changing
 `scripts/emoji-aliases-en.txt` or the sources, run `scripts/build-emoji-data.py`
 (it downloads the pinned Unicode and CLDR files, or reads them from `--sources`).

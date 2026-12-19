@@ -30,11 +30,21 @@ dictation the dots rise with your voice and settle when you pause. Tap
 [iPhone build instructions](#full-installation-instructions-ios) and skip the
 relay. You don't need a server, API key or optional typing model.
 
+For mixed Russian and English, go to **ZvuKey → Dictation → Russian and English**.
+Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
+(about 255 MB), then tap **Use**. Both run offline once installed. Keep
+**Remote dictation** off for local-only recognition.
+
+Tap the dictation key, open ZvuKey when prompted, and return to your text
+field. Tap **✓** when you finish speaking. **Keep mic warm** lets you
+start subsequent recordings from the keyboard during the selected time.
+See [model choices, privacy and troubleshooting](ios/docs/dictation.md#russian-and-english-on-device).
+
 The optional relay supports several providers. Configure it only if you want remote dictation.
 
 | Option | Setup |
 | --- | --- |
-| iPhone only | Leave remote dictation off. Apple Speech and Parakeet work locally. |
+| iPhone only | Leave remote dictation off. Apple Speech, Parakeet and optional GigaAM work locally. |
 | Your own speech server | [Try whisper.cpp on CPU](ios/relay/README.md#try-whispercpp-on-cpu) or [run Speaches](ios/relay/providers.md#local-speech-server). |
 | OpenAI, Groq or another compatible endpoint | [Configure the transcription API](ios/relay/providers.md#hosted-transcription) with your own server-side key. |
 | Astra | [Use a private Responses proxy](ios/relay/providers.md#astra-through-cliproxyapi). |

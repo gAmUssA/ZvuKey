@@ -87,6 +87,52 @@ struct DictationSettingsPage: View {
         return CustomVocabularySettings().isEnabled
     }
 
+    private var keyboardSpeechSettings: some View {
+        SettingsCard {
+            SettingsToggleRow(
+                title: String(localized: "Speech model in keyboard"),
+                detail: keyboardParakeetFits
+                    ? String(localized: "Until it's ready, the keyboard uses Apple's speech recognition")
+                    : String(localized: "Needs an iPhone with 6 GB of memory or more"),
+                isOn: $keyboardParakeet
+            )
+            .disabled(!keyboardParakeetFits)
+
+            // Where the iPhone has the memory for either model (the switch above says why not).
+            if keyboardParakeetFits {
+                SettingsDivider()
+
+                SpeechModelChoiceRow(choice: speechModel) { choice in
+                    choice.select()
+                    withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
+                        speechModel = SpeechModelChoice.current
+                    }
+                }
+
+                if speechModel == .multilingual {
+                    MultilingualModelStatus(
+                        download: dictation.multilingualDownload,
+                        retry: { dictation.retryMultilingualParakeet() },
+                        turnOff: { SpeechModelChoice.english.select(); speechModel = .english },
+                        useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+                }
+            }
+
+            if keyboardParakeet {
+                KeyboardParakeetStatus(
+                    download: KeyboardParakeetDownload.shared,
+                    multilingual: speechModel == .multilingual,
+                    offersMobileData: true
+                )
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+            }
+        }
+    }
+
     var body: some View {
         SettingsPageScaffold(title: "Dictation", startsAt: opensAtSpeechModel ? Self.speechModelRow : nil) {
             SettingsCard {
@@ -113,6 +159,9 @@ struct DictationSettingsPage: View {
                 .frame(minHeight: 48)
 
                 DictationLanguageRow(dictation: dictation)
+
+                SettingsDivider()
+                GigaAMSettingsRow(dictation: dictation)
 
                 SettingsDivider()
 
@@ -190,7 +239,7 @@ struct DictationSettingsPage: View {
 
             // While the keyboard records by itself (iOS 26 and later): one 3-way choice for live
             // words instead of two interacting switches.
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, *), !dictation.engine.isGigaAM {
                 SettingsCard {
                     SettingsAdaptiveRow(
                         title: String(localized: "Live words"),
@@ -250,47 +299,20 @@ struct DictationSettingsPage: View {
                 HexWordsRows(isOn: customVocabularyOn)
             }
 
-            SettingsCard {
-                SettingsToggleRow(
-                    title: String(localized: "Speech model in keyboard"),
-                    detail: keyboardParakeetFits
-                        ? String(localized: "Until it's ready, the keyboard uses Apple's speech recognition")
-                        : String(localized: "Needs an iPhone with 6 GB of memory or more"),
-                    isOn: $keyboardParakeet
-                )
-                .disabled(!keyboardParakeetFits)
-
-                // Where the iPhone has the memory for either model (the switch above says why not).
-                if keyboardParakeetFits {
-                    SettingsDivider()
-
-                    SpeechModelChoiceRow(choice: speechModel) { choice in
-                        choice.select()
-                        withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
-                            speechModel = SpeechModelChoice.current
-                        }
-                    }
-
-                    if speechModel == .multilingual {
-                        MultilingualModelStatus(
-                            download: dictation.multilingualDownload,
-                            retry: { dictation.retryMultilingualParakeet() },
-                            turnOff: { SpeechModelChoice.english.select(); speechModel = .english },
-                            useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
+            Group {
+                if dictation.engine.isGigaAM {
+                    SettingsCard {
+                        SettingsRowLabel(
+                            title: dictation.engine.displayName,
+                            detail: String(localized: """
+                                ZvuKey transcribes when you stop. Select Standard speech models to restore \
+                                your other speech settings.
+                                """)
                         )
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 12)
+                        .padding(16)
                     }
-                }
-
-                if keyboardParakeet {
-                    KeyboardParakeetStatus(
-                        download: KeyboardParakeetDownload.shared,
-                        multilingual: speechModel == .multilingual,
-                        offersMobileData: true
-                    )
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 12)
+                } else {
+                    keyboardSpeechSettings
                 }
             }
             .id(Self.speechModelRow)

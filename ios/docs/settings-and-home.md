@@ -32,7 +32,12 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 (`DictationSettingsPage`, `KeyboardSettingsPage`, `PrivacySettingsPage`,
 `ExperimentsSettingsPage`):
 
-- **Dictation:** Style, Dictation language and Translate what I say; under **Formatting**,
+- **Dictation** includes Style, Dictation language,
+  [Russian and English](dictation.md#russian-and-english-on-device)
+  and Translate what I say. The Russian and English page (`settings-dictation-gigaam`)
+  offers two independent downloads. Selecting a GigaAM model preserves the
+  in-keyboard model and Live words preferences for the standard engines.
+  Under **Formatting**,
   Lowercase, Format lists, and Spoken punctuation, Numbers as digits and End with a period,
   those three hidden while Style is Verbatim, which ignores them (their values are kept);
   **Live words** (iOS 26 and later): **Off**, **In bar** or **Into field**, one choice

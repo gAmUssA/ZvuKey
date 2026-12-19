@@ -35,8 +35,12 @@ model step counts the keyboard's own model too
 Apple Speech even when ZvuKey uses Parakeet, so ZvuKey installs that language's
 model as the keyboard would; where Apple has none on the iPhone, it marks
 `keyboardNeedsHex` (with `keyboardLanguageUnavailable`) so the dictation key says "<Language> isn't available on this iPhone yet" from the first tap, with only a ✕. Home's
-Ready counts it the same way. The
-model's progress pill sits in the top bar until it's ready; Skip shows on
+Ready counts it the same way.
+When [GigaAM](dictation.md#russian-and-english-on-device) is active, setup
+follows the app’s model readiness. The keyboard needs Full Access for the
+handoff. The app asks for microphone access, and the speech weights
+stay in its private storage.
+The model's progress pill sits in the top bar until it's ready. Skip shows on
 the demo and the practice only. It shows once: `onboarding.completed` in
 the app's UserDefaults records Start using ZvuKey or Continue without a
 model, `onboarding.page` resumes a quit part-way on the same page, and a

@@ -171,7 +171,9 @@ final class DictationController {
     /// What Home says beside the offer's Use <language> button
     /// (`SpeechModelUnavailable.lineBesideOffer`).
     var languageOfferLine: String?
-    private let languageSettings: LanguageSettings
+    let languageSettings: LanguageSettings
+    private(set) var selectedGigaAM: GigaAMModel?
+    var gigaAMNotice: String?
     /// The App Group switches that pick Hex's engine (`EngineSettings.current`), read again
     /// whenever Hex comes to the front.
     @ObservationIgnored let engineSettings: () -> EngineSettings
@@ -237,7 +239,9 @@ final class DictationController {
         self.keyboardBridge = resolvedBridge
         self.astra = astra
         self.transcriber = initialTranscriber
-        self.transcriberFactory = transcriberFactory ?? Self.defaultTranscriber
+        self.transcriberFactory = transcriberFactory ?? {
+            await Self.defaultTranscriber(settings: languageSettings)
+        }
         self.multilingualDownload = multilingualDownload ?? ParakeetUltraDownload()
         self.downloadNetwork = downloadNetwork ?? .shared
         self.cleaner = cleaner
@@ -259,6 +263,7 @@ final class DictationController {
         self.fileManager = fileManager
         self.now = now
         self.languageSettings = languageSettings
+        self.selectedGigaAM = languageSettings.gigaAMModel
         self.engineSettings = engineSettings
         self.dictationLanguage = languageSettings.dictationLanguage
         self.followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
@@ -422,6 +427,34 @@ final class DictationController {
         } else if !keyboardSessionEnabled {
             requestWarmSession()
         }
+    }
+
+    func selectGigaAM(_ model: GigaAMModel?) {
+        guard model != selectedGigaAM else { return }
+        if let model { ParakeetLoadGuard(model: model.rawValue).forget() }
+        gigaAMNotice = nil
+        selectedGigaAM = model
+        languageSettings.gigaAMModel = model
+        refreshWarmDuration()
+        applyDictationLanguage(languageSettings.dictationLanguage)
+    }
+
+    /// Release the old mapping before opening a different model, including a retry.
+    func discardIncompatibleGigaAM(replacing: Bool) {
+        guard case .gigaAM(let active) = transcriber.engine,
+              replacing || !isModelReady || languageSettings.gigaAMChoice()?.model != active else { return }
+        transcriber = ParakeetTranscriber()
+        isModelReady = false
+    }
+
+    func setAsideGigaAM(_ error: Error) {
+        selectedGigaAM = nil
+        languageSettings.gigaAMModel = nil
+        followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
+        refreshWarmDuration()
+        let message = (error as? GigaAMError)?.errorDescription ?? GigaAMError.load.errorDescription
+        gigaAMNotice = message
+        languageNotice = message
     }
 
     func setStyle(_ newStyle: DictationStyle) {

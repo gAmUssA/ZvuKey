@@ -6,6 +6,8 @@ for the components and data used by the iPhone build.
 
 - [App acknowledgements](ios/docs/acknowledgements.md) cover the typing models,
   speech engines, dictionaries and data sources shown in Settings.
+- [GigaAM and transcribe.cpp notices](ios/HEXMobile/GigaAM/GigaAMNotices.txt)
+  credit the app's local decoder, its dependencies and the optional speech models.
 - [Unicode terms](ios/HEXShared/FullKeyboard/Emoji/LICENSE-Unicode.txt) cover
   the emoji data.
 - [Typing benchmark attribution](ios/benchmark/typing/README.md) and the

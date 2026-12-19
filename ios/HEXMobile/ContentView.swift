@@ -100,6 +100,9 @@ struct ContentView: View {
             }
         }
         .task { keyboardSpeech.start { dictation.engine } }
+        .onChange(of: dictation.engine.isGigaAM) { _, _ in
+            keyboardSpeech.start(recheck: true) { dictation.engine }
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
@@ -350,10 +353,12 @@ struct ContentView: View {
                 useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
             )
 
-            SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
-                dictationOpensAtSpeechModel = true
-                settingsPath = [.dictation]
-            })
+            if !dictation.engine.isGigaAM {
+                SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
+                    dictationOpensAtSpeechModel = true
+                    settingsPath = [.dictation]
+                })
+            }
 
             if setupMonitor.needsAllowPasteSetting {
                 AllowPasteBanner(

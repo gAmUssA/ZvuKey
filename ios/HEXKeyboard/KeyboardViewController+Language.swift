@@ -33,10 +33,11 @@ extension KeyboardViewController {
         guard KeyboardLocalDictation.isSupported else { return }
         let settings = LanguageSettings()
         let explicit = settings.dictationLanguage
-        let automatic = settings.keyboardDictationLanguage() ?? settings.automaticDictationLanguage
+        let automatic = settings.gigaAMChoice()?.language ?? settings.keyboardDictationLanguage()
+            ?? settings.automaticDictationLanguage
         let recent = settings.recentDictationLanguages
         let removed = settings.removedDictationLanguages
-        let supported = settings.supportedDictationLanguages
+        let supported = settings.dictationMenuLanguages
         let translation = DictationTranslationSettings()
         let target = translation.isEnabled ? translation.targetLanguage : nil
         let translationLanguage: String? = if #available(iOS 26.0, *) { translation.targetLanguage } else { nil }
@@ -45,7 +46,7 @@ extension KeyboardViewController {
         let greeklish = GreeklishSettings().isEnabled
         let signature = [
             explicit ?? "", automatic ?? "", recent.joined(separator: ","), removed.joined(separator: ","),
-            "\(supported.count)",
+            "\(supported.count)", settings.gigaAMModel?.rawValue ?? "",
             target ?? "", "\(hinglish)", "\(greeklish)",
             translationLanguage ?? "", "\(translationLanguages?.count ?? -1)",
         ].joined(separator: "|")

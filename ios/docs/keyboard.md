@@ -9,10 +9,16 @@ Dictation itself is in [dictation.md](dictation.md).
 
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 
-A tap, or a
-still hold of 0.35 s, starts dictation: in a warm session, else inside
-the keyboard (in-keyboard dictation, iOS 26+), else before iOS 26 by opening ZvuKey.
-In-keyboard dictation uses the keyboard's own speech model, so it also
+For [GigaAM](dictation.md#russian-and-english-on-device), the app records
+and recognizes speech. In a warm session, tap the dictation key to start.
+When the app needs to open, tap **Open ZvuKey** and return to your text
+field. The keyboard displays the level meter and inserts the final text.
+The audio and downloaded models stay in the app.
+
+With standard speech models a tap or a still hold of 0.35 s starts
+dictation in a warm session, inside the keyboard (iOS 26+) or, on earlier
+versions, by opening ZvuKey. In-keyboard dictation uses the keyboard's
+own speech model, so it also
 dictates while ZvuKey's isn't ready (a first download, Continue without a
 model, a failed preparation) (`DictationRoute`). From iOS 26, where the
 keyboard can't dictate (short of memory, its speech model missing twice in a
@@ -22,9 +28,9 @@ English in ZvuKey to dictate", "Finish setting up ZvuKey to dictate") with **Ope
 ZvuKey** and ✕, for 8 s, and nothing opens unless Open ZvuKey is tapped
 (`KeyboardDictationBlock`). With a warm session the bar's ZvuKey mark dictates as
 Dictate does; VoiceOver names it for what it does.
-In-keyboard dictation listens from touch-down, so a tap's or hold's first
-words are kept; moving
-more than 10 pt first opens the style menu, dropping that capture; releasing over a row picks it, and releasing elsewhere leaves
+In-keyboard dictation prepares the capture page on touch-down. The microphone
+starts when the tap or hold commits. Moving more than 10 pt first opens
+the style menu. Release over a row to select it, or elsewhere to leave
 the menu open for taps (`HexKeyGesture`). VoiceOver activation dictates,
 and the **Dictation styles** action opens the menu. Its last row, **Open ZvuKey**, set apart by a
 line below the translation rows, opens ZvuKey at Home (`KeyboardLaunchRequest.home`, which closes
@@ -1831,8 +1837,8 @@ no extra audio or transcript for this animation.
 
 On a split phone, **✓** finishes on the side chosen for the dictation key
 and **×** cancels at the opposite end. The label beside **✓** shows the
-style chosen before recording. Hold the dictation key before the next
-recording to change it. The spinner marks microphone startup and transcription.
+current style. To change it, touch the dictation key and slide to a
+style before the hold starts recording. The spinner marks microphone startup and transcription.
 When live words replace the keys, the meter remains above them.
 
 To preview simulated speech, rotate a Debug simulator to landscape and run

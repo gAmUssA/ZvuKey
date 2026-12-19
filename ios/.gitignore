@@ -1,6 +1,10 @@
 # Generated Xcode files and local build products
 /*DerivedData/
 /build/
+/TranscribeCpp/.build/
+/TranscribeCpp/.swiftpm/
+*.gguf
+*.gguf.partial
 /HEXMobile.xcodeproj/
 /.jex-personal/
 /scripts/.build-german-capitals/

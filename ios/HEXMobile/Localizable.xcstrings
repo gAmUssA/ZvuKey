@@ -1,6 +1,276 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "ZvuKey transcribes when you stop. Select Standard speech models to restore your other speech settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止录音后，ZvuKey 会进行转写。选择“标准语音模型”即可恢复其他语音设置。"
+          }
+        }
+      }
+    },
+    "Couldn’t remove GigaAM. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除 GigaAM。请重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t download GigaAM. Check your connection and storage, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载 GigaAM。请检查网络连接和可用空间，然后重试。"
+          }
+        }
+      }
+    },
+    "GigaAM didn’t pass verification. Remove the file and download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 未通过验证。请移除文件并重新下载。"
+          }
+        }
+      }
+    },
+    "Not enough memory for GigaAM. Close other apps or try the smaller model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 GigaAM 所需的内存不足。请关闭其他 App 或尝试较小的模型。"
+          }
+        }
+      }
+    },
+    "Couldn’t load GigaAM on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在这台 iPhone 上载入 GigaAM。"
+          }
+        }
+      }
+    },
+    "GigaAM couldn’t finish that recording. Try a shorter phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 无法转写完这段录音。请尝试较短的语句。"
+          }
+        }
+      }
+    },
+    "Russian and English" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语和英语"
+          }
+        }
+      }
+    },
+    "Optional GigaAM models for mixed speech" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于混合语言听写的可选 GigaAM 模型"
+          }
+        }
+      }
+    },
+    "Download GigaAM?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 GigaAM？"
+          }
+        }
+      }
+    },
+    "Remove this model from your iPhone?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 iPhone 上移除此模型？"
+          }
+        }
+      }
+    },
+    "GigaAM recognizes both languages in the same sentence. Download a model, then choose Use. Other languages keep their usual models." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 可以识别一句话中混合的俄语和英语。下载模型后，轻点“使用”。其他语言仍使用原来的模型。"
+          }
+        }
+      }
+    },
+    "Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程听写已开启。若要将所有录音保留在这台 iPhone 上，请前往实验室关闭此功能。"
+          }
+        }
+      }
+    },
+    "From the keyboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘上听写"
+          }
+        }
+      }
+    },
+    "With Full Access on, tap the dictation key and open ZvuKey when prompted. Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许完全访问后，轻点听写键，按照提示打开 ZvuKey。返回文本框即可结束录音。如需连续听写，请在“听写”中选择“保持麦克风就绪”。"
+          }
+        }
+      }
+    },
+    "Downloads come from Hugging Face. Select Standard speech models before removing the active model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型从 Hugging Face 下载。移除正在使用的模型前，请先选择“标准语音模型”。"
+          }
+        }
+      }
+    },
+    "Standard speech models" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准语音模型"
+          }
+        }
+      }
+    },
+    "Wi-Fi only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限无线局域网"
+          }
+        }
+      }
+    },
+    "Allow mobile data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许使用蜂窝数据"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "Everyday conversations with English words and names." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于夹杂英语单词和名称的日常对话。"
+          }
+        }
+      }
+    },
+    "A smaller model for Russian speech with English programming terms." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于夹杂英语编程术语的俄语听写，体积更小。"
+          }
+        }
+      }
+    },
+    "Verifying GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证 GigaAM"
+          }
+        }
+      }
+    },
+    "Download %@, %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 %@，%@"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用"
+          }
+        }
+      }
+    },
+    "Open ZvuKey to dictate with GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 ZvuKey 以使用 GigaAM 听写"
+          }
+        }
+      }
+    },
+    "Loading GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 GigaAM"
+          }
+        }
+      }
+    },
     "Split in landscape" : {
       "localizations" : {
         "zh-Hans" : {

@@ -46,6 +46,12 @@ struct AcknowledgementsView: View {
     /// context autocorrect's typing model was trained on; keep in step with ios/README.md.
     static let entries: [Entry] = [
         Entry(
+            title: "GigaAM · transcribe.cpp",
+            body: Bundle.main.url(forResource: "GigaAMNotices", withExtension: "txt")
+                .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+                ?? "https://github.com/handy-computer/transcribe.cpp"
+        ),
+        Entry(
             title: "Google Books Ngram data",
             body: """
             English, Spanish, German, French and Italian keyboard word and word-pair frequencies \

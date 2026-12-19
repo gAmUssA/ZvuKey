@@ -641,7 +641,8 @@ struct KeyboardBridge {
         osMajorVersion: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         now: Date = Date()
     ) -> WarmSessionDuration {
-        keyboardDictatesItself(osMajorVersion: osMajorVersion, now: now) ? .off : .fifteenMinutes
+        if LanguageSettings(defaults: defaults).gigaAMChoice() != nil { return .off }
+        return keyboardDictatesItself(osMajorVersion: osMajorVersion, now: now) ? .off : .fifteenMinutes
     }
 
     /// The keyboard opened Hex for a dictation: it doesn't dictate by itself for now.

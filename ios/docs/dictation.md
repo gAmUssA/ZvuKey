@@ -7,11 +7,70 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## Russian and English on device
+
+Open **ZvuKey → Dictation → Russian and English**. Choose a download,
+confirm Wi-Fi only or mobile data, then tap **Use**. The existing recognizer
+keeps working during a download. Downloading alone never switches engines.
+
+| Model | Download | When to try it |
+| --- | ---: | --- |
+| GigaAM Multilingual v2 | 828 MB | Everyday Russian and English, including switches within a sentence |
+| GigaAM Dev | 255 MB | Russian with English programming terms, or a phone with less free memory |
+
+Start with Multilingual v2 for mixed speech. In a synthetic iPhone simulator
+test, both recognized “Открой GitHub” and “на сервере”. Multilingual kept
+“Docker” and “логи”, while Dev wrote “докер” and “логин”. This checks one
+phrase with a synthesized voice. Try your own names and terms before deciding.
+The two models share the same language settings. Dictation language selects
+the formatting language. Recognition accepts both languages without a hint.
+
+**From the keyboard**
+
+1. Use a build with a [shared App Group](../Signing/README.md), enable Full
+   Access for ZvuKey, and grant microphone permission to the app.
+2. Choose **Automatic** or a Russian or English dictation language. With
+   multiple keyboards and **Switch dictation too** enabled, Automatic follows
+   the space bar. Both Russian layouts use `ru-RU`. Other languages keep
+   their existing speech engines.
+3. Tap the dictation key. If prompted, tap **Open ZvuKey**, then return to
+   the original text field. The app records and recognizes speech. Tap **✓**
+   to insert the result or **×** to discard it. The [recording meter](keyboard.md#recording-meter)
+   responds during capture. GigaAM returns a single result after Stop.
+4. For repeated use, choose a duration under **Keep mic warm**. While the
+   session is active the keyboard starts the next recording in place. The
+   orange iOS microphone indicator remains visible. Selecting GigaAM alone
+   leaves warming off unless you already chose a duration.
+
+**Privacy and recovery**
+
+- Leave **Remote dictation** or **Astra dictation** off to keep recognition
+  on the phone. Choosing GigaAM preserves an explicitly enabled remote
+  provider. Its existing routing rules still apply.
+- The app downloads GGUF files from Hugging Face over HTTPS. Its private
+  `Application Support/GigaAM` directory is excluded from backup. Nothing
+  downloads during inference. The app verifies file length and SHA-256
+  before installation and on load, then checks the native decoder variant.
+- **Standard speech models** restores the regular settings. Select it before
+  removing the active download. A missing, invalid or unloadable file clears
+  the GigaAM selection and retries the standard local engine. Check the message
+  on the model page. Remove a damaged file and download it again. If memory
+  is short, try Dev. A failed or cancelled transcription returns no partial
+  text. Continuous long speech without pauses can still lose words.
+- The shared preference `settings.dictation.gigaAM` holds `gigaam` or
+  `gigaam-dev`. An absent or unknown value selects the standard route.
+  Earlier builds ignore it. Only the app maps weights. The existing App
+  Group recording commands, meter snapshots and completed results keep
+  their formats.
+
+See [ADR 0001](../../docs/adr/0001-host-gigaam-dictation.md) and the
+[offline test](build-and-test.md#check-gigaam-with-synthetic-speech).
+
 ## App status and engines
 
-**Status:** Internal TestFlight app (`HEXMobile`), custom keyboard extension
+The self-built iPhone app (`HEXMobile`), custom keyboard extension
 (`HEXKeyboard`), and Live Activity + Control Center widget extension
-(`HEXWidgets`). The containing app records a generation-scoped temporary WAV,
+(`HEXWidgets`) share settings. The containing app records a generation-scoped temporary WAV,
 and by default transcribes on-device with Apple Speech on iOS 26+ (`SpeechTranscriber`, or
 `DictationTranscriber` for the languages it lacks, such as Norwegian, Danish,
 Swedish and Hebrew) or FluidAudio Parakeet V2 (iOS 18+, English). Before iOS 26,
@@ -20,7 +79,7 @@ or after Parakeet couldn't load, goes to Apple's `SFSpeechRecognizer` on device
 only (`OnDeviceSpeechTranscriber`, chosen by `SpeechEngineChoice`). ZvuKey removes
 each capture's file after inference, cancellation, or failure. During a warm session the keyboard
 extension sends commands and inserts completed text over the shared App Group
-(`group.anomaly.hex.mobile`). Otherwise it dictates by itself (in-keyboard
+configured for the build. With the standard models and no warm session it dictates by itself (in-keyboard
 dictation, iOS 26+): iOS refuses to record from a keyboard extension
 directly, so it captures through `getUserMedia` in a hidden `WKWebView`
 under ZvuKey's microphone permission, writes a temporary WAV, and transcribes
