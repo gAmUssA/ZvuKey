@@ -64,7 +64,7 @@ Multilingual absent. The check requires one pass and zero skips. It uses a
 simulated microphone and plays no sound. See [both-model tests](build-and-test.md#check-gigaam-with-synthetic-speech)
 to compare the recognizers.
 
-## Signing later
+## Sign a beta
 
 The ZvuKey team has registered the three bundle IDs and the App Group below.
 The handoff scheme is local to the app. For a separate fork, follow
@@ -94,31 +94,79 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Run `bundle exec fastlane ios build_beta version:1.0.0 build:1`.
+4. Check the latest build number in App Store Connect. The first ZvuKey
+   upload used 1.0.0 (1). The examples below use build 2. Substitute a
+   fresh build number in both commands.
+
+   ```sh
+   bundle exec fastlane ios build_beta version:1.0.0 build:2
+   ```
+
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-1.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-2.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
 
-## Upload later
+## Upload to TestFlight
+
+Choose one upload method. Check [automatic tester access](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
+before sending a build. If an upload times out, check **TestFlight → iOS →
+Build Uploads** for the same version and build before retrying.
+
+### Fastlane with an API key
 
 Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.tools/actions/upload_to_testflight/).
 Set `ZVUKEY_ASC_KEY_JSON` to the absolute path of a private
 [Fastlane API key JSON](https://docs.fastlane.tools/app-store-connect-api/#using-fastlane-api-key-json-file)
 outside the repository. Keep the private key and JSON out of Git and logs.
-Check [automatic tester access](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
-in App Store Connect before sending a build.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:1
+bundle exec fastlane ios upload_beta version:1.0.0 build:2
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
 processing finishes. It requests no tester distribution or beta review.
+
+### Signed-in Xcode account
+
+The first beta used the Mac’s Xcode account. Xcode exports again from the
+verified archive during upload. Use the Fastlane method above if you need
+to send the exact IPA file. To upload from the archive, sign in to the
+owning team in Xcode, verify the app ID and build number in the archive,
+and keep the checked-in export settings unchanged.
+
+```sh
+release=build/testflight/signed/ZvuKey-1.0.0-2
+archive="$release.xcarchive"
+upload_plist="$release-upload.plist"
+plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
+  plutil -insert testFlightInternalTestingOnly -bool NO "$upload_plist" &&
+  xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$upload_plist" \
+    -exportPath "$release-delivery" -allowProvisioningUpdates
+```
+
+The last command contacts Apple and can update signing profiles. It
+keeps the archive’s build number and allows external testing.
+
+### Assign testers
+
 Confirm [processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
-and the exact version and build in App Store Connect before assigning testers.
+and the exact version and build in App Store Connect. Fill in **What to
+Test** in English and Russian. Add the build to **ZvuKey Internal** for
+private testing. This group uses manual distribution.
+
+For the public beta, add the same build to **ZvuKey Public Beta** and
+submit it for Beta App Review when prompted. Check the [public link and
+tester limit](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+in the group's Testers tab. The initial limit is 1,000. Open the invitation
+page after approval to confirm that new testers can join.
+
+Keep the archive and its dSYMs. The prebuilt CTranscribe framework in
+[transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
+has no matching dSYM. Apple accepted the first upload with a symbol warning
+for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
