@@ -66,9 +66,10 @@ to compare the recognizers.
 
 ## Signing later
 
-Set up these identifiers with the Apple Developer team that owns the app.
-Changing a prefix creates a separate installation and data container. See
-[personal signing](../Signing/README.md) to keep using another identity.
+The ZvuKey team has registered the three bundle IDs and the App Group below.
+The handoff scheme is local to the app. For a separate fork, follow
+[personal signing](../Signing/README.md) with your own prefix. It creates
+a separate installation and data container.
 
 | Item | Identifier |
 | --- | --- |
@@ -78,8 +79,10 @@ Changing a prefix creates a separate installation and data container. See
 | App Group for app and keyboard | `group.io.gamov.zvukey` |
 | Handoff scheme | `io.gamov.zvukey.dictation` |
 
-1. Create the app record for the app ID in App Store Connect. Configure
-   the App Group on both the app and keyboard IDs.
+1. Open the existing **ZvuKey** iOS app in App Store Connect. Its bundle ID
+   and SKU are both `io.gamov.zvukey`. TestFlight builds go to this one
+   record. The keyboard and widgets ship with the app. Only the app and
+   keyboard share the App Group.
 2. Generate the shared project with your actual Team ID. Keep the ignored
    `.jex-personal/` directory private.
 
