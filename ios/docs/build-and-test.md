@@ -16,6 +16,9 @@ fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
+For the same simulator suite under Fastlane and an unsigned Release archive,
+see [ZvuKey TestFlight builds](testflight.md).
+
 ## Check GigaAM with synthetic speech
 
 Xcode resolves the [local Swift package](../TranscribeCpp/Package.swift) to
@@ -24,7 +27,13 @@ app dependency. Both models are optional. The normal test suite exercises
 routing, silence, cancellation, corruption and local fallback without
 downloading either file.
 
-For real decoding and a keyboard handoff, run the following from `ios/` on
+To try the smaller model by itself, follow the [Fastlane setup](testflight.md#local-checks)
+and run `bundle exec fastlane ios gigaam_dev` from `ios/`. This downloads
+only Dev (255 MB), dictates a synthetic Russian sentence with English
+programming terms through the keyboard bridge, then removes the temporary
+model and sound files. A skipped test fails this lane.
+
+For real decoding with both models and a keyboard handoff, run the following from `ios/` on
 a Mac with the Milena system voice available (`say -v '?'`). Set `SIM_UDID`
 to your own disposable iPhone simulator. The two files total about 1.08 GB.
 All output stays in the ignored build directory. Both voice commands write

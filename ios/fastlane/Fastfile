@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+require_relative "zvukey"
+
+default_platform(:ios)
+
+def with_zvukey
+  yield ZvuKey.new
+rescue ZvuKey::Error => e
+  UI.user_error!(e.message)
+end
+
+platform :ios do
+  desc "Run the public app and keyboard tests on SIM_UDID"
+  lane :verify do
+    with_zvukey { |app| app.test! }
+  end
+
+  desc "Download GigaAM Dev alone and dictate synthetic Russian on SIM_UDID"
+  lane :gigaam_dev do
+    with_zvukey { |app| app.test!(dev_only: true) }
+  end
+
+  desc "Rehearse a Release device archive without signing or export"
+  lane :archive_unsigned do |options|
+    with_zvukey { |app| app.archive!(options, signed: false) }
+  end
+
+  desc "Sign, export and check a TestFlight IPA locally"
+  lane :build_beta do |options|
+    with_zvukey { |app| app.archive!(options, signed: true) }
+  end
+
+  desc "Upload the checked IPA for this exact version and build to TestFlight"
+  lane :upload_beta do |options|
+    with_zvukey { |app| upload_to_testflight(**app.upload_options!(options)) }
+  end
+end

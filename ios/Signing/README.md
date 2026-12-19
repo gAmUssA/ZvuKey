@@ -7,6 +7,13 @@ Use a Mac with Xcode 26+, XcodeGen 2.46+ and Python 3. Sign in under
 **Xcode › Settings › Accounts**. Choose your team and its ten-character
 Team ID. Run the commands from the repository root.
 
+The default project uses `io.gamov.zvukey` with an empty team. Its
+keyboard and widgets append `.keyboard` and `.widgets`. The app and
+keyboard share `group.io.gamov.zvukey` and use
+`io.gamov.zvukey.dictation://keyboard/…` for handoff. See the
+[ZvuKey TestFlight guide](../docs/testflight.md) for release checks.
+A fork or personal install can use its own prefix as described below.
+
 ## Automatic signing
 
 Substitute your Team ID and a unique lowercase reverse-DNS identifier.
@@ -73,7 +80,7 @@ read the prefix at runtime. Keep the tracked defaults intact.
   with both values and the desired mode. Changing the prefix creates a
   different app and data container. Match the old prefix to upgrade in place.
 - **Back to the stock simulator project** — run `(cd ios && xcodegen generate)`.
-  This uses placeholders and leaves the personal settings available.
+  This uses `io.gamov.zvukey` and leaves the personal settings available.
   Run the no-argument command above to return to your personal project.
 - **Project generation fails** — check `xcodegen --version`, confirm the
   Team ID contains only uppercase letters and digits, and use lowercase

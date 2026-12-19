@@ -2,9 +2,9 @@
 
 Part of [ZvuKey for iPhone](../README.md).
 
-This page describes the upstream Hex service. ZvuKey uses [its own signing
-setup](../Signing/README.md). ZvuKey builds do not use the upstream tag script,
-release schedule or TestFlight team.
+For this fork, use the [ZvuKey TestFlight guide](testflight.md) and
+[local signing setup](../Signing/README.md). The tag script, release schedule
+and TestFlight team below belong to upstream Hex.
 
 [Hex Mobile in App Store Connect](https://appstoreconnect.apple.com/apps/6836837368/testflight/ios)
 uses Anomaly's signing team. The GitHub **Release Hex Mobile** workflow checks
