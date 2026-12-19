@@ -854,6 +854,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .polish: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
             .romanian: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
             .russian: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"],
+            .russianPhonetic: ["яшертыуиопэ", "асдфгчйклжщ", "зхцвбнмью"],
             .ukrainian: ["йцукенгшщзхї", "фівапролджєʼ", "ячсмитьбюґ"],
             .greek: ["ερτυθιοπ´", "ασδφγηξκλ", "ζχψωβνμ"],
             .serbianLatin: ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
@@ -891,6 +892,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .norwegian: [.own],
             .swedish: [.own],
             .russian: [.own],
+            .russianPhonetic: [.own, .yaverty],
             .ukrainian: [.own],
             .greek: [.own],
             .czech: [.own, .qwerty],
@@ -930,7 +932,8 @@ final class KeyboardLayoutTests: XCTestCase {
         ]
         for language in KeyboardLanguage.allCases where !language.typesOnCzechKeys {
             // Each French keyboard's own layout is Apple's "– French" one, with the apostrophe key.
-            for letters in language.letterLayouts where letters != .own && letters != .dvorak && !(language.isFrench && letters == language.defaultLetterLayout) {
+            for letters in language.letterLayouts where plain[letters] != nil
+                && !(language.isFrench && letters == language.defaultLetterLayout) {
                 let layout = KeyboardLayout(width: 402, language: language, letters: letters)
                 for row in 0..<3 {
                     XCTAssertEqual(self.letters(layout, row: row).joined(), plain[letters]?[row], "\(language) \(letters) row \(row + 1)")
@@ -2488,6 +2491,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .spanish: ["ñ", "a", "o", "n"],
             .german: ["ü", "ö", "ä", "s", "a", "u"],
             .russian: ["й", "е", "х", "ж", "э", "ь", "ю", "я"],
+            .russianPhonetic: ["е", "ь", "ю", "я", "щ", "ж"],
             .ukrainian: ["й", "ї", "є", "ʼ", "ґ"],
             .serbianLatin: ["c", "d", "s", "z"],
             .polish: ["a", "c", "e", "l", "n", "o", "s", "z"],
@@ -2832,7 +2836,7 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(
             KeyboardLanguage.suggested(inputModes: ["fr_FR", "emoji", "mul"], preferred: ["fr-FR"]),
             [.french],
-            "Jex's own input mode isn't English on this iPhone"
+            "ZvuKey's own input mode isn't English on this iPhone"
         )
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: supported + ["pl-PL"], preferred: ["pl-PL"]), "pl-PL")
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: [], preferred: []), "pl-PL", "not listed yet")
@@ -2941,8 +2945,8 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(KeyboardLanguage.serbianLatin.inputModeLanguage, "sr-Latn-RS")
         XCTAssertEqual(
             Set(KeyboardLanguage.allCases.map(\.inputModeLanguage)).count,
-            KeyboardLanguage.allCases.count,
-            "one identifier each"
+            KeyboardLanguage.allCases.count - 1,
+            "only the two Russian keyboards share an identifier"
         )
     }
 
@@ -3116,7 +3120,7 @@ final class KeyboardLayoutTests: XCTestCase {
             XCTAssertEqual(rows[2].count, 11, label)
             XCTAssertEqual(rows[3].map(\.kind), [.globe, .layerSwitch(.numbers), .hex, .space, .emoji, .dismiss], label)
             for (key, width) in zip(rows[3], a.bottom) { XCTAssertEqual(key.frame.width, width, accuracy: 1, "\(label) \(key.label)") }
-            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no Jex key in the strip: \(label)")
+            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no dictation key in the strip: \(label)")
             XCTAssertEqual(layout.stripFrame.width, layout.stripBarFrame.width, label)
         }
         // German on an iPad is QWERTZ without ü ö ä, held on u o a; French ends row 3 in , . and '.
@@ -3734,8 +3738,8 @@ final class KeyboardLayoutTests: XCTestCase {
             }
             let line = layout.metrics.stripTop + layout.metrics.stripTextCenter
             let hex = layout.key(.hex)!
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the Jex mark")
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the Jex mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the ZvuKey mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the ZvuKey mark")
             for slot in layout.stripSlotFrames {
                 XCTAssertTrue(outline.contains(CGPoint(x: slot.midX, y: line - 9)), "width \(width): a chip's top")
             }
@@ -3957,7 +3961,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
     /// place, as with Emoji off), while the strip still offers the typed word's emoji.
     func testEmojiSuggestionsWithoutTheEmojiKey() {
         let target = FixtureTextTarget(text: "we cry")
-        target.autocapitalizationType = .none
+        target.autocapitalizationType = UITextAutocapitalizationType.none
         let view = FullKeyboardView(model: KeyboardViewModel(), target: target)
         view.emojiOverride = false
         view.emojiSuggestionsOverride = true
@@ -3973,7 +3977,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
             "cry offers 😭, the example Settings gives"
         )
         let sobbing = FixtureTextTarget(text: "we sob")
-        sobbing.autocapitalizationType = .none
+        sobbing.autocapitalizationType = UITextAutocapitalizationType.none
         let sobView = FullKeyboardView(model: KeyboardViewModel(), target: sobbing)
         sobView.emojiOverride = false
         sobView.emojiSuggestionsOverride = true

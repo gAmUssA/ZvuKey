@@ -40,7 +40,7 @@ final class LiveActivityCoordinator {
     func markTranscribing(startedAt: Date) {
         guard let id = currentActivityID else { return }
         if transcribingAssertion == nil {
-            transcribingAssertion = BackgroundAssertion(name: "Jex transcription")
+            transcribingAssertion = BackgroundAssertion(name: "ZvuKey transcription")
         }
         let state = HexDictationActivityAttributes.ContentState(
             stage: .transcribing,
@@ -92,7 +92,7 @@ final class LiveActivityCoordinator {
     }
 
     private func runEnding(_ work: @escaping @Sendable () async -> Void) {
-        let assertion = BackgroundAssertion(name: "Jex Live Activity end")
+        let assertion = BackgroundAssertion(name: "ZvuKey Live Activity end")
         let transcribing = transcribingAssertion
         transcribingAssertion = nil
         Task { @MainActor in

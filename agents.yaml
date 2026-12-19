@@ -1,0 +1,7 @@
+schemaVersion: 2
+agents:
+    - codex
+freshness: install
+dependencies:
+    - source: github:gamussa/coding-policy
+      requested: latest

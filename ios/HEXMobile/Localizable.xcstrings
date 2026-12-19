@@ -1,6 +1,296 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "ZvuKey transcribes when you stop. Select Standard speech models to restore your other speech settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止录音后，ZvuKey 会进行转写。选择“标准语音模型”即可恢复其他语音设置。"
+          }
+        }
+      }
+    },
+    "Couldn’t remove GigaAM. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除 GigaAM。请重试。"
+          }
+        }
+      }
+    },
+    "Couldn’t download GigaAM. Check your connection and storage, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载 GigaAM。请检查网络连接和可用空间，然后重试。"
+          }
+        }
+      }
+    },
+    "GigaAM didn’t pass verification. Remove the file and download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 未通过验证。请移除文件并重新下载。"
+          }
+        }
+      }
+    },
+    "Not enough memory for GigaAM. Close other apps or try the smaller model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 GigaAM 所需的内存不足。请关闭其他 App 或尝试较小的模型。"
+          }
+        }
+      }
+    },
+    "Couldn’t load GigaAM on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在这台 iPhone 上载入 GigaAM。"
+          }
+        }
+      }
+    },
+    "GigaAM couldn’t finish that recording. Try a shorter phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 无法转写完这段录音。请尝试较短的语句。"
+          }
+        }
+      }
+    },
+    "Russian and English" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语和英语"
+          }
+        }
+      }
+    },
+    "Optional GigaAM models for mixed speech" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于混合语言听写的可选 GigaAM 模型"
+          }
+        }
+      }
+    },
+    "Download GigaAM?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 GigaAM？"
+          }
+        }
+      }
+    },
+    "Remove this model from your iPhone?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 iPhone 上移除此模型？"
+          }
+        }
+      }
+    },
+    "GigaAM recognizes both languages in the same sentence. Download a model, then choose Use. Other languages keep their usual models." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 可以识别一句话中混合的俄语和英语。下载模型后，轻点“使用”。其他语言仍使用原来的模型。"
+          }
+        }
+      }
+    },
+    "Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程听写已开启。若要将所有录音保留在这台 iPhone 上，请前往实验室关闭此功能。"
+          }
+        }
+      }
+    },
+    "From the keyboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘上听写"
+          }
+        }
+      }
+    },
+    "With Full Access on, tap the dictation key and open ZvuKey when prompted. Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许完全访问后，轻点听写键，按照提示打开 ZvuKey。返回文本框即可结束录音。如需连续听写，请在“听写”中选择“保持麦克风就绪”。"
+          }
+        }
+      }
+    },
+    "Downloads come from Hugging Face. Select Standard speech models before removing the active model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型从 Hugging Face 下载。移除正在使用的模型前，请先选择“标准语音模型”。"
+          }
+        }
+      }
+    },
+    "Standard speech models" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准语音模型"
+          }
+        }
+      }
+    },
+    "Wi-Fi only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限无线局域网"
+          }
+        }
+      }
+    },
+    "Allow mobile data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许使用蜂窝数据"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "Everyday conversations with English words and names." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于夹杂英语单词和名称的日常对话。"
+          }
+        }
+      }
+    },
+    "A smaller model for Russian speech with English programming terms." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于夹杂英语编程术语的俄语听写，体积更小。"
+          }
+        }
+      }
+    },
+    "Verifying GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证 GigaAM"
+          }
+        }
+      }
+    },
+    "Download %@, %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 %@，%@"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用"
+          }
+        }
+      }
+    },
+    "Open ZvuKey to dictate with GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 ZvuKey 以使用 GigaAM 听写"
+          }
+        }
+      }
+    },
+    "Loading GigaAM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入 GigaAM"
+          }
+        }
+      }
+    },
+    "Split in landscape" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横屏时拆分键盘"
+          }
+        }
+      }
+    },
+    "Move the keys closer to your thumbs when you turn your iPhone sideways" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 iPhone 横过来时，按键会向两侧移动，方便双手拇指输入"
+          }
+        }
+      }
+    },
     "Slide onto Delete" : {
       "localizations" : {
         "zh-Hans" : {
@@ -71,12 +361,12 @@
         }
       }
     },
-    "The provider replied, but Jex couldn’t finish the transcript." : {
+    "The provider replied, but ZvuKey couldn’t finish the transcript." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服务提供方已响应，但 Jex 未能完成转写。"
+            "value" : "服务提供方已响应，但 ZvuKey 未能完成转写。"
           }
         }
       }
@@ -101,12 +391,12 @@
         }
       }
     },
-    "Jex couldn’t read the audio. Record again." : {
+    "ZvuKey couldn’t read the audio. Record again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法读取音频。请重新录制。"
+            "value" : "ZvuKey 无法读取音频。请重新录制。"
           }
         }
       }
@@ -511,12 +801,12 @@
         }
       }
     },
-    "Jex app" : {
+    "ZvuKey app" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 应用"
+            "value" : "ZvuKey 应用"
           }
         }
       }
@@ -561,12 +851,12 @@
         }
       }
     },
-    "Opened Jex" : {
+    "Opened ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开了 Jex"
+            "value" : "打开了 ZvuKey"
           }
         }
       }
@@ -601,12 +891,12 @@
         }
       }
     },
-    "Jex keeps the last 20 eligible attempts here and sends the build, start method, upload mode, outcome and timings to your relay. Reports contain no audio, text, field IDs or app names. Clearing this list only affects this iPhone." : {
+    "ZvuKey keeps the last 20 eligible attempts here and sends the build, start method, upload mode, outcome and timings to your relay. Reports contain no audio, text, field IDs or app names. Clearing this list only affects this iPhone." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 会在此保留最近 20 条符合条件的尝试记录，并向中继服务器发送构建版本、启动方式、上传模式、结果状态和耗时。报告不包含音频、文本、输入栏标识或应用名称。清除此列表仅影响此 iPhone。"
+            "value" : "ZvuKey 会在此保留最近 20 条符合条件的尝试记录，并向中继服务器发送构建版本、启动方式、上传模式、结果状态和耗时。报告不包含音频、文本、输入栏标识或应用名称。清除此列表仅影响此 iPhone。"
           }
         }
       }
@@ -761,12 +1051,12 @@
         }
       }
     },
-    "Controls other apps’ audio when Jex records in the app, with the Action Button, or with Keep mic warm on. Without Keep mic warm, in-keyboard dictation may pause other audio." : {
+    "Controls other apps’ audio when ZvuKey records in the app, with the Action Button, or with Keep mic warm on. Without Keep mic warm, in-keyboard dictation may pause other audio." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "控制 Jex 在应用内、通过操作按钮或开启“保持麦克风预热”时录音期间其他应用的音频。未开启麦克风预热时，键盘内听写可能会暂停其他音频。"
+            "value" : "控制 ZvuKey 在应用内、通过操作按钮或开启“保持麦克风预热”时录音期间其他应用的音频。未开启麦克风预热时，键盘内听写可能会暂停其他音频。"
           }
         }
       }
@@ -804,12 +1094,12 @@
         }
       }
     },
-    "Allow Speech Recognition for Jex in Settings. It runs on this iPhone." : {
+    "Allow Speech Recognition for ZvuKey in Settings. It runs on this iPhone." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在“设置”中允许 Jex 使用语音识别。识别在这台 iPhone 上进行。"
+            "value" : "请在“设置”中允许 ZvuKey 使用语音识别。识别在这台 iPhone 上进行。"
           }
         }
       }
@@ -856,12 +1146,12 @@
         }
       }
     },
-    "On iOS 18, dictations translate only with Jex open." : {
+    "On iOS 18, dictations translate only with ZvuKey open." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iOS 18 上，只有 Jex 打开时听写才会翻译。"
+            "value" : "在 iOS 18 上，只有 ZvuKey 打开时听写才会翻译。"
           }
         }
       }
@@ -906,12 +1196,12 @@
         }
       }
     },
-    "iOS 18 translates only with Jex open" : {
+    "iOS 18 translates only with ZvuKey open" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 18 仅在 Jex 打开时翻译"
+            "value" : "iOS 18 仅在 ZvuKey 打开时翻译"
           }
         }
       }
@@ -976,6 +1266,36 @@
         }
       }
     },
+    "English and Russian" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语和俄语"
+          }
+        }
+      }
+    },
+    "Russian · ЙЦУКЕН" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语 · ЙЦУКЕН"
+          }
+        }
+      }
+    },
+    "Russian Phonetic · ЯШЕРТЫ or ЯВЕРТЫ" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语语音布局 · ЯШЕРТЫ 或 ЯВЕРТЫ"
+          }
+        }
+      }
+    },
     "More languages" : {
       "localizations" : {
         "zh-Hans" : {
@@ -996,12 +1316,12 @@
         }
       }
     },
-    "Opens Jex's Settings" : {
+    "Opens ZvuKey's Settings" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Jex 的设置"
+            "value" : "打开 ZvuKey 的设置"
           }
         }
       }
@@ -1349,12 +1669,12 @@
         }
       }
     },
-    "Add Jex and Allow Full Access" : {
+    "Add ZvuKey and Allow Full Access" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加 Jex 并允许完全访问"
+            "value" : "添加 ZvuKey 并允许完全访问"
           }
         }
       }
@@ -1866,22 +2186,22 @@
         }
       }
     },
-    "Delete what Jex learned" : {
+    "Delete what ZvuKey learned" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除 Jex 学到的内容"
+            "value" : "删除 ZvuKey 学到的内容"
           }
         }
       }
     },
-    "Delete what Jex learned?" : {
+    "Delete what ZvuKey learned?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除 Jex 学到的内容？"
+            "value" : "删除 ZvuKey 学到的内容？"
           }
         }
       }
@@ -1916,12 +2236,12 @@
         }
       }
     },
-    "Dictate with Jex" : {
+    "Dictate with ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 Jex 听写"
+            "value" : "用 ZvuKey 听写"
           }
         }
       }
@@ -1946,12 +2266,12 @@
         }
       }
     },
-    "Dictation fixes Jex learned" : {
+    "Dictation fixes ZvuKey learned" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 学到的听写修正"
+            "value" : "ZvuKey 学到的听写修正"
           }
         }
       }
@@ -2216,12 +2536,12 @@
         }
       }
     },
-    "Fixes spelling, not words Jex mishears" : {
+    "Fixes spelling, not words ZvuKey mishears" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "修正拼写，而不是 Jex 听错的词"
+            "value" : "修正拼写，而不是 ZvuKey 听错的词"
           }
         }
       }
@@ -2316,12 +2636,12 @@
         }
       }
     },
-    "General  ›  Keyboard  ›  Keyboards  ›  Add New Keyboard  ›  Jex" : {
+    "General  ›  Keyboard  ›  Keyboards  ›  Add New Keyboard  ›  ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通用  ›  键盘  ›  键盘  ›  添加新键盘  ›  Jex"
+            "value" : "通用  ›  键盘  ›  键盘  ›  添加新键盘  ›  ZvuKey"
           }
         }
       }
@@ -2346,95 +2666,95 @@
         }
       }
     },
-    "Jex" : {
+    "ZvuKey" : {
       "shouldTranslate" : false
     },
-    "Jex closed while loading the speech model. Close other apps, then tap Set up." : {
+    "ZvuKey closed while loading the speech model. Close other apps, then tap Set up." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 在加载语音模型时关闭了。请关闭其他 App，然后轻点“开始设置”。"
+            "value" : "ZvuKey 在加载语音模型时关闭了。请关闭其他 App，然后轻点“开始设置”。"
           }
         }
       }
     },
-    "Jex couldn't download the speech model. Check your connection and try again." : {
+    "ZvuKey couldn't download the speech model. Check your connection and try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法下载语音模型。请检查网络连接后重试。"
+            "value" : "ZvuKey 无法下载语音模型。请检查网络连接后重试。"
           }
         }
       }
     },
-    "Jex couldn't get speech recognition ready. Try again." : {
+    "ZvuKey couldn't get speech recognition ready. Try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法准备好语音识别。请重试。"
+            "value" : "ZvuKey 无法准备好语音识别。请重试。"
           }
         }
       }
     },
-    "Jex couldn't start the microphone. Try again." : {
+    "ZvuKey couldn't start the microphone. Try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法启动麦克风。请重试。"
+            "value" : "ZvuKey 无法启动麦克风。请重试。"
           }
         }
       }
     },
-    "Jex couldn't transcribe that. Try again." : {
+    "ZvuKey couldn't transcribe that. Try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法转录这段内容。请重试。"
+            "value" : "ZvuKey 无法转录这段内容。请重试。"
           }
         }
       }
     },
-    "Jex is ready" : {
+    "ZvuKey is ready" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 已就绪"
+            "value" : "ZvuKey 已就绪"
           }
         }
       }
     },
-    "Jex key" : {
+    "Dictation key" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 键"
+            "value" : "听写键"
           }
         }
       }
     },
-    "Jex Keyboard" : {
+    "ZvuKey Keyboard" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex Keyboard"
+            "value" : "ZvuKey Keyboard"
           }
         }
       }
     },
-    "The Jex keyboard will record each tap and the text you type or dictate, including text around the cursor, for 14 days. Logs stay on this iPhone. Password, code and card fields are never recorded." : {
+    "The ZvuKey keyboard will record each tap and the text you type or dictate, including text around the cursor, for 14 days. Logs stay on this iPhone. Password, code and card fields are never recorded." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 键盘会记录每一次轻点，以及你输入或听写的文字（包括光标周围的文字），保留 14 天。日志保存在这台 iPhone 上。密码、验证码和银行卡字段永远不会被记录。"
+            "value" : "ZvuKey 键盘会记录每一次轻点，以及你输入或听写的文字（包括光标周围的文字），保留 14 天。日志保存在这台 iPhone 上。密码、验证码和银行卡字段永远不会被记录。"
           }
         }
       }
@@ -2519,12 +2839,12 @@
         }
       }
     },
-    "A duration warms the mic when you open Jex, so keyboard dictation starts at once and your music keeps playing. Shows iOS’s orange mic indicator while active." : {
+    "A duration warms the mic when you open ZvuKey, so keyboard dictation starts at once and your music keeps playing. Shows iOS’s orange mic indicator while active." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择时长后，打开 Jex 时麦克风便会保持就绪，让键盘听写即刻开始，音乐继续播放。启用期间，iOS 会显示橙色麦克风指示灯。"
+            "value" : "选择时长后，打开 ZvuKey 时麦克风便会保持就绪，让键盘听写即刻开始，音乐继续播放。启用期间，iOS 会显示橙色麦克风指示灯。"
           }
         }
       }
@@ -2599,12 +2919,12 @@
         }
       }
     },
-    "Keyboards  ›  Jex Keyboard  ›  Allow Full Access" : {
+    "Keyboards  ›  ZvuKey Keyboard  ›  Allow Full Access" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "键盘  ›  Jex Keyboard  ›  允许完全访问"
+            "value" : "键盘  ›  ZvuKey Keyboard  ›  允许完全访问"
           }
         }
       }
@@ -2629,12 +2949,12 @@
         }
       }
     },
-    "Learns on this iPhone from your taps and the words you use and fix in Jex" : {
+    "Learns on this iPhone from your taps and the words you use and fix in ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在这台 iPhone 上从你的轻点以及你在 Jex 中使用和修正的词中学习"
+            "value" : "在这台 iPhone 上从你的轻点以及你在 ZvuKey 中使用和修正的词中学习"
           }
         }
       }
@@ -3025,12 +3345,12 @@
         }
       }
     },
-    "Open Jex" : {
+    "Open ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Jex"
+            "value" : "打开 ZvuKey"
           }
         }
       }
@@ -3045,22 +3365,22 @@
         }
       }
     },
-    "Downloads in Jex on Wi-Fi" : {
+    "Downloads in ZvuKey on Wi-Fi" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Jex 中通过 Wi-Fi 下载"
+            "value" : "在 ZvuKey 中通过 Wi-Fi 下载"
           }
         }
       }
     },
-    "Open Jex, then try again." : {
+    "Open ZvuKey, then try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请打开 Jex，然后重试。"
+            "value" : "请打开 ZvuKey，然后重试。"
           }
         }
       }
@@ -3095,12 +3415,12 @@
         }
       }
     },
-    "Not enough memory for the speech model. Jex is using Apple's on-device speech recognition." : {
+    "Not enough memory for the speech model. ZvuKey is using Apple's on-device speech recognition." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内存不足，无法使用语音模型。Jex 正在使用 Apple 的设备端语音识别。"
+            "value" : "内存不足，无法使用语音模型。ZvuKey 正在使用 Apple 的设备端语音识别。"
           }
         }
       }
@@ -3415,12 +3735,12 @@
         }
       }
     },
-    "New: Jex's own speech model" : {
+    "New: ZvuKey's own speech model" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新功能：Jex 自带的语音模型"
+            "value" : "新功能：ZvuKey 自带的语音模型"
           }
         }
       }
@@ -3435,22 +3755,22 @@
         }
       }
     },
-    "Settings › Apps › Jex › Paste from Other Apps › Allow" : {
+    "Settings › Apps › ZvuKey › Paste from Other Apps › Allow" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 › App › Jex › 从其他App粘贴 › 允许"
+            "value" : "设置 › App › ZvuKey › 从其他App粘贴 › 允许"
           }
         }
       }
     },
-    "To paste without being asked, go to Settings, Apps, Jex, Paste from Other Apps, and choose Allow." : {
+    "To paste without being asked, go to Settings, Apps, ZvuKey, Paste from Other Apps, and choose Allow." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要粘贴时不再询问，请前往“设置”>“App”>“Jex”>“从其他App粘贴”，然后选择“允许”。"
+            "value" : "若要粘贴时不再询问，请前往“设置”>“App”>“ZvuKey”>“从其他App粘贴”，然后选择“允许”。"
           }
         }
       }
@@ -3565,12 +3885,12 @@
         }
       }
     },
-    "Dictate once with the Jex keyboard, then check back here." : {
+    "Dictate once with the ZvuKey keyboard, then check back here." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先用 Jex 键盘听写一次，再回来这里查看。"
+            "value" : "先用 ZvuKey 键盘听写一次，再回来这里查看。"
           }
         }
       }
@@ -3685,12 +4005,12 @@
         }
       }
     },
-    "Set up Jex" : {
+    "Set up ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 Jex"
+            "value" : "设置 ZvuKey"
           }
         }
       }
@@ -3815,12 +4135,12 @@
         }
       }
     },
-    "So Jex can hear you dictate" : {
+    "So ZvuKey can hear you dictate" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 Jex 能听到你的听写"
+            "value" : "让 ZvuKey 能听到你的听写"
           }
         }
       }
@@ -3875,12 +4195,12 @@
         }
       }
     },
-    "Lets the keyboard dictate without opening Jex." : {
+    "Lets the keyboard dictate without opening ZvuKey." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让键盘无需打开 Jex 即可听写。"
+            "value" : "让键盘无需打开 ZvuKey 即可听写。"
           }
         }
       }
@@ -3965,22 +4285,22 @@
         }
       }
     },
-    "Change the spoken language from the Jex key." : {
+    "Change the spoken language from the dictation key." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可通过 Jex 键更改说话的语言。"
+            "value" : "可通过听写键更改说话的语言。"
           }
         }
       }
     },
-    "Switch to Jex with %@, then tap the Jex key." : {
+    "Switch to ZvuKey with %@, then tap the dictation key." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 %@ 切换到 Jex，然后轻点 Jex 键。"
+            "value" : "用 %@ 切换到 ZvuKey，然后轻点听写键。"
           }
         }
       }
@@ -3995,22 +4315,22 @@
         }
       }
     },
-    "Tap here, then switch to Jex with %@" : {
+    "Tap here, then switch to ZvuKey with %@" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点这里，然后用 %@ 切换到 Jex"
+            "value" : "轻点这里，然后用 %@ 切换到 ZvuKey"
           }
         }
       }
     },
-    "Tap the Jex key in any app to talk." : {
+    "Tap the dictation key in any app to talk." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在任何 App 中轻点 Jex 键即可说话。"
+            "value" : "在任何 App 中轻点听写键即可说话。"
           }
         }
       }
@@ -4238,12 +4558,12 @@
         }
       }
     },
-    "Warm Jex Keyboard" : {
+    "Warm ZvuKey Keyboard" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 Jex 键盘待命"
+            "value" : "让 ZvuKey 键盘待命"
           }
         }
       }
@@ -4381,12 +4701,12 @@
         }
       }
     },
-    "Setting up Jex" : {
+    "Setting up ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在设置 Jex"
+            "value" : "正在设置 ZvuKey"
           }
         }
       }
@@ -4431,22 +4751,22 @@
         }
       }
     },
-    "With Jex" : {
+    "With ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有了 Jex"
+            "value" : "有了 ZvuKey"
           }
         }
       }
     },
-    "Tap the Jex key and say it." : {
+    "Tap the dictation key and say it." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点 Jex 键，说出来。"
+            "value" : "轻点听写键，说出来。"
           }
         }
       }
@@ -4481,22 +4801,22 @@
         }
       }
     },
-    "Let Jex hear you" : {
+    "Let ZvuKey hear you" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 Jex 听见你"
+            "value" : "让 ZvuKey 听见你"
           }
         }
       }
     },
-    "Jex listens only after you tap the Jex key." : {
+    "ZvuKey listens only after you tap the dictation key." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有在你轻点 Jex 键后，Jex 才会聆听。"
+            "value" : "只有在你轻点听写键后，ZvuKey 才会聆听。"
           }
         }
       }
@@ -4571,12 +4891,12 @@
         }
       }
     },
-    "The Jex keyboard dictates with Apple's speech recognition until it downloads." : {
+    "The ZvuKey keyboard dictates with Apple's speech recognition until it downloads." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下载完成前，Jex 键盘使用 Apple 的语音识别听写。"
+            "value" : "下载完成前，ZvuKey 键盘使用 Apple 的语音识别听写。"
           }
         }
       }
@@ -4601,12 +4921,12 @@
         }
       }
     },
-    "That's Jex" : {
+    "That's ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这就是 Jex"
+            "value" : "这就是 ZvuKey"
           }
         }
       }
@@ -4631,22 +4951,22 @@
         }
       }
     },
-    "Jex didn't hear any words. Try speaking louder." : {
+    "ZvuKey didn't hear any words. Try speaking louder." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有听到任何字词。请大声一点说。"
+            "value" : "ZvuKey 没有听到任何字词。请大声一点说。"
           }
         }
       }
     },
-    "Start using Jex" : {
+    "Start using ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始使用 Jex"
+            "value" : "开始使用 ZvuKey"
           }
         }
       }
@@ -4661,22 +4981,22 @@
         }
       }
     },
-    "Add the Jex keyboard in Settings." : {
+    "Add the ZvuKey keyboard in Settings." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在“设置”中添加 Jex 键盘。"
+            "value" : "请在“设置”中添加 ZvuKey 键盘。"
           }
         }
       }
     },
-    "Use the Jex keyboard once to finish." : {
+    "Use the ZvuKey keyboard once to finish." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用一次 Jex 键盘即可完成。"
+            "value" : "使用一次 ZvuKey 键盘即可完成。"
           }
         }
       }
@@ -4751,12 +5071,12 @@
         }
       }
     },
-    "Switch to Jex below to confirm." : {
+    "Switch to ZvuKey below to confirm." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在下方切换到 Jex 即可确认。"
+            "value" : "在下方切换到 ZvuKey 即可确认。"
           }
         }
       }
@@ -4771,12 +5091,12 @@
         }
       }
     },
-    "Switch to Jex with %@" : {
+    "Switch to ZvuKey with %@" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 %@ 切换到 Jex"
+            "value" : "用 %@ 切换到 ZvuKey"
           }
         }
       }
@@ -4931,12 +5251,12 @@
         }
       }
     },
-    "Not enough memory for the multilingual model. Jex is using its usual model." : {
+    "Not enough memory for the multilingual model. ZvuKey is using its usual model." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内存不足，无法使用多语言模型。Jex 正在使用平时的模型。"
+            "value" : "内存不足，无法使用多语言模型。ZvuKey 正在使用平时的模型。"
           }
         }
       }
@@ -5021,22 +5341,22 @@
         }
       }
     },
-    "Don't see the Jex key? Tap %@ until the Jex keyboard appears." : {
+    "Don't see the dictation key? Tap %@ until the ZvuKey keyboard appears." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "看不到 Jex 键？轻点 %@，直到出现 Jex 键盘。"
+            "value" : "看不到听写键？轻点 %@，直到出现 ZvuKey 键盘。"
           }
         }
       }
     },
-    "That wasn't Jex. Tap the Jex key on the Jex keyboard." : {
+    "That wasn't ZvuKey. Tap the dictation key on the ZvuKey keyboard." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这不是 Jex 输入的。请轻点 Jex 键盘上的 Jex 键。"
+            "value" : "这不是 ZvuKey 输入的。请轻点 ZvuKey 键盘上的听写键。"
           }
         }
       }
@@ -5091,12 +5411,12 @@
         }
       }
     },
-    "When you switch to Jex" : {
+    "When you switch to ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切换到 Jex 时"
+            "value" : "切换到 ZvuKey 时"
           }
         }
       }
@@ -5211,12 +5531,12 @@
         }
       }
     },
-    "Jex closed while getting the multilingual model ready, likely short of memory." : {
+    "ZvuKey closed while getting the multilingual model ready, likely short of memory." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 在准备多语言模型时关闭了，可能是内存不足。"
+            "value" : "ZvuKey 在准备多语言模型时关闭了，可能是内存不足。"
           }
         }
       }
@@ -5311,12 +5631,12 @@
         }
       }
     },
-    "The multilingual model's download resumes when you open Jex." : {
+    "The multilingual model's download resumes when you open ZvuKey." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Jex 后，多语言模型会继续下载。"
+            "value" : "打开 ZvuKey 后，多语言模型会继续下载。"
           }
         }
       }
@@ -5331,12 +5651,12 @@
         }
       }
     },
-    "Until then, Jex uses its usual model." : {
+    "Until then, ZvuKey uses its usual model." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在此之前，Jex 使用平时的模型。"
+            "value" : "在此之前，ZvuKey 使用平时的模型。"
           }
         }
       }
@@ -5401,32 +5721,32 @@
         }
       }
     },
-    "Settings › Apps › Jex › Keyboards" : {
+    "Settings › Apps › ZvuKey › Keyboards" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 › App › Jex › 键盘"
+            "value" : "设置 › App › ZvuKey › 键盘"
           }
         }
       }
     },
-    "Settings, Apps, Jex, Keyboards" : {
+    "Settings, Apps, ZvuKey, Keyboards" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置，App，Jex，键盘"
+            "value" : "设置，App，ZvuKey，键盘"
           }
         }
       }
     },
-    "Opens Jex's setup" : {
+    "Opens ZvuKey's setup" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Jex 的设置步骤"
+            "value" : "打开 ZvuKey 的设置步骤"
           }
         }
       }
@@ -5577,12 +5897,12 @@
         }
       }
     },
-    "Downloads after you first use the Jex keyboard." : {
+    "Downloads after you first use the ZvuKey keyboard." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首次使用 Jex 键盘后开始下载。"
+            "value" : "首次使用 ZvuKey 键盘后开始下载。"
           }
         }
       }
@@ -5757,32 +6077,32 @@
         }
       }
     },
-    "It's with the Jex team. If they reply, you'll get an email at %@, and you'll need to confirm your address once from that email. Nothing has been emailed yet." : {
+    "It's with the ZvuKey team. If they reply, you'll get an email at %@, and you'll need to confirm your address once from that email. Nothing has been emailed yet." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反馈已送达 Jex 团队。如果团队回复，你会在 %@ 收到邮件，并需要通过那封邮件确认一次你的地址。目前还没有发送任何邮件。"
+            "value" : "反馈已送达 ZvuKey 团队。如果团队回复，你会在 %@ 收到邮件，并需要通过那封邮件确认一次你的地址。目前还没有发送任何邮件。"
           }
         }
       }
     },
-    "It's with the Jex team. It was sent anonymously, so it can't be answered." : {
+    "It's with the ZvuKey team. It was sent anonymously, so it can't be answered." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反馈已送达 Jex 团队。这是匿名发送的，因此无法回复。"
+            "value" : "反馈已送达 ZvuKey 团队。这是匿名发送的，因此无法回复。"
           }
         }
       }
     },
-    "It's with the Jex team." : {
+    "It's with the ZvuKey team." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反馈已送达 Jex 团队。"
+            "value" : "反馈已送达 ZvuKey 团队。"
           }
         }
       }
@@ -5947,12 +6267,12 @@
         }
       }
     },
-    "Feedback is unavailable in this version of Jex." : {
+    "Feedback is unavailable in this version of ZvuKey." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本的 Jex 暂时无法发送反馈。"
+            "value" : "此版本的 ZvuKey 暂时无法发送反馈。"
           }
         }
       }
@@ -5967,12 +6287,12 @@
         }
       }
     },
-    "When you tap Send, Jex sends your message, the pictures above, your email, Jex's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, the screen you opened this from, and a random install ID that keeps your reports together, to Anomaly's feedback inbox. Nothing you dictate or type elsewhere is sent." : {
+    "When you tap Send, ZvuKey sends your message, the pictures above, your email, ZvuKey's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, the screen you opened this from, and a random install ID that keeps your reports together, to ZvuKey’s feedback inbox on Bellhop. Nothing you dictate or type elsewhere is sent." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点“发送”后，Jex 会把你的留言、上面的图片、你的邮箱、Jex 的版本及其听写所用的语言和语音模型、你的 iPhone 型号、iOS 版本和语言、打开此页面的位置，以及一个把你的反馈归在一起的随机安装 ID 发送到 Anomaly 的反馈收件箱。你在别处听写或输入的内容都不会发送。"
+            "value" : "轻点“发送”后，ZvuKey 会把你的留言、上面的图片、你的邮箱、ZvuKey 的版本及其听写所用的语言和语音模型、你的 iPhone 型号、iOS 版本和语言、打开此页面的位置，以及一个把你的反馈归在一起的随机安装 ID 发送到 ZvuKey 的 Bellhop 反馈收件箱。你在别处听写或输入的内容都不会发送。"
           }
         }
       }
@@ -5987,12 +6307,12 @@
         }
       }
     },
-    "Jex downloads its own speech models from Hugging Face; that request carries nothing about you or what you say, though Hugging Face sees your internet address, as with any website." : {
+    "ZvuKey downloads Parakeet and optional GigaAM models from Hugging Face. Hugging Face sees your IP address. Download requests contain no audio or typed text." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 会从 Hugging Face 下载自己的语音模型；这个请求不包含任何关于你或你所说内容的信息，不过和访问任何网站一样，Hugging Face 会看到你的网络地址。"
+            "value" : "ZvuKey 会从 Hugging Face 下载 Parakeet 模型和可选的 GigaAM 模型。Hugging Face 可以看到你的 IP 地址。下载请求不包含音频或输入的文字。"
           }
         }
       }
@@ -6007,12 +6327,12 @@
         }
       }
     },
-    "When you tap Send, Jex sends your message, the pictures above, Jex's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, and the screen you opened this from to Anomaly's feedback inbox. Nothing you dictate or type elsewhere is sent." : {
+    "When you tap Send, ZvuKey sends your message, the pictures above, ZvuKey's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, and the screen you opened this from to ZvuKey’s feedback inbox on Bellhop. Nothing you dictate or type elsewhere is sent." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点“发送”后，Jex 会把你的留言、上面的图片、Jex 的版本及其听写所用的语言和语音模型、你的 iPhone 型号、iOS 版本和语言，以及打开此页面的位置发送到 Anomaly 的反馈收件箱。你在别处听写或输入的内容都不会发送。"
+            "value" : "轻点“发送”后，ZvuKey 会把你的留言、上面的图片、ZvuKey 的版本及其听写所用的语言和语音模型、你的 iPhone 型号、iOS 版本和语言，以及打开此页面的位置发送到 ZvuKey 的 Bellhop 反馈收件箱。你在别处听写或输入的内容都不会发送。"
           }
         }
       }
@@ -6047,12 +6367,12 @@
         }
       }
     },
-    "Download %@ in Jex to dictate" : {
+    "Download %@ in ZvuKey to dictate" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Jex 中下载%@语音后即可听写"
+            "value" : "在 ZvuKey 中下载%@语音后即可听写"
           }
         }
       }
@@ -6067,22 +6387,22 @@
         }
       }
     },
-    "Finish setting up Jex to dictate" : {
+    "Finish setting up ZvuKey to dictate" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成 Jex 设置后即可听写"
+            "value" : "完成 ZvuKey 设置后即可听写"
           }
         }
       }
     },
-    "Opens Jex to dictate there" : {
+    "Opens ZvuKey to dictate there" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Jex，在那里听写"
+            "value" : "打开 ZvuKey，在那里听写"
           }
         }
       }
@@ -6257,12 +6577,12 @@
         }
       }
     },
-    "Made by a newer Jex. Anything this version doesn’t know is left out." : {
+    "Made by a newer ZvuKey. Anything this version doesn’t know is left out." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由较新版本的 Jex 创建。此版本不认识的内容会被略过。"
+            "value" : "由较新版本的 ZvuKey 创建。此版本不认识的内容会被略过。"
           }
         }
       }
@@ -6277,12 +6597,12 @@
         }
       }
     },
-    "Off, the words are added but Jex doesn’t use them until you turn it on." : {
+    "Off, the words are added but ZvuKey doesn’t use them until you turn it on." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭时，词汇仍会添加，但在你打开之前 Jex 不会使用它们。"
+            "value" : "关闭时，词汇仍会添加，但在你打开之前 ZvuKey 不会使用它们。"
           }
         }
       }
@@ -6437,82 +6757,82 @@
         }
       }
     },
-    "Jex didn’t open this file: it’s larger than 8 MB." : {
+    "ZvuKey didn’t open this file: it’s larger than 8 MB." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：文件大于 8 MB。"
+            "value" : "ZvuKey 没有打开此文件：文件大于 8 MB。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it isn’t text Jex can read." : {
+    "ZvuKey didn’t open this file: it isn’t text ZvuKey can read." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：它不是 Jex 能读取的文本。"
+            "value" : "ZvuKey 没有打开此文件：它不是 ZvuKey 能读取的文本。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it’s empty." : {
+    "ZvuKey didn’t open this file: it’s empty." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：文件是空的。"
+            "value" : "ZvuKey 没有打开此文件：文件是空的。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it’s nested too deeply to be a words file." : {
+    "ZvuKey didn’t open this file: it’s nested too deeply to be a words file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：嵌套层级太深，不是词汇文件。"
+            "value" : "ZvuKey 没有打开此文件：嵌套层级太深，不是词汇文件。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it names the same field twice." : {
+    "ZvuKey didn’t open this file: it names the same field twice." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：同一个字段出现了两次。"
+            "value" : "ZvuKey 没有打开此文件：同一个字段出现了两次。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it’s damaged or isn’t a words file." : {
+    "ZvuKey didn’t open this file: it’s damaged or isn’t a words file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：文件已损坏，或不是词汇文件。"
+            "value" : "ZvuKey 没有打开此文件：文件已损坏，或不是词汇文件。"
           }
         }
       }
     },
-    "Jex didn’t open this file: it isn’t a Jex words file." : {
+    "ZvuKey didn’t open this file: it isn’t a ZvuKey words file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：它不是 Jex 词汇文件。"
+            "value" : "ZvuKey 没有打开此文件：它不是 ZvuKey 词汇文件。"
           }
         }
       }
     },
-    "Jex didn’t open this file: its version isn’t one Jex understands." : {
+    "ZvuKey didn’t open this file: its version isn’t one ZvuKey understands." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 没有打开此文件：Jex 不认识它的版本。"
+            "value" : "ZvuKey 没有打开此文件：ZvuKey 不认识它的版本。"
           }
         }
       }
@@ -6557,12 +6877,12 @@
         }
       }
     },
-    "fields this Jex doesn’t know" : {
+    "fields this ZvuKey doesn’t know" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本 Jex 不认识的字段"
+            "value" : "此版本 ZvuKey 不认识的字段"
           }
         }
       }
@@ -6657,12 +6977,12 @@
         }
       }
     },
-    "Words Jex hears, and what to write instead" : {
+    "Words ZvuKey hears, and what to write instead" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 听到的词，以及要改写成什么"
+            "value" : "ZvuKey 听到的词，以及要改写成什么"
           }
         }
       }
@@ -6697,22 +7017,22 @@
         }
       }
     },
-    "Jex writes these instead of the words it hears, matching whole words, up to 8. Yours win over fixes Jex learned." : {
+    "ZvuKey writes these instead of the words it hears, matching whole words, up to 8. Yours win over fixes ZvuKey learned." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 听到这些词时会改写成你设定的内容，按整词匹配，最多 8 个词。你的设定优先于 Jex 学到的修正。"
+            "value" : "ZvuKey 听到这些词时会改写成你设定的内容，按整词匹配，最多 8 个词。你的设定优先于 ZvuKey 学到的修正。"
           }
         }
       }
     },
-    "Words Jex hears" : {
+    "Words ZvuKey hears" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 听到的词"
+            "value" : "ZvuKey 听到的词"
           }
         }
       }
@@ -6727,7 +7047,7 @@
         }
       }
     },
-    "The words Jex hears need a letter or digit." : {
+    "The words ZvuKey hears need a letter or digit." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -6827,12 +7147,12 @@
         }
       }
     },
-    "Include fixes Jex learned" : {
+    "Include fixes ZvuKey learned" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含 Jex 学到的修正"
+            "value" : "包含 ZvuKey 学到的修正"
           }
         }
       }
@@ -6867,12 +7187,12 @@
         }
       }
     },
-    "Jex couldn’t write the file." : {
+    "ZvuKey couldn’t write the file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法写入该文件。"
+            "value" : "ZvuKey 无法写入该文件。"
           }
         }
       }
@@ -7029,12 +7349,12 @@
         }
       }
     },
-    "Jex couldn’t open that file." : {
+    "ZvuKey couldn’t open that file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 无法打开该文件。"
+            "value" : "ZvuKey 无法打开该文件。"
           }
         }
       }
@@ -7187,12 +7507,12 @@
         }
       }
     },
-    "What's new in Jex" : {
+    "What's new in ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 新功能"
+            "value" : "ZvuKey 新功能"
           }
         }
       }
@@ -7227,12 +7547,12 @@
         }
       }
     },
-    "Jex's Swedish keyboard, with the keys å, ä and ö." : {
+    "ZvuKey's Swedish keyboard, with the keys å, ä and ö." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 的瑞典语键盘，带有 å、ä 和 ö 键。"
+            "value" : "ZvuKey 的瑞典语键盘，带有 å、ä 和 ö 键。"
           }
         }
       }
@@ -7267,12 +7587,12 @@
         }
       }
     },
-    "In Dictation › Custom vocabulary, tell Jex to write “GitHub” when it hears “jet hub”, and share your list as a file." : {
+    "In Dictation › Custom vocabulary, tell ZvuKey to write “GitHub” when it hears “jet hub”, and share your list as a file." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“听写”›“自定词汇”中，让 Jex 听到“jet hub”时写成“GitHub”，还能把列表分享为文件。"
+            "value" : "在“听写”›“自定词汇”中，让 ZvuKey 听到“jet hub”时写成“GitHub”，还能把列表分享为文件。"
           }
         }
       }
@@ -7327,12 +7647,12 @@
         }
       }
     },
-    "Jex's keyboard with burgundy keys." : {
+    "ZvuKey's keyboard with burgundy keys." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按键为勃艮第红的 Jex 键盘。"
+            "value" : "按键为勃艮第红的 ZvuKey 键盘。"
           }
         }
       }
@@ -7737,12 +8057,12 @@
         }
       }
     },
-    "Not enough memory for the 14-language speech model. Jex is using its usual model." : {
+    "Not enough memory for the 14-language speech model. ZvuKey is using its usual model." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内存不足，无法载入 14 种语言语音模型。Jex 正在使用默认模型。"
+            "value" : "内存不足，无法载入 14 种语言语音模型。ZvuKey 正在使用默认模型。"
           }
         }
       }
@@ -7757,12 +8077,12 @@
         }
       }
     },
-    "Jex closed while getting the 14-language speech model ready, likely short of memory." : {
+    "ZvuKey closed while getting the 14-language speech model ready, likely short of memory." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 在准备 14 种语言语音模型时意外关闭，可能是内存不足所致。"
+            "value" : "ZvuKey 在准备 14 种语言语音模型时意外关闭，可能是内存不足所致。"
           }
         }
       }
@@ -7927,22 +8247,22 @@
         }
       }
     },
-    "Allow Full Access in Settings › Jex to save copies automatically." : {
+    "Allow Full Access in Settings › ZvuKey to save copies automatically." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“设置 › Jex”中允许完全访问以自动保存复制内容。"
+            "value" : "在“设置 › ZvuKey”中允许完全访问以自动保存复制内容。"
           }
         }
       }
     },
-    "Allow paste in Settings › Jex to save copies automatically, including Universal Clipboard." : {
+    "Allow paste in Settings › ZvuKey to save copies automatically, including Universal Clipboard." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“设置 › Jex”中允许粘贴以自动保存复制内容（包括通用剪贴板）。"
+            "value" : "在“设置 › ZvuKey”中允许粘贴以自动保存复制内容（包括通用剪贴板）。"
           }
         }
       }
@@ -8127,12 +8447,12 @@
         }
       }
     },
-    "For automatic capture and Universal Clipboard, choose Settings › Apps › Jex › Paste from Other Apps › Allow." : {
+    "For automatic capture and Universal Clipboard, choose Settings › Apps › ZvuKey › Paste from Other Apps › Allow." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要启用自动保存和通用剪贴板，请前往“设置 › App › Jex › 从其他App粘贴 › 允许”。"
+            "value" : "要启用自动保存和通用剪贴板，请前往“设置 › App › ZvuKey › 从其他App粘贴 › 允许”。"
           }
         }
       }
@@ -8617,12 +8937,12 @@
         }
       }
     },
-    "Check Tailscale and your relay version. Jex will still try after you stop." : {
+    "Check Tailscale and your relay version. ZvuKey will still try after you stop." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请检查 Tailscale 和中继服务器版本。停止录音后，Jex 仍会尝试转写。"
+            "value" : "请检查 Tailscale 和中继服务器版本。停止录音后，ZvuKey 仍会尝试转写。"
           }
         }
       }
@@ -8667,22 +8987,22 @@
         }
       }
     },
-    "Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to %@. The relay or provider may keep audio or text, even on failure. Jex shares timing and outcome with the relay. Incognito stays on this iPhone." : {
+    "Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to %@. The relay or provider may keep audio or text, even on failure. ZvuKey shares timing and outcome with the relay. Incognito stays on this iPhone." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最长 30 秒的听写（包括自动开始和快捷指令）会通过你的中继服务器发送给 %@。即使转写失败，中继服务器或服务提供方也可能保留音频或文本。Jex 会向中继服务器报告耗时和结果状态。隐身模式下仅在此 iPhone 上听写。"
+            "value" : "最长 30 秒的听写（包括自动开始和快捷指令）会通过你的中继服务器发送给 %@。即使转写失败，中继服务器或服务提供方也可能保留音频或文本。ZvuKey 会向中继服务器报告耗时和结果状态。隐身模式下仅在此 iPhone 上听写。"
           }
         }
       }
     },
-    "Jex can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. Jex may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone." : {
+    "ZvuKey can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. ZvuKey may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jex 最多可发送 60 秒的录音。每次请求都包含中继服务器上的工作资料。如果你使用分段转写，停止录音前就可能发送这些资料。Jex 可能会注明是消息、搜索还是帖子。应用名称和光标附近的文本不会发送。中继服务器或服务提供方可能保留音频、文本和工作资料。隐身模式下仅在此 iPhone 上听写。"
+            "value" : "ZvuKey 最多可发送 60 秒的录音。每次请求都包含中继服务器上的工作资料。如果你使用分段转写，停止录音前就可能发送这些资料。ZvuKey 可能会注明是消息、搜索还是帖子。应用名称和光标附近的文本不会发送。中继服务器或服务提供方可能保留音频、文本和工作资料。隐身模式下仅在此 iPhone 上听写。"
           }
         }
       }

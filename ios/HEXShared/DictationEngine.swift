@@ -15,6 +15,7 @@ nonisolated enum DictationEngine: Equatable, Sendable {
     case parakeetUltra
     /// Opt-in Labs 14-language Core ML model (35 s int8_pc, auto-LID).
     case cohereNano
+    case gigaAM(GigaAMModel)
 
     var displayName: String {
         switch self {
@@ -23,7 +24,13 @@ nonisolated enum DictationEngine: Equatable, Sendable {
         case .parakeetV2: "Parakeet V2"
         case .parakeetUltra: "Parakeet Ultra"
         case .cohereNano: "Cohere Nano"
+        case .gigaAM(let model): model.name
         }
+    }
+
+    var isGigaAM: Bool {
+        if case .gigaAM = self { return true }
+        return false
     }
 
     var isAppleSpeech: Bool {
@@ -33,7 +40,7 @@ nonisolated enum DictationEngine: Equatable, Sendable {
     /// Whether getting this engine ready downloads a model in Hex (not `SFSpeechRecognizer`,
     /// whose model iOS keeps).
     var downloads: Bool {
-        self != .onDeviceRecognizer
+        self != .onDeviceRecognizer && !isGigaAM
     }
 
     /// Whether the keyboard's own speech preparation simply follows Hex's app engine: Apple
@@ -43,6 +50,7 @@ nonisolated enum DictationEngine: Equatable, Sendable {
     /// too: they never go to Hex).
     func keyboardSpeechFollowsApp(keyboardNeedsHex: Bool) -> Bool {
         switch self {
+        case .gigaAM: true
         case .appleSpeech, .onDeviceRecognizer:
             !keyboardNeedsHex
         case .undecided, .parakeetV2, .parakeetUltra, .cohereNano:

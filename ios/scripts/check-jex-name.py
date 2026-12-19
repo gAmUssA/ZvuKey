@@ -1,29 +1,23 @@
 #!/usr/bin/env python3
-"""Fails when a person could see "Hex" in Jex, a fork of Hex.
+"""Check ZvuKey branding while preserving compatible names and file formats.
 
-Jex keeps Hex's plumbing (bundle ids, the App Group, code names, file names, the .hexwords
-format) and renames only what is shown. Two modes:
-
-  check-jex-name.py source <ios dir>   Swift string literals in the shipped targets, the String
-                                       Catalogs, InfoPlist.strings, the committed Info.plists and
-                                       project.yml's Info properties for the shipped targets.
-  check-jex-name.py bundle <app>       every Info.plist, .strings, .stringsdict and .loctable in a
-                                       built app and its extensions (compiled catalogs included).
-
-Matching is the capitalised word only (\\bHex\\b), so `HexTheme`, `hex-dictation` and `.hexwords`
-are left alone. The allowlist names the two places where "Hex" is data, not a label.
+  check-jex-name.py source <ios dir>   Check shipped Swift literals, catalogs and project inputs.
+  check-jex-name.py bundle <app>       Check the app and extension plists and translations.
 """
-import json, pathlib, plistlib, re, sys
+import json
+import pathlib
+import plistlib
+import re
+import sys
 
-WORD = re.compile(r"\bHex\b")
+# X-Jex-* headers are part of the relay protocol. Match names next to CJK text too.
+WORD = re.compile(r"\b(?:Hex|(?<!X-)Jex)\b", re.ASCII)
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 SHIPPED = ["HEXMobile", "HEXKeyboard", "HEXShared", "HEXWidgets", "HEXActivity"]
 TARGETS = ["HEXMobile", "HEXKeyboard", "HEXWidgets"]
-# Not shown to a person: the .hexwords format's madeBy.app value (docs/specs/hex-words.md lists
-# the Hex apps by name) and the app name in a feedback report's payload.
+# Keep the .hexwords madeBy.app field compatible with the format specification.
 ALLOWED_LINES = [
     'static let appName = "Hex for iPhone"',
-    '"app": ["name": "Hex",',
 ]
 
 
@@ -105,11 +99,11 @@ def main() -> int:
     path = pathlib.Path(sys.argv[2])
     problems = source(path) if sys.argv[1] == "source" else bundle(path)
     for problem in problems:
-        print(f"error: Hex where a person sees Jex: {problem}", file=sys.stderr)
+        print(f"error: expected ZvuKey in visible text: {problem}", file=sys.stderr)
     if problems:
-        print(f"check-jex-name: {len(problems)} user-facing Hex string(s); rename the text to Jex, not the plumbing", file=sys.stderr)
+        print(f"check-jex-name: {len(problems)} old display name(s) found. Use ZvuKey.", file=sys.stderr)
         return 1
-    print(f"check-jex-name {sys.argv[1]}: no user-facing Hex")
+    print(f"check-jex-name {sys.argv[1]}: no old display names")
     return 0
 
 

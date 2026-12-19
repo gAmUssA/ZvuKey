@@ -109,6 +109,7 @@ struct FullKeyboardSettings {
     static let keyboardLaunchArgument = "--keyboard"
     /// Simulator scenes pass `--number-row on` (or `off`) for Settings › Keyboard › Number row.
     static let numberRowLaunchArgument = "--number-row"
+    static let splitLandscapeLaunchArgument = "--split-landscape"
     /// Simulator scenes pass `--join-unfolded-keyboard on` (or `off`) for Settings ›
     /// Labs › Join the keyboard when unfolded.
     static let joinUnfoldedKeyboardLaunchArgument = "--join-unfolded-keyboard"
@@ -156,6 +157,7 @@ struct FullKeyboardSettings {
         static let hideWordSuggestions = "experiments.hideWordSuggestions"
         static let hexKeyOnLeft = "settings.keyboardHexKeyLeft"
         static let numberRow = "settings.keyboardNumberRow"
+        static let splitInLandscape = "settings.keyboardSplitInLandscape"
         static let keyFlicks = "settings.keyboardKeyFlicks"
         static let dictationBarAutoStart = "settings.dictationBarAutoStart"
         static let joinKeyboardWhenUnfolded = "experiments.joinKeyboardWhenUnfolded"
@@ -473,6 +475,12 @@ struct FullKeyboardSettings {
         nonmutating set { defaults?.set(newValue, forKey: Key.hexKeyOnLeft) }
     }
 
+    /// Keep the familiar joined rows until a user opts into two thumb groups on a turned iPhone.
+    var splitInLandscape: Bool {
+        get { defaults?.bool(forKey: Key.splitInLandscape) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.splitInLandscape) }
+    }
+
     /// Settings › Keyboard › Number row: 1 to 0 in a row of their own above the letters on an
     /// iPhone, on every page but 123 (whose top row is the same digits). Off by default, where
     /// the keys stay exactly on Apple's rows; on, the keyboard grows upward by the row and every
@@ -650,6 +658,13 @@ struct FullKeyboardSettings {
             switch arguments[index + 1] {
             case "on": numberRow = true
             case "off": numberRow = false
+            default: break
+            }
+        }
+        if let index = arguments.firstIndex(of: Self.splitLandscapeLaunchArgument), index + 1 < arguments.count {
+            switch arguments[index + 1] {
+            case "on": splitInLandscape = true
+            case "off": splitInLandscape = false
             default: break
             }
         }

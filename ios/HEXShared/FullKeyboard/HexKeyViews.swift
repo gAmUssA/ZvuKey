@@ -66,7 +66,7 @@ final class HexKeyControl: UIControl {
     }
 
     private func updateAccessibility() {
-        let label = opensHexToDictate ? "Open Jex to dictate" : "Dictate with Jex"
+        let label = opensHexToDictate ? "Open ZvuKey to dictate" : "Dictate with ZvuKey"
         accessibilityLabel = translatingTo.map { "\(label), \(TranslationPasteChoice.translatingLabel(target: $0))" } ?? label
         accessibilityHint = "Tap to dictate, hold to talk, slide for styles"
     }
@@ -270,16 +270,16 @@ enum StripMotion {
     }
 }
 
-/// While recording, this replaces the suggestion strip only, so the keys stay put: a Dot
-/// Scope well that takes the rest of the strip, then ✕ and Done, ✓ where the Hex key was.
-/// With the Hex key on the left it mirrors: ✓, ✕, then the well.
+/// Recording replaces the suggestion strip only. Done stays on the dictation key's
+/// side. On a split phone each thumb gets one control, with the meter in between.
 @MainActor
 final class HexKeyRecordingPanel: UIView {
     var palette = FullKeyboardPalette(isDark: false) { didSet { if palette != oldValue { applyPalette() } } }
     var onDone: (() -> Void)?
     var onCancel: (() -> Void)?
 
-    let scope: DotScopeHostView
+    let scope: RecordingWaveformView
+    private let styleLabel = UILabel()
     private let well = UIView()
     private let routeButton = AstraBadgeButton(type: .system)
     private let cancelButton = PanelKeyButton()
@@ -297,20 +297,24 @@ final class HexKeyRecordingPanel: UIView {
     /// the well, ✕ and ✓ stay between them. nil: the keys' own edges.
     var column: ClosedRange<CGFloat>? { didSet { if column != oldValue { setNeedsLayout() } } }
 
-    init(loudness: @escaping () -> Float) {
-        var tuning = DotScopeTuning.bar(leadingInset: 0, trailingInset: 0, fade: 24, spacing: 2.7)
-        tuning.height = Float(KeyboardMetrics.portrait.stripPillHeight)
-        tuning.transition = Float(StripMotion.settle)
-        // Cap drawables at 2 inside the keyboard extension to save ~2.2 MB of IOSurface RAM.
-        scope = DotScopeHostView(tuning: tuning, maximumDrawableCount: 2)
-        super.init(frame: .zero)
-        scope.drawPlate = false
-        scope.look = .strip
-        scope.loudnessProvider = loudness
-        scope.reduceMotion = StripMotion.reduced
-        scope.hostFades = true
-        scope.useDemoVoice = ProcessInfo.processInfo.arguments.contains("--snap-state")
+    var isLandscapeSplit = false {
+        didSet {
+            guard isLandscapeSplit != oldValue else { return }
+            doneButton.inverted = isLandscapeSplit
+            applyPalette()
+            setNeedsLayout()
+        }
+    }
 
+    init(loudness: @escaping () -> Float) {
+        scope = RecordingWaveformView(loudness: loudness)
+        super.init(frame: .zero)
+        styleLabel.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
+            for: .systemFont(ofSize: 15, weight: .medium), maximumPointSize: 21
+        )
+        styleLabel.adjustsFontForContentSizeCategory = true
+        styleLabel.isHidden = true
+        addSubview(styleLabel)
         well.layer.cornerRadius = 20
         well.layer.cornerCurve = .continuous
         well.clipsToBounds = true
@@ -319,11 +323,11 @@ final class HexKeyRecordingPanel: UIView {
         well.addSubview(routeButton)
 
         cancelButton.symbol = "xmark"
-        cancelButton.accessibilityLabel = "Cancel dictation"
+        cancelButton.accessibilityLabel = String(localized: "Cancel dictation")
         cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
         doneButton.symbol = "checkmark"
         doneButton.isPrimary = true
-        doneButton.accessibilityLabel = "Done"
+        doneButton.accessibilityLabel = String(localized: "Done")
         doneButton.addTarget(self, action: #selector(done), for: .touchUpInside)
 
         doneSpinner.hidesWhenStopped = true
@@ -340,10 +344,14 @@ final class HexKeyRecordingPanel: UIView {
 
     func tearDown() {
         scope.phase = .hidden
-        scope.tearDown()
     }
 
-    func update(phase: DotScopePhase, style _: DictationStyle = .polished, status: AstraStatus? = nil) {
+    func update(phase: DotScopePhase, style: DictationStyle = .polished, status: AstraStatus? = nil) {
+        scope.reduceMotion = !StripMotion.animatesSuggestions || MotionDebug.reduceMotion
+        if styleLabel.text != style.label {
+            styleLabel.text = style.label
+            setNeedsLayout()
+        }
         if routeButton.status != status {
             routeButton.status = status
             routeButton.isHidden = status == nil
@@ -391,7 +399,7 @@ final class HexKeyRecordingPanel: UIView {
         doneButton.alpha = shown ? 1 : 0
         cancelButton.alpha = shown ? 1 : 0
         doneButton.transform = shown || !moves ? .identity : small
-        let tuck = doneButton.center.x - cancelButton.center.x
+        let tuck = isLandscapeSplit ? 0 : doneButton.center.x - cancelButton.center.x
         cancelButton.transform = shown || !moves ? .identity : CGAffineTransform(translationX: tuck, y: 0).scaledBy(x: s, y: s)
         // The spinner in ✓'s spot leaves with it, into the Hex key's spot.
         doneSpinner.alpha = shown && showsSpinner ? 1 : 0
@@ -449,8 +457,8 @@ final class HexKeyRecordingPanel: UIView {
         scope.isDark = palette.isDark
         cancelButton.palette = palette
         doneButton.palette = palette
-        // On the Done key, in a key's label colour.
-        doneSpinner.color = palette.keyText
+        styleLabel.textColor = palette.textMuted
+        doneSpinner.color = isLandscapeSplit ? (palette.isDark ? .black : .white) : palette.keyText
     }
 
     override func layoutSubviews() {
@@ -466,7 +474,11 @@ final class HexKeyRecordingPanel: UIView {
         // Bounds and centre, not frames: ✕ and ✓ may be mid-scale as they come and go.
         let doneRect: CGRect
         let cancelRect: CGRect
-        if hexOnLeading {
+        if isLandscapeSplit {
+            let left = CGRect(x: innerLeft, y: rowY, width: rowH, height: rowH)
+            let right = CGRect(x: innerRight - rowH, y: rowY, width: rowH, height: rowH)
+            (doneRect, cancelRect) = hexOnLeading ? (left, right) : (right, left)
+        } else if hexOnLeading {
             doneRect = CGRect(x: innerLeft, y: rowY, width: rowH, height: rowH)
             cancelRect = CGRect(x: doneRect.maxX + 6, y: rowY, width: rowH, height: rowH)
         } else {
@@ -481,7 +493,12 @@ final class HexKeyRecordingPanel: UIView {
         let hitBottom = max(0, bounds.height - (rowY + rowH))
         let innerHit: CGFloat = 2
         let outerHit = max(6, 44 - rowH - innerHit)
-        if hexOnLeading {
+        if isLandscapeSplit {
+            let reach = max(6, 44 - rowH)
+            let outsets = UIEdgeInsets(top: hitTop, left: reach, bottom: hitBottom, right: reach)
+            doneButton.hitOutsets = outsets
+            cancelButton.hitOutsets = outsets
+        } else if hexOnLeading {
             doneButton.hitOutsets = UIEdgeInsets(top: hitTop, left: outerHit, bottom: hitBottom, right: innerHit)
             cancelButton.hitOutsets = UIEdgeInsets(top: hitTop, left: innerHit, bottom: hitBottom, right: outerHit)
         } else {
@@ -490,8 +507,28 @@ final class HexKeyRecordingPanel: UIView {
         }
         doneSpinner.center = CGPoint(x: doneRect.midX, y: doneRect.midY)
 
-        let wellLeft = hexOnLeading ? cancelRect.maxX + 6 : innerLeft
-        let wellRight = hexOnLeading ? innerRight : cancelRect.minX - 6
+        layoutWell(between: innerLeft, and: innerRight, cancelRect: cancelRect)
+    }
+
+    private func layoutWell(between innerLeft: CGFloat, and innerRight: CGFloat, cancelRect: CGRect) {
+        let rowY = cancelRect.minY
+        let rowH = cancelRect.height
+        var wellLeft = hexOnLeading ? cancelRect.maxX + 6 : innerLeft
+        var wellRight = hexOnLeading ? innerRight : cancelRect.minX - 6
+        styleLabel.isHidden = !isLandscapeSplit
+        if isLandscapeSplit {
+            wellLeft = innerLeft + rowH + 14
+            wellRight = innerRight - rowH - 14
+            // Style is captured with the session. Label it without promising a mid-recording change.
+            let labelWidth = ceil(styleLabel.intrinsicContentSize.width)
+            if labelWidth + 180 <= wellRight - wellLeft {
+                let labelX = hexOnLeading ? wellLeft : wellRight - labelWidth
+                styleLabel.frame = CGRect(x: labelX, y: rowY, width: labelWidth, height: rowH)
+                if hexOnLeading { wellLeft += labelWidth + 10 } else { wellRight -= labelWidth + 10 }
+            } else {
+                styleLabel.isHidden = true
+            }
+        }
         well.frame = CGRect(x: wellLeft, y: rowY, width: max(24, wellRight - wellLeft), height: rowH)
         let iconWidth = routeButton.isHidden ? 0 : min(well.bounds.width * 0.5, 44)
         routeButton.frame = CGRect(x: 0, y: 0, width: iconWidth, height: rowH)
@@ -503,7 +540,6 @@ final class HexKeyRecordingPanel: UIView {
 
     func debugMotionSample() -> [String: Double] {
         func layer(_ view: UIView) -> CALayer { view.layer.presentation() ?? view.layer }
-        let pose = scope.debugPose
         return [
             "cancel": view(cancelButton),
             "cancelX": layer(cancelButton).frame.midX,
@@ -512,11 +548,9 @@ final class HexKeyRecordingPanel: UIView {
             "doneScale": Double(layer(doneButton).transform.m11),
             "spinner": doneSpinner.isAnimating ? view(doneSpinner) : 0,
             "doneSymbol": showsSpinner ? 0 : 1,
-            "scopeOpacity": Double(pose.opacity),
-            "scopeLive": Double(pose.live),
-            "scopeCool": Double(pose.cool),
-            "scopeGrid": Double(pose.grid),
-            "scopeGlow": Double(pose.glow),
+            "scopeOpacity": view(scope),
+            "scopeLive": scope.isSampling ? 1 : 0,
+            "scopeLevel": Double(scope.level)
         ]
     }
 
@@ -532,6 +566,7 @@ final class PanelKeyButton: UIControl {
     var title: String? { didSet { setNeedsDisplay() } }
     var symbol: String? { didSet { setNeedsDisplay() } }
     var isPrimary = false { didSet { setNeedsDisplay() } }
+    var inverted = false { didSet { setNeedsDisplay() } }
     var cornerRadius: CGFloat = FullKeyboardPalette.cornerRadius { didSet { setNeedsDisplay() } }
     /// Draws its title and symbol as the letter keys' 123 and delete do (the emoji panel's
     /// ABC and delete), not the recording panel's bolder ones.
@@ -567,15 +602,22 @@ final class PanelKeyButton: UIControl {
         if isHighlighted {
             // A plain one (the emoji panel's ABC and delete) is on the glass, not a key.
             context.fillKeycap(bounds, fill: isPlain ? palette.systemPressedFill : palette.keyPressedFill, radius: cornerRadius)
+        } else if inverted {
+            context.fillKeycap(bounds, fill: palette.textBase, radius: cornerRadius)
         } else if !isPlain {
             context.fillKeycap(bounds, fill: isPrimary ? palette.keyFill : palette.functionFill, radius: cornerRadius)
         }
         // A label on a key's own fill takes the keys' label colour; on the glass, or the
         // secondary fill over it, the glass's ink.
         let onKey = !isPlain && (isHighlighted || isPrimary)
-        let ink = isEnabled
-            ? (onKey ? palette.keyText : palette.textBase)
-            : (onKey ? palette.keyTextMuted : palette.textMuted)
+        let ink: UIColor
+        if inverted && !isHighlighted {
+            ink = palette.isDark ? .black : .white
+        } else {
+            ink = isEnabled
+                ? (onKey ? palette.keyText : palette.textBase)
+                : (onKey ? palette.keyTextMuted : palette.textMuted)
+        }
         if let symbol {
             let config = drawsLikeKeys
                 ? UIImage.SymbolConfiguration(pointSize: bounds.height < 34 ? 16 : 18, weight: .regular)
@@ -756,7 +798,7 @@ final class HexStyleMenuView: UIView {
                 }
             }
             if onOpenHex != nil {
-                rows.append(makeRow(title: String(localized: "Open Jex"), selected: false, showsTopDivider: true) { [weak self] in
+                rows.append(makeRow(title: String(localized: "Open ZvuKey"), selected: false, showsTopDivider: true) { [weak self] in
                     self?.onOpenHex?()
                 })
             }

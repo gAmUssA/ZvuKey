@@ -366,6 +366,7 @@ extension DictationController {
 
     /// Not while Hex's own Parakeet V2 gets ready: it downloads into the same folder.
     func startKeyboardParakeetDownloadIfWanted() {
+        guard languageSettings.gigaAMChoice() == nil else { return }
         guard !(transcriber is ParakeetTranscriber && phase == .preparingModel) else { return }
         KeyboardParakeetDownload.shared.startIfWanted()
     }
@@ -598,7 +599,7 @@ struct KeyboardParakeetStatus: View {
         case .notEnglish:
             String(localized: "Only for English dictation.")
         case .keyboardNotMeasured:
-            String(localized: "Downloads after you first use the Jex keyboard.")
+            String(localized: "Downloads after you first use the ZvuKey keyboard.")
         case .keyboardTooSmall:
             String(localized: "This iPhone's keyboard doesn't have the memory for it, so it uses Apple's speech recognition.")
         case .notOnWiFi:
@@ -676,7 +677,7 @@ struct SpeechModelHomeCard: View {
                     .foregroundStyle(HexTheme.textMuted)
                     .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("New: Jex's own speech model")
+                    Text("New: ZvuKey's own speech model")
                         .font(.callout.weight(.medium))
                         .foregroundStyle(HexTheme.textBase)
                     Text("English dictation, right in the keyboard.")

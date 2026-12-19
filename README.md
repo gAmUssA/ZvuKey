@@ -1,12 +1,30 @@
-# Jex
+# ZvuKey
 
-Jex is an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex) (MIT), built for local on-device voice dictation and fast everyday typing.
+ZvuKey is an iPhone keyboard for typing and dictating in English and Russian. This fork builds on [Jex](https://github.com/joelhooks/jex) and [Hex](https://github.com/anomalyco/hex).
 
 > **The optional Gboard neural model is not included.**
-> Jex builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
+> ZvuKey builds and runs out of the box on Hex's built-in typing model and on-device speech models. If you want the optional neural next-word/context LSTM (`jex-lm.bin`), see [Optional neural language model](#3-optional-neural-language-model-jex-lmbin) below for how to extract and convert it yourself from a signed Gboard Android APK.
 
-**Building your own?** [Generate your personal Xcode project](#2-configure-signing-bundle-ids-and-app-group)
-with one command. Your signing choices stay out of Git.
+[Build with an App Group](#2-configure-signing-bundle-ids-and-app-group) so
+the keyboard can read your language and split settings. Enable Full Access
+and grant microphone permission to use GigaAM from the keyboard. Basic
+typing works with Full Access off. Your signing choices stay out of Git.
+
+## Type in English and Russian
+
+In **ZvuKey → Keyboard**, choose **Full**, then open **Languages** and tick
+**English**, **Русский** and **Русский (фонетика)**. Under **Layout**, set
+**Фонетика** to **ЯШЕРТЫ** (Apple QWERTY) or **ЯВЕРТЫ**.
+
+Swipe across the space bar to change keyboards. Hold it first to move the
+cursor. On ЯШЕРТЫ, tap the positions for `privet` to type `привет`. On
+ЯВЕРТЫ, use `priwet`. Hold **е** for **ё** and **ь** for **ъ**.
+See the [full key maps](ios/docs/keyboard.md#phonetic-russian).
+
+For two-thumb typing, turn on **Keyboard → Split in landscape** and rotate
+your iPhone. Either space bar changes languages with a swipe. During
+dictation the dots rise with your voice and settle when you pause. Tap
+**✓** to finish or **×** to discard the recording.
 
 ## Choose where dictation runs
 
@@ -14,19 +32,27 @@ with one command. Your signing choices stay out of Git.
 [iPhone build instructions](#full-installation-instructions-ios) and skip the
 relay. You don't need a server, API key or optional typing model.
 
-I use this as a personal keyboard. My private build points at a relay I
-run over Tailscale, then CLIProxyAPI and Astra. The public source includes
-the relay so you can choose your own setup.
+For mixed Russian and English, go to **ZvuKey → Dictation → Russian and English**.
+Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
+(about 255 MB), then tap **Use**. Both run offline once installed. Keep
+**Remote dictation** off for local-only recognition.
+
+Tap the dictation key, open ZvuKey when prompted, and return to your text
+field. Tap **✓** when you finish speaking. **Keep mic warm** lets you
+start subsequent recordings from the keyboard during the selected time.
+See [model choices, privacy and troubleshooting](ios/docs/dictation.md#russian-and-english-on-device).
+
+The optional relay supports several providers. Configure it only if you want remote dictation.
 
 | Option | Setup |
 | --- | --- |
-| iPhone only | Leave remote dictation off. Apple Speech and Parakeet work locally. |
+| iPhone only | Leave remote dictation off. Apple Speech, Parakeet and optional GigaAM work locally. |
 | Your own speech server | [Try whisper.cpp on CPU](ios/relay/README.md#try-whispercpp-on-cpu) or [run Speaches](ios/relay/providers.md#local-speech-server). |
 | OpenAI, Groq or another compatible endpoint | [Configure the transcription API](ios/relay/providers.md#hosted-transcription) with your own server-side key. |
-| My Astra setup | [Use a private Responses proxy](ios/relay/providers.md#astra-through-cliproxyapi). |
+| Astra | [Use a private Responses proxy](ios/relay/providers.md#astra-through-cliproxyapi). |
 | Switch among them | [List multiple providers on one relay](ios/relay/providers.md#several-providers-on-one-relay). |
 
-**[Set up a private relay and build Jex](ios/relay/README.md)**, then open
+**[Set up a private relay and build ZvuKey](ios/relay/README.md)**, then open
 **Settings → Labs → Dictation → Provider**. Pick a name and turn on **Remote
 dictation** or **Astra dictation**. Turn that switch off at any time to go
 back to on-device speech. Switching providers turns it off too. Check the
@@ -34,8 +60,8 @@ new destination before enabling it again. The list comes from your server,
 so you can update it without rebuilding the phone app. A build without the
 private relay plist hides these controls.
 
-Jex prefers the selected provider for eligible recordings, including
-auto-start and shortcuts. If it fails, Jex uses the iPhone. Tap the
+ZvuKey prefers the selected provider for eligible recordings, including
+auto-start and shortcuts. If it fails, ZvuKey uses the iPhone. Tap the
 [cloud or phone icon](ios/docs/keyboard.md#where-dictation-ran) to see
 which engine ran. Right under the remote switch, [diagnostics](ios/docs/dictation.md#diagnostics)
 show your last eligible result, the wait after Stop and what to try if
@@ -47,11 +73,11 @@ Each extra switch starts off.
 - **Stream while speaking** uploads to your relay during capture. Otherwise
   the phone waits for Stop.
 - **Transcribe during pauses** lets your relay send up to two early phrases
-  and a final piece to the provider. Jex inserts one transcript. A cancelled
+  and a final piece to the provider. ZvuKey inserts one transcript. A cancelled
   recording can already have reached the provider.
 - **[Work context](ios/relay/README.md#work-context)** gives a prompt-capable
   provider names and project details from your server on each call and
-  raises the audio limit from 30 to 60 seconds. Jex can indicate a message,
+  raises the audio limit from 30 to 60 seconds. ZvuKey can indicate a message,
   search or post. App names and text around the cursor stay private.
 
 Review the provider and proxy retention policies. They may keep audio,
@@ -60,7 +86,7 @@ transcripts or the work profile, including on failure.
 For true incremental recognition, see the [Scribe v3 Live investigation](ios/relay/scribe-live.md).
 The offline experiment doesn't add a provider to the app.
 
-## What Jex adds over upstream Hex iOS
+## What ZvuKey adds over upstream Hex iOS
 
 - **[Keyboard words in dictation](ios/docs/dictation.md#keyboard-words-in-dictation)** in Labs lets Apple Speech use names the keyboard has learned. These hints stay on the iPhone. Your custom vocabulary comes first.
 - **[Slide onto Delete](ios/docs/keyboard.md#slide-onto-delete)** in Labs lets you recover from landing on a neighboring letter. Slide onto the key once to delete, then hold to repeat.
@@ -80,9 +106,9 @@ The offline experiment doesn't add a provider to the app.
   tap **Don't suggest**. Tap × beside the word in Labs to allow it again.
   Holding the word you typed still offers **Add to vocabulary**.
 - Open **Typing insights** to edit or remove a learned fix individually.
-- To [bring desktop vocabulary to Jex](ios/docs/keyboard.md#bring-your-desktop-vocabulary-to-jex),
+- To [bring desktop vocabulary to ZvuKey](ios/docs/keyboard.md#bring-your-desktop-vocabulary-to-zvukey),
   run this from the repository root with desktop Hex open. Open the resulting
-  file in Jex and review the terms before adding them.
+  file in ZvuKey and review the terms before adding them.
 
 ```sh
 hex vocabulary list --json | python3 ios/scripts/export-vocabulary.py ~/my-words.hexwords
@@ -109,22 +135,23 @@ The entire iPhone project lives in [`ios/`](ios/README.md). A shallow
 clone skips the older Hex history and includes everything needed to build.
 
 ```sh
-git clone --depth 1 https://github.com/joelhooks/jex.git
-cd jex
+git clone --depth 1 https://github.com/gAmUssA/ZvuKey.git
+cd ZvuKey
 ```
 
 ### 2. Configure signing, bundle IDs, and App Group
 
 In Xcode, sign in to your Apple account. From the repository root, use
 your ten-character Apple Developer Team ID and a lowercase reverse-DNS
-identifier you own. Replace the example values first.
+identifier you own. Replace the example values first. To update an existing
+installation, keep its bundle ID and App Group.
 
 ```sh
-python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.jex
+python3 ios/scripts/personal-project.py --team YOURTEAMID --bundle-id net.yourdomain.zvukey
 ```
 
 The generator configures Automatic signing, the app, keyboard and widget
-bundle IDs, the handoff URL scheme and `group.net.yourdomain.jex` for the
+bundle IDs, the handoff URL scheme and `group.net.yourdomain.zvukey` for the
 app and keyboard. It writes the local project and ignored `ios/.jex-personal/`
 files. Xcode handles provisioning when you build.
 
@@ -139,7 +166,7 @@ Plain `xcodegen generate` restores the placeholder project.
 
 ### 3. Optional: neural language model (`jex-lm.bin`)
 
-Jex's `ContextLanguageModel` looks for `ios/NeuralLM/jex-lm.bin` at build time (`ios/project.yml` includes it as an optional resource in both `HEXMobile` and `HEXKeyboard`, and `ios/.gitignore` keeps `ios/NeuralLM/*.bin` out of Git). **Skip this step if you want to run on Hex's built-in typing model alone.**
+ZvuKey's `ContextLanguageModel` looks for `ios/NeuralLM/jex-lm.bin` at build time (`ios/project.yml` includes it as an optional resource in both `HEXMobile` and `HEXKeyboard`, and `ios/.gitignore` keeps `ios/NeuralLM/*.bin` out of Git). **Skip this step if you want to run on Hex's built-in typing model alone.**
 
 To build `jex-lm.bin` yourself from Gboard's English (`en-840`) language pack:
 
@@ -209,7 +236,7 @@ md5 -q en-840.dict
 
 #### 3d. Convert to `ios/NeuralLM/jex-lm.bin`
 
-From the root of your `jex` clone, run [`ios/scripts/convert-gboard-lm.py`](ios/scripts/convert-gboard-lm.py) via `uvx` (no global Python dependencies required):
+From the root of your `ZvuKey` clone, run [`ios/scripts/convert-gboard-lm.py`](ios/scripts/convert-gboard-lm.py) via `uvx` (no global Python dependencies required):
 
 ```sh
 uvx --from tflite --with numpy --with marisa-trie \
@@ -251,18 +278,18 @@ xcodebuild -project HEXMobile.xcodeproj \
   -scheme HEXMobile \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  -archivePath build/Jex.xcarchive \
+  -archivePath build/ZvuKey.xcarchive \
   archive
 ```
 
 For manual provisioning profiles (or CI/OTA signing), pass `HEX_CODE_SIGN_STYLE=Manual` along with `HEX_PROFILE_APP`, `HEX_PROFILE_KEYBOARD`, and `HEX_PROFILE_WIDGETS` (see [`ios/Signing/README.md`](ios/Signing/README.md)).
 
-### 5. Enable Jex on your iPhone
+### 5. Enable ZvuKey on your iPhone
 
-1. Launch **Jex** once and complete onboarding (microphone permission and on-device speech model download).
-2. Open iOS **Settings › General › Keyboard › Keyboards › Add New Keyboard…** and select **Jex**.
-3. Tap **Jex** in your keyboard list and turn on **Allow Full Access** (required for on-device dictation, haptics, clipboard features, and App Group settings sharing).
-4. Switch to Jex with the globe key (`🌐`).
+1. Launch **ZvuKey** once and complete onboarding (microphone permission and on-device speech model download).
+2. Open iOS **Settings › General › Keyboard › Keyboards › Add New Keyboard…** and select **ZvuKey**.
+3. Tap **ZvuKey** in your keyboard list and turn on **Allow Full Access** (required for on-device dictation, haptics, clipboard features, and App Group settings sharing).
+4. Switch to ZvuKey with the globe key (`🌐`).
 
 ---
 
@@ -287,8 +314,8 @@ For manual provisioning profiles (or CI/OTA signing), pass `HEX_CODE_SIGN_STYLE=
 
 ## Maintaining your own fork & tracking upstream Hex
 
-Jex keeps its app, keyboard, widgets, tests and optional dictation relay under
-`ios/`. Follow [Bringing Hex updates into Jex](ios/docs/upstream.md) to
+ZvuKey keeps its app, keyboard, widgets, tests and optional dictation relay under
+`ios/`. Follow [Bringing Hex updates into ZvuKey](ios/docs/upstream.md) to
 identify and import individual iOS changes. A full merge from Hex can
 restore unrelated projects. After importing, rerun the
 [personal project generator](ios/Signing/README.md) without flags to pick
@@ -299,13 +326,13 @@ up changes to `ios/project.yml`.
 - **`ios/project.yml`** — keep the parameterized signing variables (`HEX_BUNDLE_ID_PREFIX`, `HEX_CODE_SIGN_STYLE`), the optional `NeuralLM/jex-lm.bin` resource on both `HEXMobile` and `HEXKeyboard`, and `SWIFT_VERSION: 5.0` on `HEXMobileTests`.
 - **`ios/HEXMobile/Settings/ExperimentsSettingsPage.swift` & `ios/HEXShared/RetiredLabs.swift`** — decide whether to expose new upstream Labs switches or retire them in `RetiredLabs`.
 - **`ios/HEXShared/FullKeyboard/TypingDecoder.swift` & `AutocorrectEngine*.swift`** — preserve `ContextLanguageModel` blending and the protected-field literal fence (credential, email, OTP, and card fields must stay literal before any scorer runs).
-- **`ios/HEXMobile/Localizable.xcstrings`** — update any new user-facing `"Hex"` strings to `"Jex"`.
+- **`ios/HEXMobile/Localizable.xcstrings`** — update any new user-facing `"Hex"` strings to `"ZvuKey"`.
 
 ### Verify before installing on your phone
 
 Run these checks after every upstream import or Gboard pack refresh:
 
-1. **Branding check:** `python3 ios/scripts/check-jex-name.py source ios` (fails if any user-facing `"Hex"` string slipped in).
+1. **Branding check:** `python3 ios/scripts/check-jex-name.py source ios` (checks for old Hex and Jex display names).
 2. **Project gen + unit tests:**
    ```sh
    python3 ios/scripts/personal-project.py
@@ -323,13 +350,13 @@ Google periodically updates the `en-840` dictionary pack inside newer Gboard And
 
 ## Principles & agent skills
 
-If you're maintaining your own fork with an AI coding agent (or by hand), Jex ships its engineering principles and repeatable workflow skills in the repository:
+For Codex guidance, run `acr install github:gamussa/coding-policy` followed by `acr check`. The [ACR manifest](https://github.com/jbaruch/agentic-context-registry/blob/main/docs/dependencies.md) selects Codex and install-time freshness. Keep the generated lock, skills, hooks and managed block local. [Beans](https://github.com/hmans/beans) owns `.beans.yml` and the records in `.beans/`. Use `beans list` to see work and `beans check` to check links.
 
-- **[`PRINCIPLES.md`](PRINCIPLES.md)** — The seven design and engineering principles governing Jex (local-first privacy, typing feel & cursor physics, literal protected fields, deterministic benchmarking, BYO weights & clean licensing, iPhone-only scope, and keeping personal signing secrets out of public repos).
-- **[`ios/AGENTS.md`](ios/AGENTS.md)** — Agent guide for the Jex iOS codebase, file map, invariants, and verification commands.
-- **[`skills/jex-fork-setup/SKILL.md`](skills/jex-fork-setup/SKILL.md)** — Forking Jex, configuring signing/bundle IDs/App Group (or no-App-Group mode), building, and installing on an iPhone.
+- **[`PRINCIPLES.md`](PRINCIPLES.md)** — The seven design and engineering principles governing ZvuKey (local-first privacy, typing feel & cursor physics, literal protected fields, deterministic benchmarking, BYO weights & clean licensing, iPhone-only scope, and keeping personal signing secrets out of public repos).
+- **[`ios/AGENTS.md`](ios/AGENTS.md)** — Agent guide for the ZvuKey iOS codebase, file map, invariants, and verification commands.
+- **[`skills/jex-fork-setup/SKILL.md`](skills/jex-fork-setup/SKILL.md)** — Forking ZvuKey, configuring signing/bundle IDs/App Group (or no-App-Group mode), building, and installing on an iPhone.
 - **[`skills/jex-gboard-lm/SKILL.md`](skills/jex-gboard-lm/SKILL.md)** — Pulling a signed Gboard Android APK, verifying its signature and manifest checksums, converting `en-840` to `ios/NeuralLM/jex-lm.bin`, and A/B benchmarking it.
-- **[`skills/jex-upstream-sync/SKILL.md`](skills/jex-upstream-sync/SKILL.md)** — Monitoring `anomalyco/hex` (`dev`), selecting and applying upstream iOS patches, resolving Jex conflict hotspots, and running the verification gate.
+- **[`skills/jex-upstream-sync/SKILL.md`](skills/jex-upstream-sync/SKILL.md)** — Monitoring `anomalyco/hex` (`dev`), selecting and applying upstream iOS patches, resolving ZvuKey conflict hotspots, and running the verification gate.
 
 ---
 
@@ -340,4 +367,4 @@ inspired the keyboard hints, near-miss Delete gesture, inline diagnostics,
 personal setup flow and [live speech experiment](ios/relay/scribe-live.md).
 
 - iOS architecture, keyboard behavior, dictation, build/test, and verification docs live in [`ios/README.md`](ios/README.md) and [`ios/docs/`](ios/docs/).
-- This repository is forked from [anomalyco/hex](https://github.com/anomalyco/hex) (MIT License; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). For desktop Hex, Android, the CLI and the SDK, see [upstream Hex](https://github.com/anomalyco/hex/tree/dev).
+- ZvuKey is a fork of [joelhooks/jex](https://github.com/joelhooks/jex), derived from [anomalyco/hex](https://github.com/anomalyco/hex) (MIT License; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). For desktop Hex, Android, the CLI and the SDK, see [upstream Hex](https://github.com/anomalyco/hex/tree/dev).

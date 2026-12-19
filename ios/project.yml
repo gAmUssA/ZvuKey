@@ -11,6 +11,8 @@ options:
     mkdir -p HEXMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm &&
     cp Package.resolved HEXMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 packages:
+  TranscribeCpp:
+    path: TranscribeCpp
   FluidAudio:
     url: https://github.com/FluidInference/FluidAudio.git
     exactVersion: 0.18.5
@@ -45,12 +47,14 @@ targets:
       - HEXActivity
       - path: AppIcon.icon
         buildPhase: resources
-      # Jex: the neural language model, copied in from outside the repository (ios/NeuralLM/README.md).
+      # ZvuKey: the neural language model, copied in from outside the repository (ios/NeuralLM/README.md).
       - path: NeuralLM
         includes: ["jex-lm.bin"]
         buildPhase: resources
     dependencies:
       - package: FluidAudio
+      - package: TranscribeCpp
+        product: CTranscribe
       - target: HEXKeyboard
         embed: true
       - target: HEXWidgets
@@ -61,7 +65,7 @@ targets:
     info:
       path: HEXMobile/Info.plist
       properties:
-        CFBundleDisplayName: Jex
+        CFBundleDisplayName: ZvuKey
         # Send feedback's report key, from the build setting (HEXMobile/Feedback.xcconfig).
         BellhopReportKey: $(BELLHOP_REPORT_KEY)
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -75,7 +79,7 @@ targets:
         # Hex words files (docs/specs/hex-words.md): AirDrop, Files and Open in Hex copy them
         # into Documents/Inbox, and the review sheet reads them (HexInbox).
         CFBundleDocumentTypes:
-          - CFBundleTypeName: Jex words file
+          - CFBundleTypeName: ZvuKey words file
             CFBundleTypeRole: Viewer
             LSHandlerRank: Owner
             LSItemContentTypes:
@@ -83,7 +87,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: false
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: anomaly.hex.words
-            UTTypeDescription: Jex words file
+            UTTypeDescription: ZvuKey words file
             UTTypeConformsTo:
               - public.json
             UTTypeTagSpecification:
@@ -91,8 +95,8 @@ targets:
                 - hexwords
               public.mime-type:
                 - application/vnd.anomaly.hex-words+json
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
-        NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
+        NSMicrophoneUsageDescription: ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
+        NSSpeechRecognitionUsageDescription: ZvuKey uses Apple's on-device speech recognition for local dictation.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes:
@@ -123,10 +127,10 @@ targets:
         OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
         PRODUCT_BUNDLE_IDENTIFIER: $(HEX_BUNDLE_ID_PREFIX)
         PRODUCT_NAME: HEX
-    # Jex, not Hex, wherever a person reads it (scripts/check-jex-name.py): the sources before
+    # Check visible ZvuKey names (scripts/check-jex-name.py) in the sources before
     # they compile, and the built app's plists and compiled strings after.
     preBuildScripts:
-      - name: Check the Jex name in sources
+      - name: Check the ZvuKey name in sources
         basedOnDependencyAnalysis: false
         script: |
           /usr/bin/python3 "$SRCROOT/scripts/check-jex-name.py" source "$SRCROOT"
@@ -137,7 +141,7 @@ targets:
           if [ "$CONFIGURATION" = "Release" ]; then
             "$SRCROOT/scripts/audit-ios-privacy.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
           fi
-      - name: Check the Jex name in the built app
+      - name: Check the ZvuKey name in the built app
         basedOnDependencyAnalysis: false
         script: |
           /usr/bin/python3 "$SRCROOT/scripts/check-jex-name.py" bundle "$TARGET_BUILD_DIR/$WRAPPER_NAME"
@@ -155,7 +159,7 @@ targets:
       # The app's String Catalog, so the keyboard's words (the Hex key menu first) follow
       # the iPhone's language where Hex is translated.
       - HEXMobile/Localizable.xcstrings
-      # Jex: the neural language model, copied in from outside the repository (ios/NeuralLM/README.md).
+      # ZvuKey: the neural language model, copied in from outside the repository (ios/NeuralLM/README.md).
       - path: NeuralLM
         includes: ["jex-lm.bin"]
         buildPhase: resources
@@ -165,9 +169,9 @@ targets:
     info:
       path: HEXKeyboard/Info.plist
       properties:
-        CFBundleDisplayName: Jex
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
-        NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
+        CFBundleDisplayName: ZvuKey Keyboard
+        NSMicrophoneUsageDescription: ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
+        NSSpeechRecognitionUsageDescription: ZvuKey uses Apple's on-device speech recognition for local dictation.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -203,7 +207,7 @@ targets:
     info:
       path: HEXWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Jex
+        CFBundleDisplayName: ZvuKey
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -240,7 +244,7 @@ targets:
     settings:
       base:
         BUNDLE_LOADER: $(TEST_HOST)
-        # Jex: Swift 6.3.3 (Xcode 26.6) rejects or crashes on nested test helpers that mutate
+        # ZvuKey: Swift 6.3.3 (Xcode 26.6) rejects or crashes on nested test helpers that mutate
         # captured vars; the test target compiles in Swift 5 mode, the app and keyboard stay on 6.
         SWIFT_VERSION: 5.0
         CODE_SIGN_STYLE: Automatic
@@ -262,6 +266,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: FluidAudio
+      - package: TranscribeCpp
+        product: CTranscribe
       - target: HEXKeyboardResearch
         embed: true
     configFiles:
@@ -284,7 +290,7 @@ targets:
         # Hex words files (docs/specs/hex-words.md): AirDrop, Files and Open in Hex copy them
         # into Documents/Inbox, and the review sheet reads them (HexInbox).
         CFBundleDocumentTypes:
-          - CFBundleTypeName: Jex words file
+          - CFBundleTypeName: ZvuKey words file
             CFBundleTypeRole: Viewer
             LSHandlerRank: Owner
             LSItemContentTypes:
@@ -292,7 +298,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: false
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: anomaly.hex.words
-            UTTypeDescription: Jex words file
+            UTTypeDescription: ZvuKey words file
             UTTypeConformsTo:
               - public.json
             UTTypeTagSpecification:
@@ -300,8 +306,8 @@ targets:
                 - hexwords
               public.mime-type:
                 - application/vnd.anomaly.hex-words+json
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
-        NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
+        NSMicrophoneUsageDescription: ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
+        NSSpeechRecognitionUsageDescription: ZvuKey uses Apple's on-device speech recognition for local dictation.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes:
@@ -355,8 +361,8 @@ targets:
       path: HEXResearchKeyboard/Info.plist
       properties:
         CFBundleDisplayName: Hex Research Keyboard
-        NSMicrophoneUsageDescription: Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
-        NSSpeechRecognitionUsageDescription: Jex uses Apple's on-device speech recognition for local dictation.
+        NSMicrophoneUsageDescription: ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.
+        NSSpeechRecognitionUsageDescription: ZvuKey uses Apple's on-device speech recognition for local dictation.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

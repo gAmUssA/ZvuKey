@@ -135,7 +135,7 @@ final class KeyboardSpeechPreparation {
                 language,
                 settings: settings,
                 log: { print("keyboard speech: \($0)") },
-                progress: { fraction in
+                progress: { [weak self] fraction in
                     Task { @MainActor [weak self] in
                         guard let self,
                               generation == self.generation,

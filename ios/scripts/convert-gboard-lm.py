@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert Gboard's English next-word LSTM into Jex's `jex-lm.bin` (read by ContextLanguageModel).
+"""Convert Gboard's English next-word LSTM into ZvuKey's `jex-lm.bin` (read by ContextLanguageModel).
 
   uvx --from tflite --with numpy --with marisa-trie python -I scripts/convert-gboard-lm.py PACK OUT
 
@@ -25,9 +25,24 @@ bg f32[gates], Wp int8[embed*cell], Wo int8[V*embed], bo f32[V], and V NUL-termi
 in model-id order. --check also prints a few predictions to compare with the reference.
 """
 import argparse, struct, sys
+from typing import Optional, TypeVar
 import numpy as np
 import marisa_trie
 import tflite
+
+T = TypeVar('T')
+
+
+def required(value: Optional[T], field: str) -> T:
+    """FlatBuffers accessors return None when the requested table is absent."""
+    if value is None:
+        raise ValueError(f'missing LSTM {field}')
+    return value
+
+
+def shape(tensor: tflite.Tensor) -> tuple[int, ...]:
+    return tuple(tensor.Shape(index) for index in range(tensor.ShapeLength()))
+
 
 ap = argparse.ArgumentParser()
 ap.add_argument('pack'); ap.add_argument('out'); ap.add_argument('--check', action='store_true')
@@ -57,10 +72,11 @@ i = d.find(b'TFL3')
 while i >= 0 and found is None:
     buf = d[i - 4:]
     try:
-        m = tflite.Model.GetRootAsModel(buf, 0); sg = m.Subgraphs(0)
-        out = sg.Tensors(sg.Outputs(0))
-        customs = {m.OperatorCodes(k).CustomCode() for k in range(m.OperatorCodesLength())}
-        if out.ShapeLength() and out.ShapeAsNumpy()[-1] == V and b'ScaleInvariantSigmoid' in customs:
+        m = tflite.Model.GetRootAsModel(buf, 0)
+        sg = required(m.Subgraphs(0), 'subgraph')
+        out = required(sg.Tensors(sg.Outputs(0)), 'output tensor')
+        customs = {required(m.OperatorCodes(k), 'operator code').CustomCode() for k in range(m.OperatorCodesLength())}
+        if out.ShapeLength() and out.Shape(out.ShapeLength() - 1) == V and b'ScaleInvariantSigmoid' in customs:
             found = (m, sg, buf)
     except Exception:
         pass
@@ -69,24 +85,34 @@ assert found, 'no LSTM model with that vocabulary'
 m, sg, buf = found
 
 def tensor(idx, dequant=False):
-    x = sg.Tensors(idx); raw = m.Buffers(x.Buffer()).DataAsNumpy().tobytes()
+    x = required(sg.Tensors(idx), 'tensor')
+    raw = required(m.Buffers(x.Buffer()), 'buffer').DataAsNumpy()
+    if not isinstance(raw, np.ndarray):
+        raise ValueError(f'missing LSTM data for tensor {idx}')
     dt = {tflite.TensorType.INT8: np.int8, tflite.TensorType.FLOAT32: np.float32,
           tflite.TensorType.INT64: np.int64, tflite.TensorType.INT32: np.int32}[x.Type()]
-    arr = np.frombuffer(raw, dtype=dt).reshape(x.ShapeAsNumpy() if x.ShapeLength() else ())
-    scale = float(x.Quantization().ScaleAsNumpy()[0]) if dt == np.int8 else 1.0
+    arr = np.frombuffer(raw, dtype=dt).reshape(shape(x))
+    scale = 1.0
+    if dt == np.int8:
+        quantization = required(x.Quantization(), 'quantization')
+        if not quantization.ScaleLength():
+            raise ValueError(f'missing LSTM scale for tensor {idx}')
+        scale = float(quantization.Scale(0))
     return arr, scale
 
 ops = []
 for k in range(sg.OperatorsLength()):
-    op = sg.Operators(k); oc = m.OperatorCodes(op.OpcodeIndex())
-    ops.append((OPS.get(max(oc.BuiltinCode(), oc.DeprecatedBuiltinCode())), list(op.InputsAsNumpy())))
+    op = required(sg.Operators(k), 'operator')
+    oc = required(m.OperatorCodes(op.OpcodeIndex()), 'operator code')
+    inputs = [op.Inputs(index) for index in range(op.InputsLength())]
+    ops.append((OPS.get(max(oc.BuiltinCode(), oc.DeprecatedBuiltinCode())), inputs))
 gather = next(ins for name, ins in ops if name == 'GATHER')
 fcs = [ins for name, ins in ops if name == 'FULLY_CONNECTED']
 adds = [ins for name, ins in ops if name == 'ADD']
 nes = [ins for name, ins in ops if name == 'NOT_EQUAL']
 E, sE = tensor(gather[0]); Wg, sWg = tensor(fcs[0][1]); bg, _ = tensor(fcs[0][2])
 Wp, sWp = tensor(fcs[1][1]); Wo, sWo = tensor(fcs[2][1]); bo, _ = tensor(fcs[2][2])
-fbias = float(next(tensor(c)[0] for ins in adds for c in ins if sg.Tensors(c).ShapeLength() == 0 or len(sg.Tensors(c).ShapeAsNumpy()) == 0))
+fbias = float(next(tensor(c)[0] for ins in adds for c in ins if not required(sg.Tensors(c), 'bias').ShapeLength()))
 pad = int(tensor(nes[0][1])[0])
 embed, cell, gates = E.shape[1], Wp.shape[1], Wg.shape[0]
 assert E.shape == (V, embed) and Wg.shape == (gates, 2 * embed) and gates == 3 * cell and Wo.shape == (V, embed)

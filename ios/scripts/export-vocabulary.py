@@ -28,15 +28,16 @@ def convert(reply, include_aliases):
     for entry in entries:
         if not isinstance(entry, dict):
             raise ValueError("invalid vocabulary entry")
-        item = {"term": spelling(entry.get("term"))}
+        item: dict[str, str | list[str]] = {"term": spelling(entry.get("term"))}
         if include_aliases:
             aliases = entry.get("sounds_like", [])
             if not isinstance(aliases, list) or len(aliases) > 16:
                 raise ValueError("expected at most 16 sound-alikes per term")
             if aliases:
-                item["soundsLike"] = [spelling(s) for s in aliases]
-                if any(len(s.split()) > 8 for s in item["soundsLike"]):
+                spellings = [spelling(s) for s in aliases]
+                if any(len(s.split()) > 8 for s in spellings):
                     raise ValueError("sound-alike exceeds eight words")
+                item["soundsLike"] = spellings
         vocabulary.append(item)
     return {"format": "hex.words", "version": 1, "vocabulary": vocabulary}
 
@@ -61,7 +62,7 @@ def main():
         parser.error(str(error))
     terms = words["vocabulary"]
     rules = sum(len(t.get("soundsLike", [])) for t in terms)
-    print(f"Exported {len(terms)} terms and {rules} replacement rules. Review in Jex before adding.")
+    print(f"Exported {len(terms)} terms and {rules} replacement rules. Review in ZvuKey before adding.")
 
 
 if __name__ == "__main__":

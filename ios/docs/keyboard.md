@@ -1,35 +1,41 @@
 # Keyboard
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
 The full keyboard (`HEXKeyboard`) and its dictation bar: keys and
 gestures, autocorrect and the typing models, learning, languages and
 layouts, geometry, the iPhone Duo and iPad, emoji, and the Dot Scope.
 Dictation itself is in [dictation.md](dictation.md).
 
-## Full keyboard Hex key (Settings › Keyboard › Full, the default)
+## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 
-A tap, or a
-still hold of 0.35 s, starts dictation: in a warm session, else inside
-the keyboard (in-keyboard dictation, iOS 26+), else before iOS 26 by opening Hex.
-In-keyboard dictation uses the keyboard's own speech model, so it also
-dictates while Hex's isn't ready (a first download, Continue without a
+For [GigaAM](dictation.md#russian-and-english-on-device), the app records
+and recognizes speech. In a warm session, tap the dictation key to start.
+When the app needs to open, tap **Open ZvuKey** and return to your text
+field. The keyboard displays the level meter and inserts the final text.
+The audio and downloaded models stay in the app.
+
+With standard speech models a tap or a still hold of 0.35 s starts
+dictation in a warm session, inside the keyboard (iOS 26+) or, on earlier
+versions, by opening ZvuKey. In-keyboard dictation uses the keyboard's
+own speech model, so it also
+dictates while ZvuKey's isn't ready (a first download, Continue without a
 model, a failed preparation) (`DictationRoute`). From iOS 26, where the
 keyboard can't dictate (short of memory, its speech model missing twice in a
-row, or that and Hex not set up), the Hex key, Dictate and the bar's Hex mark
+row, or that and ZvuKey not set up), the dictation key, Dictate and the bar's ZvuKey mark
 say why in one line instead ("Not enough memory to dictate here", "Download
-English in Hex to dictate", "Finish setting up Hex to dictate") with **Open
-Hex** and ✕, for 8 s, and nothing opens unless Open Hex is tapped
-(`KeyboardDictationBlock`). With a warm session the bar's Hex mark dictates as
+English in ZvuKey to dictate", "Finish setting up ZvuKey to dictate") with **Open
+ZvuKey** and ✕, for 8 s, and nothing opens unless Open ZvuKey is tapped
+(`KeyboardDictationBlock`). With a warm session the bar's ZvuKey mark dictates as
 Dictate does; VoiceOver names it for what it does.
-In-keyboard dictation listens from touch-down, so a tap's or hold's first
-words are kept; moving
-more than 10 pt first opens the style menu, dropping that capture; releasing over a row picks it, and releasing elsewhere leaves
+In-keyboard dictation prepares the capture page on touch-down. The microphone
+starts when the tap or hold commits. Moving more than 10 pt first opens
+the style menu. Release over a row to select it, or elsewhere to leave
 the menu open for taps (`HexKeyGesture`). VoiceOver activation dictates,
-and the **Dictation styles** action opens the menu. Its last row, **Open Hex**, set apart by a
-line below the translation rows, opens Hex at Home (`KeyboardLaunchRequest.home`, which closes
-Settings back to Home and starts no session); like every Open Hex it is a tap that says so, so
-still nothing opens Hex unless Open Hex is tapped. Without Full Access a hold on the Hex key
+and the **Dictation styles** action opens the menu. Its last row, **Open ZvuKey**, set apart by a
+line below the translation rows, opens ZvuKey at Home (`KeyboardLaunchRequest.home`, which closes
+Settings back to Home and starts no session); like every Open ZvuKey it is a tap that says so, so
+still nothing opens ZvuKey unless Open ZvuKey is tapped. Without Full Access a hold on the dictation key
 shows the Full Access hint instead of the menu, so the row isn't offered there. The dictation
 bar has no such menu: its styles and languages are trays of chips.
 
@@ -42,10 +48,10 @@ beside the waveform or clock for the current route or the reason for fallback.
 
 | Icon | Meaning |
 | --- | --- |
-| Cloud outline | Jex plans to send the recording when you stop. |
+| Cloud outline | ZvuKey plans to send the recording when you stop. |
 | Cloud outline with up arrow | Audio is uploading to your private relay as you speak. |
 | Filled cloud with up arrow | Transcribe during pauses is on. The relay can send phrases to the selected provider while you speak. |
-| Filled cloud | Jex is waiting for the provider. |
+| Filled cloud | ZvuKey is waiting for the provider. |
 | Cloud with a checkmark | The selected provider supplied the transcript. |
 | Phone | The iPhone handled recognition. Tap for the reason, such as Incognito or the time limit. |
 | Slashed cloud | A remote attempt failed. The phone took over. |
@@ -77,30 +83,30 @@ lets the dictation bar start dictating by itself as it shows, as a tap on **Dict
 would, 0.8 s after it appears (after the first frame and the launch's optional work),
 only while idle, outside number pads and the emoji panel, and only where it dictates
 without leaving the field (a warm session or in-keyboard dictation, never by opening
-Hex). **Never**, **On switch** (the default) or **Always**. iOS doesn't tell a
+ZvuKey). **Never**, **On switch** (the default) or **Always**. iOS doesn't tell a
 keyboard whether you switched to it or a field opened with it, so On switch guesses
 (`KeyboardSwitchGuess`): the keyboard comes back in the field it last hid in
 (`documentIdentifier`), and the field's app didn't go to the background
 (`NSExtensionHostDidEnterBackground`) from 2 s before that hide on. Switching to
-another keyboard and back in one field starts; a field that opens with Hex already
-chosen doesn't. Known gap: the first switch to Hex in a field another keyboard opened
+another keyboard and back in one field starts; a field that opens with ZvuKey already
+chosen doesn't. Known gap: the first switch to ZvuKey in a field another keyboard opened
 is another document, so it doesn't start. Unproven on a device: whether
 `documentIdentifier` stays the same across a keyboard switch and changes when a field
 is focused again, which the guess relies on.
 
 ## Push to talk
 
-Holding still for 0.35 s on the full keyboard's Hex key
+Holding still for 0.35 s on the full keyboard's dictation key
 or the dictation bar's **Dictate** starts dictation at once with a light
 haptic (Settings › Keyboard › Haptics), and lifting the finger finishes it as
 **Done** does; a quick tap still starts it and **Done** finishes it. On
-the Hex key, sliding more than 10 pt before the hold fires opens the menu
+the dictation key, sliding more than 10 pt before the hold fires opens the menu
 instead, and once dictation has started, moving the finger changes
 nothing. Push to talk needs dictation in the keyboard (a warm session or
-in-keyboard dictation); a hold that opens Hex is only a tap. The full
+in-keyboard dictation); a hold that opens ZvuKey is only a tap. The full
 keyboard's bar takes the same hold (0.4 s, Apple's long press) anywhere no
-word is: an empty slot, beside the Hex key, or a bar with nothing in it,
-through the Hex key's own path (`HexKeyGesture`, `hexKeyHeld`), but not
+word is: an empty slot, beside the dictation key, or a bar with nothing in it,
+through the dictation key's own path (`HexKeyGesture`, `hexKeyHeld`), but not
 while the bar shows the Full Access hint or a notice. A tap there does nothing,
 a slide cancels it, and a word's slot keeps its tap and its hold (Add to
 vocabulary on what you typed; Don't suggest on a suggested word with Labs › Don't suggest
@@ -111,44 +117,44 @@ from Messages only in an empty one-time-code field with a number pad or with
 autocorrection set either way (as WebKit sets it on Safari's
 `autocomplete="one-time-code"`): a chat box that marks itself one-time-code
 keeps its suggestions. On a number pad, or with only Apple's keyboards
-beside Hex, it switches to the next keyboard; elsewhere (Emoji or another
+beside ZvuKey, it switches to the next keyboard; elsewhere (Emoji or another
 third-party keyboard on, where that switch lands on them about half the
 time) a tap opens iOS's keyboard list, as the globe's hold does, to pick
 Apple's. Where Apple's keyboard is split (the Duo unfolded and upright, where the
 switch can end the app) it always opens the list. It needs no Full Access, which only Paste does.
 **Passwords** (a key, and the word) shows the same way in a field iOS marks as a username,
-password, new password or (Jex) email address, or one with an email keyboard and no content type
+password, new password or (ZvuKey) email address, or one with an email keyboard and no content type
 (Safari's `type="email"`), empty or not (Paste beside it still needs an empty field), by the same route: iOS offers saved logins (Passwords, and password
 managers' AutoFill extensions such as Bitwarden's) only in Apple's keyboard's bar. In practice
-Hex sees only web usernames (Safari's `autocomplete="username"`, iOS 26.5 and 27.2 simulators):
+ZvuKey sees only web usernames (Safari's `autocomplete="username"`, iOS 26.5 and 27.2 simulators):
 iOS brings its own keyboard, with its Passwords bar, to a native `.username` field and to every
-secure field, and comes back to Hex in the next ordinary field. Under Hex, Safari's own sign-in
+secure field, and comes back to ZvuKey in the next ordinary field. Under ZvuKey, Safari's own sign-in
 sheet (Fill Password) still covers the keyboard as it does Apple's, and the field's menu offers
 AutoFill › Passwords (on the simulator that item showed no list under either keyboard). Upstream
 gave an email field no chip, since a keyboard sees only its own field's traits and can't tell a
-login form's from any other; Jex shows it there (most sites sign in with an email, and Apple's
+login form's from any other; ZvuKey shows it there (most sites sign in with an email, and Apple's
 keyboard offers AutoFill in every email field), and keeps it once Safari has filled in a
-remembered address. Jex on the iOS 26.5 simulator, a Safari page with six fields: Jex stayed in
+remembered address. ZvuKey on the iOS 26.5 simulator, a Safari page with six fields: ZvuKey stayed in
 `autocomplete="username"`, `type="email"` with `autocomplete="username"` or `"email"` or none, and
 a plain text field named email, with the chip in all but the plain one; the password field got
-Apple's keyboard and its Passwords bar; one tap on the chip in the email field (Jex and English
+Apple's keyboard and its Passwords bar; one tap on the chip in the email field (ZvuKey and English
 only) switched to Apple's keyboard with its Passwords bar. Settings › Keyboard › Switch for
 passwords (off by default) makes that switch by itself in an empty login field, once per field
-and only where the next keyboard is surely Apple's (`PasswordsHandOver`). With only Hex (or Hex and Emoji) there is nothing to switch to and no
+and only where the next keyboard is surely Apple's (`PasswordsHandOver`). With only ZvuKey (or ZvuKey and Emoji) there is nothing to switch to and no
 chip. Deciding reads only whether the field is empty, as Paste does; nothing in these fields
-is typed, read or logged beyond what Hex already skipped. When iOS prompts
+is typed, read or logged beyond what ZvuKey already skipped. When iOS prompts
 Allow Paste (read ≥ 0.3 s) or refuses a paste read, the strip shows a
 tappable two-line notice (`Paste without asking` / `Paste from Other Apps ›
 Allow` with a **Settings** chip that routes through
 `hex-dictation://keyboard/paste-settings` straight into `Settings › Apps ›
-Hex`), and Hex records `keyboard.clipboard.allowPastePrompted` in the App
+ZvuKey`), and ZvuKey records `keyboard.clipboard.allowPastePrompted` in the App
 Group so Home, Settings › Keyboard, and Setup surface the same one-tap Open
 Settings banner once iOS has created that row. A later fast cross-app paste
-(ignoring Hex's own copies via `markOwnedCopy`) or tapping dismiss clears
+(ignoring ZvuKey's own copies via `markOwnedCopy`) or tapping dismiss clears
 it. With Full Access, when the keyboard appears while it would dictate English
-with Hex's speech model but the model isn't downloaded, the strip shows
-`New speech model` / `Downloads in Hex on Wi-Fi` with an **Open Hex** chip
-that opens Hex as it is, where the download starts on Wi-Fi
+with ZvuKey's speech model but the model isn't downloaded, the strip shows
+`New speech model` / `Downloads in ZvuKey on Wi-Fi` with an **Open ZvuKey** chip
+that opens ZvuKey as it is, where the download starts on Wi-Fi
 (`KeyboardParakeetNotice`): at most once a day and three times in all, never
 again once tapped or put away with its ✕ (counts in the App Group), gone as
 soon as you type or dictate, and never in a password or one-time-code field.
@@ -159,7 +165,7 @@ Turning off Speech model in keyboard (Settings › Dictation) stops it too.
 On by default (an
 unset switch reads on; turning it off is saved and stays off), and
 shown whether or not the full keyboard is on. It learns only from typing and
-dictating with Hex, on this iPhone, never from what you write elsewhere. A
+dictating with ZvuKey, on this iPhone, never from what you write elsewhere. A
 private journal in the App Group (`typing-journal.json`) that never stores
 what you write: per-key tap offsets, and word-level pairs with counts and at
 most one word of context on each side. Only plain text fields that allow
@@ -209,7 +215,7 @@ autocorrect count (`TypingJournal.allows`). Nothing leaves the iPhone.
   capitals and no letter three times running, in a field Learn how I type may learn from
   (never a password, code, email, URL, secure or no-autocorrect field), in a language
   whose typing model reads your taps (Spatial autocorrect; `AutocorrectEngine.readsTaps`).
-  There a slip of a word Hex knows is corrected, so a word that stands is likely meant;
+  There a slip of a word ZvuKey knows is corrected, so a word that stands is likely meant;
   without a model the commonest words' slips stood every time ("sknl" for "sono" in
   Italian, before it had one, from a thumb off its keys), and nothing is learned unasked.
   It stood when the next word was finished with it still in place before a space or a new
@@ -236,12 +242,12 @@ autocorrect count (`TypingJournal.allows`). Nothing leaves the iPhone.
   first), starting over after 60 days without it. Keeping the word learns it at once and
   ends its count. Dictated words don't count: a dictation's text is never handed to the
   keys for this. With Learn each language separately each language has its own list and
-  its own counts. Delete what Hex learned erases the words and the counts, in a running
+  its own counts. Delete what ZvuKey learned erases the words and the counts, in a running
   keyboard too.
 - **Dictation:** from the full keyboard and the dictation bar alike, the
   keyboard remembers each dictation by the text around it
-  (`DictationEditTracker`), finds it again after edits through Hex's keys and
-  on `textDidChange`, and diffs it word by word against what Hex inserted and
+  (`DictationEditTracker`), finds it again after edits through ZvuKey's keys and
+  on `textDidChange`, and diffs it word by word against what ZvuKey inserted and
   the raw transcript the app or in-keyboard dictation sends with it
   (`DictationEditInference.swift`). It settles after 60 s, when the keyboard
   goes away or the field changes, on a Send return key, or when the host
@@ -249,7 +255,7 @@ autocorrect count (`TypingJournal.allows`). Nothing leaves the iPhone.
   rewritten when more than half changed, undone, deleted, or redictated when
   deleted and dictated again within 20 s) and its pairs: substitutions,
   insertions, deletions, words cleanup dropped that you added back, and
-  fillers Hex left that you deleted, each as heard, inserted, and final words.
+  fillers ZvuKey left that you deleted, each as heard, inserted, and final words.
   New writing before or after a dictation, changes that aren't plausibly the
   same words, edges the host's cut-short context can't show, and translated
   dictations teach nothing.
@@ -262,7 +268,7 @@ autocorrect count (`TypingJournal.allows`). Nothing leaves the iPhone.
   meant words join the Apple Speech hints after custom vocabulary's, and
   single-word ones spell and protect your words on the keys too.
   Typing insights lists these dictation fixes with a switch each and the share of
-  dictations kept and edited; Delete what Hex learned erases everything,
+  dictations kept and edited; Delete what ZvuKey learned erases everything,
   including what a running keyboard still holds.
 - **Per language (Settings › Labs › Learn each language separately):**
   Off by default (`experiments.learnPerLanguage`, App Group). Every correction and
@@ -276,7 +282,7 @@ autocorrect count (`TypingJournal.allows`). Nothing leaves the iPhone.
   `keyboard.learnedWords` list the first time that language is used; bilingual
   autocorrect's partner keeps its own list and its own fixes. Each list keeps at most
   10,000 words and 256 KiB of JSON, dropping the oldest words first. Where fingers land and
-  Adaptive touch stay shared. Delete what Hex learned erases the shared list and every
+  Adaptive touch stay shared. Delete what ZvuKey learned erases the shared list and every
   language's. Two limits: a dictation fix you kept as heard in one language still
   counts against that fix in every language, and retyped words and picked suggestions
   are tagged with the keyboard's main language, never the bilingual partner's.
@@ -292,7 +298,7 @@ or the double-space period, which still types ". "), and autocorrect and swipe t
 capital you didn't type: "i" stays "i", "im" becomes "i'm", "mary" stays "mary" and
 "mondya" becomes "monday", as Apple's keyboard does with Auto-Capitalization off (seen on
 the iOS 27.2 simulator). Words you typed with a capital, and your own spellings (text
-replacements, Contacts names, words you kept, fixes Hex learned, your vocabulary), keep
+replacements, Contacts names, words you kept, fixes ZvuKey learned, your vocabulary), keep
 theirs; shift and caps lock work as before. The strip offers no capital you didn't type
 either (TestFlight build 56: "even with auto-capitalization off, many suggested words are
 capitalized"): a spelling guess or completion iOS knows capitalised ("Mandy", "Monday")
@@ -312,7 +318,7 @@ each tap is scored against every letter with a 2D
 Gaussian around the key (shifted by Learn how I type's tap offsets when it has 20
 or more taps on a letter), words are found with a beam search over a memory-mapped
 word list and over your own words (Contacts names and other `UILexicon` terms,
-one-word text replacements, words you kept, fixes Hex learned), a word-pair language
+one-word text replacements, words you kept, fixes ZvuKey learned), a word-pair language
 model weighs them by the word before, a missed space is tried by splitting the taps,
 accented letters read from their base key (é from e), and what you typed is replaced
 only when the best reading beats it by a margin (more when what you typed is a word,
@@ -355,7 +361,7 @@ model, except as bilingual autocorrect's second language (below). The
 models (`HEXKeyboard/TypingModel/en.hextm` and `es.hextm`, about 3.6 MB each) are
 built from Google Books Ngram v3 by `scripts/build-typing-model.py` (see
 Acknowledgements below); English's contractions count as often as the words they stand
-for ("do not"), and it adds Hex's own chat and tech words (`scripts/en-extra-words.tsv`)
+for ("do not"), and it adds ZvuKey's own chat and tech words (`scripts/en-extra-words.tsv`)
 and SCOWL's names, days and places ("Monday", "Mary", "London"), which take their capital from
 the dictionary when typed in lowercase or corrected to, and words newer than the books from the
 2023-2025 news ("ChatGPT", "TikTok"); byte-identical to Android's `en.hextm`. Beside it,
@@ -489,7 +495,7 @@ their place at once). Once one is in use those offsets stop moving the decoder's
   memory for at most two words and 30 s, and are dropped when the cursor moves, the
   host changes the text, the field or the keyboard's size changes.
 - **What it keeps:** for each of up to four contexts (a key plane: letters, posture,
-  orientation, split, Hex key side, width, rows and inset; and one of two grip
+  orientation, split, dictation key side, width, rows and inset; and one of two grip
   profiles), a weighted average and count for each thumb's half of the keys and for each
   physical key (with its spread), and the offsets in use, in key pitches (key width plus
   gap, row height plus gap) so a key plane of the same shape keeps them. A key's offset is
@@ -498,7 +504,7 @@ their place at once). Once one is in use those offsets stop moving the decoder's
   file in the App Group with Full Access (`adaptive-touch-v2.bin`, protected, excluded
   from backup, written in batches off the main thread), in
   memory only without it. Settings shows that it resets without Full Access, Learning (n of 150 taps) or
-  Active from counts the keyboard reports; Reset touch learning, and Delete what Hex
+  Active from counts the keyboard reports; Reset touch learning, and Delete what ZvuKey
   learned, bump a reset generation that drops it from memory and disk and that a write
   queued before can't undo. A file an earlier build wrote (its offsets in half the unit)
   still loads.
@@ -553,10 +559,10 @@ their place at once). Once one is in use those offsets stop moving the decoder's
   keeps its key through the usual few points of drift from where it came down. Off, every
   touch types the key drawn under it, as before.
 
-## Smart context autocorrect (upstream / Jex debug only)
+## Smart context autocorrect (upstream / ZvuKey debug only)
 
-Jex release builds do not show, download, or load upstream’s Smart Context typing model.
-Jex keeps its own tap and next-word model. The upstream implementation below is only
+ZvuKey release builds do not show, download, or load upstream’s Smart Context typing model.
+ZvuKey keeps its own tap and next-word model. The upstream implementation below is only
 available in debug builds for evaluation.
 
 Off until turned on (`experiments.smartContextAutocorrect`, `--experiment-smart-context`), on
@@ -569,7 +575,7 @@ or no answer ready yet, the keyboard types exactly as before: everything below s
 not be there.
 
 - **The download (the app only, `TypingLMDownload`):** turning the switch on downloads one
-  release asset from Hex's GitHub Releases, pinned by size and SHA-256
+  release asset from ZvuKey's GitHub Releases, pinned by size and SHA-256
   (`TypingLMModelStore.release`), by itself on Wi-Fi with room on the iPhone, and anywhere
   else from the row's Download button. `TypingLMInstaller` checks the size and digest before
   it reads the zip (a wrong file is deleted), unpacks only the release's four entries
@@ -579,7 +585,7 @@ not be there.
   parses the 3.4 MB JSON), deletes the package and the zip, and marks the folder complete
   last (`Application Support/models/typing-lm-v1/.complete` in the App Group, holding the
   release's digest). Turning the switch off stops a download and keeps what is on the
-  iPhone; Remove, under the switch while the model is there, deletes it. Hex Keyboard makes
+  iPhone; Remove, under the switch while the model is there, deletes it. ZvuKey Keyboard makes
   no network request and compiles no package.
 - **In the keyboard (`KeyboardNeuralLM`):** loads only a folder marked complete for this
   build's release, with `.cpuAndNeuralEngine` (never the GPU, whose copy would count against
@@ -587,7 +593,7 @@ not be there.
   are up, with Full Access, and never while the speech model loads
   (`KeyboardViewController.syncTypingLM`). Memory decides the rest (`TypingLMBudget`): a
   load needs 48 MB of room. That covers the first load in a process too, when Core ML
-  compiles the model again whatever the app did: with the 16-bit weights Hex ships it
+  compiles the model again whatever the app did: with the 16-bit weights ZvuKey ships it
   rises 21 MB, which any iPhone that runs it has. The same weights packed in 8 bits are
   half the download but rise 129 MB that first time, 140 MB of room with the margin, which
   only a keyboard with a 177 MB limit has before it has dictated; that is why the release
@@ -649,7 +655,7 @@ Like Apple's
 keyboard, the strip and autocorrect never offer slurs, and offer swear words only
 with Suggest swear words on (off by default; App Store rating 4+). The list
 (`HEXShared/FullKeyboard/never-suggest.tsv`: layout, `slur` or `swear`, spelling or
-two-word expression; `*` lines apply to every layout) is LDNOOBW as curated for Hex
+two-word expression; `*` lines apply to every layout) is LDNOOBW as curated for ZvuKey
 for Android (see [Acknowledgements](acknowledgements.md)). Review the upstream list
 when importing keyboard changes. `OffensiveWords` is checked when a
 suggestion is looked up: `UITextChecker`'s guesses and completions, learned fixes, and
@@ -716,7 +722,7 @@ keyboard a swipe reads across the middle between the halves: its points are read
 the right half pushed against the left and the middle shrunk to one key's gap
 (`KeyboardLayout.joinedForSwipe`), so either half's G and V is the one letter, as for
 Spatial autocorrect's taps. Taps, holds for accents, slides
-shorter than a key, delete's word slide, the space bar's trackpad, 123 and the Hex key
+shorter than a key, delete's word slide, the space bar's trackpad, 123 and the dictation key
 work as before: no swipe starts on them, and none once an accent menu is open. A swipe
 that lifts on the key it went down on, never more than 1.6 key pitches from it, is a
 tap that slid: its letter goes in as a tap's would ("a" dragged a little too far and
@@ -776,11 +782,11 @@ App Group, `TypingLogSettings.turnOffOnce`, run by the app and the keyboard at l
 turned it off for everyone who had it on, keeping the logs already recorded.
 Its description says what it records, and
 turning it on asks first in a dialog (App Review 2.5.14): each tap and the
-text you type or dictate with Hex, including the text around the cursor,
+text you type or dictate with ZvuKey, including the text around the cursor,
 for 14 days, on this iPhone, to export or delete, never password, code or
 card fields. **Turn On** turns it on; **Cancel** leaves it off. Turning it
 off doesn't ask. For testing and training prediction and
-per-user touch models: the keyboard writes every touch on Hex's keys (raw
+per-user touch models: the keyboard writes every touch on ZvuKey's keys (raw
 position, radius, `UITouch` timestamp, the key it resolved to), every layout
 with each key's frame and touch target, what each key did to the text
 (inserts, deletes, autocorrections and undos, suggestion picks, double-space
@@ -795,14 +801,41 @@ appended on a utility queue every 2 s. Nothing is sent. The keyboards look
 the same with it on as with it off: it is only the switch. The schema is in
 [`typing-logs.md`](typing-logs.md).
 
+## Phonetic Russian
+
+Open **Keyboard → Full → Languages** and choose **English**, **Русский**
+and **Русский (фонетика)**. Drag the selected rows into the order you want.
+Slide across the space bar to cycle between them. Under **Layout → Фонетика**,
+choose either of the two phonetic maps. Each tap inserts one Cyrillic letter.
+Hold **е** for **ё**, **ь** for **ъ** or **#** for **№**.
+
+| Keyboard | Top | Middle | Bottom |
+| --- | --- | --- | --- |
+| English | qwertyuiop | asdfghjkl | zxcvbnm |
+| Русский | йцукенгшщзх | фывапролджэ | ячсмитьбю |
+| ЯШЕРТЫ | яшертыуиопэ | асдфгчйклжщ | зхцвбнмью |
+| ЯВЕРТЫ | явертыуиопш | асдфгхйклчщ | зьцжбнмэю |
+
+ЯШЕРТЫ matches Russian – QWERTY on the iOS 27.0 simulator. ЯВЕРТЫ keeps
+the 26 letter positions in the [Unicode phonetic layout](https://unicode.org/cldr/charts/43/keyboards/layouts/ru.html#ru-t-k0-chromeos-qwerty)
+and fits five extra letters at the ends of the rows. For **привет**, use
+the positions of **privet** on ЯШЕРТЫ or **priwet** on ЯВЕРТЫ.
+
+Both Russian keyboards report `ru-RU`, share spelling and learned words, and
+stay out of bilingual Latin autocorrect. **Switch dictation too** follows
+both as Russian. Automatic keeps choosing ЙЦУКЕН for Russian. The saved
+keyboard list distinguishes `ru` from `ru-phonetic`. The latter stores the
+chosen arrangement in the existing layout dictionary, as `own` or `yaverty`.
+The older single-layout setting still reads `ru`.
+
 ## Keyboard languages (Settings › Keyboard › Languages, with Full chosen)
 
 Automatic (the
 default, as before: the dictation language's layout, below), or one or more layouts ticked
 and dragged into order (`KeyboardLanguagesPage`, App Group `settings.keyboardLanguages`,
 which reads the one-layout `settings.keyboardLayout` until first written and writes its
-first language there). The layouts of the iPhone's own keyboards and preferred languages
-come first ("On this iPhone"); ticking one from Automatic keeps Automatic's language beside
+first language there). English and Russian appear first, followed by other keyboards and preferred
+languages on this iPhone. Ticking one from Automatic keeps Automatic's language beside
 it, and unticking the last goes back to Automatic. With two or more, the space bar names
 the current one ("Français", with the region only beside another French layout) and a
 quick swipe along it switches (left the next, right the one before): letters, accents
@@ -817,7 +850,7 @@ Spanish's). English and Deutsch together are its "English & German" keyboard the
 English's long presses, English added to the German keyboard keeps its layout, QWERTZ –
 Deutsch's ü ö ä keys or, on QWERTZ, ten keys a row with ä ö ü and ß held. Apple and
 Gboard switch with a long press on the globe, but a Face ID
-iPhone shows no globe in a third-party keyboard and Hex's space-bar slide is its cursor
+iPhone shows no globe in a third-party keyboard and ZvuKey's space-bar slide is its cursor
 trackpad, so this follows SwiftKey: with two or more languages the cursor slides once the
 space bar was held still for 0.35 s (the hold that starts Apple's trackpad, below), a slide
 before that is a swipe, and one shorter than 40 pt types a space
@@ -825,7 +858,7 @@ before that is a swipe, and one shorter than 40 pt types a space
 The globe key is unchanged. The keyboard comes back in the language it was left in, in
 every app and field, as Apple's keyboards do (black box: a switch in Messages held in
 Safari and back; `settings.keyboardLanguages.current`; without Full Access an iPhone may
-keep it only while the keyboard runs). The input mode says what it types: Hex sets
+keep it only while the keyboard runs). The input mode says what it types: ZvuKey sets
 `UIInputViewController.primaryLanguage` to the language's BCP 47 identifier
 (`KeyboardLanguage.inputModeLanguage`) as the language changes (unit-tested), meant to
 make the host spell and autocorrect in the language typing; Apple documents it as
@@ -838,10 +871,10 @@ the runtime language is unverified. **Dictation follows the keyboard:** with
 two or more languages, Dictation language on Automatic and **Switch dictation too** on,
 dictation is in the language the space bar shows, in the iPhone's region where Apple Speech has it
 (`LanguageSettings.keyboardDictationLanguage`,
-`KeyboardLanguage.dictationLanguage`; none for Srpski), in the keyboard and in Hex,
+`KeyboardLanguage.dictationLanguage`; none for Srpski), in the keyboard and in ZvuKey,
 which prepares the new language between dictations (TestFlight build 56: with the
 keyboard on Español, dictation stayed English and Spanish came out "incomprehensible").
-Hex reads the App Group's language and engine switches (`EngineSettings`: Multilingual, the
+ZvuKey reads the App Group's language and engine switches (`EngineSettings`: Multilingual, the
 14-language model) again each time it comes to the front (`followEngineSettings`), not only
 in a warm session or a keyboard handoff: a launch before the iPhone's first unlock reads
 them all as off, and German then stayed on an English reading until the language was
@@ -954,9 +987,9 @@ keyboard lists Czech's "Czech-Slovak" layouts, iOS 26.5 and 27.2 runtimes); Magy
 "QWERTZ – Magyar" and "QWERTY – Magyar", the standard Hungarian QWERTZ with every accented
 vowel on a held key, Z and Y swapped on the second (Apple's own Hungarian layout list wasn't
 read on a simulator for this change); Srpski
-QWERTZ (Hex's, though Apple now adds it as QWERTY), QWERTY, AZERTY. Norsk, Svenska (Apple's one software
+QWERTZ (ZvuKey's, though Apple now adds it as QWERTY), QWERTY, AZERTY. Norsk, Svenska (Apple's one software
 layout for it is "QWERTY-Swedish-Finnish", `InputMode_sv`), Русский, Українська and Ελληνικά keep their
-one layout (Apple also offers a phonetic "Russian – QWERTY", not built). The plain
+one layout. [Русский (фонетика)](#phonetic-russian) has two. The plain
 layouts are the same 26 letters in every language, with the language's bottom row and
 123 pages; only the letters move (`KeyboardLetterLayout`, `KeyboardLanguage.letterRows(_:)`).
 Holds and autocorrect stay the language's: English on QWERTZ (the TestFlight request,
@@ -994,12 +1027,12 @@ and the other letters Apple's Swedish options in Apple's arrangement, `AccentCat
 `swedishOrder`, read with every key held on iOS 27.2; its 123 page's $ holds kr second and
 its other symbols are English's; its smart quotes are ” and ’ to open and to close, as Apple's
 Swedish keyboard types them on iOS 26.5 and 27.2; one difference from Apple's: a held capital
-S offers ẞ, as in every Hex layout, where Apple's Swedish offers none), Español (`ñ` ending row 2; beside English, the
+S offers ẞ, as in every ZvuKey layout, where Apple's Swedish offers none), Español (`ñ` ending row 2; beside English, the
 first of the two's keys, above),
 Deutsch (QWERTZ with `ü`, `ö ä`), Italiano and Português on the English letters
 (Apple's keyboards for them are QWERTY), Français (France) on Apple's "AZERTY – French" (rows of
 10, 10 and 7 keys: W to N and the apostrophe key, a letter wide and centred between shift
-and delete at their English size, as on Apple's; Hex's keycaps fall on Apple's to the pixel on
+and delete at their English size, as on Apple's; ZvuKey's keycaps fall on Apple's to the pixel on
 an iPhone 17 Pro and SE, upright and turned, iOS 27.2 simulator). The apostrophe key
 (`FrenchTyping`) shows ’ right after a letter and types the apostrophe, curled as the field
 curls quotes (l’homme, qu’il), and holds ' ’ ‘ `; anywhere else it shows and types ´ (never a
@@ -1024,7 +1057,7 @@ backtick); before iOS 27 (26.2 to 26.5 simulators) Russian's 11, 11 and 9, `йц
 standard Polish layout is, on the English letters; it matches the system keyboard's
 observed long-press options: Polish's own letter right after the base on A, C, E, L, N, O,
 S and Z, so ą ć ę ł ń ó ś ż, with ź after ż, and nothing on U, I or Y; its currency key
-is €, held for € $ £ ¥ ₩ ₽ and no zł, which Hex holds on the #+= page's €), Română (QWERTY
+is €, held for € $ £ ¥ ₩ ₽ and no zł, which ZvuKey holds on the #+= page's €), Română (QWERTY
 on the English letters, as Apple's iPhone Romanian keyboard is: ă and â held on A, î on I,
 ș on S and ț on T right after the base, the comma-below ș and ț (U+0219, U+021B), never the
 cedilla ş ţ, and nothing on the other letters; Apple's Romanian layout with keys of its own
@@ -1062,7 +1095,7 @@ offers nothing: Slovak's ů, ô and ä aren't composed (`CzechTyping`); held, ea
 Apple's Slovak options in Apple's order, the Slovak letter first: A á ä à â æ ã å ā, E é ě è ê
 ë ę ė ē, I í î ï ì į ī, O ô ó ö ò õ œ ø ō, U ú ů û ü ù ū, Y ý ÿ, L ľ ĺ ł, R ŕ ř, S š ś ß, T ť,
 D ď, Z ž ź ż, C č ç ć, N ň ñ ń; Apple's callout leaves the base letter out and opens on the
-first accent, Hex's keeps the base first, as in every language), Magyar (the standard Hungarian QWERTZ, so
+first accent, ZvuKey's keeps the base first, as in every language), Magyar (the standard Hungarian QWERTZ, so
 `qwertzuiop`, `asdfghjkl`, `yxcvbnm`, on the English keys' QWERTZ; its nine accented vowels
 are all held, á on A, é on E, í on I, ó ö ő on O and ú ü ű on U, the base first and then the
 neighbouring Latin accents, ő and ű the double-acute letters U+0151 and U+0171, and every
@@ -1072,7 +1105,7 @@ runtimes' `TextInput_nl.bundle/Keyboard-nl.plist` rather than screenshots, the b
 and then the plist's order, the rule Polish's observed holds follow against its own plist:
 A á ä â à æ ã å ā, C ç, E é ë ê è ę ė ē, I í ï ì î į ī, J j́ (j and the combining acute
 U+0301, for a stressed íj́), N ñ ń, O ó ö ô ò õ œ ø ō, U ú ü û ù ū, and every other letter
-nothing; Apple offers no ĳ ligature, so neither does Hex; its currency key is €, held for
+nothing; Apple offers no ĳ ligature, so neither does ZvuKey; its currency key is €, held for
 € $ £ ¥ ₩ ₽ on the #+= page's € as Polish's is) and Srpski (Latin: Apple's QWERTZ option for it; Apple's iPhone
 Serbian Latin keyboard has no keys of its own for č ć đ š ž, they are held on c, d, s
 and z), as Apple's iOS keyboards
@@ -1081,11 +1114,11 @@ Automatic follows the dictation language (Hebrew, Cyrillic Serbian and other
 languages without a layout get English; Serbian only in Latin script, `sr-Latn`);
 before any dictation language is known, the first iPhone
 keyboard, then preferred language, that has a layout. It doesn't read back the input mode
-Hex reports (`primaryLanguage`), which is derived from this choice, and Hex's own entry
+ZvuKey reports (`primaryLanguage`), which is derived from this choice, and ZvuKey's own entry
 among the iPhone's keyboards says `mul` (the extension's Info.plist `PrimaryLanguage`),
-so iOS lists Hex as multilingual ("multilingue", where it said "anglais") and neither
-Automatic nor "On this iPhone" takes it for English. With `en-US` there, Hex listed above
-Apple's French keyboard typed QWERTY on a French iPhone without Full Access, or before Hex
+so iOS lists ZvuKey as multilingual ("multilingue", where it said "anglais") and neither
+Automatic nor "On this iPhone" takes it for English. With `en-US` there, ZvuKey listed above
+Apple's French keyboard typed QWERTY on a French iPhone without Full Access, or before ZvuKey
 had first resolved a dictation language, and Languages offered English "On this iPhone"
 (TestFlight build 140, iOS 27.2 simulator). Rows of 11 keys narrow
 only the letters: shift, delete and the bottom row keep their English sizes,
@@ -1098,7 +1131,7 @@ callout read from the accessibility tree; `KeyboardLanguage.letterHolds` and
 `symbolHolds`, `AccentCatalog`): a key the system keyboard holds nothing on holds
 nothing (Spanish Z, Serbian E), letters with their own key drop out (Norwegian A has no
 å or æ, and Æ and Ø offer Ä and Ö; Spanish N offers only ń), German keeps ß on a held
-S, and Hex's callout shows the options in the system's left-to-right order with the base
+S, and ZvuKey's callout shows the options in the system's left-to-right order with the base
 letter at the end under the thumb, in one row where the system wraps a long list
 (English A) into two. Autocorrect and suggestions use the layout's
 `UITextChecker` dictionary (`nb`, `sv`, `es`, `de`, `it`, `fr`, `pt_BR` then
@@ -1139,11 +1172,11 @@ kr in Norwegian).
 
 On an iPhone the suggestion strip is Apple's prediction bar,
 as thick as Apple's (iOS 26.5 and 27.2 simulators, iPhone 17 Pro, Air, 17 Pro Max and SE,
-upright and turned, light and dark, beside Hex in the same field): 44 pt from the
+upright and turned, light and dark, beside ZvuKey in the same field): 44 pt from the
 keyboard's top edge in every state (suggestions, Undo dictation, Paste, the Full Access
 hint, the recording bar, the emoji panel's top row), with Apple's 8 pt
 under it upright (6 pt turned), so row 1's keycaps start 52 pt down (50 turned), the keys
-stay on Apple's rows, and where iOS adds nothing above the keyboard Hex is exactly as tall
+stay on Apple's rows, and where iOS adds nothing above the keyboard ZvuKey is exactly as tall
 as Apple's keyboard: 253 pt on an iPhone 17 or 17 Pro, 260 pt on an SE, 272 pt on an Air or
 Pro Max (`KeyboardMetrics.withAppleBar`). On an 844 to 874 pt iPhone from iOS 27 Apple's
 43 pt row 4 ends 4 pt below where iOS ends a third-party keyboard's view, so those 4 pt come
@@ -1153,30 +1186,30 @@ takes taps down to the view's bottom edge. The gap between rows 3 and 4 is the s
 across its width (row 3's keys whose middle is over it end at their keycaps), as on Apple's
 keyboard, whose space bar takes taps up to 2.5 pt into row 3's keycaps (iOS 27.2); over 123,
 emoji, return and the rest the gap splits, so a low m or delete above return never sends
-return (Hex's rows sit 1 to 3 pt above Apple's, so a finger trained on Apple's lands lower on
-Hex's row 3). Apple's space bar takes taps 13 pt below its
-keycap, down to its own key plane's end; the 17 pt under Hex's view belong to iOS's globe band
+return (ZvuKey's rows sit 1 to 3 pt above Apple's, so a finger trained on Apple's lands lower on
+ZvuKey's row 3). Apple's space bar takes taps 13 pt below its
+keycap, down to its own key plane's end; the 17 pt under ZvuKey's view belong to iOS's globe band
 and never reach a third-party keyboard. The 17 pt band iOS adds above a third-party
 keyboard in some fields (Notes, Spotlight, a re-tapped Safari field; on iOS 26 even a plain
-first-focused text view) is an exception Hex doesn't design for: there Hex is 17 pt taller
-than Apple's. Inside the bar Hex draws what Apple's does: the words, SF 17 pt, centred 25 pt
+first-focused text view) is an exception ZvuKey doesn't design for: there ZvuKey is 17 pt taller
+than Apple's. Inside the bar ZvuKey draws what Apple's does: the words, SF 17 pt, centred 25 pt
 down; a pending autocorrection in Apple's bubble, its whole cell across and a 38 pt capsule
 from 6 pt down to the bar's bottom; 1 × 24 pt dividers between filled cells, hidden beside the
-bubble; and the Hex key in a 59 pt cell of its own at its end of the bar, as Apple's writing
+bubble; and the dictation key in a 59 pt cell of its own at its end of the bar, as Apple's writing
 tools icon has at the other (a TestFlight screenshot, iPhone 17 Pro Max, iOS 27.2.1), drawing a
 30 pt mark directly on the glass at rest (with a 48 × 34 pt capsule while pressed) inside a
 55 × 44 pt touch target with a 4 pt dead buffer beside the divider and the word next to it; the
 three cells share the rest. iOS 18 is
 unmeasured and keeps the 38 pt strip it had (247, 254 and 266 pt). Apple's keyboard draws other rows before iOS 27 (iOS 26.2 and
-26.5 simulators, iPhone 12, 16, 17 Pro, Air and 17 Pro Max, beside Hex in the same field):
+26.5 simulators, iPhone 12, 16, 17 Pro, Air and 17 Pro Max, beside ZvuKey in the same field):
 the same keycaps, but upright its panel is 7 pt taller under the keys on an 844 to 874 pt
-iPhone and 2 pt shorter on a 900 pt or taller one, so on iOS 26 Hex's rows sit 7 pt higher
+iPhone and 2 pt shorter on a 900 pt or taller one, so on iOS 26 ZvuKey's rows sit 7 pt higher
 (row 4 whole, 260 pt) or 2 pt lower (270 pt) to stay on Apple's (`KeyboardMetrics.appleRowsAreIOS26`);
 the SE is the same on both. iOS 18 is unmeasured (no iOS 18 simulator installed) and
-keeps the iOS 27 rows Hex drew there before.
+keeps the iOS 27 rows ZvuKey drew there before.
 Turned, the bar is 44 pt with 6 pt to row 1 and the keyboard 204 pt (32 pt keycaps on a 40 pt pitch); on iOS
 26 Apple's turned keycaps are 27.33 pt on a 35.33 pt pitch ending 4 pt above the bottom, and
-Hex's are too, 187.33 pt in all (iOS 18, unmeasured, keeps 204 pt) (the SE keeps iOS 27's turned keys for now: Apple's turned SE
+ZvuKey's are too, 187.33 pt in all (iOS 18, unmeasured, keeps 204 pt) (the SE keeps iOS 27's turned keys for now: Apple's turned SE
 on iOS 26 is its upright keyboard across the whole screen).
 Where iOS gives the keyboard a shorter view than it asks for (Spotlight on an iPhone
 17 Pro Max, iOS 27.3, TestFlight: about 20 pt short), the rows fit the height it has:
@@ -1190,18 +1223,33 @@ for each screen: 56 pt rows folded, 63.7 pt unfolded upright (49.6 pt keycaps on
 gaps) and 55.1 pt unfolded and turned (41.7 pt on 13.4 pt), starting as far in from the
 screen's side as Apple's. The unfolded rows are Apple's, from #3683's screenshots beside
 its keyboard on a Duo (iOS 27.3): 637, 701, 764.7 and 828.3 pt down the 951 pt screen, and
-441.3, 496.7, 551.7 and 606.7 on the 669 pt one. Hex drew 59.7 and 51.7 pt rows, a row 3.3
+441.3, 496.7, 551.7 and 606.7 on the 669 pt one. ZvuKey drew 59.7 and 51.7 pt rows, a row 3.3
 and 4 pt short, its keyboard 17 and 7 pt shorter with every row under Apple's. Row 4 stands
-3.3 pt (upright) and 4 pt (turned) above where iOS ends Hex's view, so the rows land on
+3.3 pt (upright) and 4 pt (turned) above where iOS ends ZvuKey's view, so the rows land on
 Apple's lines counted up from the bottom. Folded, the cover
 screen was measured beside Apple's keyboard on a Duo: its keycaps start 18.5 pt in
 (54.5 px of 1375 at 2.95 px per point), and row 4 stands on row 3's columns: 123
 from the edge to a gap before z, the globe on z (without it, space starts there),
-space up to return, and return from a gap after m to the edge. A Hex key right of
+space up to return, and return from a gap after m to the edge. A dictation key right of
 space takes m's column, where Apple's dictation key is; left of space it follows the
 globe and emoji. Its labels are 0.875 of the iPhone's there, as Apple's are: its 123
-is 70 px wide folded against Hex's 80 at 2.95 px per point. The unfolded postures are
+is 70 px wide folded against ZvuKey's 80 at 2.95 px per point. The unfolded postures are
 measured in the simulator.
+
+## Split in landscape
+
+In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
+sideways. Each letter has one position. The top row splits after **ЙЦУКЕ**
+in standard Russian, **ЯШЕРТ** or **ЯВЕРТ** in phonetic Russian, and **QWERT**
+in English. Tapping the gap types nothing. Tap either space bar for a space,
+swipe across it to change languages, or hold before sliding to move the
+cursor. Arrows appear when switching is available and the label fits.
+
+The App Group preference `settings.keyboardSplitInLandscape` defaults to
+off. Portrait, numeric PIN and decimal pads, iPad, and the Duo's independent
+unfolded setting keep their existing layouts. Rows stay joined below 480 pt
+of usable width. Both halves share the same touch geometry for keys, swipe
+typing and autocorrect. The number row and URL and email keys still work.
 
 ## Number row (full keyboard, iPhone)
 
@@ -1223,10 +1271,10 @@ reach Spatial autocorrect, next-letter touch help or Swipe typing (a drag from o
 swipe), and a word holding digits is never corrected. Where iOS gives less height, the
 number row shrinks with the others (`KeyboardMetrics.fitted`). The iPad keeps Apple's rows
 for now: its docked keyboards would need Apple's own number row on the 13-inch and room
-above the strip on the others. There the switch is hidden (Hex is an iPhone app, so the page
+above the strip on the others. There the switch is hidden (ZvuKey is an iPhone app, so the page
 reads the device's model, not its idiom), and Key flicks takes its place.
 
-**Key hints (Jex).** On an iPhone the letter keys carry Gboard-style hints: a small muted
+**Key hints (ZvuKey).** On an iPhone the letter keys carry Gboard-style hints: a small muted
 character in each keycap's top-right corner (8.5 pt at white 0.66, the ink's right edge 5.2 pt in
 from the keycap's so narrow marks don't float, and a digit's top 3 pt down), 1 to 0 over row 1,
 @ # $ % & - ( ) : over row 2 and " ' , . ! ? / over row 3 (`KeyboardHints`). English on QWERTY
@@ -1247,7 +1295,7 @@ iOS 26.5 and 27.2 simulators). Upright on an iPhone (and on a floating iPad keyb
 row stands on Apple's columns: 123 (and emoji) to z's right edge, the space bar from x, a
 letter-wide `.`, and a return 1.75 keys' pitch wide to the edge, so the bar ends a quarter
 pitch sooner than in a text field (Apple's: 6.7–99.3, 105.3–287, 293–326.7 and 332.3–395.7 pt
-on a 402 pt iPhone; Hex's within 0.5 pt). Turned, and on the Duo folded and split, it takes
+on a 402 pt iPhone; ZvuKey's within 0.5 pt). Turned, and on the Duo folded and split, it takes
 the URL and email fields' row, the `.` a letter wide beside the bar. A docked iPad keeps its
 text row, as Apple's does (its `.` stays on row 3, iPad mini, iPadOS 27.2). Only that key
 changes: everything else treats the field as text (`KeyboardFieldKind.takesWords`), so
@@ -1255,14 +1303,14 @@ autocorrect, swipe typing, suggestions, smart punctuation, the emoji key and emo
 shortcodes, Learn how I type and Adaptive touch work as the field's own traits allow, as
 they did before, and the Paste and Code chips read the field's content type as everywhere
 else. Holding the `.` offers `.` and `…` (the symbol pages' list); Apple's offers
-`.us .edu .com .net .org` there and in email fields, which Hex doesn't yet. Unit tests
+`.us .edu .com .net .org` there and in email fields, which ZvuKey doesn't yet. Unit tests
 (`KeyboardLayoutTests`, `FullKeyboardEngineTests`, `ShiftStateMachineTests`) and simulator
 screenshots beside Apple's in Safari; no physical iPhone run checks it.
 
 ## Number pads (full keyboard, iPhone)
 
 A field that asks for `.numberPad`, `.asciiCapableNumberPad` or `.decimalPad` (in Safari,
-`inputmode="numeric"` and `"decimal"`) gets Hex's own pad (`KeyboardNumberPad`), drawn on
+`inputmode="numeric"` and `"decimal"`) gets ZvuKey's own pad (`KeyboardNumberPad`), drawn on
 Apple's (iPhone 17 Pro and SE, iOS 26.5 and 27.2 simulators, 2026-11-23): 1 2 3 / 4 5 6 /
 7 8 9 / a blank corner, 0 and delete, the phone letters under 2 to 9 (ABC … WXYZ), Apple's
 columns to the point (4.67, 126.33, 6, 126.67, 6, 126.33, 6 pt across a 402 pt iPhone; 4.5,
@@ -1271,29 +1319,29 @@ right of the digit), 6 pt between rows. The decimal pad's separator is the regio
 Germany), in the corner without a keycap, as Apple's; delete has none either. A pressed
 digit greys and raises no pop-up, and nothing holds (Apple's pad offers no long presses).
 Taps type on release with rollover, delete repeats, and clicks and haptics are the letter
-keys', so the palette and themes follow. Hex keeps its strip above the pad (the Hex key,
+keys', so the palette and themes follow. ZvuKey keeps its strip above the pad (the dictation key,
 Paste and Code from Messages), where Apple's pad has no bar: the pad fills the letter keys'
 band, so the keyboard is the same height in a text field and a number field beside it
 (Apple's own grows: 48 pt keys on a 54 pt pitch, its panel 26 pt lower than its letters' on
-a 17 Pro). Hex's keys are 45.75 pt there (26.5: 46.75; SE 46.5). With Settings › Keyboard
+a 17 Pro). ZvuKey's keys are 45.75 pt there (26.5: 46.75; SE 46.5). With Settings › Keyboard
 › Number row on, the pad takes that band too. On a Home-button iPhone, where iOS draws no
-globe, Hex's globe takes the blank corner (beside the separator on the decimal pad), as it does
+globe, ZvuKey's globe takes the blank corner (beside the separator on the decimal pad), as it does
 on the Duo. On the Duo folded the pad spans the letter keys' edges with 7 pt gaps, as Apple's
 does beside its own letters; unfolded and upright Apple's pad is its split keyboard's right
-half (101.33 pt keys, 7 pt apart, ending 80 pt from the right edge, iOS 27.2) and Hex's sits
+half (101.33 pt keys, 7 pt apart, ending 80 pt from the right edge, iOS 27.2) and ZvuKey's sits
 there too, a third of a point off on the first two columns; unfolded and turned, unmeasured,
 it takes the letter keys' edges. An iPad keeps the 123 page (not measured beside Apple's).
 
-Nothing hands a number field to the next keyboard any more: before, where iOS asked Hex for a
+Nothing hands a number field to the next keyboard any more: before, where iOS asked ZvuKey for a
 globe (Home-button iPhones, the Duo), a number pad switched to Apple's keyboard by itself, and
-elsewhere it got Hex's 123 page. The way to Apple's keyboard stays the globe, and Code from
+elsewhere it got ZvuKey's 123 page. The way to Apple's keyboard stays the globe, and Code from
 Messages in an empty one-time-code field, by its usual route. iOS never gives a third-party
 keyboard a `.phonePad` (`inputmode="tel"`, `type="tel"`) or `.namePhonePad` field or a
 secure one (a PIN): it brings its own keyboard there, as it always did. `type="number"`
 asks for `.numbersAndPunctuation` and keeps the 123 page. The pad is a field kind of its own
 (`KeyboardFieldKind.numberPad`, `.decimalPad`) that takes no words: no suggestions,
 autocorrect, swipe, Learn how I type or Adaptive touch, and typing logs name the field as such.
-Hex's keys have no VoiceOver elements anywhere yet, the pad's included. Unit tests
+ZvuKey's keys have no VoiceOver elements anywhere yet, the pad's included. Unit tests
 (`KeyboardLayoutTests`, `FullKeyboardEngineTests`, `ShiftStateMachineTests`) and simulator
 screenshots beside Apple's; no physical iPhone run checks it.
 
@@ -1307,7 +1355,7 @@ and the period ends where it used to end, the bar moving inward at both ends; on
 split keyboard the comma takes from the left half's bar and the period from the right
 half's, each bar keeping its inner edge. Neither is added unless the bar still holds a
 letter-wide space after them (on an upright iPhone showing both the globe and emoji keys
-with the Hex key beside space there isn't room, so they're skipped). They type `,` and `.`
+with the dictation key beside space there isn't room, so they're skipped). They type `,` and `.`
 with shift on too (they have no shifted symbols). The 123 and #+= pages, a URL, email or web
 search field (each keeps its own `.`, so there is never a second one), an iPad, and English's Dvorak letters while Dvorak
 punctuation puts both on row 1 are unchanged. Off, every layout is key for key the one it
@@ -1320,7 +1368,7 @@ The strip above the keys shows the words the engine
 offers as you type, the emoji of the word being typed, and after a space the finished
 word's emoji (Emoji below). Settings › Labs ›
 Hide word suggestions (off by default, `experiments.hideWordSuggestions`, App Group) stops
-the suggestions: the strip keeps its height, the Hex key, Undo, status, notices and the Paste
+the suggestions: the strip keeps its height, the dictation key, Undo, status, notices and the Paste
 chip, but shows no typing or next-word suggestions, swipe readings, typed or finished-word
 emoji, or the chip that keeps what you typed while a correction is still ahead (keep literal).
 Autocorrect still corrects on space, and the chip that puts back what it replaced (`.revert`)
@@ -1331,7 +1379,7 @@ exactly as it did.
 A word that changes rolls to the new one, but only once the keyboard is on screen
 (`KeyboardStripView.appearing`, cleared by `FullKeyboardView.keyboardDidAppear` and set again
 by `prepareForField`). iOS hands the field's traits over as it brings the keyboard in, after
-the first words were chosen without them, so on every switch to Hex "the" became "The" and
+the first words were chosen without them, so on every switch to ZvuKey "the" became "The" and
 "I'm" became "I’m" in a roll the person saw (iPhone and iPad, iOS 26.5 and 27.2 simulators);
 changes before then just show. One frame of the switch is iOS's: on iOS 26 (26.5 simulator,
 iPhone and iPad mini) it sizes every third-party keyboard's view taller for about 25 ms as it
@@ -1340,25 +1388,25 @@ that is a plain grey view; iOS 27.2 doesn't.
 
 ## Background (full keyboard and dictation bar)
 
-Hex draws nothing behind its keys, so
+ZvuKey draws nothing behind its keys, so
 the keyboard's background is iOS's own glass panel: the same colour as the band iOS adds
 above a third-party keyboard and the globe row under it, over any app or wallpaper, with
-or without that band (no step at Hex's edges on an iPhone 17 Pro, iOS 27.2, in Notes,
+or without that band (no step at ZvuKey's edges on an iPhone 17 Pro, iOS 27.2, in Notes,
 Safari on a light page and Spotlight over a wallpaper, and in the iOS 27.0 and 27.2
 simulators, light and dark). One case gets a cover, because iOS can leave Apple's keyboard
 under a third-party one. In a field that takes focus as its screen appears and has an
-input accessory view, opened with Hex, switching to Apple's keyboard never tells Hex it
-disappeared and keeps its view; switching back puts a new Hex over both, and Apple's keys
-show through Hex's translucent ones (every switch in the iOS 27.0 and 27.2 simulators,
+input accessory view, opened with ZvuKey, switching to Apple's keyboard never tells ZvuKey it
+disappeared and keeps its view; switching back puts a new ZvuKey over both, and Apple's keys
+show through ZvuKey's translucent ones (every switch in the iOS 27.0 and 27.2 simulators,
 under a bare clear keyboard extension too; one TestFlight report, build 56, iPhone 17,
-iOS 27.0.1; never in Notes, Safari or Spotlight on an iPhone 17 Pro). Hex can't see the
+iOS 27.0.1; never in Notes, Safari or Spotlight on an iPhone 17 Pro). ZvuKey can't see the
 app's views, but it can see its own earlier keyboard still on screen in the same field
 (`KeyboardsOnScreen`), and only then draws a thin blurred material under itself
 (`KeyboardBackdropView`), through which Apple's keys are an even, slightly lighter tone
 with no shapes. Opened with Apple's keyboard, or focused by a tap, the same field frees
-Hex as usual and nothing is left behind. Until build 117 the material was always on: 5 to
+ZvuKey as usual and nothing is left behind. Until build 117 the material was always on: 5 to
 9 off the glass in dark mode and neutral grey where the glass takes a wallpaper's tint, so
-Hex showed as a panel of another colour inside iOS's panel, with a seam under iOS's band.
+ZvuKey showed as a panel of another colour inside iOS's panel, with a seam under iOS's band.
 
 ## Split keyboard (iPhone Duo)
 
@@ -1375,7 +1423,7 @@ the same rule (measured against Apple's English split only; AZERTY, QWERTZ, Russ
 and the rest follow the rule unchecked), and every page (123, #+=). Spatial autocorrect
 reads taps as on the unsplit keyboard (`KeyboardLayout.unsplitX`), so either G is one
 key. Apple's split follows its own Split Keyboard preference, which a keyboard extension
-can't read, so Hex splits whenever the Duo is in that posture (the iOS 27.2 simulator
+can't read, so ZvuKey splits whenever the Duo is in that posture (the iOS 27.2 simulator
 has Apple's off until `KeyboardShouldSplitInDefaultContext` is set). Settings › Labs ›
 Join the keyboard when unfolded (off by default, `experiments.joinKeyboardWhenUnfolded`,
 App Group) draws one joined keyboard there instead: unfoldedWide's own 41.7 pt rows on
@@ -1394,7 +1442,7 @@ with tab, caps lock and the 13-inch's number row, are a later step): delete ends
 return row 2, a shift key opens and closes row 3, after the letters Apple's two-symbol keys
 (, and ! then . and ?; AZERTY , and ?, . and !, ' and :), the shifted symbol drawn over the
 one a tap types and typed with shift (`KeyboardKey.shifted`), and the bottom row the globe,
-123, the Hex key where Apple's dictation key is (whatever Settings › Hex key says: the strip
+123, the dictation key where Apple's dictation key is (whatever Settings › Dictation key says: the strip
 is all suggestions), the space bar, emoji (or 123 when Emoji key is off) where Apple's second
 123 is, and the hide-keyboard key. The letter keys are as wide as the longest row allows
 with its delete or return at least 1.236 and 1.24 letters wide (English 54.5 pt, French
@@ -1403,7 +1451,7 @@ many letters as row 1, as AZERTY's does), the left shift is a letter wide (1.061
 and delete, return and the right shift take what's left; the bottom row's keys are the same
 in every language. The 123 and #+= pages follow Apple's: digits and delete, @ # $ & * ( ) '
 " (€ £ ¥ _ ^ [ ] { } on #+=) and return, a page key either side of % - + = / ; : and the two
-two-symbol keys (§ | ~ … \ < > ! ? on #+=), and row 4 as the letters' with ABC (한글 on Korean); Hex has no
+two-symbol keys (§ | ~ … \ < > ! ? on #+=), and row 4 as the letters' with ABC (한글 on Korean); ZvuKey has no
 undo or redo key there, so ABC takes the room of Apple's undo and second ABC.
 German is QWERTZ without ü, ö and ä as Apple's iPad German is, holding them on u, o and a.
 Measured against Apple's iPad mini in English, German and French (every key within a point);
@@ -1425,10 +1473,10 @@ fades, all the way by 26 pt; let go past half way (17 pt) and it goes in as a ty
 of it or pulled back, the letter. A rollover commits it the same way. With Reduce Motion the
 character takes the letter's place at once, half way. Holding first opens the key's accents,
 as before, and the pull then moves through them. Apple's own switch (Settings › General ›
-Keyboard › Enable Key Flicks) can't be read by a keyboard extension, hence Hex's. Typing
+Keyboard › Enable Key Flicks) can't be read by a keyboard extension, hence ZvuKey's. Typing
 logs mark it `ui flick` and `insert` `src: flick`. On the simulator Apple's keys animate
 the pull the same way but synthetic touches never made one type its character, so where it
-commits is Hex's choice, not a measurement. Never on the floating keyboard or an iPhone. Docked, a held key's accents open
+commits is ZvuKey's choice, not a measurement. Never on the floating keyboard or an iPhone. Docked, a held key's accents open
 in Apple's iPad cells (below). The sizes are Apple's iPad key sizes (`KeyboardPadSize`,
 `KeyboardPadPlacement`, `KeyboardMetrics.pad`), measured beside Apple's keyboard in the iPadOS 27.2 simulator:
 docked, Apple's key heights, row pitch, gaps and side inset for the iPad mini (under 800 pt
@@ -1441,16 +1489,16 @@ classes, which an iPad keeps regular either way. Above the rows the strip is App
 bar with the words centred, and above it 44 pt stay clear on iPadOS 26 only, as the
 dictation bar keeps them: iPadOS always adds its own 55 pt bar above a docked keyboard
 (undo, redo, paste; empty in Windowed Apps), and on iPadOS 26 some apps draw that bar over
-the keyboard's top instead (Notes on an iPad mini, iPadOS 26.6, TestFlight), so Hex kept the
+the keyboard's top instead (Notes on an iPad mini, iPadOS 26.6, TestFlight), so ZvuKey kept the
 room clear there. iPadOS 27 draws the bar above the keyboard: Safari on an 11-inch iPad Pro
-(iPadOS 27.2.1, #3744) put it in the platter's own band and Hex's 44 pt sat empty, on top of
+(iPadOS 27.2.1, #3744) put it in the platter's own band and ZvuKey's 44 pt sat empty, on top of
 its empty strip and the gap under it, which is the "very high empty space above the keys"
 the issue reports. So KeyboardMetrics.padKeepsShortcutBarClear keeps the room on 26 and drops
-it on 27, where Hex is Apple's height: the rows are counted up from the view's bottom, so
+it on 27, where ZvuKey is Apple's height: the rows are counted up from the view's bottom, so
 every key stays exactly where it was and only the space above the strip goes. Docked, the
 labels keep their upright sizes turned, and keys show no balloons, as Apple's don't.
 Floating (iPadOS makes every keyboard 320 pt wide, with no bar above and its own globe and
-dictation band below), Hex is Apple's floating keyboard: 26 × 38.25 pt keys on a 54.3 pt
+dictation band below), ZvuKey is Apple's floating keyboard: 26 × 38.25 pt keys on a 54.3 pt
 pitch, 35.5 pt shift and delete, 123, space and return on row 3's columns, and the strip
 where Apple's bar is, 271 pt in all as Apple's; it shows no globe of its own there.
 iPadOS grants a custom keyboard any height it asks for (up to 900 pt tried); one that asks
@@ -1462,7 +1510,7 @@ Measured with a scratch build logging every touch and layout (iPadOS 27.2 simula
 at once): taps 100, 200, 400 and 800 ms after the keyboard appeared, 100 launches each, all
 went in on an 11-inch docked (400 of 400) and floating (399; one second tap never reached the
 keyboard), as on an iPhone 17 Pro (399; one first tap at 100 ms typed the key above). Launched
-into a turn, at the same moment after launch Hex takes taps sooner than Apple's keyboard
+into a turn, at the same moment after launch ZvuKey takes taps sooner than Apple's keyboard
 (1.4 s: 75 of 80 against 2 of 80; from 1.6 s both every one); earlier the keyboard is still
 sliding in. Docked, a held key's accents show in Apple's iPad cells, half a key wide and
 53 pt tall, two rows once there are more than five (`AccentMenu.padArrangement`,
@@ -1478,7 +1526,7 @@ pills, `KeyboardLayout.stripTouchBand`), so a tap just above a keycap types it
 rather than picking a suggestion (Apple's keys reach about 8 pt above theirs,
 measured in the simulator). While you type (a
 key is down, or one went down or came up in the last 0.12 s) the strip's bottom
-8 pt rim under the suggestions — and bottom 6 pt rim under the Hex cell — goes to
+8 pt rim under the suggestions — and bottom 6 pt rim under the ZvuKey cell — goes to
 the row-1 key below the finger
 (`FullKeyboardEngine.takesStripTouch`): Record typing logs showed every strip
 pick that soon after a key was an e aimed high landing on the left slot, which
@@ -1532,9 +1580,9 @@ the hold began, and past it the point waits (iOS 27.2 simulator: 20, 40 and 60 p
 moved 2 lines, and coming back took up to two lines of travel). The rows are a guess: no
 context or callback shows where a field wraps (the context is the cursor's sentence in a
 UITextView and in WKWebView). Where the field is as wide as the keyboard less 40 pt, as a
-full-width text view on an iPhone, a row is a line and Hex moves as many lines as Apple's;
+full-width text view on an iPhone, a row is a line and ZvuKey moves as many lines as Apple's;
 where it's narrower, a row is more than a line and up and down skip lines (iOS 27.2
-simulator, 20 / 40 / 60 pt up: Apple's 1 / 2 / 3 lines, Hex's 2 / 5 / 7 in a field half the
+simulator, 20 / 40 / 60 pt up: Apple's 1 / 2 / 3 lines, ZvuKey's 2 / 5 / 7 in a field half the
 width; on the Duo's cover screen an app gets 382 pt of the 466 while the keyboard spans 452,
 so even a full-width field skips one going down). The keys blank to keycaps 60%
 of the way to the backdrop, as Apple's, with no haptic while it moves. Apple's second-finger
@@ -1556,13 +1604,13 @@ puts the cursor at the range's end with `adjustTextPosition` and deletes its cha
 one (a 👍🏽 is one); Cut copies then deletes; Copy copies and puts the cursor at the end;
 Delete and Cut leave it at the range's start; Cancel changes nothing; and any other key
 dismisses the actions without acting. Dictate leaves the range in place and starts the
-keyboard's usual dictation there (the warm Hex session or in-keyboard dictation). When its
+keyboard's usual dictation there (the warm ZvuKey session or in-keyboard dictation). When its
 words are about to insert and the field still shows the range unchanged (the same field, and
 the text around it), they replace it; otherwise they insert at the cursor as any dictation
 would, with the range left alone. Cancelling or hearing nothing leaves the range untouched.
 Where the keyboard can't dictate here (no Full Access, or no warm session or in-keyboard
-dictation), tapping Dictate dismisses the actions and does what the Hex key does there (the
-Full Access hint, the line that says why with Open Hex, or before iOS 26 opening Hex) with
+dictation), tapping Dictate dismisses the actions and does what the dictation key does there (the
+Full Access hint, the line that says why with Open ZvuKey, or before iOS 26 opening ZvuKey) with
 the text left in place. An empty range ends like a normal
 trackpad lift. Delete and Cut ask the host to delete once per Character: in a script whose
 host removes one code point per call (some Devanagari and Thai clusters), the last code
@@ -1604,7 +1652,7 @@ after a mark.
 
 Turn on **Settings › Labs › Typing › Slide onto Delete** to rescue a
 near miss on the full keyboard. If your thumb lands on a neighboring
-letter, slide into the visible Delete key. Jex cancels the letter and
+letter, slide into the visible Delete key. ZvuKey cancels the letter and
 presses Delete once. Rest there to repeat or slide left to delete words.
 The usual [autocorrect undo](#delete-after-an-autocorrection-full-keyboard)
 still applies. The Lab starts off.
@@ -1628,7 +1676,7 @@ comes back whenever the cursor is at the end of the latest autocorrection again,
 ### Pull down to undo autocorrect (Settings › Labs › Typing, off by default)
 
 After Space changes “teh ” to “the ”, pull down from the suggestion bar about
-one key height and lift. Jex restores “teh ” with its space. If you already
+one key height and lift. ZvuKey restores “teh ” with its space. If you already
 backspaced to the undo arrow, pulling down works like tapping that arrow.
 
 The gesture starts on the bar, moves at least 40 points down and travels at
@@ -1646,7 +1694,7 @@ each delete repeat), its strip, and the dictation bar's keys ask for the system 
 touch-down (`UIDevice.playInputClick`), which plays only because the keyboard's root view
 (`KeyboardInputView`) adopts `UIInputViewAudioFeedback`: the full keyboard view adopted it
 before, as a subview, and never clicked. It follows Settings › Sounds & Haptics › Keyboard
-Feedback › Sound, with no setting of Hex's. Apple's keyboard has other sounds for delete and
+Feedback › Sound, with no setting of ZvuKey's. Apple's keyboard has other sounds for delete and
 the modifier keys, but the click is the only keyboard sound a keyboard may play, so every key
 gets it. In the iOS 27.2 simulator each press reaches the system click (system sound 1104,
 in the keyboard's log) with Full Access or without, and none with the Sound switch off; on
@@ -1714,7 +1762,7 @@ on. They were one switch until testers asked for the suggestions without the key
 value, so whoever had the one switch on or off keeps both so, in the app and the keyboard
 alike, whichever runs first; the first change to Emoji key writes the suggestions' value it
 had, so turning the key off later leaves them on. With the key off there is no way into
-Hex's panel or search (Apple's emoji keyboard stays a globe press away); the suggestions
+ZvuKey's panel or search (Apple's emoji keyboard stays a globe press away); the suggestions
 need neither. The dictation bar has no strip, so Settings shows only Emoji key while the
 full keyboard is off. An emoji key
 right of 123 (after the globe) in text and web search fields, not web address, email or
@@ -1744,7 +1792,7 @@ under the finger and a light tick for each new one (`EmojiCategoryBar`); scrolli
 grid moves the chip. The row reads the last eight words (the newest counts most), their plurals
 and endings, letters held down ("lmaooo"), phrases ("new year") and the word still
 being typed, matched against Unicode's CLDR names and keywords for the layout's
-language and English and against Hex's own chat words ("congrats", "bday"), one
+language and English and against ZvuKey's own chat words ("congrats", "bday"), one
 emoji per family ("woman running", "man running"); your emoji break ties and fill
 the rest (`EmojiSuggester`). Search (the magnifier) types with the letter keys into
 a field in the strip, results above it, by name first. Holding an emoji with skin
@@ -1752,9 +1800,9 @@ tones offers five; the one you pick is typed and kept for that emoji. While a wo
 names an emoji is typed ("smile" → 😊, "fuego" → 🔥 on the Spanish layout), the strip
 offers that one emoji: in the next empty slot, else in place of the right slot's runner-up
 word, else the centre's. A word names an emoji when it is the emoji's whole name or one of
-Hex's chat words, in the layout's language or English, plurals and endings too, never a
+ZvuKey's chat words, in the layout's language or English, plurals and endings too, never a
 prefix ("smil") or a word only part of several names ("face", "hand"). "heart" is one of
-Hex's chat words, so it offers ❤️ though 45 emoji share it. A phrase is offered at the word
+ZvuKey's chat words, so it offers ❤️ though 45 emoji share it. A phrase is offered at the word
 that names it ("thumbs" → 👍), not at its last word ("thumbs up"): the strip reads one word. The emoji never
 takes the place of what you typed, a revert, the word space will put in, or your own
 words, and isn't offered while space would put in another word, for a swiped word, or in a
@@ -1764,7 +1812,7 @@ space in the word's place ("smile" → "😊 "); Delete then takes the space and
 offers the word back, as after an autocorrection, and Learn how I type records nothing
 (`FullKeyboardEngine.acceptEmoji`). Testers describe Apple's keyboard doing this on an
 iPhone; in the iOS 26.5 and 27.2 simulators it offers no emoji for "smile", "pizza" or
-"love", before or after the space, so the slot follows Hex's strip, not a measurement.
+"love", before or after the space, so the slot follows ZvuKey's strip, not a measurement.
 After a space, an empty strip offers the finished word's own emoji ("pizza " → 🍕),
 never in place of word suggestions, and a tap adds it after the word. The App Group keeps a use count per emoji that halves every 10
 days and each emoji's skin tone, no words (`EmojiUsageStore`); Clear emoji history
@@ -1778,16 +1826,39 @@ binary-searches it in place (about 0.7 MB on the heap), loading it on the first
 emoji key press or word typed in a field that takes emoji. Emoji newer than 15.1 are listed only where the
 emoji font draws them. Nothing leaves the iPhone.
 
+## Recording meter
+
+The full keyboard, dictation bar and app use the same meter during recording.
+Opening ZvuKey to start a cold dictation shows the same response to your
+voice as returning to the keyboard. Each view reads the existing microphone level.
+`HEXShared/RecordingWaveform.swift` keeps 18 recent loudness values in
+memory. New levels appear at the centre and travel outwards. Silence leaves
+a row of dots. Ending the recording, removing the view, or enabling Reduce
+Motion stops the display link and clears these values. The keyboard receives
+no extra audio or transcript for this animation.
+
+On a split phone, **✓** finishes on the side chosen for the dictation key
+and **×** cancels at the opposite end. The label beside **✓** shows the
+current style. To change it, touch the dictation key and slide to a
+style before the hold starts recording. The spinner marks microphone startup and transcription.
+When live words replace the keys, the meter remains above them.
+
+To preview simulated speech, rotate a Debug simulator to landscape and run
+the app with these launch arguments. No microphone or recorded speech is needed.
+
+```text
+--snap-state full-keyboard-recording --keyboard-layout ru --dictation-language ru-RU --split-landscape on --show-globe on --keyboard-languages en,ru,ru-phonetic --shifted
+```
+
+For a dark phonetic preview, use `full-keyboard-recording-dark`,
+`--keyboard-layout ru-phonetic` and `--keyboard-letters yaverty`.
+Pass `--split-landscape off` to reset the simulator preference.
+
 ## GPU Dot Scope (`HEXShared/DotScope.swift`, `DotScopeShader.metal`)
 
-Both `HEXMobile` and `HEXKeyboard` render Hex's desktop menu-bar braided
-oscilloscope in [desktop Hex](https://github.com/anomalyco/hex/tree/dev/src/rune_hud) at native display
-refresh via `CAMetalLayer` + `CADisplayLink`, pausing at 0% CPU/GPU once
-settled in idle. The keyboard extension mounts it only while a capture or
-transcription is active and shows a static `Canvas` dot row at rest, so a
-fresh keyboard process builds no Metal device, pipeline, layer, display
-link, or idle pre-roll before its first frame; the app's docked keyboard
-preview keeps the live scope. The home-indicator swipe cue's pipeline is
+The host app's idle and processing animation uses `CAMetalLayer` and
+`CADisplayLink`. The compact keyboard extension draws a static row of dots
+while idle and uses the recording meter above during capture. The home-indicator swipe cue's pipeline is
 compiled on first use, which only the app shows. Both layers turn off the Metal
 Performance HUD (Settings › Developer › Graphics HUD), which would draw its frame
 rate under the home well's Dictate pill, unless launched with `MTL_HUD_ENABLED=1`. Lock Screen / Dynamic
@@ -1798,7 +1869,7 @@ Meter polling stays alive through a temporary non-recording state of the
 same capture; it resumes app levels and keyboard snapshots when the recorder
 is ready again. Capture completion, interruption, and Stop end polling.
 
-## Bring your desktop vocabulary to Jex
+## Bring your desktop vocabulary to ZvuKey
 
 With Hex running on the desktop, run this from the repository root. Pick a new
 filename each time. The exporter creates an owner-only file and refuses to overwrite it.
@@ -1807,7 +1878,7 @@ filename each time. The exporter creates an owner-only file and refuses to overw
 hex vocabulary list --json | python3 ios/scripts/export-vocabulary.py ~/my-words.hexwords
 ```
 
-Move the file privately with AirDrop or Files. Open it in Jex or use Settings ›
+Move the file privately with AirDrop or Files. Open it in ZvuKey or use Settings ›
 Dictation › Custom vocabulary › Words file. Review the additions and clashes,
 choose Add, and turn on Custom vocabulary for dictation. The keyboard uses
 the saved terms for typing and swiping. The phone holds up to 100 terms.

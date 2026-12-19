@@ -72,7 +72,7 @@ final class KeyboardClipboardTests: XCTestCase {
             KeyboardClipboardTracker(defaults: defaults).shouldPointToAllowPaste(readDuration: 1.2, refused: false),
             "after a few, Ask is left alone: someone may want it"
         )
-        XCTAssertTrue(tracker.needsAllowPasteSetting, "Jex's app page still remembers iOS prompted")
+        XCTAssertTrue(tracker.needsAllowPasteSetting, "ZvuKey's app page still remembers iOS prompted")
         XCTAssertTrue(tracker.shouldPointToAllowPaste(readDuration: 0.01, refused: true), "refused: the chip did nothing, always say why")
     }
 
@@ -129,7 +129,7 @@ final class KeyboardClipboardTests: XCTestCase {
             )
         }
         XCTAssertEqual(offer(appleKeyboard: true), .code(canPaste: false))
-        XCTAssertNil(offer(appleKeyboard: false), "Jex and Emoji only: the next keyboard gets no code (TestFlight build 56)")
+        XCTAssertNil(offer(appleKeyboard: false), "ZvuKey and Emoji only: the next keyboard gets no code (TestFlight build 56)")
         pasteboard.string = "482913"
         XCTAssertEqual(offer(appleKeyboard: true), .code(canPaste: true))
         XCTAssertEqual(offer(appleKeyboard: false), .paste, "a copied code still pastes")
@@ -214,7 +214,7 @@ final class KeyboardClipboardTests: XCTestCase {
         XCTAssertEqual(offer(.newPassword), .passwords(canPaste: false))
         XCTAssertEqual(offer(.username, route: .list), .passwords(canPaste: false, opensList: true), "Emoji or another keyboard on")
         XCTAssertEqual(offer(.username, canSwitch: false), .passwords(canPaste: false, opensList: true), "the Duo split")
-        XCTAssertNil(offer(.username, route: nil), "only Jex: nothing to switch to")
+        XCTAssertNil(offer(.username, route: nil), "only ZvuKey: nothing to switch to")
         XCTAssertEqual(offer(.username, empty: false), .passwords(canPaste: false), "a remembered or typed username")
         XCTAssertEqual(offer(.emailAddress), .passwords(canPaste: false), "autocomplete=\"email\"")
         XCTAssertEqual(offer(nil, keyboard: .emailAddress), .passwords(canPaste: false), "type=\"email\"")
@@ -222,7 +222,7 @@ final class KeyboardClipboardTests: XCTestCase {
         XCTAssertNil(offer(.name, keyboard: .emailAddress), "a field that says it's something else")
         XCTAssertNil(offer(nil))
         XCTAssertNil(offer(.URL))
-        XCTAssertNil(offer(.emailAddress, route: nil), "only Jex")
+        XCTAssertNil(offer(.emailAddress, route: nil), "only ZvuKey")
         pasteboard.string = "ryan@example.com"
         XCTAssertEqual(offer(.username), .passwords(canPaste: true))
         XCTAssertEqual(offer(.username, empty: false), .passwords(canPaste: false), "no Paste once something is in the field")

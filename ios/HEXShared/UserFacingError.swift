@@ -25,15 +25,15 @@ nonisolated enum UserFacingError {
 
         var fallback: String {
             switch self {
-            case .microphone: String(localized: "Jex couldn't start the microphone. Try again.")
-            case .transcription: String(localized: "Jex couldn't transcribe that. Try again.")
-            case .model: String(localized: "Jex couldn't get speech recognition ready. Try again.")
+            case .microphone: String(localized: "ZvuKey couldn't start the microphone. Try again.")
+            case .transcription: String(localized: "ZvuKey couldn't transcribe that. Try again.")
+            case .model: String(localized: "ZvuKey couldn't get speech recognition ready. Try again.")
             }
         }
     }
 
     static var offline: String {
-        String(localized: "Jex couldn't download the speech model. Check your connection and try again.")
+        String(localized: "ZvuKey couldn't download the speech model. Check your connection and try again.")
     }
 
     /// Audio session errors get their own message, Hex's own errors (`HexDescribedError`)
@@ -86,7 +86,7 @@ nonisolated enum UserFacingError {
         case .isBusy:
             String(localized: "The microphone is busy. Try again.")
         case .cannotStartRecording, .cannotStartPlaying:
-            String(localized: "Open Jex, then try again.")
+            String(localized: "Open ZvuKey, then try again.")
         case .mediaServicesFailed:
             String(localized: "Audio restarted on this iPhone. Try again.")
         case .resourceNotAvailable:

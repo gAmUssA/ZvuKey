@@ -6,11 +6,11 @@ import Foundation
 /// not while the keyboard can't dictate by itself: it couldn't get its speech model
 /// (`LanguageSettings.keyboardNeedsHex`), or Hex was opened for a dictation in the last
 /// `recentWindow` (recorded by the keyboard, and by Hex whatever the reason), until the
-/// keyboard next finishes a dictation by itself. Which speech model is picked never stops it:
-/// the keyboard dictates the multilingual model's languages too, with Apple's speech
-/// recognition until it has that model loaded.
+/// keyboard next finishes a dictation by itself. GigaAM uses the containing app for both
+/// capture and inference because its weights exceed the extension's memory budget.
 nonisolated struct KeyboardSelfDictation {
     enum Reason: String {
+        case gigaAM
         case memory
         case speechModel
         /// Hex found Apple has no speech model for the language on this iPhone.
@@ -36,6 +36,8 @@ nonisolated struct KeyboardSelfDictation {
     /// Written by the keyboard as it opens Hex because it can't dictate by itself: Open Hex in
     /// the line that says why, or before iOS 26 Dictate itself.
     func recordHandedToHex(_ reason: Reason, at now: Date = Date()) {
+        // A deliberate GigaAM handoff must not change the user's mic-warming defaults.
+        guard reason != .gigaAM else { return }
         defaults?.set(reason.rawValue, forKey: Self.handedToHexKey)
         defaults?.set(now.timeIntervalSince1970, forKey: Self.handedToHexAtKey)
     }
@@ -43,6 +45,7 @@ nonisolated struct KeyboardSelfDictation {
     /// Written by Hex as the keyboard opens it for a dictation, for any reason (one the keyboard
     /// didn't record, such as a dictation it couldn't start), keeping the keyboard's reason.
     func recordOpenedHex(at now: Date = Date()) {
+        guard LanguageSettings(defaults: defaults).gigaAMChoice() == nil else { return }
         recordHandedToHex(handedToHex?.reason ?? .openedHex, at: now)
     }
 
@@ -61,20 +64,21 @@ nonisolated struct KeyboardSelfDictation {
 
     /// Why the keyboard can't dictate in its own process, or nil when it dictates by itself.
     /// From iOS 26, with `includeRecentHandoff` false (the keyboard's own question), only
-    /// `speechModel`, `languageUnavailable` or `memory`.
+    /// `gigaAM`, `speechModel`, `languageUnavailable` or `memory`.
     func handoffReason(
         osMajorVersion: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         now: Date = Date(),
         hasMemoryToStart: Bool = true,
         includeRecentHandoff: Bool = true
     ) -> Reason? {
+        let languages = LanguageSettings(defaults: defaults)
+        if languages.gigaAMChoice() != nil { return .gigaAM }
         guard osMajorVersion >= Self.firstVersion else { return .openedHex }
         if includeRecentHandoff,
            let handed = handedToHex,
            now.timeIntervalSince(handed.at) < Self.recentWindow {
             return handed.reason
         }
-        let languages = LanguageSettings(defaults: defaults)
         if languages.keyboardNeedsHex(now: now) {
             return languages.keyboardLanguageUnavailable ? .languageUnavailable : .speechModel
         }

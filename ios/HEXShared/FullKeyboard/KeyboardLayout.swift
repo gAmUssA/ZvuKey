@@ -654,8 +654,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
     let hexPlacement: HexKeyPlacement
     let metrics: KeyboardMetrics
     let keys: [KeyboardKey]
-    /// The two halves' inner edges while the keyboard is split (the Duo unfolded upright, as
-    /// Apple's is there); nil otherwise.
+    /// The two halves' inner edges on a split iPhone or unfolded Duo.
     let split: SplitGeometry?
     /// Docked on an iPad, its letter keys' width (`padLetterWidth(innerWidth:...)`); nil elsewhere.
     let padLetterWidth: CGFloat?
@@ -677,6 +676,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         pad: KeyboardPadPlacement? = nil,
         numberRow: Bool = false,
         joinsUnfoldedKeyboard: Bool = false,
+        splitInLandscape: Bool = false,
         dvorakPunctuation: Bool = false,
         commaPeriodKeys: Bool = false,
         availableHeight: CGFloat? = nil
@@ -733,7 +733,11 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         }
         let rowsField: KeyboardFieldKind = field.isNumberPad && metrics.pad == nil ? .text : field
         padLetterWidth = nil
-        if posture.splitsKeyboard, orientation == .portrait, !joinsUnfoldedKeyboard {
+        // Each half needs room for six keys and a reachable space bar. Keep a narrow
+        // window joined even if its size class says landscape.
+        let landscapeSplit = splitInLandscape && orientation == .landscape && posture == .phone
+            && pad == nil && innerWidth - 2 * metrics.side >= 480
+        if landscapeSplit || (posture.splitsKeyboard && orientation == .portrait && !joinsUnfoldedKeyboard) {
             let built = Self.buildSplitKeys(
                 width: width,
                 metrics: metrics,
@@ -746,7 +750,8 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 letters: letters,
                 hexPlacement: hexPlacement,
                 dvorakPunctuation: self.dvorakPunctuation,
-                commaPeriodKeys: self.commaPeriodKeys
+                commaPeriodKeys: self.commaPeriodKeys,
+                landscapePhone: landscapeSplit
             )
             var keys = built.keys
             if metrics.pad == nil { KeyboardHints.add(to: &keys, layer: layer, language: language, numberRow: metrics.numberRowHeight > 0) }
@@ -814,7 +819,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
     /// Apple's predictive bar here: the strip with the Hex key's room (`stripFrame` leaves it out).
     var stripBarFrame: CGRect {
         var full = CGRect(x: horizontalInset, y: metrics.stripTop, width: width - 2 * horizontalInset, height: metrics.stripHeight)
-        if let split {
+        if let split, !split.isLandscapePhone {
             if hexOnLeading {
                 // Over the left half with the Hex key, for the left thumb, mirroring the right.
                 let maxX = split.leftEdge + SplitGeometry.stripLead
@@ -856,7 +861,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
     static let liveColumnWidth: CGFloat = 600
     var liveColumn: ClosedRange<CGFloat> {
         let content = max(0, width - 2 * horizontalInset - 2 * metrics.side)
-        let column = isSplit ? min(content, Self.liveColumnWidth) : content
+        let column = split?.isLandscapePhone == false ? min(content, Self.liveColumnWidth) : content
         let minX = horizontalInset + metrics.side + (content - column) / 2
         return minX...(minX + column)
     }
@@ -897,7 +902,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
     /// A letter key's width on a 10-key row. Shift, delete and the bottom row are sized
     /// from it in every language, as Apple's are.
     var letterWidth: CGFloat {
-        if isSplit { return SplitGeometry.keyWidth }
+        if let split { return split.capWidth }
         if let padLetterWidth { return padLetterWidth }
         return Self.letterWidth(innerWidth: width - 2 * horizontalInset, metrics: metrics)
     }
@@ -912,7 +917,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
     /// The width of this page's character keys: `letterWidth`, or narrower where a row
     /// holds 11 keys (Norwegian letters).
     var characterWidth: CGFloat {
-        if isSplit { return SplitGeometry.keyWidth }
+        if let split { return split.capWidth }
         if let padLetterWidth { return padLetterWidth }
         if layer == .letters, letters == .dvorak {
             return Self.dvorakLetterWidth(innerWidth: width - 2 * horizontalInset, metrics: metrics)
@@ -1354,11 +1359,15 @@ nonisolated struct SplitGeometry: Equatable, Sendable {
     /// The left half's right edge (row 1's last keycap) and the right half's left edge.
     let leftEdge: CGFloat
     let rightEdge: CGFloat
+    var capWidth: CGFloat = Self.keyWidth
+    var spacing: CGFloat = Self.gap
+    var isLandscapePhone = false
+    var pitchWidth: CGFloat { capWidth + spacing }
 
     /// Touches right of this belong to the right half.
     var middle: CGFloat { (leftEdge + rightEdge) / 2 }
     /// How far the right half would move left to sit one gap after the left half.
-    var shift: CGFloat { rightEdge - leftEdge - Self.gap }
+    var shift: CGFloat { rightEdge - leftEdge - spacing }
 
     /// One row's keys for each half: an even row splits down the middle, an odd one gives its
     /// middle key to both halves, as Apple's English split keeps G and V on both sides.

@@ -367,7 +367,7 @@ extension FullKeyboardEngineTests {
             XCTAssertFalse(engine.layout.isSplit)
             XCTAssertNil(engine.layout.key(.space))
             XCTAssertNil(engine.layout.key(.shift))
-            XCTAssertNotNil(engine.layout.key(.hex), "the strip keeps the Jex key")
+            XCTAssertNotNil(engine.layout.key(.hex), "the strip keeps the dictation key")
             let five = point(.character("5"))
             engine.touchBegan(id: 1, at: five)
             XCTAssertNil(engine.previewKey, "Apple's pad shows no pop-up")
@@ -419,7 +419,7 @@ extension FullKeyboardEngineTests {
             // holds č and ć, Romanian's s ș. Czech's e opens with ě before e, so its r (ř).
             let held: String = switch language {
             case .ukrainian: "ʼ"
-            case .russian: "е"
+            case .russian, .russianPhonetic: "е"
             case .serbianLatin: "c"
             case .romanian: "s"
             case .czech: "r"

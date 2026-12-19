@@ -5,6 +5,7 @@ import Foundation
 nonisolated struct LanguageSettings {
     private enum Key {
         static let dictation = "settings.dictationLanguage"
+        static let gigaAMModel = "settings.dictation.gigaAM"
         static let resolvedDictation = "settings.dictationLanguage.resolved"
         static let automaticDictation = "settings.dictationLanguage.automatic"
         static let recent = "settings.dictationLanguage.recent"
@@ -84,7 +85,7 @@ nonisolated struct LanguageSettings {
             current: dictationLanguage,
             recent: recentDictationLanguages,
             preferred: preferred,
-            supported: supportedDictationLanguages,
+            supported: dictationMenuLanguages,
             hinglish: hinglish,
             greeklish: greeklish,
             removed: removedDictationLanguages,
@@ -95,7 +96,7 @@ nonisolated struct LanguageSettings {
     /// Takes a language off the keyboard's quick switch: out of the recents, and kept off
     /// while it is one of the iPhone's languages. The one set goes back to Automatic.
     func removeDictationLanguage(_ identifier: String) {
-        let supported = supportedDictationLanguages
+        let supported = dictationMenuLanguages
         func same(_ other: String) -> Bool {
             other == identifier || DictationLanguageSwitch.supportedMatch(for: other, in: supported) == identifier
         }
@@ -113,6 +114,17 @@ nonisolated struct LanguageSettings {
     var supportedDictationLanguages: [String] {
         get { defaults?.stringArray(forKey: Key.supported) ?? [] }
         nonmutating set { defaults?.set(newValue, forKey: Key.supported) }
+    }
+
+    /// Only the menus include GigaAM's languages. Keep the cached Apple Speech
+    /// inventory intact so a switch back never promises an unavailable Apple asset.
+    var dictationMenuLanguages: [String] {
+        includingGigaAM(supportedDictationLanguages)
+    }
+
+    func includingGigaAM(_ identifiers: [String]) -> [String] {
+        guard gigaAMModel != nil else { return identifiers }
+        return identifiers + ["ru-RU", "en-US"].filter { !identifiers.contains($0) }
     }
 
     /// Settings › Keyboard › Languages: the full keyboard's languages in order, the space bar
@@ -134,7 +146,7 @@ nonisolated struct LanguageSettings {
             var seen = Set<KeyboardLanguage>()
             let languages = newValue.filter { seen.insert($0).inserted }
             defaults?.set(languages.map(\.rawValue), forKey: Key.keyboardLanguages)
-            defaults?.set(languages.first?.rawValue, forKey: Key.keyboardLayout)
+            defaults?.set(languages.first?.dictionaryLanguage.rawValue, forKey: Key.keyboardLayout)
         }
     }
 
@@ -222,11 +234,32 @@ nonisolated struct LanguageSettings {
         }) {
             preferred.insert(picked, at: 0)
         }
-        return language.dictationLanguage(
+        let match = language.dictationLanguage(
             supported: supportedDictationLanguages,
             preferred: preferred,
             region: region
         )
+        if gigaAMModel != nil {
+            if language.dictionaryLanguage == .russian { return "ru-RU" }
+            if language == .english { return match ?? "en-US" }
+        }
+        return match
+    }
+
+    var gigaAMModel: GigaAMModel? {
+        get { defaults?.string(forKey: Key.gigaAMModel).flatMap(GigaAMModel.init(rawValue:)) }
+        nonmutating set { defaults?.set(newValue?.rawValue, forKey: Key.gigaAMModel) }
+    }
+
+    /// The app and the extension must agree even when Apple has no Russian speech asset.
+    func gigaAMChoice(preferred: [String] = Locale.preferredLanguages) -> GigaAMChoice? {
+        guard let model = gigaAMModel else { return nil }
+        let language = wantedDictationLanguage(preferred: preferred) ?? "ru-RU"
+        switch KeyboardLanguage.matching(language) {
+        case .russian: return GigaAMChoice(model: model, language: "ru-RU")
+        case .english: return GigaAMChoice(model: model, language: language)
+        default: return nil
+        }
     }
 
     /// The one definition of the language dictation is meant to be in: the language picked by

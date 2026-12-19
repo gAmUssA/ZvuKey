@@ -194,12 +194,16 @@ final class KeyboardKeyPlaneView: UIView {
                     )
                 }
                 guard showGlyphs(), let spaceLabel else { continue }
-                drawText(
-                    spaceLabel,
-                    in: labelFrame,
-                    font: .systemFont(ofSize: isLandscape ? 13 : 14.5, weight: .regular),
-                    color: palette.keyTextMuted
-                )
+                if layout.split?.isLandscapePhone == true {
+                    drawSplitSpaceLabel(spaceLabel, in: labelFrame)
+                } else {
+                    drawText(
+                        spaceLabel,
+                        in: labelFrame,
+                        font: .systemFont(ofSize: isLandscape ? 13 : 14.5, weight: .regular),
+                        color: palette.keyTextMuted
+                    )
+                }
             case .returnKey:
                 let isPressed = pressed.contains(.returnKey) && returnIsEnabled
                 let isAction = returnStyle.isAction && !hideGlyphs
@@ -381,6 +385,25 @@ final class KeyboardKeyPlaneView: UIView {
         let baselineY = frame.minY + 9.6 * scale
         // NSAttributedString draws from the line's top: the baseline is the font's ascender below it.
         text.draw(at: CGPoint(x: baselineX, y: baselineY - font.ascender))
+    }
+
+    /// Email punctuation and the globe can leave only a letter's width on one side.
+    /// Keep the whole label on the other space bar instead of painting over its neighbours.
+    private func drawSplitSpaceLabel(_ label: String, in frame: CGRect) {
+        var area = frame.insetBy(dx: 4, dy: 0)
+        if showsIncognito {
+            area.origin.x += 24
+            area.size.width -= 24
+        }
+        let options = engine.switchesLanguage ? ["‹  \(label)  ›", label] : [label]
+        for text in options {
+            let font = UIFont.systemFont(ofSize: 13)
+            let width = (text as NSString).size(withAttributes: [.font: font]).width
+            let size = min(13, 13 * area.width / max(1, width))
+            guard size >= 11 else { continue }
+            drawText(text, in: area, font: .systemFont(ofSize: size), color: palette.keyTextMuted)
+            return
+        }
     }
 
     private func drawText(_ text: String, in frame: CGRect, font: UIFont, color: UIColor, yOffset: CGFloat = 0) {

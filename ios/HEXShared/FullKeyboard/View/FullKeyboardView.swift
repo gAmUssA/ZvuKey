@@ -371,7 +371,7 @@ final class FullKeyboardView: UIView {
             hidesWordSuggestions = initialSettings.hideWordSuggestions
             syncHexPlacement()
             syncNumberRow()
-            syncJoinsUnfoldedKeyboard()
+            syncSplitKeyboard()
             syncDvorakPunctuation()
             syncCommaPeriodKeys()
             refreshEmojiKey()
@@ -815,6 +815,7 @@ final class FullKeyboardView: UIView {
             panel.sideKeyWidth = layout.modifierWidth
             panel.hexOnLeading = layout.hexOnLeading
             panel.column = layout.isSplit ? layout.liveColumn : nil
+            panel.isLandscapeSplit = layout.split?.isLandscapePhone == true
         }
         if let menu = styleMenu, let hex = layout.key(.hex) {
             menu.frame = bounds
@@ -865,9 +866,11 @@ final class FullKeyboardView: UIView {
         guard !modelRefreshPending else { return }
         modelRefreshPending = true
         RunLoop.main.perform { [weak self] in
-            guard let self else { return }
-            self.modelRefreshPending = false
-            self.refreshFromModel()
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.modelRefreshPending = false
+                self.refreshFromModel()
+            }
         }
     }
 
@@ -998,7 +1001,7 @@ final class FullKeyboardView: UIView {
     /// Hex, and ✕.
     var dictationBlockNotice: KeyboardStripNotice? {
         guard model.hasFullAccess, let block = model.dictationBlock else { return nil }
-        return KeyboardStripNotice(title: block.line, detail: "", button: block.opensHex ? String(localized: "Open Jex") : "", dismissible: true)
+        return KeyboardStripNotice(title: block.line, detail: "", button: block.opensHex ? String(localized: "Open ZvuKey") : "", dismissible: true)
     }
 
     /// The notice's ✕ puts away the notice that shows.
@@ -1021,7 +1024,7 @@ final class FullKeyboardView: UIView {
     /// the fix, and Open Hex, which opens Settings › Dictation.
     private var translationNotice: KeyboardStripNotice? {
         guard model.hasFullAccess, let note = model.translationNote else { return nil }
-        return KeyboardStripNotice(title: TranslationFailure.note, detail: note.fix, button: String(localized: "Open Jex"), dismissible: true)
+        return KeyboardStripNotice(title: TranslationFailure.note, detail: note.fix, button: String(localized: "Open ZvuKey"), dismissible: true)
     }
 
     func refreshRecordingPanel() {
@@ -1071,6 +1074,7 @@ final class FullKeyboardView: UIView {
             self?.model.onCancelTap?()
         }
         panel.hexOnLeading = engine.layout.hexOnLeading
+        panel.isLandscapeSplit = engine.layout.split?.isLandscapePhone == true
         insertSubview(panel, belowSubview: callout)
         recordingPanel = panel
         setNeedsLayout()

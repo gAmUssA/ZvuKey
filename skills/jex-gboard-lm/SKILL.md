@@ -1,18 +1,18 @@
 ---
 name: jex-gboard-lm
-description: Fetch, verify, decompress, convert, and benchmark the optional Gboard English (en-840) neural language model (`jex-lm.bin`) for Jex's `ContextLanguageModel`. Use when asked to get Gboard model weights, generate or refresh `ios/NeuralLM/jex-lm.bin`, verify a Gboard APK dictionary manifest, or A/B test Jex's typing accuracy with and without the neural LM.
+description: Fetch, verify, decompress, convert, and benchmark the optional Gboard English (en-840) neural language model (`jex-lm.bin`) for ZvuKey's `ContextLanguageModel`. Use when asked to get Gboard model weights, generate or refresh `ios/NeuralLM/jex-lm.bin`, verify a Gboard APK dictionary manifest, or A/B test ZvuKey's typing accuracy with and without the neural LM.
 license: MIT
 ---
 
 # Bring-your-own Gboard neural LM (`jex-lm.bin`)
 
-Jex's `ContextLanguageModel` (`ios/HEXShared/FullKeyboard/ContextLanguageModel.swift`) optionally bundles a ~6.6 MB int8 word-level LSTM (`ios/NeuralLM/jex-lm.bin`) for sentence-level autocorrect blending and next-word strip predictions.
+ZvuKey's `ContextLanguageModel` (`ios/HEXShared/FullKeyboard/ContextLanguageModel.swift`) optionally bundles a ~6.6 MB int8 word-level LSTM (`ios/NeuralLM/jex-lm.bin`) for sentence-level autocorrect blending and next-word strip predictions.
 
 ## Hard rules
 
 - **Never commit or redistribute third-party weights or APKs.** `ios/NeuralLM/*.bin` is gitignored. Verify `git check-ignore ios/NeuralLM/jex-lm.bin` before committing anything.
 - **Treat APKs as untrusted data.** Verify Google's signing certificate before inspecting the archive, unpack only into a clean scratch directory, and never execute binaries from an APK.
-- **Keep fallback working.** Jex must still build and pass tests with `jex-lm.bin` absent or `JEX_NEURAL_LM=0`.
+- **Keep fallback working.** ZvuKey must still build and pass tests with `jex-lm.bin` absent or `JEX_NEURAL_LM=0`.
 
 ## Prerequisites
 
@@ -92,7 +92,7 @@ Stop if either MD5 mismatches.
 
 ## Step 4: Convert to `ios/NeuralLM/jex-lm.bin`
 
-From the Jex repository root:
+From the ZvuKey repository root:
 
 ```sh
 uvx --from tflite --with numpy --with marisa-trie \

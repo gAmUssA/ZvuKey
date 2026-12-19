@@ -192,11 +192,13 @@ extension DictationController {
 nonisolated struct EngineSettings: Equatable, Sendable {
     var multilingual: Bool
     var cohereNano: Bool
+    var gigaAM: GigaAMModel?
 
     static func current(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) -> EngineSettings {
         EngineSettings(
             multilingual: MultilingualParakeetSettings(defaults: defaults).isEnabled,
-            cohereNano: CohereNanoSettings(defaults: defaults).isEnabled
+            cohereNano: CohereNanoSettings(defaults: defaults).isEnabled,
+            gigaAM: LanguageSettings(defaults: defaults).gigaAMModel
         )
     }
 }

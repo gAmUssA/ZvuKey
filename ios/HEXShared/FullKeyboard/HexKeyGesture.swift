@@ -5,8 +5,8 @@ import Foundation
 /// talk. A tap dictates (Done finishes it); a still hold of `holdDuration` dictates while
 /// held, and releasing finishes it (push to talk). Moving more than `slop` before either
 /// opens the style menu, and the release picks the row under the finger. Once the hold
-/// fires, moves are ignored. In-keyboard dictation starts listening at touch-down; a tap or
-/// hold keeps that capture, and the menu or a cancelled press (`.abandon`) drops it.
+/// fires, moves are ignored. Touch-down prepares the capture page. Only a
+/// committed tap or hold opens the microphone.
 nonisolated struct HexKeyGesture: Equatable, Sendable {
     static let holdDuration: TimeInterval = 0.35
     static let slop: CGFloat = 10

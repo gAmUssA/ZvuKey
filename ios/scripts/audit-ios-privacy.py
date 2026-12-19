@@ -48,6 +48,12 @@ def audit_resource(path):
     assert not re.search(FORBIDDEN + "|" + RESEARCH_COPY, text), ("Research resource content", path.name)
 
 
+def audit_speech_resource(path: pathlib.Path, *, in_extension: bool):
+    assert path.suffix.lower() != ".gguf", "Optional speech weights must be downloaded separately"
+    if in_extension:
+        assert path.name not in ("CTranscribe.framework", "GigaAMNotices.txt"), "App-only speech resources in extension"
+
+
 def main():
     root = pathlib.Path(sys.argv[1])
     args = sys.argv[2:]
@@ -61,6 +67,15 @@ def main():
     assert project.is_file(), "Generate project.yml with xcodegen first"
     objects = json.loads(subprocess.check_output(["plutil", "-convert", "json", "-o", "-", str(project)]))["objects"]
     targets = {o["name"]: o for o in objects.values() if o.get("isa") == "PBXNativeTarget"}
+
+    # Only the containing app loads the optional mapped speech model. An extension
+    # must never start the native decoder, even if Xcode embeds its framework elsewhere.
+    for name, target in targets.items():
+        products = {objects[key].get("productName") for key in target.get("packageProductDependencies", [])}
+        if name in ("HEXMobile", "HEXMobileResearch"):
+            assert "CTranscribe" in products, f"{name} is missing the on-device speech decoder"
+        else:
+            assert "CTranscribe" not in products, f"Speech decoder linked into {name}"
 
     def configurations(target):
         config_list = objects[target["buildConfigurationList"]]
@@ -136,14 +151,20 @@ def main():
     assert plistlib.loads((app / "PrivacyInfo.xcprivacy").read_bytes()) == plistlib.loads(manifest.read_bytes()), "Bundled manifest differs"
     extensions = list((app / "PlugIns").glob("*.appex"))
     assert any(plistlib.loads((x / "Info.plist").read_bytes())["CFBundleIdentifier"] == keyboard_bundle_id for x in extensions), "Public keyboard missing"
+    assert (app / "GigaAMNotices.txt").is_file(), "Speech decoder notices missing"
     for bundle in [app] + extensions:
         plist = plistlib.loads((bundle / "Info.plist").read_bytes())
         executable = bundle / plist["CFBundleExecutable"]
         assert executable.is_file(), "Missing executable"
+        if bundle != app:
+            for image in [executable, *bundle.glob("*.debug.dylib")]:
+                linked = subprocess.check_output(["otool", "-L", str(image)])
+                assert b"CTranscribe.framework/" not in linked, f"Speech decoder loaded by {bundle.name}"
         symbols = subprocess.run(["nm", "-a", str(executable)], capture_output=True, check=True).stdout
         strings = subprocess.check_output(["strings", "-a", str(executable)])
         assert not re.search(FORBIDDEN.encode(), symbols + strings), f"Research binary leakage in {bundle.name}"
         for path in bundle.rglob("*"):
+            audit_speech_resource(path, in_extension=bundle != app)
             assert not re.search(r"Research[A-Za-z0-9_]*|PromptDrill|vocabulary(?:-(?:train|holdout))?\.json", path.name), "Research resource leakage"
             if path.name in ("Info.plist", "PrivacyInfo.xcprivacy") or path.suffix in (".strings", ".loctable"):
                 audit_resource(path)

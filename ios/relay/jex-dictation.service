@@ -1,5 +1,5 @@
 [Unit]
-Description=Private Jex dictation relay
+Description=Private ZvuKey dictation relay
 After=network-online.target tailscaled.service
 Wants=network-online.target
 

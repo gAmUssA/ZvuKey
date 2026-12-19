@@ -1,14 +1,26 @@
-# Jex (Hex for iPhone fork)
+# ZvuKey for iPhone
 
-**Status:** Self-built iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex)
+**Status:** Self-built iPhone fork of [Jex](https://github.com/joelhooks/jex) and [anomalyco/hex](https://github.com/anomalyco/hex)
 (`HEXMobile` host app, `HEXKeyboard` custom keyboard extension, and `HEXWidgets` Live Activity +
 Control Center widget extension). For end-to-end setup, signing, and optional neural LM
 (`jex-lm.bin`) extraction instructions, start with the root [`README.md`](../README.md).
 
+In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН and
+[phonetic Russian](docs/keyboard.md#phonetic-russian) can all stay selected.
+Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика**.
+[Split in landscape](docs/keyboard.md#split-in-landscape) puts a space bar under each thumb.
+
+Open **Dictation → Russian and English** for
+[GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
+The containing app loads the selected model locally and returns completed
+text to the keyboard through the [shared App Group](Signing/README.md).
+With both downloads absent, the regular speech
+settings apply.
+
 Dictation runs on the iPhone: Apple Speech on iOS 26+
 (`SpeechTranscriber`, or `DictationTranscriber` for the languages it lacks),
 FluidAudio Parakeet V2 (iOS 18+, English), and `SFSpeechRecognizer` before
-iOS 26. The keyboard dictates by itself on iOS 26+ (in-keyboard dictation), or
+iOS 26. With the standard models the keyboard dictates by itself on iOS 26+ (in-keyboard dictation), or
 over the shared App Group in a warm session.
 Audio stays on the phone by default. Personal builds can offer
 [remote dictation](docs/dictation.md#astra-dictation) in Labs.
@@ -21,7 +33,7 @@ You can turn on streaming while you speak, then enable early phrase
 transcription. Early calls can include phrases you later cancel.
 [Work context](docs/dictation.md#work-context) requires prompt support and raises the limit to 60 seconds.
 Tap the [keyboard icon](docs/keyboard.md#where-dictation-ran) to check the
-route. Diagnostics show recent attempts. Jex sends content-free timing and
+route. Diagnostics show recent attempts. ZvuKey sends content-free timing and
 outcome reports to your relay and removes capture files after inference,
 cancellation or failure.
 
@@ -33,8 +45,8 @@ neural LM notes live in [`NeuralLM/README.md`](NeuralLM/README.md), and each are
 
 | Doc | What it covers |
 | --- | --- |
-| [`docs/onboarding-and-setup.md`](docs/onboarding-and-setup.md) | First run, the setup sheet, Full Access, opening Hex from the keyboard, cold start and the handoff |
-| [`docs/keyboard.md`](docs/keyboard.md) | The full keyboard and dictation bar: the Hex key, auto-start, push to talk, autocorrect and the typing models, Learn how I type, Adaptive touch, Smart context autocorrect, swipe typing, languages and layouts, size and touch targets, iPhone Duo and iPad, emoji, the Dot Scope |
+| [`docs/onboarding-and-setup.md`](docs/onboarding-and-setup.md) | First run, the setup sheet, Full Access, opening ZvuKey from the keyboard, cold start and the handoff |
+| [`docs/keyboard.md`](docs/keyboard.md) | The full keyboard and dictation bar: the dictation key, auto-start, push to talk, autocorrect and the typing models, Learn how I type, Adaptive touch, Smart context autocorrect, swipe typing, languages and layouts, size and touch targets, iPhone Duo and iPad, emoji, the Dot Scope |
 | [`docs/dictation.md`](docs/dictation.md) | Engines and speech models, warm sessions, styles and cleanup, dictation language, translation, live dictation (Live words), capture and audio, Action Button and Live Activity |
 | [`docs/settings-and-home.md`](docs/settings-and-home.md) | Home's screen, the four Settings pages, the Labs list, and every `--snap-state` scene |
 | [`docs/build-and-test.md`](docs/build-and-test.md) | Prerequisites, generating the project, the cleanup tagger's and the typing model's downloads, the emoji index, replaying real typing |

@@ -3,7 +3,7 @@ import SwiftUI
 /// Read the same bounded, content-free reports as the extension, even offline.
 /// Checking the relay sends a GET only, with no microphone or inference.
 struct AstraDiagnosticsView: View {
-    static let disclosure = String(localized: "Jex keeps the last 20 eligible attempts here and sends the build, start method, upload mode, outcome and timings to your relay. Reports contain no audio, text, field IDs or app names. Clearing this list only affects this iPhone.")
+    static let disclosure = String(localized: "ZvuKey keeps the last 20 eligible attempts here and sends the build, start method, upload mode, outcome and timings to your relay. Reports contain no audio, text, field IDs or app names. Clearing this list only affects this iPhone.")
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
@@ -112,13 +112,13 @@ struct AstraDiagnosticsView: View {
 private extension AstraContext.Source {
     var title: String {
         switch self {
-        case .app: String(localized: "Jex app")
+        case .app: String(localized: "ZvuKey app")
         case .shortcut: String(localized: "Shortcut")
         case .keyboard: String(localized: "Keyboard")
         case .keyboardAuto: String(localized: "Keyboard auto-start")
         case .warm: String(localized: "Warm mic")
         case .warmAuto: String(localized: "Warm mic auto-start")
-        case .handoff: String(localized: "Opened Jex")
+        case .handoff: String(localized: "Opened ZvuKey")
         }
     }
 }

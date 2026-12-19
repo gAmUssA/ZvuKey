@@ -1,10 +1,10 @@
-# Jex iOS Agent Guide
+# ZvuKey iOS Agent Guide
 
-This file covers the Jex iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](../PRINCIPLES.md) alongside this guide before making changes.
+This file covers the ZvuKey iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](../PRINCIPLES.md) alongside this guide before making changes.
 
 ## Scope & boundaries
 
-- **Jex lives in `ios/`** (plus root `README.md`, `PRINCIPLES.md`, and `skills/jex-*`). Keep build inputs inside `ios/`.
+- **ZvuKey lives in `ios/`** (plus root `README.md`, `PRINCIPLES.md`, and `skills/jex-*`). Keep build inputs inside `ios/`.
 - **Canonical upstream:** `anomalyco/hex` on branch `dev` (there is no upstream `main`). Use the [iOS import guide](docs/upstream.md) to bring in individual changes.
 - **No weights or secrets in Git:** `ios/NeuralLM/*.bin` is gitignored. Never commit `jex-lm.bin`, downloaded APKs/packs, private typing fixtures, Apple Team IDs, provisioning profiles, or personal hostnames/paths.
 
@@ -12,11 +12,11 @@ This file covers the Jex iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](../
 
 Load the matching skill in `skills/` before running its workflow:
 
-- [`skills/jex-fork-setup/SKILL.md`](../skills/jex-fork-setup/SKILL.md) — Forking Jex, configuring signing/bundle IDs/App Group (or no-App-Group mode), generating the Xcode project, and installing on an iPhone.
+- [`skills/jex-fork-setup/SKILL.md`](../skills/jex-fork-setup/SKILL.md) — Forking ZvuKey, configuring signing/bundle IDs/App Group (or no-App-Group mode), generating the Xcode project, and installing on an iPhone.
 - [`skills/jex-gboard-lm/SKILL.md`](../skills/jex-gboard-lm/SKILL.md) — Pulling a signed Gboard Android APK, verifying its signature and manifest checksums, converting `en-840` to `ios/NeuralLM/jex-lm.bin`, and A/B benchmarking it.
-- [`skills/jex-upstream-sync/SKILL.md`](../skills/jex-upstream-sync/SKILL.md) — Monitoring `anomalyco/hex` `dev`, merging upstream commits into a personal Jex fork, resolving Jex conflict hotspots, and running the verification gate.
+- [`skills/jex-upstream-sync/SKILL.md`](../skills/jex-upstream-sync/SKILL.md) — Monitoring `anomalyco/hex` `dev`, merging upstream commits into a personal ZvuKey fork, resolving ZvuKey conflict hotspots, and running the verification gate.
 
-## Jex-specific map (`ios/`)
+## ZvuKey-specific map (`ios/`)
 
 - **Remote dictation:** [personal setup](relay/README.md), [providers](relay/providers.md), `HEXShared/AstraProvider.swift`, `AstraDictation.swift`, `AstraStream.swift`, `AstraUpload.swift`, `AstraRouting.swift`, `AstraStatus.swift` and `AstraDiagnostics.swift`. Keep the endpoint plist untracked. Run `AstraProviderTests`, `AstraDictationTests`, `AstraRoutingTests`, `AstraStreamTests`, `DictationStateMachineTests` and `node --test ios/relay/*.test.mjs`. On a Mac, `node ios/relay/check-stream.mjs` verifies provider selection, both Swift streaming protocols and a long Work context request against the relay using synthetic samples. Leave the private work profile outside the repository and iOS targets. Keep pre-stop model calls exclusive to **Transcribe during pauses**. Never return a partial transcript.
 - **Neural context LM:** `HEXShared/FullKeyboard/ContextLanguageModel.swift`, `HEXKeyboard/KeyboardViewController+NeuralLM.swift`, `NeuralLM/README.md`, `scripts/convert-gboard-lm.py`.
@@ -30,8 +30,8 @@ Load the matching skill in `skills/` before running its workflow:
 
 ## Invariants
 
-1. **Branding gate:** Every user-facing string must say **Jex**, not **Hex**. Run `python3 ios/scripts/check-jex-name.py source ios` before committing; `project.yml` also runs source and bundle checks during Xcode builds.
-2. **Optional LM fallback:** Jex must compile, pass tests, and type cleanly when `ios/NeuralLM/jex-lm.bin` is absent or `JEX_NEURAL_LM=0`.
+1. **Branding gate:** Every user-facing string must use **ZvuKey**. Flag old Hex and Jex labels. Run `python3 ios/scripts/check-jex-name.py source ios` before committing; `project.yml` also runs source and bundle checks during Xcode builds.
+2. **Optional LM fallback:** ZvuKey must compile, pass tests, and type cleanly when `ios/NeuralLM/jex-lm.bin` is absent or `JEX_NEURAL_LM=0`.
 3. **Protected fields first:** Credential, email, OTP, and card checks run before any autocorrect, neural LM, learning, or clipboard-history code path.
 4. **Deterministic typing benchmarks:** Always pass `SWIFT_DETERMINISTIC_HASHING=1` and `TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1` when running `ios/scripts/typing-gate.py`; without deterministic hashing, scores drift between runs.
 5. **Swift 5 test target:** `HEXMobileTests` stays on `SWIFT_VERSION: 5.0` in `ios/project.yml` to avoid Swift 6.3.3 compiler crashes on captured mutable test helpers; `HEXMobile` and `HEXKeyboard` stay on Swift 6.

@@ -224,6 +224,7 @@ final class KeyboardViewController: UIInputViewController {
             // Settings › Dictation › Speech model in keyboard: last, and it loads off the main thread.
             // After a memory warning it loads nothing, and says so.
             if let self, self.isShown, self.hasFullAccess {
+                guard LanguageSettings().gigaAMChoice() == nil else { return }
                 if KeyboardCohereNano.wantsTakeover() {
                     KeyboardParakeet.shared.releaseForOtherModel()
                     KeyboardCohereNano.shared.warmUp(memoryWarned: self.memoryWarned)
@@ -1354,8 +1355,9 @@ final class KeyboardViewController: UIInputViewController {
             lastAvailabilityNote = now
             let change: String = switch reason {
             case nil: "dictating in the keyboard"
+            case .gigaAM: "GigaAM runs in the app"
             case .speechModel, .languageUnavailable: "speech model missing here, Dictate says so"
-            case .memory, .openedHex: "short of memory, Dictate says so with Open Jex"
+            case .memory, .openedHex: "short of memory, Dictate says so with Open ZvuKey"
             }
             KeyboardProbeLog.shared.write("\(change) \(KeyboardProbeLog.memory())")
         }

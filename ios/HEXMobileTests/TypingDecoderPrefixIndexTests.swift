@@ -360,7 +360,7 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
     func testUserWordsNarrowMatchesLegacyBinarySearch() throws {
         let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
         let userWords = TypingDecoder.UserWords([
-            "Jex", "Jex's", "Anoma", "Anoma's", "Don't", "Dona", "Don", "Doom",
+            "ZvuKey", "ZvuKey's", "Anoma", "Anoma's", "Don't", "Dona", "Don", "Doom",
             "Ziri", "Ziricon", "Alpha", "Alphas", "Beta", "Kubectl", "OpenCode",
         ], model: model)
 

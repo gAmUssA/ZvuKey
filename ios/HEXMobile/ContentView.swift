@@ -100,6 +100,9 @@ struct ContentView: View {
             }
         }
         .task { keyboardSpeech.start { dictation.engine } }
+        .onChange(of: dictation.engine.isGigaAM) { _, _ in
+            keyboardSpeech.start(recheck: true) { dictation.engine }
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
@@ -179,7 +182,7 @@ struct ContentView: View {
     private var standaloneView: some View {
         NavigationStack(path: $settingsPath) {
             homeView
-                .navigationTitle("Jex")
+                .navigationTitle("ZvuKey")
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: SettingsPage.self) { page in
                     settingsPage(page)
@@ -350,10 +353,12 @@ struct ContentView: View {
                 useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
             )
 
-            SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
-                dictationOpensAtSpeechModel = true
-                settingsPath = [.dictation]
-            })
+            if !dictation.engine.isGigaAM {
+                SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
+                    dictationOpensAtSpeechModel = true
+                    settingsPath = [.dictation]
+                })
+            }
 
             if setupMonitor.needsAllowPasteSetting {
                 AllowPasteBanner(
@@ -416,9 +421,7 @@ struct ContentView: View {
                 }
             }
 
-            // Jex is a self-built fork of Hex: upstream Hex's privacy policy, support page, App Store
-            // rating and desktop links describe another app, so only feedback and the licence
-            // notices stay.
+            // The upstream support and store links refer to a different app.
             SettingsCard {
                 Button {
                     showAcknowledgements = true
@@ -467,7 +470,7 @@ struct ContentView: View {
                 color: showRecordingPill ? HexTheme.warmPearl : HexTheme.textBase
             )
 
-            Text("Jex")
+            Text("ZvuKey")
                 .font(.title3.weight(.semibold))
                 .tracking(-0.2)
                 .foregroundStyle(HexTheme.textBase)
@@ -515,7 +518,6 @@ struct ContentView: View {
 
     private var stageBar: some View {
         let mode = appStageMode
-        let showScope = stageScopePhase != .hidden
         let showRecordingControls = mode == .recording
         let showIdleTrigger = mode == .idle || mode == .failed
         let showPreparing = mode == .preparing
@@ -536,16 +538,10 @@ struct ContentView: View {
         return ZStack {
             HexRecessedWell(isDark: true)
 
-            // Permanently mounted so phosphor trails and inset springs never reset mid-session.
-            DotScopeView(
-                phase: stageScopePhase,
-                tuning: .bar(leadingInset: leadInset, trailingInset: trailInset, fade: 28.0, spacing: 3.5),
-                drawPlate: false,
-                loudnessProvider: { [weak dictation] in dictation?.loudnessDB ?? -120.0 }
+            AppDictationScope(
+                dictation: dictation, phase: stageScopePhase,
+                leading: leadInset, trailing: trailInset, fade: 28
             )
-            .clipShape(Capsule())
-            .opacity(showScope ? 1.0 : 0.0)
-            .allowsHitTesting(false)
 
             HStack(spacing: 10) {
                 Button {
@@ -735,7 +731,7 @@ struct ContentView: View {
                             color: showRecordingControls ? HexTheme.warmPearl : HexTheme.textBase
                         )
 
-                        Text("Jex")
+                        Text("ZvuKey")
                             .font(.title3.weight(.semibold))
                             .tracking(-0.2)
                             .foregroundStyle(HexTheme.textBase)
@@ -785,14 +781,10 @@ struct ContentView: View {
                             ZStack {
                                 HexRecessedWell(isDark: true)
 
-                                DotScopeView(
-                                    phase: handoffScopePhase,
-                                    tuning: .bar(leadingInset: leadInset, trailingInset: trailInset, fade: 30.0, spacing: 3.5),
-                                    drawPlate: false,
-                                    loudnessProvider: { [weak dictation] in dictation?.loudnessDB ?? -120.0 }
+                                AppDictationScope(
+                                    dictation: dictation, phase: handoffScopePhase,
+                                    leading: leadInset, trailing: trailInset, fade: 30
                                 )
-                                .clipShape(Capsule())
-                                .allowsHitTesting(false)
 
                                 HStack(spacing: 10) {
                                     Button {

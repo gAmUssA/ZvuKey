@@ -17,7 +17,7 @@ struct TypingInsightsView: View {
                 .foregroundStyle(HexTheme.textMuted)
 
             if !dictationFixes.isEmpty {
-                section("Dictation fixes Jex learned") {
+                section("Dictation fixes ZvuKey learned") {
                     ForEach(dictationFixes) { fix in
                         Toggle(isOn: isApplied(fix)) {
                             HStack {
@@ -77,11 +77,11 @@ struct TypingInsightsView: View {
             Button(role: .destructive) {
                 confirmingDelete = true
             } label: {
-                Text("Delete what Jex learned")
+                Text("Delete what ZvuKey learned")
                     .font(.subheadline.weight(.medium))
             }
             .disabled(snapshot.isEmpty && disabledFixes.isEmpty)
-            .confirmationDialog("Delete what Jex learned?", isPresented: $confirmingDelete) {
+            .confirmationDialog("Delete what ZvuKey learned?", isPresented: $confirmingDelete) {
                 Button("Delete", role: .destructive) {
                     TypingJournal.delete()
                     AdaptiveTouchSettings().requestReset()

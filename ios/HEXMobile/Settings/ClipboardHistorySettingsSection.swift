@@ -90,7 +90,7 @@ struct ClipboardHistorySettingsSection: View {
                 Text("Paste access")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(HexTheme.textBase)
-                Text("For automatic capture and Universal Clipboard, choose Settings › Apps › Jex › Paste from Other Apps › Allow.")
+                Text("For automatic capture and Universal Clipboard, choose Settings › Apps › ZvuKey › Paste from Other Apps › Allow.")
                     .font(.footnote)
                     .foregroundStyle(HexTheme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)

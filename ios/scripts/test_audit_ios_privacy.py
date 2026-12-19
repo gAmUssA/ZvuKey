@@ -8,11 +8,26 @@ import unittest
 spec = importlib.util.spec_from_file_location(
     "audit_ios_privacy", pathlib.Path(__file__).with_name("audit-ios-privacy.py")
 )
+assert spec is not None and spec.loader is not None
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
 
 
 class PrivacyGateTests(unittest.TestCase):
+    def test_speech_weights_are_never_in_the_bundle(self):
+        for in_extension in (True, False):
+            for name in ("model.gguf", "model.GGUF"):
+                with self.subTest(name=name, extension=in_extension), self.assertRaises(AssertionError):
+                    audit.audit_speech_resource(pathlib.Path(name), in_extension=in_extension)
+
+    def test_speech_decoder_is_host_only(self):
+        for name in ("CTranscribe.framework", "GigaAMNotices.txt"):
+            path = pathlib.Path(name)
+            audit.audit_speech_resource(path, in_extension=False)
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                audit.audit_speech_resource(path, in_extension=True)
+        audit.audit_speech_resource(pathlib.Path("Localizable.strings"), in_extension=True)
+
     def test_commented_endif_does_not_hide_public_code(self):
         with self.assertRaises(AssertionError):
             audit.audit_source(

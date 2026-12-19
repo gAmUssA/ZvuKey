@@ -654,8 +654,8 @@ struct KeyboardSurfaceView: View {
     /// What the Hex mark does, for VoiceOver: dictate as Dictate does, set up, or (before iOS 26
     /// where the keyboard can't dictate) open Hex to dictate.
     private var hexMarkLabel: String {
-        if model.route == .setUp { return String(localized: "Set up Jex") }
-        return model.dictationTapOpensHex ? String(localized: "Open Jex") : String(localized: "Dictate")
+        if model.route == .setUp { return String(localized: "Set up ZvuKey") }
+        return model.dictationTapOpensHex ? String(localized: "Open ZvuKey") : String(localized: "Dictate")
     }
 
     private enum BarNote {
@@ -708,7 +708,7 @@ struct KeyboardSurfaceView: View {
             case .dictationBlock: model.openHexForDictationBlock()
             }
         } label: {
-            Text("Open Jex")
+            Text("Open ZvuKey")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(p.textBase)
                 .lineLimit(1)
@@ -718,7 +718,8 @@ struct KeyboardSurfaceView: View {
                 .background(p.chipActiveFill, in: Capsule())
         }
         .buttonStyle(TopBarChipButtonStyle())
-        .accessibilityHint(note == .translation ? Text("Opens Jex's Settings") : Text("Opens Jex to dictate there"))
+        .accessibilityHint(note == .translation
+            ? Text("Opens ZvuKey's Settings") : Text("Opens ZvuKey to dictate there"))
     }
 
     /// A dictation that didn't go in by itself, as the full keyboard's strip offers it: the
@@ -1163,7 +1164,7 @@ struct KeyboardSurfaceView: View {
 
     private var idleTriggerSpec: (icon: String, title: String, width: CGFloat, isDictate: Bool) {
         switch model.route {
-        case .setUp: ("arrow.up.forward.app.fill", String(localized: "Set up Jex"), 112, false)
+        case .setUp: ("arrow.up.forward.app.fill", String(localized: "Set up ZvuKey"), 112, false)
         case .needsModel: ("mic.fill", String(localized: "Set up"), 88, false)
         case .warm, .inKeyboard, .opensHex: ("mic.fill", String(localized: "Dictate"), 104, true)
         }
@@ -1191,7 +1192,15 @@ struct KeyboardSurfaceView: View {
         return ZStack {
             HexRecessedWell(isDark: p.isDark)
 
-            if defersDotScopeUntilActive && !isStageActive {
+            if isStageActive {
+                RecordingWaveform(phase: model.dotScopePhase, isDark: p.isDark) { [weak model] in
+                    model?.liveLoudnessDB ?? -62
+                }
+                .padding(.leading, CGFloat(leadInset))
+                .padding(.trailing, CGFloat(trailInset))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            } else if defersDotScopeUntilActive {
                 KeyboardRestingDotBar(
                     isDark: p.isDark,
                     leadingInset: CGFloat(leadInset),

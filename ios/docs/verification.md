@@ -1,6 +1,6 @@
 # Simulator vs. physical iPhone
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
 What the simulator proves and what only a physical iPhone can.
 
@@ -20,10 +20,10 @@ What the simulator proves and what only a physical iPhone can.
   changes have not been reproduced on hardware; the meter recovery tests inject
   that condition through `ActiveAudioCapture`.
 - **Screen recordings with the microphone:** The simulator can't screen-record,
-  so whether one picks up noise while Hex records shows only on an iPhone:
-  record with the microphone on with Hex closed, Hex open and idle, a warm
+  so whether one picks up noise while ZvuKey records shows only on an iPhone:
+  record with the microphone on with ZvuKey closed, ZvuKey open and idle, a warm
   session on, and during in-keyboard dictation (WebKit's `videoChat` session,
-  which Hex can't change), and compare.
+  which ZvuKey can't change), and compare.
 - **[Remote dictation](dictation.md#astra-dictation)** uses synthetic samples and
   a test transport in `AstraProviderTests`, `AstraDictationTests`, `AstraRoutingTests`, `AstraStreamTests`
   and `DictationStateMachineTests`. They cover auto-start, unnamed and changing
@@ -88,7 +88,7 @@ What the simulator proves and what only a physical iPhone can.
   model or why it didn't, with its limit, footprint and room.
 - **Apple Speech hint:** Custom vocabulary's contextual strings are best effort
   and unverified on a physical iPhone. Apple documents contextual strings only
-  for `DictationTranscriber`; Hex sets them on both modules, and Parakeet's
+  for `DictationTranscriber`; ZvuKey sets them on both modules, and Parakeet's
   batch path gets no hint. On macOS 27.2.1 `SpeechTranscriber`'s text didn't
   change with them (0 of 126 clips of names and terms), and
   `DictationTranscriber` wrote the listed spelling in 28 of 132 places against
@@ -126,7 +126,7 @@ What the simulator proves and what only a physical iPhone can.
   `SFSpeechRecognizer` keeps es-CO and es-419 as themselves and falls to es-US, then
   es-MX, then Spain's for an unlisted region, plain `es` by the iPhone's Region,
   a picked variant survives a swipe away and back, the switch offers one variant per
-  language with Chinese's variants kept apart, and the Hex key menu names the region.
+  language with Chinese's variants kept apart, and the dictation key menu names the region.
   No iPhone or simulator ran the Spanish variants for this change, and the Settings
   line and menu labels weren't captured.
   Unverified on a physical iPhone.
@@ -197,7 +197,7 @@ What the simulator proves and what only a physical iPhone can.
   against a dot, slash, hyphen or digit, an elision of a known word, a slip of a
   dictionary word, a word whose taps sit nearer other letters, any word where no typing
   model reads the taps), a next word that was swiped, every field that must not learn, and
-  Delete what Hex learned. Measured before Italian and Bokmål had typing models, and
+  Delete what ZvuKey learned. Measured before Italian and Bokmål had typing models, and
   before the tap Gaussians and the English typing-policy checks
   ([typing-policy-h1.md](typing-policy-h1.md)) were merged in: the typing gate's held-out
   inputs typed in order on one learned-words list (`TypingGateReplayTests` with
@@ -325,7 +325,7 @@ What the simulator proves and what only a physical iPhone can.
   real hosted field (`--snap-state hosted-keyboard`) and Full Access off: a
   fresh install mounts the full keyboard and offers no in-keyboard dictation;
   keys typed through the engine autocorrect ("thw" became "the", "tk" "to",
-  and with Spatial autocorrect, on by default, "ofthw" "of the"); the Hex key shows the
+  and with Spatial autocorrect, on by default, "ofthw" "of the"); the dictation key shows the
   hint. Scenes: `full-keyboard-no-access[-hint][-dark]`; `--keyboard
   full|dictation-bar` picks the keyboard. The simulator's keyboard reads the App
   Group without Full Access; whether an iPhone's does is unverified, which is
@@ -336,7 +336,7 @@ What the simulator proves and what only a physical iPhone can.
 - **First run:** Reading Full Access from the keyboard on page 3, the
   keyboard-switch signal behind "Full Access looks off"
   (`UITextInputMode.currentInputModeDidChangeNotification`), and Settings
-  opening on Hex's page are unverified on a physical iPhone. Before iOS 26
+  opening on ZvuKey's page are unverified on a physical iPhone. Before iOS 26
   without a warm session, dictating on page 3 takes the cold-start path, whose
   handoff screen replaces the page.
 - **Emoji:** `EmojiSuggesterTests` cover the index, ranking, search, the strip and

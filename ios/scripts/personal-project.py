@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the local Jex Xcode project. Xcode handles provisioning and signing."""
+"""Generate the local ZvuKey Xcode project. Xcode handles provisioning and signing."""
 
 import argparse
 import json
