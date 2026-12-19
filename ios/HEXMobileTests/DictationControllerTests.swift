@@ -2157,7 +2157,7 @@ final class DictationControllerTests: XCTestCase {
     // MARK: - Settings › Dictation › Model: Multilingual
 
     /// 6 GB and 4 GB iPhones report about this much.
-    private static let sixGB: UInt64 = 5_900_000_000
+    nonisolated private static let sixGB: UInt64 = 5_900_000_000
     private static let fourGB: UInt64 = 3_700_000_000
 
     func testMultilingualParakeetIsOffByDefaultAndPicksNothing() {

@@ -507,6 +507,12 @@ final class HexKeyRecordingPanel: UIView {
         }
         doneSpinner.center = CGPoint(x: doneRect.midX, y: doneRect.midY)
 
+        layoutWell(between: innerLeft, and: innerRight, cancelRect: cancelRect)
+    }
+
+    private func layoutWell(between innerLeft: CGFloat, and innerRight: CGFloat, cancelRect: CGRect) {
+        let rowY = cancelRect.minY
+        let rowH = cancelRect.height
         var wellLeft = hexOnLeading ? cancelRect.maxX + 6 : innerLeft
         var wellRight = hexOnLeading ? innerRight : cancelRect.minX - 6
         styleLabel.isHidden = !isLandscapeSplit
@@ -516,8 +522,8 @@ final class HexKeyRecordingPanel: UIView {
             // Style is captured with the session. Label it without promising a mid-recording change.
             let labelWidth = ceil(styleLabel.intrinsicContentSize.width)
             if labelWidth + 180 <= wellRight - wellLeft {
-                let x = hexOnLeading ? wellLeft : wellRight - labelWidth
-                styleLabel.frame = CGRect(x: x, y: rowY, width: labelWidth, height: rowH)
+                let labelX = hexOnLeading ? wellLeft : wellRight - labelWidth
+                styleLabel.frame = CGRect(x: labelX, y: rowY, width: labelWidth, height: rowH)
                 if hexOnLeading { wellLeft += labelWidth + 10 } else { wellRight -= labelWidth + 10 }
             } else {
                 styleLabel.isHidden = true
@@ -544,7 +550,7 @@ final class HexKeyRecordingPanel: UIView {
             "doneSymbol": showsSpinner ? 0 : 1,
             "scopeOpacity": view(scope),
             "scopeLive": scope.isSampling ? 1 : 0,
-            "scopeLevel": Double(scope.level),
+            "scopeLevel": Double(scope.level)
         ]
     }
 

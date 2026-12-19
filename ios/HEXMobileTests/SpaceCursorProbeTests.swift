@@ -219,11 +219,11 @@ final class SpaceCursorProbeTests: XCTestCase {
         try await pump(until: CACurrentMediaTime() + seconds)
     }
 
-    /// Runs the main run loop (the hosts' IPC hops and web views' replies) until `time`.
+    /// Let the main actor deliver host IPC and web view replies while we wait.
     private func pump(until time: CFTimeInterval) async throws {
-        while CACurrentMediaTime() < time {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: min(0.001, max(0, time - CACurrentMediaTime()))))
-            await Task.yield()
+        let remaining = time - CACurrentMediaTime()
+        if remaining > 0 {
+            try await Task.sleep(for: .seconds(remaining))
         }
     }
 

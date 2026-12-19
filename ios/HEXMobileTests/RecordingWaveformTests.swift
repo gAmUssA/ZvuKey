@@ -5,8 +5,8 @@ import XCTest
 final class RecordingWaveformTests: XCTestCase {
     func testSpeechTravelsOutwardAndSilenceReturnsToDots() {
         var envelope = RecordingEnvelope()
-        for db in [Float.nan, .infinity, -.infinity, -80, -62, -54] {
-            envelope.sample(decibels: db)
+        for decibels in [Float.nan, .infinity, -.infinity, -80, -62, -54] {
+            envelope.sample(decibels: decibels)
             XCTAssertEqual(envelope.level, 0)
         }
         envelope.sample(decibels: -24)

@@ -321,7 +321,8 @@ struct HexWordsReviewSheet: View {
         case .tooDeep: String(localized: "ZvuKey didn’t open this file: it’s nested too deeply to be a words file.")
         case .duplicateKey: String(localized: "ZvuKey didn’t open this file: it names the same field twice.")
         case .notJSON: String(localized: "ZvuKey didn’t open this file: it’s damaged or isn’t a words file.")
-        case .notAnObject, .notHexWords: String(localized: "ZvuKey didn’t open this file: it isn’t a ZvuKey words file.")
+        case .notAnObject, .notHexWords:
+            String(localized: "ZvuKey didn’t open this file: it isn’t a ZvuKey words file.")
         case .badVersion: String(localized: "ZvuKey didn’t open this file: its version isn’t one ZvuKey understands.")
         }
     }

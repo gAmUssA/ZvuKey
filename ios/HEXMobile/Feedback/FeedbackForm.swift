@@ -298,8 +298,18 @@ struct FeedbackForm: View {
     /// The form's promise, in plain words: what goes out, to whom, and only on Send.
     private var whatIsSent: String {
         draft.anonymous
-            ? String(localized: "When you tap Send, ZvuKey sends your message, the pictures above, ZvuKey's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, and the screen you opened this from to ZvuKey’s feedback inbox on Bellhop. Nothing you dictate or type elsewhere is sent.")
-            : String(localized: "When you tap Send, ZvuKey sends your message, the pictures above, your email, ZvuKey's version and the language and speech model it dictates with, your iPhone's model, iOS version and language, the screen you opened this from, and a random install ID that keeps your reports together, to ZvuKey’s feedback inbox on Bellhop. Nothing you dictate or type elsewhere is sent.")
+            ? String(localized: """
+                When you tap Send, ZvuKey sends your message, the pictures above, ZvuKey's version and the language \
+                and speech model it dictates with, your iPhone's model, iOS version and language, and the screen you \
+                opened this from to ZvuKey’s feedback inbox on Bellhop. Nothing you dictate or type elsewhere is \
+                sent.
+                """)
+            : String(localized: """
+                When you tap Send, ZvuKey sends your message, the pictures above, your email, ZvuKey's version and \
+                the language and speech model it dictates with, your iPhone's model, iOS version and language, the \
+                screen you opened this from, and a random install ID that keeps your reports together, to ZvuKey’s \
+                feedback inbox on Bellhop. Nothing you dictate or type elsewhere is sent.
+                """)
     }
 
     private var shownProblem: String? {
@@ -372,7 +382,10 @@ struct FeedbackForm: View {
     private func thanks(number: Int, emailPending: Bool, email: String) -> some View {
         FeedbackHeader(title: String(localized: "Thanks for your feedback"), close: { dismiss() })
         Text(emailPending
-            ? String(localized: "It's with the ZvuKey team. If they reply, you'll get an email at \(email), and you'll need to confirm your address once from that email. Nothing has been emailed yet.")
+            ? String(localized: """
+                It's with the ZvuKey team. If they reply, you'll get an email at \(email), and you'll need to confirm \
+                your address once from that email. Nothing has been emailed yet.
+                """)
             : draft.anonymous
                 ? String(localized: "It's with the ZvuKey team. It was sent anonymously, so it can't be answered.")
                 : String(localized: "It's with the ZvuKey team."))

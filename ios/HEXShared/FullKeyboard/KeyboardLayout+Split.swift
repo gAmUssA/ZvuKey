@@ -37,7 +37,7 @@ extension KeyboardLayout {
         let layerSwitchWidth = landscapePhone ? span * 0.26 : G.layerSwitchWidth
         let smallKeyWidth = landscapePhone ? span * 0.16 : G.smallKeyWidth
         let returnWidth = landscapePhone ? span * 0.28 : G.returnWidth
-        let p = keyWidth + gap
+        let pitch = keyWidth + gap
 
         func rowY(_ row: Int) -> CGFloat {
             if row == numberRowIndex { return m.stripArea + m.keysTop }
@@ -56,16 +56,17 @@ extension KeyboardLayout {
             } else {
                 halves = G.halves(chars)
             }
-            let leftEnd = landscapePhone ? left + span : leftStart + CGFloat(halves.left.count) * p - gap
-            let rightStart = landscapePhone ? right - span : rightEnd - CGFloat(halves.right.count) * p + gap
+            let leftEnd = landscapePhone ? left + span : leftStart + CGFloat(halves.left.count) * pitch - gap
+            let rightStart = landscapePhone ? right - span : rightEnd - CGFloat(halves.right.count) * pitch + gap
             let extra = row == 0 && punctuationRow ? [",", "."] : []
             func place(_ letters: [String], from start: CGFloat, to end: CGFloat, onRight: Bool) {
                 guard !letters.isEmpty else { return }
-                let pitch = (end - start + gap) / CGFloat(letters.count)
-                for (i, ch) in letters.enumerated() {
-                    let shifted = !onRight && i < extra.count ? (i == 0 ? "<" : ">") : nil
-                    add(.character(ch), row: row, x: start + CGFloat(i) * pitch, w: pitch - gap,
-                        label: ch, rightHalf: onRight, shifted: shifted)
+                let keyPitch = (end - start + gap) / CGFloat(letters.count)
+                for (index, character) in letters.enumerated() {
+                    let shifted = !onRight && index < extra.count ? (index == 0 ? "<" : ">") : nil
+                    add(.character(character), row: row,
+                        x: start + CGFloat(index) * keyPitch, w: keyPitch - gap,
+                        label: character, rightHalf: onRight, shifted: shifted)
                 }
             }
             place(extra + halves.left, from: leftStart, to: leftEnd, onRight: false)
@@ -80,10 +81,10 @@ extension KeyboardLayout {
         }
 
         let (leftEdge, rightEdge) = addRow(rows[0], row: 0, leftStart: left, rightEnd: right)
-        let indent = landscapePhone ? 0 : p / 2
+        let indent = landscapePhone ? 0 : pitch / 2
         _ = addRow(rows[1], row: 1, leftStart: left + indent, rightEnd: right - indent)
 
-        let thirdInset = landscapePhone ? modifierWidth + gap : 1.5 * p
+        let thirdInset = landscapePhone ? modifierWidth + gap : 1.5 * pitch
         switch layer {
         case .letters: add(.shift, row: 2, x: left, w: modifierWidth, label: "shift", rightHalf: false)
         case .numbers: add(.layerSwitch(.symbols), row: 2, x: left, w: modifierWidth, label: "#+=", rightHalf: false)
@@ -96,7 +97,8 @@ extension KeyboardLayout {
         // extras, Hex (when it sits in the row) and return on the right.
         var x = left
         let switchKind: KeyKind = layer == .letters ? .layerSwitch(.numbers) : .layerSwitch(.letters)
-        add(switchKind, row: 3, x: x, w: layerSwitchWidth, label: layer == .letters ? "123" : language.lettersKeyLabel, rightHalf: false)
+        add(switchKind, row: 3, x: x, w: layerSwitchWidth,
+            label: layer == .letters ? "123" : language.lettersKeyLabel, rightHalf: false)
         x += layerSwitchWidth + gap
         if showsGlobe {
             add(.globe, row: 3, x: x, w: smallKeyWidth, label: "globe", rightHalf: false)
@@ -150,14 +152,18 @@ extension KeyboardLayout {
             let y1 = row == 3 ? m.totalHeight : rowY(row == numberRowIndex ? 0 : row + 1) - m.rowGap / 2
             for half in [false, true] {
                 let items = drawn.filter { $0.row == row && $0.rightHalf == half }.sorted { $0.frame.minX < $1.frame.minX }
-                for (i, item) in items.enumerated() {
-                    let x0 = i == 0 ? (half ? item.frame.minX - gap / 2 : 0) : (items[i - 1].frame.maxX + item.frame.minX) / 2
-                    let x1 = i == items.count - 1 ? (half ? width : item.frame.maxX + gap / 2) : (item.frame.maxX + items[i + 1].frame.minX) / 2
+                for (index, item) in items.enumerated() {
+                    let hitLeft = index == 0
+                        ? (half ? item.frame.minX - gap / 2 : 0)
+                        : (items[index - 1].frame.maxX + item.frame.minX) / 2
+                    let hitRight = index == items.count - 1
+                        ? (half ? width : item.frame.maxX + gap / 2)
+                        : (item.frame.maxX + items[index + 1].frame.minX) / 2
                     keys.append(KeyboardKey(
                         kind: item.kind,
                         row: row,
                         frame: item.frame,
-                        hitFrame: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0),
+                        hitFrame: CGRect(x: hitLeft, y: y0, width: hitRight - hitLeft, height: y1 - y0),
                         label: item.label,
                         shifted: item.shifted
                     ))

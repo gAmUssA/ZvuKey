@@ -296,13 +296,16 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .azerty: "AZERTY"
         case .dvorak: "Dvorak"
         case .yaverty: "ЯВЕРТЫ"
-        case .own where self == .russianPhonetic: "ЯШЕРТЫ"
-        case .own:
-            switch self {
-            case .german, .czech, .slovak, .hungarian: "QWERTZ – \(displayName)"
-            case .spanish, .norwegian, .swedish: "QWERTY – \(displayName)"
-            default: displayName
-            }
+        case .own: nativeLayoutName
+        }
+    }
+
+    private var nativeLayoutName: String {
+        switch self {
+        case .russianPhonetic: "ЯШЕРТЫ"
+        case .german, .czech, .slovak, .hungarian: "QWERTZ – \(displayName)"
+        case .spanish, .norwegian, .swedish: "QWERTY – \(displayName)"
+        default: displayName
         }
     }
 
@@ -875,8 +878,8 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
                 "giovedi": "giovedì", "venerdi": "venerdì",
             ]
         case .english, .norwegian, .swedish, .spanish, .german, .french, .frenchCanadian, .frenchSwiss,
-             .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian, .russianPhonetic, .ukrainian,
-             .greek, .serbianLatin, .korean:
+             .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian,
+             .russianPhonetic, .ukrainian, .greek, .serbianLatin, .korean:
             [:]
         }
     }
@@ -888,8 +891,8 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         switch self {
         case .italian: ["e": "è", "ce": "c'è"]
         case .english, .norwegian, .swedish, .spanish, .german, .french, .frenchCanadian, .frenchSwiss,
-             .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian, .russianPhonetic, .ukrainian,
-             .greek, .serbianLatin, .korean:
+             .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian,
+             .russianPhonetic, .ukrainian, .greek, .serbianLatin, .korean:
             [:]
         }
     }
@@ -899,6 +902,17 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     func keyCoordinates(_ letters: KeyboardLetterLayout? = nil) -> [Character: (Double, Double)] {
         var map: [Character: (Double, Double)] = [:]
         let letters = offered(letters)
+        let offsets = rowOffsets(letters)
+        for (row, letters) in letterRows(letters).enumerated() {
+            for (column, letter) in letters.enumerated() {
+                guard let character = letter.first else { continue }
+                map[character] = (Double(row), Double(column) + offsets[row])
+            }
+        }
+        return map
+    }
+
+    private func rowOffsets(_ letters: KeyboardLetterLayout) -> [Double] {
         // AZERTY's row 2 runs edge to edge, and its row 3 starts under e (W under E); French's,
         // seven keys with the apostrophe key, starts between z and e.
         // Ukrainian's rows 1 and 2 are both twelve keys, and its row 3 starts under ц; Greek's
@@ -906,7 +920,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         // both ten (row 2 ending in ´), its row 3 starting under s.
         // Dvorak's row 2 runs from the edge, its row 1 ends at delete (P over U's left half) and
         // its row 3 starts after shift (Q under O's right half).
-        let offsets = switch letters {
+        switch letters {
         case .azerty where self == .french: [0.0, 0.0, 1.5]
         // Canada's and Switzerland's own: row 2 ends in the apostrophe key, edge to edge.
         case .qwerty where self == .frenchCanadian, .qwertz where self == .frenchSwiss: [0.0, 0.0, 1.5]
@@ -918,13 +932,6 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .qwerty where typesOnCzechKeys: [0.0, 0.0, 1.0]
         default: [0.0, 0.5, 1.5]
         }
-        for (row, letters) in letterRows(letters).enumerated() {
-            for (column, letter) in letters.enumerated() {
-                guard let character = letter.first else { continue }
-                map[character] = (Double(row), Double(column) + offsets[row])
-            }
-        }
-        return map
     }
 
     /// The layout for a language identifier ("nb-NO", "no", "nn_NO", "es-MX", "sr-Latn-RS"),

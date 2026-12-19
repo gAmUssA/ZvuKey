@@ -866,9 +866,11 @@ final class FullKeyboardView: UIView {
         guard !modelRefreshPending else { return }
         modelRefreshPending = true
         RunLoop.main.perform { [weak self] in
-            guard let self else { return }
-            self.modelRefreshPending = false
-            self.refreshFromModel()
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.modelRefreshPending = false
+                self.refreshFromModel()
+            }
         }
     }
 

@@ -27,7 +27,7 @@ final class NeuralTypeaheadTests: XCTestCase {
     /// A keyboard on `text`, with the English typing model and the fake neural model ready.
     private func makeEngine(_ text: String = "") -> (FixtureTextTarget, FullKeyboardEngine) {
         let target = FixtureTextTarget(text: text)
-        target.autocapitalizationType = .none
+        target.autocapitalizationType = UITextAutocapitalizationType.none
         target.autocorrectionType = .default
         let autocorrect = AutocorrectEngine(checker: SystemTextChecker(), learnedWords: LearnedWordsStore(defaults: defaults))
         let engine = FullKeyboardEngine(suggestionExecution: .immediate, target: target, autocorrect: autocorrect)

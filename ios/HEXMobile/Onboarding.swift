@@ -784,7 +784,12 @@ private struct OnboardingPracticePage: View {
                     } else if hexKeyboardMissing && !complete {
                         practiceNote(
                             icon: "keyboard",
-                            Text("Don't see the dictation key? Tap \(Image(systemName: "globe")) until the ZvuKey keyboard appears.")
+                            Text(
+                                """
+                                Don't see the dictation key? Tap \(Image(systemName: "globe")) \
+                                until the ZvuKey keyboard appears.
+                                """
+                            )
                         )
                     }
 

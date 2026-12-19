@@ -96,7 +96,8 @@ final class DictationSSOTTests: XCTestCase {
         }
         XCTAssertNil(KeyboardDictationBlock.resolve(route: .opensHex(nil), language: nil, osMajorVersion: 18))
         XCTAssertEqual(KeyboardDictationBlock.resolve(route: .opensHex(.speechModel), language: nil, osMajorVersion: 27), .speechModel(language: "en-US"))
-        XCTAssertEqual(KeyboardDictationBlock.speechModel(language: "en-US").line, "Download English in ZvuKey to dictate")
+        XCTAssertEqual(KeyboardDictationBlock.speechModel(language: "en-US").line,
+            "Download English in ZvuKey to dictate")
         XCTAssertEqual(KeyboardDictationBlock.memory.line, "Not enough memory to dictate here")
         XCTAssertEqual(KeyboardDictationBlock.setUp.line, "Finish setting up ZvuKey to dictate")
         // Apple has no model for it here: downloading in Hex can't help, so no Open Hex.

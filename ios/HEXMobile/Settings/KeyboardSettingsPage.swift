@@ -229,7 +229,9 @@ struct KeyboardSettingsPage: View {
 
                             SettingsToggleRow(
                                 title: String(localized: "Split in landscape"),
-                                detail: String(localized: "Move the keys closer to your thumbs when you turn your iPhone sideways"),
+                                detail: String(localized: """
+                                    Move the keys closer to your thumbs when you turn your iPhone sideways
+                                    """),
                                 isOn: binding(\.splitInLandscape)
                             )
                         }

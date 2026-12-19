@@ -287,7 +287,7 @@ final class KeyboardStripView: UIView {
 
         if fullAccessHint, fullAccessHintView == nil { _ = makeFullAccessHintView() }
         if let hint = fullAccessHintView { show(hint, fullAccessHint) }
-        if let notice, noticeView == nil { _ = makeNoticeView() }
+        if notice != nil, noticeView == nil { _ = makeNoticeView() }
         if let notice { noticeView?.show(notice) }
         if let noticeView { show(noticeView, notice != nil && !fullAccessHint) }
         let showsHint = fullAccessHint || notice != nil

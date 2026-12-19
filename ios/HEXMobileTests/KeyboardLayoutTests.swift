@@ -932,7 +932,8 @@ final class KeyboardLayoutTests: XCTestCase {
         ]
         for language in KeyboardLanguage.allCases where !language.typesOnCzechKeys {
             // Each French keyboard's own layout is Apple's "– French" one, with the apostrophe key.
-            for letters in language.letterLayouts where plain[letters] != nil && !(language.isFrench && letters == language.defaultLetterLayout) {
+            for letters in language.letterLayouts where plain[letters] != nil
+                && !(language.isFrench && letters == language.defaultLetterLayout) {
                 let layout = KeyboardLayout(width: 402, language: language, letters: letters)
                 for row in 0..<3 {
                     XCTAssertEqual(self.letters(layout, row: row).joined(), plain[letters]?[row], "\(language) \(letters) row \(row + 1)")
@@ -3960,7 +3961,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
     /// place, as with Emoji off), while the strip still offers the typed word's emoji.
     func testEmojiSuggestionsWithoutTheEmojiKey() {
         let target = FixtureTextTarget(text: "we cry")
-        target.autocapitalizationType = .none
+        target.autocapitalizationType = UITextAutocapitalizationType.none
         let view = FullKeyboardView(model: KeyboardViewModel(), target: target)
         view.emojiOverride = false
         view.emojiSuggestionsOverride = true
@@ -3976,7 +3977,7 @@ final class FullKeyboardSettingsTests: XCTestCase {
             "cry offers 😭, the example Settings gives"
         )
         let sobbing = FixtureTextTarget(text: "we sob")
-        sobbing.autocapitalizationType = .none
+        sobbing.autocapitalizationType = UITextAutocapitalizationType.none
         let sobView = FullKeyboardView(model: KeyboardViewModel(), target: sobbing)
         sobView.emojiOverride = false
         sobView.emojiSuggestionsOverride = true

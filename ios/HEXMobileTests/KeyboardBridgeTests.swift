@@ -498,7 +498,8 @@ final class KeyboardBridgeTests: XCTestCase {
         let resolve = KeyboardFullAccess.resolve
         XCTAssertEqual(resolve(nil, nil, 0), .unconfirmed)
         XCTAssertEqual(resolve(report(true, at: 10, launched: 5), nil, 1_000), .on, "an on stays on")
-        XCTAssertEqual(resolve(nil, report(false, at: 120, launched: 110), 100), .off, "seen off since ZvuKey came back")
+        XCTAssertEqual(resolve(nil, report(false, at: 120, launched: 110), 100), .off,
+            "seen off since ZvuKey came back")
         XCTAssertEqual(
             resolve(nil, report(false, at: 80, launched: 70), 100), .unconfirmed,
             "seen off before ZvuKey came back from Settings: Full Access may have been turned on since"

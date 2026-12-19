@@ -6,7 +6,7 @@ import UIKit
 /// `--snap-state full-keyboard-<state>[-dark|-dark-field]` is passed on Simulator.
 /// `-dark` is a dark app; `-dark-field` is a light app whose field asks for a dark keyboard.
 /// The layout follows `--dictation-language` (Automatic, English, without it), or
-/// `--keyboard-layout nb|sv|es|de|it|fr|fr-CA|fr-CH|pt|pl|cs|sk|hu|nl|ro|ru|ru-phonetic|uk|el|sr-Latn|ko|en` pins it; drafts are in the layout's language.
+/// Pass `--keyboard-layout ru-phonetic` or another KeyboardLanguage ID to pin the layout and draft language.
 /// `--keyboard-letters qwerty|qwertz|azerty|dvorak|own|yaverty` arranges its letters (its own without it).
 /// `--accent-key ø` (or Cyrillic `е`, `ь`, `ʼ`, Greek `α`, `σ`, `t` on Romanian, `o` on Hungarian, or `j` on Dutch) picks the key the `accents` state holds; `--emoji-query kiss` what `emoji-search` types.
 /// Emoji states (`emoji`, `emoji-search`, `emoji-tones`, `emoji-food`, `emoji-strip`) turn
@@ -368,7 +368,9 @@ private struct FullKeyboardFixture: UIViewRepresentable {
             let defaults = UserDefaults(suiteName: suite)
             defaults?.removePersistentDomain(forName: suite)
             let settings = LanguageSettings(defaults: defaults)
-            settings.keyboardLanguages = names.split(separator: ",").compactMap { KeyboardLanguage(rawValue: String($0)) }
+            settings.keyboardLanguages = names.split(separator: ",").compactMap {
+                KeyboardLanguage(rawValue: String($0))
+            }
             settings.currentKeyboardLanguage = FullKeyboardSnapshotStage.layout
             view.languageSettings = settings
         } else {
@@ -547,7 +549,7 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 if slow > 1 { view.window?.layer.speed = Float(1 / slow) }
                 if MotionDebug.tracing { MotionTrace.shared.start(view) }
                 let cancels = state == "cancel-sequence"
-                func at(_ seconds: Double, _ step: @escaping () -> Void) {
+                func at(_ seconds: Double, _ step: @escaping @MainActor @Sendable () -> Void) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + seconds * slow, execute: step)
                 }
                 // A finger on the Hex key for a moment, then the tap lifts and recording starts.

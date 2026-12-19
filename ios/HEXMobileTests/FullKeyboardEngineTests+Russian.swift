@@ -14,7 +14,7 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(phonetic.symbolHolds["#"], ["#", "№"])
         for (letters, expected) in [
             (KeyboardLetterLayout.own, ["яшертыуиопэ", "асдфгчйклжщ", "зхцвбнмью"]),
-            (yaverty, ["явертыуиопш", "асдфгхйклчщ", "зьцжбнмэю"]),
+            (yaverty, ["явертыуиопш", "асдфгхйклчщ", "зьцжбнмэю"])
         ] {
             let rows = phonetic.letterRows(letters)
             XCTAssertEqual(rows.map { $0.joined() }, expected)
@@ -25,12 +25,15 @@ extension FullKeyboardEngineTests {
             }
             for width: CGFloat in [320, 375, 402, 440, 667] {
                 let orientation: KeyboardOrientation = width > 440 ? .landscape : .portrait
-                let layout = KeyboardLayout(width: width, orientation: orientation, language: phonetic, letters: letters)
+                let layout = KeyboardLayout(
+                    width: width, orientation: orientation, language: phonetic, letters: letters
+                )
                 let standard = KeyboardLayout(width: width, orientation: orientation, language: .russian)
                 XCTAssertEqual(layout.keys.map(\.frame), standard.keys.map(\.frame))
                 for (row, expectedRow) in expected.enumerated() {
                     let keys = layout.keys.filter { $0.row == row && $0.character != nil }
-                    XCTAssertEqual(keys.sorted { $0.frame.minX < $1.frame.minX }.compactMap(\.character).joined(), expectedRow)
+                    let letters = keys.sorted { $0.frame.minX < $1.frame.minX }.compactMap(\.character)
+                    XCTAssertEqual(letters.joined(), expectedRow)
                 }
             }
         }
@@ -97,6 +100,13 @@ extension FullKeyboardEngineTests {
         try tapPosition(0, 1)
         try tapPosition(2, 3)
         XCTAssertEqual(target.text, "Приветвж")
+        try typeRussianHolds(on: view)
+        XCTAssertEqual(target.text, "Приветвжёъ")
+        XCTAssertEqual(yaverty.rawValue, settings.letterLayouts[phonetic.rawValue])
+        checkRestoredPhoneticKeyboard()
+    }
+
+    private func typeRussianHolds(on view: FullKeyboardView) throws {
         for (id, base, choice) in [(70, "е", "ё"), (71, "ь", "ъ")] {
             let key = try XCTUnwrap(view.engine.layout.key(.character(base)))
             view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
@@ -108,12 +118,13 @@ extension FullKeyboardEngineTests {
             view.engine.touchMoved(id: id, to: point)
             view.engine.touchEnded(id: id, at: point)
         }
-        XCTAssertEqual(target.text, "Приветвжёъ")
-        XCTAssertEqual(yaverty.rawValue, settings.letterLayouts[phonetic.rawValue])
+    }
+
+    private func checkRestoredPhoneticKeyboard() {
         let restored = FullKeyboardView(model: KeyboardViewModel(), target: target)
         restored.languageSettings = LanguageSettings(defaults: defaults)
-        XCTAssertEqual(restored.engine.language, phonetic)
-        XCTAssertEqual(restored.engine.letterLayout, yaverty)
+        XCTAssertEqual(restored.engine.language, .russianPhonetic)
+        XCTAssertEqual(restored.engine.letterLayout, .yaverty)
         restored.switchLanguage(by: 1)
         XCTAssertEqual(restored.engine.language, .english)
         XCTAssertEqual(restored.engine.letterLayout, .qwerty)

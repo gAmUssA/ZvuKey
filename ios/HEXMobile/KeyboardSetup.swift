@@ -109,7 +109,7 @@ final class KeyboardSetupMonitor {
     }
 
     func requestMicrophone(then done: (@MainActor () -> Void)? = nil) {
-        AVAudioApplication.requestRecordPermission { _ in
+        AVAudioApplication.requestRecordPermission { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.refresh()
                 done?()

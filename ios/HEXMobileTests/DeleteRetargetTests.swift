@@ -13,7 +13,7 @@ final class DeleteRetargetTests: XCTestCase {
     override func setUp() async throws {
         defaults = UserDefaults(suiteName: suite)!
         field = FixtureTextTarget(text: "two three ")
-        field.autocapitalizationType = .none
+        field.autocapitalizationType = UITextAutocapitalizationType.none
         let keys = FullKeyboardEngine(suggestionExecution: .immediate, target: field,
                                       autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: defaults)))
         keys.width = 393

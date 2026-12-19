@@ -12,10 +12,12 @@ extension FullKeyboardEngineTests {
         XCTAssertFalse(KeyboardLayout(width: 874, orientation: .landscape).isSplit)
         XCTAssertFalse(KeyboardLayout(width: 460, orientation: .landscape, splitInLandscape: true).isSplit)
         for field in [KeyboardFieldKind.numberPad, .decimalPad] {
-            XCTAssertFalse(KeyboardLayout(width: 874, orientation: .landscape, field: field, splitInLandscape: true).isSplit)
+            let layout = KeyboardLayout(width: 874, orientation: .landscape, field: field, splitInLandscape: true)
+            XCTAssertFalse(layout.isSplit)
         }
         for pad in [KeyboardPadPlacement.floating, .docked(.medium)] {
-            XCTAssertFalse(KeyboardLayout(width: 1024, orientation: .landscape, pad: pad, splitInLandscape: true).isSplit)
+            let layout = KeyboardLayout(width: 1024, orientation: .landscape, pad: pad, splitInLandscape: true)
+            XCTAssertFalse(layout.isSplit)
         }
         options.applyLaunchArguments(["--split-landscape", "off"])
         XCTAssertFalse(options.splitInLandscape)
@@ -68,14 +70,14 @@ extension FullKeyboardEngineTests {
         view.frame = CGRect(x: 0, y: 0, width: 874, height: KeyboardLayout.height(for: .landscape))
         view.layoutIfNeeded()
         view.engine.splitInLandscape = true
-        for (i, expected) in [KeyboardLanguage.russian, .russianPhonetic].enumerated() {
+        for (index, expected) in [KeyboardLanguage.russian, .russianPhonetic].enumerated() {
             let spaces = view.engine.layout.keys.filter { $0.kind == .space }
-            let space = try XCTUnwrap(spaces.dropFirst(i).first).frame
+            let space = try XCTUnwrap(spaces.dropFirst(index).first).frame
             let down = CGPoint(x: space.midX, y: space.midY)
-            let up = CGPoint(x: space.midX - 60, y: space.midY)
-            view.plane.began(id: i, sample: sample(down))
-            view.plane.moved(id: i, sample: sample(up))
-            view.plane.ended(id: i, sample: sample(up))
+            let release = CGPoint(x: space.midX - 60, y: space.midY)
+            view.plane.began(id: index, sample: sample(down))
+            view.plane.moved(id: index, sample: sample(release))
+            view.plane.ended(id: index, sample: sample(release))
             XCTAssertEqual(view.engine.language, expected)
             XCTAssertTrue(view.engine.layout.isSplit)
             XCTAssertEqual(target.text, "")
@@ -84,17 +86,20 @@ extension FullKeyboardEngineTests {
 
     func testLandscapeSplitFitsLayersFieldsAndPhoneticLayouts() throws {
         let choices: [(KeyboardLanguage, KeyboardLetterLayout?)] = [
-            (.english, nil), (.english, .dvorak), (.russian, nil), (.russianPhonetic, nil), (.russianPhonetic, .yaverty),
+            (.english, nil), (.english, .dvorak), (.russian, nil),
+            (.russianPhonetic, nil), (.russianPhonetic, .yaverty)
         ]
-        let devices: [(CGFloat, CGFloat, KeyboardPhoneSize)] = [(667, 0, .homeButton), (812, 50, .regular), (956, 62, .regular)]
-        for (width, inset, size) in devices {
+        let devices: [(CGFloat, CGFloat)] = [(667, 0), (812, 50), (956, 62)]
+        for (width, inset) in devices {
+            let size: KeyboardPhoneSize = width == 667 ? .homeButton : .regular
             for (language, letters) in choices {
                 for field in [KeyboardFieldKind.text, .email, .url, .webSearch] {
                     for layer in [KeyboardLayer.letters, .numbers, .symbols] {
                         let layout = KeyboardLayout(
                             width: width, orientation: .landscape, layer: layer, field: field,
                             showsGlobe: true, showsEmoji: true, horizontalInset: inset, language: language,
-                            letters: letters, phoneSize: size, numberRow: true, splitInLandscape: true, dvorakPunctuation: true
+                            letters: letters, phoneSize: size, numberRow: true,
+                            splitInLandscape: true, dvorakPunctuation: true
                         )
                         let split = try XCTUnwrap(layout.split)
                         XCTAssertEqual(layout.keys.filter { $0.kind == .space }.count, 2)
@@ -109,7 +114,10 @@ extension FullKeyboardEngineTests {
                         }
                         if layer == .letters && letters != .dvorak {
                             let actual = layout.keys.filter { (0...2).contains($0.row) }.compactMap(\.character)
-                            XCTAssertEqual(actual, KeyboardLayout.characterRows(for: layer, language: language, letters: layout.letters).flatMap { $0 })
+                            let rows = KeyboardLayout.characterRows(
+                                for: layer, language: language, letters: layout.letters
+                            )
+                            XCTAssertEqual(actual, rows.flatMap { $0 })
                         }
                     }
                 }

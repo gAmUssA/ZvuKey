@@ -500,7 +500,7 @@ final class TypingReplayScorecardTests: XCTestCase {
             lines.append(touch(seq: seq, x: frame.midX + jitter, y: frame.midY + jitter, key: key))
             seq += 1
         }
-        for index in 0..<200 {
+        for _ in 0..<200 {
             lines.append(edit("autocorrect", seq: seq, [
                 TypingLogField("from", .string("form")),
                 TypingLogField("to", .string("from")),

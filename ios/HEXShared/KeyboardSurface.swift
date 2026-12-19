@@ -718,7 +718,8 @@ struct KeyboardSurfaceView: View {
                 .background(p.chipActiveFill, in: Capsule())
         }
         .buttonStyle(TopBarChipButtonStyle())
-        .accessibilityHint(note == .translation ? Text("Opens ZvuKey's Settings") : Text("Opens ZvuKey to dictate there"))
+        .accessibilityHint(note == .translation
+            ? Text("Opens ZvuKey's Settings") : Text("Opens ZvuKey to dictate there"))
     }
 
     /// A dictation that didn't go in by itself, as the full keyboard's strip offers it: the

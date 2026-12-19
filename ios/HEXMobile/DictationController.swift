@@ -718,7 +718,7 @@ final class DictationController {
             publishKeyboardSnapshot()
         }
 
-        Task {
+        Task { [self] in
             let granted = await audio.requestPermission()
             guard self.jobGeneration == captureGeneration else { return }
             guard granted else {
@@ -1393,7 +1393,7 @@ final class DictationController {
     }
 
     private func wireSystemIntentBus() {
-        Task {
+        Task { [weak self] in
             await HexSystemCommandBus.shared.register { [weak self] command in
                 guard let self else { return nil }
                 return await self.performSystemCommand(command)

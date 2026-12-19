@@ -44,7 +44,9 @@ nonisolated struct AstraReport: Codable, Equatable, Sendable {
         if http == 409 { return AstraReadiness.providerChanged.message }
         switch outcome {
         case .astra:
-            return completed ? nil : String(localized: "The provider replied, but ZvuKey couldn’t finish the transcript.")
+            return completed ? nil : String(localized: """
+                The provider replied, but ZvuKey couldn’t finish the transcript.
+                """)
         case .tooLong:
             return String(localized: "Over the recording limit. Try a shorter recording.")
         case .tooShort:
