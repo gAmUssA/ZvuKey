@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UIKit
 
-/// Send feedback: one POST to Bellhop, Anomaly's feedback inbox (https://blhp.app/docs/feedback).
+/// Send feedback: one POST to Bellhop, the configured feedback inbox (https://blhp.app/docs/feedback).
 /// Only the Hex app sends it, only when the person taps Send; the keyboard has none of this.
 nonisolated enum Feedback {
     static let endpoint = URL(string: "https://api.blhp.app/v1/feedback")!
@@ -142,7 +142,7 @@ nonisolated struct FeedbackRequest: Sendable {
     static func payload(_ draft: FeedbackDraft, context: FeedbackContext, installID: String?) -> [String: Any] {
         var out: [String: Any] = [
             "message": draft.trimmedMessage,
-            "app": ["name": "Hex", "version": context.appVersion, "build": context.appBuild],
+            "app": ["name": "ZvuKey", "version": context.appVersion, "build": context.appBuild],
             "device": ["platform": "ios", "os": context.os, "model": context.model, "locale": context.locale],
         ]
         let subject = draft.subject.trimmingCharacters(in: .whitespacesAndNewlines)

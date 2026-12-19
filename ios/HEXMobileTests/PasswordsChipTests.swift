@@ -89,7 +89,7 @@ final class PasswordsChipTests: XCTestCase {
 
         view.refreshStrip()
         try await Task.sleep(nanoseconds: 50_000_000)
-        XCTAssertEqual(controller.advances, 1, "back in the same field: Jex stays")
+        XCTAssertEqual(controller.advances, 1, "back in the same field: ZvuKey stays")
     }
 
     func testHandOverRules() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert Gboard's English next-word LSTM into Jex's `jex-lm.bin` (read by ContextLanguageModel).
+"""Convert Gboard's English next-word LSTM into ZvuKey's `jex-lm.bin` (read by ContextLanguageModel).
 
   uvx --from tflite --with numpy --with marisa-trie python -I scripts/convert-gboard-lm.py PACK OUT
 

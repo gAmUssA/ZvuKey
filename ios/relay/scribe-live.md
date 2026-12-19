@@ -1,7 +1,7 @@
 # Can Scribe v3 Live remove the second upload?
 
 **It looks feasible to send each sample once.** ElevenLabs documents a
-manual commit on the same WebSocket that receives audio. That gives Jex
+manual commit on the same WebSocket that receives audio. That gives ZvuKey
 a way to request one transcript at Stop without uploading a finished
 recording again. There is still a wait for the provider to commit.
 We haven't measured it or verified that every recording length works.
@@ -16,7 +16,7 @@ Neither setting opens a live connection to ElevenLabs.
 
 [Gontex](https://github.com/mgonto/gontex/blob/364f0864cca2ab5852bfe146c962760ce0ebcc9f/ios/docs/dictation.md#L773-L786)
 uses Scribe Live for previews and gets the text it inserts from a separate
-transcription of the finished clip. To test a single upload in Jex, keep
+transcription of the finished clip. To test a single upload in ZvuKey, keep
 the keyboard's local preview and let the relay own one live session.
 
 1. Add a distinct provider capability and an explicit Labs confirmation
@@ -30,14 +30,14 @@ the keyboard's local preview and let the relay own one live session.
    buffering, pending writes, session duration and idle time.
 3. Send `input_audio_chunk` messages with `sample_rate: 16000`,
    `commit: false` and `audio_base_64` containing about 100 ms of
-   mono PCM16 each. Hold back the last 33 bytes of the Jex upload so
+   mono PCM16 each. Hold back the last 33 bytes of the ZvuKey upload so
    a split Stop trailer can never go to the recognizer.
 4. Check the final style and SHA-256 digest, then send the remaining
    samples and one empty chunk with `commit: true`. Treat
    `partial_transcript` as replaceable. Even `final_transcript`
    describes a settled segment that has yet to be committed. Accept
    only one nonempty `committed_transcript` after the manual commit.
-   Ignore timestamp variants and duplicates. Return one result to Jex.
+   Ignore timestamp variants and duplicates. Return one result to ZvuKey.
 5. An unexpected early commit could mean automatic segmentation. Discard
    this session to avoid inserting just the tail. A provider error,
    timeout or disconnect also discards all drafts. Use local recognition

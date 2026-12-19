@@ -1,6 +1,6 @@
 # Third-party notices
 
-Jex is based on [Hex](https://github.com/anomalyco/hex) by Christopher Langton.
+ZvuKey is a fork of [Jex](https://github.com/joelhooks/jex), based on [Hex](https://github.com/anomalyco/hex) by Christopher Langton.
 The [MIT license](LICENSE) covers the fork's source. See the following files
 for the components and data used by the iPhone build.
 

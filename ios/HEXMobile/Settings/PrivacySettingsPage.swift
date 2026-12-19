@@ -11,7 +11,7 @@ extension AstraProvider {
 }
 
 extension AstraDictation {
-    static let workDisclosure = String(localized: "Jex can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. Jex may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone.")
+    static let workDisclosure = String(localized: "ZvuKey can send up to 60 seconds of audio. Each call to your provider includes your relay’s work profile, even before Stop if you use phrase transcription. ZvuKey may indicate a message, search or post. App names and surrounding text stay private. The relay or provider may keep audio, text and profile details. Incognito stays on this iPhone.")
 
     var streamDisclosure: String {
         let limit = usesWorkContext ? 60 : 30
@@ -59,7 +59,7 @@ struct PrivacySettingsPage: View {
                 // dictation bar inserts. On until turned off (`TypingJournalSettings`).
                 SettingsToggleRow(
                     title: String(localized: "Learn how I type"),
-                    detail: String(localized: "Learns on this iPhone from your taps and the words you use and fix in Jex"),
+                    detail: String(localized: "Learns on this iPhone from your taps and the words you use and fix in ZvuKey"),
                     isOn: $learnTyping
                 )
 
@@ -97,7 +97,7 @@ struct PrivacySettingsPage: View {
                         typingLogs = true
                     }
                 } message: {
-                    Text("The Jex keyboard will record each tap and the text you type or dictate, including text around the cursor, for 14 days. Logs stay on this iPhone. Password, code and card fields are never recorded.")
+                    Text("The ZvuKey keyboard will record each tap and the text you type or dictate, including text around the cursor, for 14 days. Logs stay on this iPhone. Password, code and card fields are never recorded.")
                 }
 
                 if typingLogs {
@@ -146,7 +146,7 @@ struct PrivacySettingsPage: View {
 
             // The one request Hex makes by itself, said as Android's Privacy page says its
             // update check: the model downloads (Parakeet's files, from Hugging Face).
-            Text("Jex downloads its own speech models from Hugging Face; that request carries nothing about you or what you say, though Hugging Face sees your internet address, as with any website.")
+            Text("ZvuKey downloads its own speech models from Hugging Face; that request carries nothing about you or what you say, though Hugging Face sees your internet address, as with any website.")
                 .font(.footnote)
                 .foregroundStyle(HexTheme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

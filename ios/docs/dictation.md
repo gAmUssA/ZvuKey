@@ -1,6 +1,6 @@
 # Dictation
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
 The dictation pipeline: engines and speech models, styles and cleanup,
 dictation language and translation, warm sessions and live dictation,
@@ -17,34 +17,34 @@ and by default transcribes on-device with Apple Speech on iOS 26+ (`SpeechTransc
 Swedish and Hebrew) or FluidAudio Parakeet V2 (iOS 18+, English). Before iOS 26,
 every other language, and English on 3 GB iPhones (iPhone XR, SE 2nd generation)
 or after Parakeet couldn't load, goes to Apple's `SFSpeechRecognizer` on device
-only (`OnDeviceSpeechTranscriber`, chosen by `SpeechEngineChoice`). Hex removes
+only (`OnDeviceSpeechTranscriber`, chosen by `SpeechEngineChoice`). ZvuKey removes
 each capture's file after inference, cancellation, or failure. During a warm session the keyboard
 extension sends commands and inserts completed text over the shared App Group
 (`group.anomaly.hex.mobile`). Otherwise it dictates by itself (in-keyboard
 dictation, iOS 26+): iOS refuses to record from a keyboard extension
 directly, so it captures through `getUserMedia` in a hidden `WKWebView`
-under Hex's microphone permission, writes a temporary WAV, and transcribes
+under ZvuKey's microphone permission, writes a temporary WAV, and transcribes
 it on-device with Apple Speech, downloading the speech assets on first use
 (`HEXKeyboard/KeyboardLocalDictation.swift`), or, with Settings › Dictation › Speech model in
 keyboard on, with Parakeet on the Neural Engine in the keyboard's own process
 (`HEXKeyboard/KeyboardParakeet.swift`, below). With Full Access, the web view
 and its page load as the keyboard shows (unless memory is already short), without
 the microphone, so no orange dot shows until you dictate; the full keyboard's
-Hex key prepares only the page on touch-down. Capture starts when the tap or
+dictation key prepares only the page on touch-down. Capture starts when the tap or
 hold commits; sliding to the style menu never opens the microphone. Until the first
 real PCM audio buffer arrives, the keyboard shows a calm starting state
 (dim resting dots and a spinner in Done's spot, with ✕ active to cancel) and
 switches to active recording only once audio is flowing. iOS ends a keyboard that passes
 its memory limit (about 60–90 MB depending on the model), so while less is left
 than starting needs (`os_proc_available_memory`: 32 MB for the first
-dictation, 24 MB once the capture web view is loaded) Dictate and the Hex key
-say "Not enough memory to dictate here" in one line with **Open Hex** and ✕
-instead, and nothing opens unless Open Hex is tapped (`KeyboardDictationBlock`);
-Dictate works again by itself once there is room. Audio stays on the iPhone by default. From iOS 26 Hex
+dictation, 24 MB once the capture web view is loaded) Dictate and the dictation key
+say "Not enough memory to dictate here" in one line with **Open ZvuKey** and ✕
+instead, and nothing opens unless Open ZvuKey is tapped (`KeyboardDictationBlock`);
+Dictate works again by itself once there is room. Audio stays on the iPhone by default. From iOS 26 ZvuKey
 never asks for Speech Recognition access: that permission covers `SFSpeechRecognizer`,
-which Hex uses only before iOS 26, and `SpeechAnalyzer` runs without it in the app and
+which ZvuKey uses only before iOS 26, and `SpeechAnalyzer` runs without it in the app and
 the keyboard alike (a TestFlight tester who turned it off dictated, iOS 27.0.1, build 51).
-Before iOS 26 Hex asks for it as it gets `SFSpeechRecognizer` ready (setup, or Set up),
+Before iOS 26 ZvuKey asks for it as it gets `SFSpeechRecognizer` ready (setup, or Set up),
 never at a launch by itself.
 
 ## Keyboard words in dictation
@@ -56,7 +56,7 @@ attempt falls back to Apple Speech. It leaves Parakeet, translation, live
 previews, cleanup rules and the relay's [Work context](#work-context) alone.
 For exact spelling or a phrase, use **Settings › Dictation › Custom vocabulary**.
 
-Jex gives the recognizer your vocabulary and corrections first. It fills
+ZvuKey gives the recognizer your vocabulary and corrections first. It fills
 any remaining slots, up to 100 total, with single words the keyboard has
 already learned. A word gets three credits when learned, then one per day
 you use it and leave it in place through the next word. Credits halve
@@ -66,13 +66,13 @@ Active suggestion blocks, pending words, numbers, handles and stretched
 spellings stay out. The recognizer decides whether a hint fits the audio.
 
 The keyboard and app need shared settings. The keyboard also needs Full
-Access, a normal text field and the same field at the start and end. Jex
+Access, a normal text field and the same field at the start and end. ZvuKey
 skips hints for Incognito, protected fields, recovered keyboard recordings
 and a cold handoff to the app. Only the local recognizer gets the extra
 words. Neither provider requests nor diagnostics receive the list.
 
 Turning off the Lab clears the extra usage scores (up to 500 words per
-learned list). The keyboard keeps its learned words. **Delete what Jex
+learned list). The keyboard keeps its learned words. **Delete what ZvuKey
 learned** in Privacy clears both. Turning off **Learn how I type** pauses
 use and scoring.
 
@@ -90,12 +90,12 @@ check with no audio. If the check fails, the switch stays off. Turn it
 off to keep later dictations on the phone. Changing providers turns it off
 and clears the other switches, recent diagnostics and handoff permission.
 A warm keyboard session, shortcut or recording in progress cannot move
-to a newly selected provider. Jex never retries through another provider.
+to a newly selected provider. ZvuKey never retries through another provider.
 Earlier uploads cannot be recalled.
 
-Jex prefers the enabled provider for clips from 0.3 to 30 seconds in the app,
+ZvuKey prefers the enabled provider for clips from 0.3 to 30 seconds in the app,
 the keyboard, keyboard auto-start, warm sessions, Shortcuts and the Action
-Button. Jex keeps the local recognizer ready for fallback. The [route
+Button. ZvuKey keeps the local recognizer ready for fallback. The [route
 icon](keyboard.md#where-dictation-ran) shows which engine supplied the words.
 The phone sends mono 16 kHz PCM16 samples and the selected style.
 
@@ -104,7 +104,7 @@ The phone sends mono 16 kHz PCM16 samples and the selected style.
 - **Stream while speaking** has its own confirmation and audio-free relay check.
   It starts off, including on upgrade. It overlaps transfer to the relay with
   recording. A cloud with an up arrow appears when uploading starts. If you stop
-  before any samples are available, Jex uses the original whole recording path.
+  before any samples are available, ZvuKey uses the original whole recording path.
   With this switch alone the relay waits for Stop before calling the provider.
 - **Transcribe during pauses** appears when streaming is on. It starts off and
   requires separate confirmation and a relay capability check. Turning off
@@ -131,24 +131,24 @@ it.** Cancelling discards the result but cannot recall those requests. The
 relay accepts one recording at a time and six starts per minute. A timeout,
 empty piece or relay error uses the complete local recording without a retry.
 
-Jex inserts one final transcript. On prompt-capable routes Plain asks for
+ZvuKey inserts one final transcript. On prompt-capable routes Plain asks for
 punctuation and Verbatim asks for `[pause]` and `[laughs]`. Audio-only routes
 use the provider’s own transcription defaults. Existing local correction, style and translation
 steps still apply. The iPhone supplies [Live words](#while-the-keyboard-records-live-words-settings--dictation-ios-26)
-where available. Jex sends no typed words, local vocabulary or partial text.
+where available. ZvuKey sends no typed words, local vocabulary or partial text.
 
 Incognito, protected fields, missing Full Access and recovered recordings stay
 local. The keyboard rechecks the visible field and access at stop and while
-uploading. If iOS omits a field ID, Jex requires one uninterrupted keyboard
+uploading. If iOS omits a field ID, ZvuKey requires one uninterrupted keyboard
 appearance and stable input traits. If an ID arrives later, it binds to that
 field. A different or lost ID ends eligibility for the recording.
 
 During a warm upload the keyboard confirms the job after each batch of
-samples is read. If confirmation stalls before the first request, Jex waits for
+samples is read. If confirmation stalls before the first request, ZvuKey waits for
 a permitted stop to send one whole clip. If the upload already started, it
 ends without retrying. Commands with no permission cannot authorize audio.
 
-Opening Jex from the keyboard requires a fresh one-use permit from a named
+Opening ZvuKey from the keyboard requires a fresh one-use permit from a named
 field in the App Group. A URL alone cannot grant it. This path waits for
 Done in the foreground app or a stop from the original field. Only a
 per-job digest is used to match the field on return.
@@ -156,7 +156,7 @@ per-job digest is used to match the field on return.
 ### Work context
 
 In **Settings › Labs › Dictation**, enable a provider that supports prompts,
-then turn on **Work context**. Audio-only entries hide this switch. Jex checks for a profile on your relay without sending
+then turn on **Work context**. Audio-only entries hide this switch. ZvuKey checks for a profile on your relay without sending
 audio. The switch starts off and turning off remote dictation clears it. You can use
 it independently of streaming and phrase transcription.
 
@@ -167,7 +167,7 @@ ordinary speech. A question stays a question. The model can still make
 mistakes. Update the profile on the server when projects change.
 
 On eligible keyboards a Send key, search field or social keyboard can
-suggest a message, search or post. Jex uses a general profile elsewhere.
+suggest a message, search or post. ZvuKey uses a general profile elsewhere.
 It never looks up the host app or sends the contents of the field. Typing
 context, local corrections and the glossary on your phone stay local.
 
@@ -192,7 +192,7 @@ the last eligible attempt can be older than the last tap.
 - **Access denied** — check the phone allowlist and login on the relay.
 - **Relay busy** — let the previous recording finish and try again.
 - **The provider changed** (HTTP 409) — open **Provider**, choose the
-  current entry and confirm remote dictation again. Jex won't redirect
+  current entry and confirm remote dictation again. ZvuKey won't redirect
   your audio automatically.
 - **Over the recording limit** — shorten the recording or check whether
   your provider supports [Work context](#work-context) for longer clips.
@@ -220,7 +220,7 @@ the upload. Zero early calls means no qualifying pause reached the relay
 in time. **Total after stop** includes the remaining wait and local processing.
 The phone displays the relay's counts locally without sending them back.
 
-Jex sends one best-effort metadata report to the private relay separately
+ZvuKey sends one best-effort metadata report to the private relay separately
 from audio. A report failure has no effect on dictation. No report contains
 audio, text, field identifiers, device or app names, URLs or error messages.
 Disabled, private, revoked and cancelled jobs produce no phone report. The
@@ -253,26 +253,26 @@ mic warm** starts an `AVAudioEngine` input session immediately so
 subsequent taps on **Dictate** record directly inside the keyboard with zero
 app switches; picking `Off` or tapping the header timer ends it. Unless
 chosen, it is `Off` where the keyboard dictates by
-itself (`KeyboardSelfDictation`: iOS 26, and the keyboard hasn't opened Hex
+itself (`KeyboardSelfDictation`: iOS 26, and the keyboard hasn't opened ZvuKey
 for a dictation in the last 7 days, for any reason: the keyboard records its
-own (memory, a missing speech model) and Hex records
+own (memory, a missing speech model) and ZvuKey records
 every keyboard launch, since TestFlight build 129 showed keyboards that opened
-Hex for reasons they left no record of; a dictation the keyboard finishes by
+ZvuKey for reasons they left no record of; a dictation the keyboard finishes by
 itself clears it), and `15m` elsewhere; worked out on each read, never
 stored. The row is always visible in Settings › Dictation › Microphone. Once on iOS 26, a stored `15m` (which tapping the old
 default to warm the mic also stored) was taken for not chosen where the
-keyboard dictates by itself. A Dictate that opens Hex there brings the `15m`
+keyboard dictates by itself. A Dictate that opens ZvuKey there brings the `15m`
 default back from that launch, so it warms as before 129.
 
-An explicitly saved non-Off duration also warms when Hex opens or returns to the
+An explicitly saved non-Off duration also warms when ZvuKey opens or returns to the
 foreground, once the model is ready and microphone access is already allowed.
 It never asks for permission automatically. An accepted in-app recording (at least
 0.30 s) carries over into that warm window; starting, cancelling or discarding a
 short cold recording does not. Turn off suppresses automatic warming until the
-next background-to-foreground visit; expiry and errors do not. The Warm Hex
+next background-to-foreground visit; expiry and errors do not. The Warm ZvuKey
 Keyboard Shortcut warms once without changing an Off preference.
 
-## Styles (`TranscriptFormatter`, run by `DictationPipeline` wherever Hex dictates: the app, the keyboard's warm session and cold start, the Action Button, Control Center and in-keyboard dictation)
+## Styles (`TranscriptFormatter`, run by `DictationPipeline` wherever ZvuKey dictates: the app, the keyboard's warm session and cold start, the Action Button, Control Center and in-keyboard dictation)
 
 `Polished` (full
 sentences: fillers trimmed, each sentence capitalized, "I" too, and ended,
@@ -297,7 +297,7 @@ final text) does, on every path (`DictationLowercaseSettings`, App Group key
 `settings.dictationLowercase`). Off doesn't add capitals back: Casual still starts
 sentences lowercase and writes "i", so while Casual is the style the row says "Casual starts
 sentences lowercase anyway. Pick Polished for capitals." (TestFlight build 149 read the
-switch as broken; the style can change from the Hex key's style menu without a visit to
+switch as broken; the style can change from the dictation key's style menu without a visit to
 Settings).
 
 ## French spacing (every style but Verbatim)
@@ -513,7 +513,7 @@ what I say on; where it can't type a dictation for one of these, the words show 
 instead, as In bar does, so Into field never shows nothing (`LiveDictationSettings.liveWords`;
 what is stored doesn't change). Both keys on (1.0.4's two switches together, until another
 choice is picked) types into the field and shows the words over the keys. Neither runs
-before iOS 26, for dictations recorded through Hex (Keep mic warm), when less than 32 MB
+before iOS 26, for dictations recorded through ZvuKey (Keep mic warm), when less than 32 MB
 is left once the capture runs (`KeyboardLiveDictation`: the recogniser's share in the
 keyboard with margin, and the speech model's transcription after it), on an error, or
 when the recogniser isn't running 4–6 s into the audio; under 24 MB, or on a memory warning, the recogniser goes
@@ -554,9 +554,9 @@ download on Wi-Fi"; Multilingual, "25 European languages, even mixed in one sent
 "Other languages use Apple's speech recognition. Switching models downloads the new one and
 removes the old." Only the
 picked one is kept, but the other goes only once the picked one is downloaded and has loaded
-once, in Hex or the keyboard (`SpeechModelChoice.unpicked`, checked whenever Hex comes to the
-front and when Hex has loaded the multilingual model; `KeyboardParakeetSettings.hasLoadedOnce`),
-and never while Hex dictates with it; until then it stays and keeps dictating English
+once, in ZvuKey or the keyboard (`SpeechModelChoice.unpicked`, checked whenever ZvuKey comes to the
+front and when ZvuKey has loaded the multilingual model; `KeyboardParakeetSettings.hasLoadedOnce`),
+and never while ZvuKey dictates with it; until then it stays and keeps dictating English
 (`KeyboardParakeetPlan`: `readyV2` while the multilingual model downloads,
 `awaitingV2DownloadUsingUltra` while English's does), so a download that fails or stops leaves
 the old one in use. Removing a model clears its "loaded once", its compile record and the
@@ -564,20 +564,20 @@ keyboard's state about it, and asks the keyboard to clear its compiled copies
 (`KeyboardParakeetSettings.purgesCompiled`): before its next load it removes
 `Library/Caches/<bundle>/com.apple.e5rt.e5bundlecache` (234 MB for English's model on an
 iPhone 17 Pro; the picked model then compiles again, 12 to 17 s). The Neural Engine's own
-cache (`/var/mobile/Library/Caches/com.apple.aned`) and Hex's own compiled copy are iOS's to
+cache (`/var/mobile/Library/Caches/com.apple.aned`) and ZvuKey's own compiled copy are iOS's to
 purge. Picking English stops a multilingual download and deletes it if it isn't complete. On
 the iPhone, English takes about 700 MB (464 MB and the keyboard's 234 MB compiled copy) and
 Multilingual about 0.9 to 1.2 GB (632 MB and compiled copies not yet measured), both for a
 while during a switch. Multilingual is
 `MultilingualParakeetSettings` (App Group `experiments.multilingualParakeet`, the key
-Experiments used). While Multilingual is picked, Hex dictates
+Experiments used). While Multilingual is picked, ZvuKey dictates
 Parakeet Ultra's 25 languages (Moondream's post-training of NVIDIA Parakeet TDT
 0.6B v3) with it, which hears them mixed within a sentence (Dutch with English
-words, a TestFlight request); any other dictation language keeps the engine Hex
+words, a TestFlight request); any other dictation language keeps the engine ZvuKey
 picks without it. The language Ultra takes is the one set, else the one Automatic
 follows on the keyboard, else the iPhone's first. Picking it never takes
-dictation away: until Ultra is ready, Hex and the keyboard dictate as they would
-with it off, and Hex switches to Ultra once it has loaded (a dictation in flight
+dictation away: until Ultra is ready, ZvuKey and the keyboard dictate as they would
+with it off, and ZvuKey switches to Ultra once it has loaded (a dictation in flight
 isn't interrupted). Picking it downloads
 FluidInference's Core ML build (`Repo.parakeetUltra`, 632 MB, each file streamed into
 `.partial` and resumed by byte range through FluidAudio `0.18.5`'s `ModelHub`) into the
@@ -586,10 +586,10 @@ beside that engine (`ParakeetUltraDownload`): home and the switch say "Downloadi
 multilingual model: 123.4 MB of 632.2 MB" with a bar. Earlier `0.15.5` installs at
 `parakeet-ultra-coreml-95eaa59` (in the App Group or the app's Application Support) are
 renamed in place at launch (`moveLegacyDownloads`), and `SpeechModelStore.availableParakeetUltra`
-lets the keyboard still load a complete `0.15.5` folder before Hex next opens. A
+lets the keyboard still load a complete `0.15.5` folder before ZvuKey next opens. A
 dropped connection, or bytes that stop for 20 s, tries again by itself after 2, 4, 8,
 16, then 30 s, starting over whenever it got further; in the background it waits for
-Hex to come back to the front, which picks it up at once (and starts a fresh
+ZvuKey to come back to the front, which picks it up at once (and starts a fresh
 connection after 25 s away). After six tries in a row that got nothing further, or a
 refused request or a full iPhone, it says what happened in plain words with Try again
 and Turn off. Once downloaded, Ultra's first load (Core ML's compile, a minute or
@@ -600,13 +600,13 @@ unless it is complete; a launch deletes a part-way leftover only when English re
 stored, never when the App Group can't be read (a launch before the first unlock). Both
 the host app (`AsrModels.load(version: .ultra)`) and the keyboard (`AsrModelVersion.ultra`
 with per-bundle cancellation checks) load it natively as `.ultra`. It is chosen only with 1.5 GB left to load it
-(`os_proc_available_memory`), and never again after a load that ended Hex
+(`os_proc_available_memory`), and never again after a load that ended ZvuKey
 (`ParakeetLoadGuard`, its own keys) until Try again beside the status, or English
 picked and Multilingual again. The keyboard dictates its languages itself, as it does English: with
 it once Settings › Dictation › Speech model in keyboard has it loaded there (below), and
 with Apple's speech recognition until then or wherever it can't load. Which model is picked
-never opens Hex (until 2026-11-24, once Hex had it ready, Dictate and the Hex key opened
-Hex for its languages unless the keyboard had it loaded too). Measured on macOS:
+never opens ZvuKey (until 2026-11-24, once ZvuKey had it ready, Dictate and the dictation key opened
+ZvuKey for its languages unless the keyboard had it loaded too). Measured on macOS:
 mixed Dutch-English test sentences 7.5% WER against Apple Speech nl-NL's 26.9%,
 pure Dutch 0.9% (0.4%), pure English 0% (0%). Load memory, compile time and speed
 on an iPhone are unmeasured.
@@ -616,21 +616,21 @@ on an iPhone are unmeasured.
 On unless the person turns it off, and disabled (shown off) on iPhones under
 6 GB (`KeyboardParakeetSettings`, in the App Group; a value stored by hand wins, so a
 switch turned off stays off). Off, nothing of it loads and the keyboard dictates exactly
-as before. On, Hex downloads Parakeet V2 (464 MB, about 700 MB with the keyboard's
+as before. On, ZvuKey downloads Parakeet V2 (464 MB, about 700 MB with the keyboard's
 compiled copy) into the App Group (`KeyboardParakeetDownload`; turning it off stops and
-deletes it unless Hex itself dictates with V2). By itself it downloads only where the
+deletes it unless ZvuKey itself dictates with V2). By itself it downloads only where the
 keyboard would use it (`KeyboardParakeetDownload.hold`): English dictation without
 Two-language dictation or the Multilingual model, the keyboard's own memory limit
 measured on this iPhone (the keyboard writes footprint plus `os_proc_available_memory`
-to the App Group at each launch and tells Hex with a Darwin notification) and at least
+to the App Group at each launch and tells ZvuKey with a Darwin notification) and at least
 `KeyboardParakeetBudget.requiredLimit`, a connection that isn't expensive, constrained or
 cellular (`NWPathMonitor`, `KeyboardParakeetDownload.isUnmetered`: not cellular, even 5G that
 iOS calls not expensive under "Allow More Data on 5G", a personal hotspot or Low Data Mode),
 and 2 GB free.
-It checks at launch, whenever Hex comes to the front, when such a connection returns and
+It checks at launch, whenever ZvuKey comes to the front, when such a connection returns and
 when the keyboard reports its limit. Turned on by hand (a stored true, including from
 the builds where it was off by default) it downloads at once on any connection. Until
-then the row says what it waits for: "Downloads after you first use the Hex keyboard",
+then the row says what it waits for: "Downloads after you first use the ZvuKey keyboard",
 "Downloads on Wi-Fi", "Downloads once the iPhone has 2 GB free", "Only for English
 dictation".
 
@@ -638,13 +638,13 @@ Both of Model's downloads follow one rule (`SpeechModelDownloadNetwork`, TestFli
 151: Multilingual started 632 MB over mobile data the moment it was picked, while English
 waited for Wi-Fi): on Wi-Fi a picked model downloads as before; off Wi-Fi it waits, its line
 says "Downloads on Wi-Fi." and **Use mobile data** beside it starts it now. Wi-Fi coming back
-starts a waiting download by itself, and a download Hex started on Wi-Fi stops where it is
+starts a waiting download by itself, and a download ZvuKey started on Wi-Fi stops where it is
 (its files resume) when Wi-Fi goes, as English's always did. Use mobile data is one
 decision for that model's download, kept in the App Group (`settings.speechModel.mobileData`)
 until it is on the iPhone: a stop, a Try again or the next launch carries on over any
 connection. Picking the other model forgets it, so that model's download asks again. Home's
 multilingual line has the same action; Home's English card opens Settings instead.
-`--simulate-cellular` makes the simulator read as off Wi-Fi. Home shows the same status under "New: Hex's own speech model" wherever the
+`--simulate-cellular` makes the simulator read as off Wi-Fi. Home shows the same status under "New: ZvuKey's own speech model" wherever the
 keyboard would use it (`SpeechModelHomeCard`: the switch on, an iPhone that fits, English
 and no other engine); once it's ready in the keyboard the card can be dismissed, for good. The keyboard's own dictation transcribes with Parakeet in
 the keyboard's process (`HEXKeyboard/KeyboardParakeet.swift`), with the app closed:
@@ -663,7 +663,7 @@ the model isn't loaded, isn't on the Neural Engine (the keyboard's Neural Engine
 else Core ML's compute plan before iOS 27), another transcription runs, the keyboard's
 memory limit (footprint plus `os_proc_available_memory`) is under 131 MB (V2 and Ultra
 alike: with the model loaded the keyboard records at up to 91 MB, and Ultra's
-transcription rose 9 MB in Hex's keyboard, V2's 16 MB), too little is
+transcription rose 9 MB in ZvuKey's keyboard, V2's 16 MB), too little is
 left, the recording is longer than 90 s or there isn't room for it (`KeyboardPCMFile`
 downsamples capture chunks incrementally to a 16 kHz mono PCM16 WAV so transcription avoids
 48 kHz resample spikes and maps clips over 15 s in place, counted at 0.125 MB a second on
@@ -693,11 +693,11 @@ rather than that it's so now. A load still going after `loadPatience` (180 s) is
 it used to say the keyboard couldn't use it. Every keyboard open that decides not to load
 says why: after a memory warning (in that view controller, or within `reloadAfterWarning`)
 it writes `shortOfMemory` rather than nothing, and a model still loaded says ready again if
-Hex cleared it. Where the plan picks no model (a limit under 131 MB, another language, nothing
-downloaded) the keyboard writes nothing and Hex says why from the same plan: a limit under
+ZvuKey cleared it. Where the plan picks no model (a limit under 131 MB, another language, nothing
+downloaded) the keyboard writes nothing and ZvuKey says why from the same plan: a limit under
 131 MB says so even with the model downloaded, as a download turned on by hand skips the
 hold. A `.unavailable` without a reason can only come from a keyboard before 1.0.5 (the
-reason is written before the state), says nothing true, and Hex forgets it at launch
+reason is written before the state), says nothing true, and ZvuKey forgets it at launch
 (`forgetUnavailableWithoutReason`; TestFlight build 153 on an iPhone 14 showed it), so no
 reason means the keyboard hasn't said anything since: "Downloaded. The keyboard gets it
 ready the next time it opens." The two memory causes carry their numbers where the keyboard
@@ -710,13 +710,13 @@ connection and whatever space is free, but never where the keyboard measured und
 (`KeyboardParakeetDownload.downloads`); before the keyboard has ever opened it still
 downloads at once. Where English's model is on the iPhone and the keyboard is too small for
 it, the line offers **Remove (464 MB)** (the folder's size on disk), which deletes it as
-turning the switch off does, with the switch left on; never by itself, not while Hex
-dictates with that model, and not for Multilingual, which Hex dictates with too. Dictating in another
+turning the switch off does, with the switch left on; never by itself, not while ZvuKey
+dictates with that model, and not for Multilingual, which ZvuKey dictates with too. Dictating in another
 language than English, Hinglish included, it says "Only for English dictation." even once
 downloaded: Apple's speech recognition takes that dictation whatever the keyboard last wrote
 (build 147 said "Ready in the keyboard", which reads as Parakeet taking Hinglish). Each dictation logs
 its engine, the keyboard's limit, footprint before and at peak, load and transcription
-time to `keyboard-capture-probe.log`. Measured in Hex's keyboard on an iPhone 17 Pro
+time to `keyboard-capture-probe.log`. Measured in ZvuKey's keyboard on an iPhone 17 Pro
 (iOS 27.2, FluidAudio 0.15.5, keyboard limit 177 MB; re-measure on a physical iPhone on
 FluidAudio 0.18.5) with the app force-quit: V2's first load 15.4 s, the
 keyboard recording at 56 MB and peaking at 72 MB while V2 transcribed 9.4 s of audio in
@@ -735,7 +735,7 @@ there, so the keyboard never runs that. On 0.15.5, linking FluidAudio into the k
 
 On by default. For every style but `Verbatim`, Spanish, German and Norwegian run
 deterministic word rules (`SpokenCleanupRules`) in both the app and `HEXKeyboard.appex`,
-while English dictations in the host app run Hex's schema-3 structural Span-CRF model
+while English dictations in the host app run ZvuKey's schema-3 structural Span-CRF model
 (`CleanupTaggerV3.1`, `HEXMobile/CleanupV3/`, matching desktop's `GuardMode::Pure`).
 `HEXKeyboard.appex` ships no cleanup model weights and keeps full deterministic formatting
 (`spokenSymbols`, `spokenCounts`, `SpokenNumbers`, and non-English `SpokenCleanupRules`)
@@ -762,7 +762,7 @@ offers **Add to vocabulary** there (`FullKeyboardView+Vocabulary`; a capital onl
 sentence's start gave the word is left out); without Full Access
 the keyboard can't write the App Group, so the word is kept for that session only.
 Before this the keys knew only iOS's text replacements and Contacts names
-(`requestSupplementaryLexicon`), never Hex's list. After
+(`requestSupplementaryLexicon`), never ZvuKey's list. After
 transcription, matching words are rewritten to the listed spelling across
 case, spaces, tabs, a single hyphen, and possessive apostrophes, before
 cleanup and again after formatting, so a style cannot undo a spelling. In
@@ -791,7 +791,7 @@ in-keyboard dictation (through build 130 the keyboard sent only Learn how I
 type's words: #2103 added the list's rewrite there but not its hint);
 Parakeet's batch path gets no hint.
 
-## Word replacements and Hex words files (Settings › Dictation › Custom vocabulary)
+## Word replacements and ZvuKey words files (Settings › Dictation › Custom vocabulary)
 
 While Custom vocabulary is on, its card adds two rows under the list (`HexWordsRows`), and
 **Undo last import** shows there whenever an import can still be undone. Off, nothing applies.
@@ -801,7 +801,7 @@ The words are Android's (`words_*` strings), with "phone" as "iPhone".
 `wordReplacements.entries`) is a list of up to 1,000 heard words → what to write. Each entry
 keeps the words file's limits (heard: letters or digits, at most 128 characters and 8 words;
 write: at most 1,000 characters), and an empty or blank output isn't allowed on the iPhone yet.
-They apply wherever Hex dictates (`DictationPipeline`, so the app and in-keyboard dictation
+They apply wherever ZvuKey dictates (`DictationPipeline`, so the app and in-keyboard dictation
 alike) right before the learned dictation fixes, with `DictationCorrections.apply`'s whole-word,
 case-following matching, allowing up to 8 words. A replacement wins over a learned fix with the
 same heard words; learned fixes themselves never change. They never touch a translated
@@ -809,7 +809,7 @@ dictation: while Translate what I say would translate one they wait, and apply o
 in as spoken (a failed or skipped translation).
 
 **Words file** (`WordsFilePage`) has **Open a words file…** (the Files picker), **Export** with
-**Include fixes Hex learned** (off by default, shown only while a learned fix is in use) and
+**Include fixes ZvuKey learned** (off by default, shown only while a learned fix is in use) and
 **Share…**, the share sheet with `hex-words.hexwords` (`HexWordsWriter`; its Save to Files is
 where Android's Save to… goes), written atomically to a temporary folder that is deleted once
 sharing ends. The line under it then says what was exported and what was left out and why. It
@@ -819,20 +819,20 @@ learned fix for words a replacement already covers is left out. `madeBy.version`
 `CFBundleShortVersionString` (`MARKETING_VERSION`).
 
 **Opening a file** (`.hexwords`, [file format](specs/hex-words.md), code in `HEXShared/HexWords/`).
-Hex declares `anomaly.hex.words` (conforming to `public.json`, extension `hexwords`, MIME type
+ZvuKey declares `anomaly.hex.words` (conforming to `public.json`, extension `hexwords`, MIME type
 `application/vnd.anomaly.hex-words+json`) and owns it as a document type that is copied in
-(`LSSupportsOpeningDocumentsInPlace` NO), so AirDrop, Files and Open in Hex arrive in
-`onOpenURL` as a copy iOS makes in Hex's container (`Documents/Inbox`, or `tmp/<bundle id>-Inbox`
-on iOS 27). **Open a words file…** (`WordsFilePage`'s `.fileImporter`) instead hands Hex a
+(`LSSupportsOpeningDocumentsInPlace` NO), so AirDrop, Files and Open in ZvuKey arrive in
+`onOpenURL` as a copy iOS makes in ZvuKey's container (`Documents/Inbox`, or `tmp/<bundle id>-Inbox`
+on iOS 27). **Open a words file…** (`WordsFilePage`'s `.fileImporter`) instead hands ZvuKey a
 security-scoped URL in place, including from remote File Providers such as Tailscale Taildrive
 or iCloud Drive: `HexInbox` coordinates reading it off `@MainActor` with `NSFileCoordinator`
 while holding the security scope, checks the 8 MB limit and copies the coordinated URL into its
 private temporary folder inside the accessor, reads it there, and presents the sheet back on
 `@MainActor`. Local Inbox copies delete both copies when the sheet closes (after Add, Cancel or
-a refusal), while in-place picker URLs delete only Hex's temporary copy (a launch also clears
+a refusal), while in-place picker URLs delete only ZvuKey's temporary copy (a launch also clears
 copies a sheet never got to delete; Inbox copies only once an hour old). It logs
 counts and reasons only. A refused file shows one sentence and Done, and so does one that can't
-be opened at all ("Hex couldn’t open that file."). Otherwise the sheet
+be opened at all ("ZvuKey couldn’t open that file."). Otherwise the sheet
 (`HexWordsReviewSheet`) shows the file's claimed maker, a Vocabulary and a Word replacements
 switch with what each adds, what's already there and what differs from yours, each clash with
 Keep mine (the default) or Use this one, what can't be used on this iPhone grouped by reason
@@ -882,7 +882,7 @@ resolved (`settings.dictationLanguage.resolved`). Picking a language prepares
 (and if needed downloads) its model at once, or after the dictation in flight.
 An iPhone without `SpeechTranscriber` (A13: iPhone 11, SE 2nd generation, all
 3–4 GB) dictates English with `DictationTranscriber` on iOS 26+: loading
-Parakeet there sat at 50% (Core ML's compile) until iOS ended Hex, at every
+Parakeet there sat at 50% (Core ML's compile) until iOS ended ZvuKey, at every
 launch. Parakeet stays where it fits (6 GB) and before iOS 26, for English only, on
 an iPhone without `SpeechTranscriber`: an iPhone that has it keeps English on Apple
 Speech, on `DictationTranscriber` too while `SpeechTranscriber`'s English is set
@@ -891,9 +891,9 @@ in a row (TestFlight build 126: one failed install sent an iPhone 15 Pro Max to 
 Parakeet download that stalled, until a reinstall). When Apple Speech doesn't answer,
 English stays on it there too, and any other language stays on Apple Speech, which
 says it can't dictate it, rather than going to Parakeet as English
-(`DictationController.appleSpeechLanguage`). After Hex ended twice in a row while
+(`DictationController.appleSpeechLanguage`). After ZvuKey ended twice in a row while
 loading Parakeet, the next launches wait for Set up instead of loading it again, for
-a day and on that build only (`ParakeetLoadGuard`: iOS ending Hex in the background
+a day and on that build only (`ParakeetLoadGuard`: iOS ending ZvuKey in the background
 or a swipe away mid-load once is no evidence), and a Parakeet download that sits at
 one fraction for 90 s ends with a message. A preparation that says nothing for 30 s
 ("Checking the speech model": Speech or its asset store not answering), or nothing
@@ -902,18 +902,18 @@ new for 120 s after, ends with "The speech model isn't ready. Try again."
 whose row then offers **Try again**. Apple's reservation and asset status are watched
 at 60 s the same way (`SpeechModelDeadline`), a reservation or release that never
 answers is forgotten so the next attempt asks again, and a keyboard check that hangs
-counts no strike toward Hex's handoff (`SpeechModelNeedsHex.keyboardError`).
+counts no strike toward ZvuKey's handoff (`SpeechModelNeedsHex.keyboardError`).
 **When a model won't install**
 (`SpeechModelInstall`, shared by the app and in-keyboard dictation): Apple lists
 some languages whose `SpeechTranscriber` asset never arrives ("transcription.ru
-asset not found after attempted download"), so Hex then installs the same
+asset not found after attempted download"), so ZvuKey then installs the same
 language on `DictationTranscriber`, and after the second such failure in a row goes
 straight to it for three days. A download whose progress doesn't move for 60 s is
 given up on. When neither module installs while the iPhone is online, twice in a row,
 Automatic sets the language aside for three days and dictates the next one ("Russian
 isn't available on this iPhone yet. Using English."); a language picked by hand says
 so and offers that one ("Try English", with **Use English** in the app). A model that
-installs clears the failures so far. Only Hex's own failures set anything aside:
+installs clears the failures so far. Only ZvuKey's own failures set anything aside:
 in-keyboard dictation's are often its own (each process holds its own reservation, one
 released, removed or over Apple's limit reads as not installed there, "Too many asset
 locales allocated"). With nothing else to move
@@ -921,27 +921,27 @@ to (an English-only iPhone), Automatic tries the set-aside language again
 rather than none, so "Apple's speech recognition can't dictate this language" means neither
 module lists any of the iPhone's languages. Offline or stalled, it
 says the download failed and tries again next time. In the keyboard, a model it
-can't get itself says "Hex couldn't transcribe that. Try again." the first time, and the
-second time in a row (within 6 h, no model in place since) "Download English in Hex to
-dictate" with **Open Hex** and ✕: Dictate and the Hex key then say that instead of
-dictating (from iOS 26 nothing else opens Hex), and Open Hex opens it, which downloads it, until a model
-installs (in either process; Hex checks again each time it comes to the front), a
+can't get itself says "ZvuKey couldn't transcribe that. Try again." the first time, and the
+second time in a row (within 6 h, no model in place since) "Download English in ZvuKey to
+dictate" with **Open ZvuKey** and ✕: Dictate and the dictation key then say that instead of
+dictating (from iOS 26 nothing else opens ZvuKey), and Open ZvuKey opens it, which downloads it, until a model
+installs (in either process; ZvuKey checks again each time it comes to the front), a
 language is chosen, or a day passes (`SpeechModelNeedsHex`,
-`settings.dictationLanguage.keyboardNeedsHex`). Where Hex itself found Apple has no model for
+`settings.dictationLanguage.keyboardNeedsHex`). Where ZvuKey itself found Apple has no model for
 the language on this iPhone (`KeyboardSpeechPreparation`: Speech lists nothing, or the
 language isn't on this iPhone with nothing to fall back to), downloading can't help, so the
 line says "Maltese isn't available on this iPhone yet" with only a ✕
-(`settings.dictationLanguage.keyboardNeedsHex.unavailable`). Only a language Hex itself set aside keeps
+(`settings.dictationLanguage.keyboardNeedsHex.unavailable`). Only a language ZvuKey itself set aside keeps
 its sentence in the keyboard ("Russian isn't available on this iPhone yet. Try English."): the
 keyboard sets nothing aside, and through TestFlight build 147 its own failed install of a
 language picked by hand on an English iPhone (Hebrew, Norwegian, German) said it wasn't
-available at every dictation and never went to Hex, which could download it. Every other
-failure is Hex's to download, Hebrew included (`SpeechModelNeedsHex.keyboardError`).
-Coming back to Hex after it was in the background starts over a check that failed or
+available at every dictation and never went to ZvuKey, which could download it. Every other
+failure is ZvuKey's to download, Hebrew included (`SpeechModelNeedsHex.keyboardError`).
+Coming back to ZvuKey after it was in the background starts over a check that failed or
 never answered, and a check that gives up bumps its generation so a
 late answer can't reopen the row (`KeyboardSpeechPreparation`). Reservations make room
 under `AssetInventory.maximumReservedLocales` by releasing others first. Only
-Hex's own error text reaches the app or keyboard (`HexDescribedError`); Apple's
+ZvuKey's own error text reaches the app or keyboard (`HexDescribedError`); Apple's
 and other packages' descriptions go to logs, however readable.
 The setup sheet's Speech model row names the language ("Norwegian Bokmål ·
 Apple"). Steps that only know English follow the language: Clean up what I
@@ -959,12 +959,12 @@ language rather than a guess. Custom vocabulary works in any language.
 Off by default
 (`experiments.voiceIsolation`, App Group). While on, the app records in
 `AVAudioSession`'s `.voiceChat` mode instead of `.measurement`, so Control
-Center's Mic Mode can offer Voice Isolation while Hex records, and
+Center's Mic Mode can offer Voice Isolation while ZvuKey records, and
 in-keyboard dictation asks `getUserMedia` for echo cancellation and noise
 suppression (automatic gain stays off). Other audio may be lowered while
 recording, and Bluetooth headphones may switch to their hands-free call
 profile. With it off, both record exactly as before. Not verified on a
-device: that Control Center actually offers Voice Isolation for Hex, and how
+device: that Control Center actually offers Voice Isolation for ZvuKey, and how
 the mode changes a recording's level.
 
 ## Two-language dictation (Settings › Labs › Two-language dictation, iOS 26+)
@@ -1014,7 +1014,7 @@ iPhone, and the simulator can't transcribe.
 ## Switching the dictation language in the keyboard (iOS 26+, Full Access)
 
 The dictation bar shows the language beside the style ("Norsk ⌄") and opens a
-tray of chips; the full keyboard's Hex key menu has a Language row with its
+tray of chips; the full keyboard's dictation key menu has a Language row with its
 own page, and the space bar names the language faintly ("English", "Norsk"),
 unless the keyboard switches between two or more languages: then it names the keyboard's.
 Both offer Automatic plus up to five languages: the one set, the ones picked
@@ -1033,18 +1033,18 @@ more than one of that language ("Español (US)" or "Español (ES)", "English
 say which variant dictation actually uses. Under Automatic, Settings ›
 Dictation language says the same itself while the keyboard follows: "Follows
 keyboard: English (US) · Spanish (US)" names each keyboard language's
-dictation language, and is refreshed when Hex comes back to the foreground,
+dictation language, and is refreshed when ZvuKey comes back to the foreground,
 not only when the row
-appears. A long press on a language (a chip, or a row on the Hex key menu's Language
+appears. A long press on a language (a chip, or a row on the dictation key menu's Language
 page) shows **Remove**, which takes it off (`settings.dictationLanguage.removed`, so one
 of the iPhone's own languages stays off too) and puts the one set back on Automatic;
 Settings › Dictation language's **Remove a quick-switch language** does the same (TestFlight build
-56: a language couldn't be removed, and one could only be added in Hex). **More
+56: a language couldn't be removed, and one could only be added in ZvuKey). **More
 languages…** lists every other language Apple Speech has, the iPhone's own first, and
 picking one there adds it (in the dictation bar the list takes the keys' place). Removing
 or adding one never changes Automatic, which still follows the keyboard's language.
-A pick writes the same App Group setting as Hex's menu, so
-in-keyboard dictation uses it at once; a warm Hex session follows it within
+A pick writes the same App Group setting as ZvuKey's menu, so
+in-keyboard dictation uses it at once; a warm ZvuKey session follows it within
 100 ms and prepares the language between dictations, and a handoff or the
 Action Button picks it up before recording.
 
@@ -1057,8 +1057,8 @@ can't (no pack, a pair Apple can't translate, or a translation that fails
 twice, each in a new `TranslationSession`, never one kept), the
 transcript goes in as spoken and the keyboard says so for 8 s:
 "Couldn't translate, pasted as spoken" over the fix ("Download Chinese in
-Settings"), with **Open Hex**, the only part that opens anything, and ✕, which
-puts it away, in both keyboards; Open Hex opens Settings ›
+Settings"), with **Open ZvuKey**, the only part that opens anything, and ✕, which
+puts it away, in both keyboards; Open ZvuKey opens Settings ›
 Dictation (`hex-dictation://keyboard/translation`). Settings keeps the
 last failure (`experiments.translateDictation.lastFailure`, with Apple's
 error code, never the text) beside the download until a dictation
@@ -1066,8 +1066,8 @@ translates. With Hinglish on, Hindi going into another language is
 translated from its Devanagari, and romanized only if it goes in as
 spoken; Greeklish does the same for Greek, translated from Greek letters.
 Where you dictate, a "Translate to
-English" switch turns it on or off without opening Hex (testers asked for
-a button, not a setting): a row in the full keyboard's Hex key menu, lit
+English" switch turns it on or off without opening ZvuKey (testers asked for
+a button, not a setting): a row in the full keyboard's dictation key menu, lit
 with a checkmark while on, and a chip in the dictation bar's language tray.
 It writes Settings' own switch (`experiments.translateDictation`), the
 only switch: nothing else turns translation off (build 56's "Paste in
@@ -1077,38 +1077,38 @@ it), and Settings re-reads it when it shows. Below it, Translation language list
 up to six targets (the current one, English, the dictation and preferred
 languages, then common ones, only those Apple translates into); picking one
 sets `experiments.translateDictation.target` and turns translation on.
-Settings keeps the full language list and the pack download under Insert in. While dictations paste translated, the Hex
+Settings keeps the full language list and the pack download under Insert in. While dictations paste translated, the ZvuKey
 key wears the target's code ("EN") in its corner, the dictation bar shows
-"→ EN" beside the Hex mark, and the space bar reads "Español → English".
+"→ EN" beside the ZvuKey mark, and the space bar reads "Español → English".
 The App Group carries the switch, so in-keyboard dictation, a warm
 session, and the Action Button all follow it. The keyboard shares the
-app's String Catalog, so the Hex key menu is in Chinese on a Chinese iPhone.
+app's String Catalog, so the dictation key menu is in Chinese on a Chinese iPhone.
 
 Settings checks and downloads the pair the keyboard translates: from the
 language the keyboard dictates in (Settings › Dictation language, else the
 keyboard's language Automatic follows, else the language of the keyboard's
 last dictation on Automatic, which the keyboard writes as a code and a time in
 `experiments.translateDictation.keyboardAutomaticLanguage`, else what the
-keyboard's Automatic picks: the iPhone's first language Hex dictates, then US
-English), never Hex's
-own Automatic pick, which follows Hex's language when it is set apart from the
+keyboard's Automatic picks: the iPhone's first language ZvuKey dictates, then US
+English), never ZvuKey's
+own Automatic pick, which follows ZvuKey's language when it is set apart from the
 iPhone's in iOS Settings (the keyboard keeps the iPhone's: TestFlight build
-149, Hex in English on a Chinese iPhone). Turning the switch on or picking a
+149, ZvuKey in English on a Chinese iPhone). Turning the switch on or picking a
 target there checks the pair and, when its packs aren't on the iPhone, shows
 Apple's download sheet at once; opening the page only shows where the pair
 stands ("Chinese to English is ready. Works offline.", or the download
-button), and before Hex has listed Apple's languages and the keyboard has
-dictated, it says to dictate once with the Hex keyboard. A first dictation from the keyboard's switch or menu
+button), and before ZvuKey has listed Apple's languages and the keyboard has
+dictated, it says to dictate once with the ZvuKey keyboard. A first dictation from the keyboard's switch or menu
 still finds out from the keyboard's note. Debug simulator builds take
 `-hexTranslationStatus installed|supported|unsupported` in place of Apple's
 answer, which the simulator reports as unsupported for every pair.
 
-## Screen stays on while dictating in Hex
+## Screen stays on while dictating in ZvuKey
 
 Recording and transcribing set
 `isIdleTimerDisabled`, and every way out (done, cancel, failure) hands the
-screen back to Auto-Lock. It is Hex's own idle timer ("for the app", Apple's
-`UIApplication.isIdleTimerDisabled`), so it keeps the screen on only while Hex
+screen back to Auto-Lock. It is ZvuKey's own idle timer ("for the app", Apple's
+`UIApplication.isIdleTimerDisabled`), so it keeps the screen on only while ZvuKey
 is in front: the handoff screen and in-app recording, not a warm session or
 in-keyboard dictation, where another app is in front. A keyboard extension has
 no public way to keep the screen on: an app extension can't reach
@@ -1117,7 +1117,7 @@ Unavailable to App Extensions"). Apple doesn't say in so many words that the
 timer counts only while the app is in front, and the simulator has no
 Auto-Lock to check it.
 
-When the iPhone locks (Auto-Lock, or the side button), Hex's own recording
+When the iPhone locks (Auto-Lock, or the side button), ZvuKey's own recording
 goes on: the app, a warm session and the Action Button record in the
 background (`audio` background mode), up to the app's 60 s limit, and their
 text goes where it would have (the app's transcript, Paste dictation, the
@@ -1134,21 +1134,21 @@ app, a warm session and the Action Button each kept 59.8 s.
   already-accepted transcription (deliverable for 30s), while a stale
   winding-down inference can never overwrite a newer capture or delete its
   audio file.
-- A keyboard's dictation never leaves the keyboard stuck. Hex reads the
+- A keyboard's dictation never leaves the keyboard stuck. ZvuKey reads the
   keyboard's Done and Cancel and heartbeats the job's snapshot until its
   text is in, in a warm session and in One shot alike (One shot used to
   ignore them, so a handed-off recording ran to its 60 s limit), and asks
   iOS for background time to finish the text. The keyboard takes a
   recording or transcription whose heartbeat is more than 6 s old as over
-  (`KeyboardSnapshot.isOrphanedJob`): a Hex that ended, crashed or was
+  (`KeyboardSnapshot.isOrphanedJob`): a ZvuKey that ended, crashed or was
   suspended mid-job used to hold every keyboard in recording for good. A
   result that missed its 30 s to go in by itself stays offered as **Paste
   dictation** for 10 minutes, in the full keyboard's strip and in the dictation
   bar's top row (on an iPad it once offered nothing). A failure or note
-  from Hex ("Another app is using the microphone. Try again.") shows for 8 s
-  after Hex wrote it (`KeyboardSnapshot.messageAt`), not for as long as it
+  from ZvuKey ("Another app is using the microphone. Try again.") shows for 8 s
+  after ZvuKey wrote it (`KeyboardSnapshot.messageAt`), not for as long as it
   stays in the App Group; meanwhile both keyboards dictate in the keyboard, and
-  after it a warm session's next start is Hex's Try again.
+  after it a warm session's next start is ZvuKey's Try again.
 - An in-keyboard dictation the keyboard is dismissed from (the screen locks,
   or another app comes forward) stops its capture at once, keeps what was
   said, and finishes without the keyboard; its text is held in the App Group
@@ -1204,14 +1204,14 @@ app, a warm session and the Action Button each kept 59.8 s.
 - Phone/FaceTime/Siri audio interruptions finalize captures `>= 300 ms` so
   spoken words are not lost, cancel shorter taps cleanly out of `Listening`,
   and resume warm keepalive when iOS signals `.shouldResume` (or iOS 27’s
-  `resumptionRecommendationNotification`). Hex's own
+  `resumptionRecommendationNotification`). ZvuKey's own
   recording (the app, a warm session's keepalive and captures) is
   `playAndRecord` with `mixWithOthers` and A2DP output by default,
   so it doesn't interrupt another app's video or music, and ending a session
   deactivates with `notifyOthersOnDeactivation`. It sets no preferred sample
   rate: `playAndRecord` runs the microphone and the output at one rate, and
   the 16 kHz it used to ask for moved everything the iPhone played and
-  recorded (a screen recording's audio too) to 16 kHz while Hex held the
+  recorded (a screen recording's audio too) to 16 kHz while ZvuKey held the
   session (48 kHz to 16 kHz in the simulator). The recorder writes 16 kHz
   itself, and the keepalive is input only (an `AVAudioEngine` input tap, no
   output node: its output element is off). A keepalive that keeps stopping by
@@ -1262,7 +1262,7 @@ app, a warm session and the Action Button each kept 59.8 s.
   their own recording UI. It shows Copied for 2 s, and a cancel, failure, or
   empty capture ends it at once, under a background task so a suspending app
   can't leave it behind (`LiveActivityCoordinator`). Every end also ends any
-  other Hex activity, and launch, returning to Hex, and ending the warm
+  other ZvuKey activity, and launch, returning to ZvuKey, and ending the warm
   session (Keep mic warm › Off) end any no dictation owns.
 
 ### Keep mic warm and other audio
@@ -1270,7 +1270,7 @@ app, a warm session and the Action Button each kept 59.8 s.
 Settings › Dictation › Microphone always offers **Keep mic warm**: Off, 5m, 15m,
 or 1h. The iOS 26+ default stays **Off**. With it off, in-keyboard WebKit capture
 can pause music, and resumption depends on the player. With it on, keyboard
-requests go through Hex’s mixing app session, keeping music playing with
+requests go through ZvuKey’s mixing app session, keeping music playing with
 Automatic or iPhone microphone. iOS shows its orange microphone indicator for
 the entire warm window. This setting is available only in Settings.
 

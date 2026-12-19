@@ -1,9 +1,9 @@
 # Upstream Hex TestFlight releases
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
-This page describes the upstream Hex service. Jex uses [its own signing
-setup](../Signing/README.md). Jex builds do not use the upstream tag script,
+This page describes the upstream Hex service. ZvuKey uses [its own signing
+setup](../Signing/README.md). ZvuKey builds do not use the upstream tag script,
 release schedule or TestFlight team.
 
 [Hex Mobile in App Store Connect](https://appstoreconnect.apple.com/apps/6836837368/testflight/ios)

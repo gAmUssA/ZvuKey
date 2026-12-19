@@ -61,7 +61,7 @@ def main():
         parser.error(str(error))
     terms = words["vocabulary"]
     rules = sum(len(t.get("soundsLike", [])) for t in terms)
-    print(f"Exported {len(terms)} terms and {rules} replacement rules. Review in Jex before adding.")
+    print(f"Exported {len(terms)} terms and {rules} replacement rules. Review in ZvuKey before adding.")
 
 
 if __name__ == "__main__":

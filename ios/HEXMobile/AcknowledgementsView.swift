@@ -54,7 +54,7 @@ struct AcknowledgementsView: View {
             (2020-02-17), by Google and the Google Books Ngram contributors \
             (https://storage.googleapis.com/books/ngrams/books/datasetsv3.html), licensed under \
             Creative Commons Attribution 3.0 Unported \
-            (https://creativecommons.org/licenses/by/3.0/). Jex lowercases and sums counts for \
+            (https://creativecommons.org/licenses/by/3.0/). ZvuKey lowercases and sums counts for \
             1980–2019, filters spellings, selects informative pairs and quantizes probabilities. \
             French and Italian validity lists retain words outside the model used at least 3,000 \
             times; capitalization lists store each word's share of capitalized uses. German, French \
@@ -100,7 +100,7 @@ struct AcknowledgementsView: View {
             2025, Leipzig University and the Saxon Academy of Sciences and Humanities in \
             Leipzig (D. Goldhahn, T. Eckart and U. Quasthoff, LREC 2012; \
             wortschatz-leipzig.de/en/download), licensed under Creative Commons Attribution \
-            4.0 (creativecommons.org/licenses/by/4.0). Jex keeps only word counts, how many \
+            4.0 (creativecommons.org/licenses/by/4.0). ZvuKey keeps only word counts, how many \
             sites use each word and its spellings.
             """
         ),
@@ -146,7 +146,7 @@ struct AcknowledgementsView: View {
             probabilities into HXTM v3. The capitalization list is the share of \
             each word the Brazilian counts write with a capital first letter. The validity list holds Brazil's \
             spellings outside the model and Portugal's own spellings from the Portuguese counts, each word's \
-            count quantized to a cost. Jex's own chat words (such as vc, pra and tá) were written for it.
+            count quantized to a cost. ZvuKey's own chat words (such as vc, pra and tá) were written for it.
             """
         ),
         Entry(
@@ -155,7 +155,7 @@ struct AcknowledgementsView: View {
             English key calibration (en.hxkg) is fitted from the training splits of \
             futo-org/swipe.futo.org (https://huggingface.co/datasets/futo-org/swipe.futo.org) and \
             Leiva et al., How-We-Swipe Shape-writing Dataset (MobileHCI 2021; \
-            https://osf.io/sj67f/). Jex converts touch coordinates, fits per-key Gaussian \
+            https://osf.io/sj67f/). ZvuKey converts touch coordinates, fits per-key Gaussian \
             distributions and quantizes them into HXKG v1; no individual traces are bundled.
 
             MIT License
@@ -190,7 +190,7 @@ struct AcknowledgementsView: View {
             its English, Spanish, German, Norwegian, French, Italian and Portuguese lists, revision 5faf2ba \
             (github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), \
             licensed under Creative Commons Attribution 4.0 International \
-            (creativecommons.org/licenses/by/4.0). Jex lowercased and classified the entries, \
+            (creativecommons.org/licenses/by/4.0). ZvuKey lowercased and classified the entries, \
             omitted ordinary, medical and search-only terms, and added common slurs, \
             inflections and spelling variants.
             """
@@ -198,12 +198,12 @@ struct AcknowledgementsView: View {
         Entry(
             title: "Parakeet V2",
             body: """
-            Jex dictates English with NVIDIA's Parakeet TDT 0.6B v2 \
+            ZvuKey dictates English with NVIDIA's Parakeet TDT 0.6B v2 \
             (huggingface.co/nvidia/parakeet-tdt-0.6b-v2), licensed under Creative Commons \
             Attribution 4.0 International (creativecommons.org/licenses/by/4.0), downloaded as \
             FluidInference's Core ML conversion (huggingface.co/FluidInference/\
             parakeet-tdt-0.6b-v2-coreml, CC BY 4.0), which stores the encoder's weights at \
-            reduced precision; Jex uses its files unchanged.
+            reduced precision; ZvuKey uses its files unchanged.
             """
         ),
         Entry(
@@ -216,7 +216,7 @@ struct AcknowledgementsView: View {
             (creativecommons.org/licenses/by/4.0). Core ML conversion by FluidInference \
             (huggingface.co/FluidInference/parakeet-ultra-coreml, CC BY 4.0), which \
             stores the encoder's weights as 8-bit integers and re-exports the decoder and \
-            joint; Jex uses its files unchanged.
+            joint; ZvuKey uses its files unchanged.
             """
         ),
         Entry(
@@ -292,7 +292,7 @@ struct AcknowledgementsView: View {
             of Polish's balanced subcorpus (NKJP; Institute of Computer Science, Polish Academy \
             of Sciences; zil.ipipan.waw.pl/NKJPNGrams), made available by its authors under a \
             Creative Commons Attribution licence (creativecommons.org/licenses/by/; the page \
-            names no version). Jex keeps the words PoliMorf \
+            names no version). ZvuKey keeps the words PoliMorf \
             lists, leaves out spellings typed without their marks, and stores the frequencies \
             rounded.
             """

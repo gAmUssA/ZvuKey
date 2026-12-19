@@ -1,6 +1,6 @@
 # Acknowledgements
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
 The app shows these under Settings › Acknowledgements (`HEXMobile/AcknowledgementsView.swift`).
 

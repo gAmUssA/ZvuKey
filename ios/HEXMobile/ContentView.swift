@@ -179,7 +179,7 @@ struct ContentView: View {
     private var standaloneView: some View {
         NavigationStack(path: $settingsPath) {
             homeView
-                .navigationTitle("Jex")
+                .navigationTitle("ZvuKey")
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: SettingsPage.self) { page in
                     settingsPage(page)
@@ -416,9 +416,7 @@ struct ContentView: View {
                 }
             }
 
-            // Jex is a self-built fork of Hex: upstream Hex's privacy policy, support page, App Store
-            // rating and desktop links describe another app, so only feedback and the licence
-            // notices stay.
+            // The upstream support and store links refer to a different app.
             SettingsCard {
                 Button {
                     showAcknowledgements = true
@@ -467,7 +465,7 @@ struct ContentView: View {
                 color: showRecordingPill ? HexTheme.warmPearl : HexTheme.textBase
             )
 
-            Text("Jex")
+            Text("ZvuKey")
                 .font(.title3.weight(.semibold))
                 .tracking(-0.2)
                 .foregroundStyle(HexTheme.textBase)
@@ -735,7 +733,7 @@ struct ContentView: View {
                             color: showRecordingControls ? HexTheme.warmPearl : HexTheme.textBase
                         )
 
-                        Text("Jex")
+                        Text("ZvuKey")
                             .font(.title3.weight(.semibold))
                             .tracking(-0.2)
                             .foregroundStyle(HexTheme.textBase)

@@ -1,12 +1,12 @@
 ---
 name: jex-fork-setup
-description: Set up a personal fork of Jex (the iOS keyboard fork of anomalyco/hex), wire git remotes, configure Apple Developer signing, bundle IDs, and App Groups (or no-App-Group mode), generate the Xcode project with XcodeGen, and build/install Jex on an iPhone. Use when someone asks to fork Jex, set up their own personal Jex build, change bundle IDs or App Groups, fix iOS signing or provisioning profiles, or install Jex on a device.
+description: Set up a personal fork of ZvuKey (the iOS keyboard fork of anomalyco/hex), wire git remotes, configure Apple Developer signing, bundle IDs, and App Groups (or no-App-Group mode), generate the Xcode project with XcodeGen, and build/install ZvuKey on an iPhone. Use when someone asks to fork ZvuKey, set up their own personal ZvuKey build, change bundle IDs or App Groups, fix iOS signing or provisioning profiles, or install ZvuKey on a device.
 license: MIT
 ---
 
-# Jex personal fork & iOS build setup
+# ZvuKey personal fork & iOS build setup
 
-Use this skill to take a fresh clone or fork of Jex all the way to a signed build installed on an iPhone, while keeping personal signing details safe and keeping the project self-contained.
+Use this skill to take a fresh clone or fork of ZvuKey all the way to a signed build installed on an iPhone, while keeping personal signing details safe and keeping the project self-contained.
 
 ## Guardrails
 
@@ -27,8 +27,8 @@ If the user is on Linux, you can edit config, docs, and scripts locally, then sy
 
 ## Step 2. Check the checkout
 
-Use `git remote -v` to confirm this is the intended Jex fork. A shallow
-checkout of Jex is sufficient. Only fetch upstream Hex when
+Use `git remote -v` to confirm this is the intended ZvuKey fork. A shallow
+checkout of ZvuKey is sufficient. Only fetch upstream Hex when
 [importing a specific iOS change](../../ios/docs/upstream.md).
 
 ## Step 3. Generate the personal project
@@ -72,7 +72,7 @@ xcodebuild -project HEXMobile.xcodeproj \
   -scheme HEXMobile \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  -archivePath build/Jex.xcarchive \
+  -archivePath build/ZvuKey.xcarchive \
   archive
 ```
 
@@ -90,7 +90,7 @@ xcodebuild -project HEXMobile.xcodeproj \
   HEX_PROFILE_APP="<app profile name>" \
   HEX_PROFILE_KEYBOARD="<keyboard profile name>" \
   HEX_PROFILE_WIDGETS="<widgets profile name>" \
-  -archivePath build/Jex.xcarchive \
+  -archivePath build/ZvuKey.xcarchive \
   archive
 ```
 
@@ -104,8 +104,8 @@ xcodebuild -project HEXMobile.xcodeproj \
 
 ## Step 6: On-device activation
 
-1. Launch **Jex** once on the iPhone and finish onboarding (microphone access + speech model download).
-2. Enable **Settings › General › Keyboard › Keyboards › Add New Keyboard… › Jex**.
-3. Open **Jex** in that list and toggle **Allow Full Access** on.
+1. Launch **ZvuKey** once on the iPhone and finish onboarding (microphone access + speech model download).
+2. Enable **Settings › General › Keyboard › Keyboards › Add New Keyboard… › ZvuKey**.
+3. Open **ZvuKey** in that list and toggle **Allow Full Access** on.
 4. Confirm the Passwords chip on a login field, space-bar horizontal + vertical cursor movement, and voice dictation.
 5. For a relay build, open **Settings → Labs → Dictation → Provider**, choose an entry and enable **Remote dictation** or **Astra dictation**. Check the cloud icon and diagnostics, then turn it off to verify local speech. Changing providers requires a fresh opt-in.

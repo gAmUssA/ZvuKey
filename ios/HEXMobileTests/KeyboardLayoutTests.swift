@@ -2832,7 +2832,7 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(
             KeyboardLanguage.suggested(inputModes: ["fr_FR", "emoji", "mul"], preferred: ["fr-FR"]),
             [.french],
-            "Jex's own input mode isn't English on this iPhone"
+            "ZvuKey's own input mode isn't English on this iPhone"
         )
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: supported + ["pl-PL"], preferred: ["pl-PL"]), "pl-PL")
         XCTAssertEqual(KeyboardLanguage.polish.dictationLanguage(supported: [], preferred: []), "pl-PL", "not listed yet")
@@ -3116,7 +3116,7 @@ final class KeyboardLayoutTests: XCTestCase {
             XCTAssertEqual(rows[2].count, 11, label)
             XCTAssertEqual(rows[3].map(\.kind), [.globe, .layerSwitch(.numbers), .hex, .space, .emoji, .dismiss], label)
             for (key, width) in zip(rows[3], a.bottom) { XCTAssertEqual(key.frame.width, width, accuracy: 1, "\(label) \(key.label)") }
-            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no Jex key in the strip: \(label)")
+            XCTAssertNil(layout.key(.hex).flatMap { $0.row < 0 ? $0 : nil }, "no dictation key in the strip: \(label)")
             XCTAssertEqual(layout.stripFrame.width, layout.stripBarFrame.width, label)
         }
         // German on an iPad is QWERTZ without ü ö ä, held on u o a; French ends row 3 in , . and '.
@@ -3734,8 +3734,8 @@ final class KeyboardLayoutTests: XCTestCase {
             }
             let line = layout.metrics.stripTop + layout.metrics.stripTextCenter
             let hex = layout.key(.hex)!
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the Jex mark")
-            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the Jex mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX - 12, y: line - 12)), "width \(width): the ZvuKey mark")
+            XCTAssertTrue(outline.contains(CGPoint(x: hex.frame.midX + 12, y: line - 12)), "width \(width): the ZvuKey mark")
             for slot in layout.stripSlotFrames {
                 XCTAssertTrue(outline.contains(CGPoint(x: slot.midX, y: line - 9)), "width \(width): a chip's top")
             }

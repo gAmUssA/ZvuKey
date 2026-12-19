@@ -28,7 +28,7 @@ private extension DictationBarAutoStart {
     var detail: String {
         switch self {
         case .never: String(localized: "Tap Dictate to start")
-        case .whenSwitching: String(localized: "When you switch to Jex")
+        case .whenSwitching: String(localized: "When you switch to ZvuKey")
         case .always: String(localized: "Each time the dictation bar opens")
         }
     }
@@ -196,7 +196,7 @@ struct KeyboardSettingsPage: View {
                     SettingsDivider()
 
                     let hexOnLeft = { _ = revision; return settings.hexKeyOnLeft }()
-                    SettingsAdaptiveRow(title: String(localized: "Jex key side")) {
+                    SettingsAdaptiveRow(title: String(localized: "Dictation key side")) {
                         SettingsSegments(
                             items: HexKeySide.allCases,
                             selected: hexOnLeft ? .left : .right,
@@ -276,7 +276,7 @@ struct KeyboardSettingsPage: View {
 
                     SettingsToggleRow(
                         title: String(localized: "Switch for passwords"),
-                        detail: String(localized: "Opens Apple's keyboard in login fields, for AutoFill. Only when Jex and Apple's are your only keyboards (no Emoji)"),
+                        detail: String(localized: "Opens Apple's keyboard in login fields, for AutoFill. Only when ZvuKey and Apple's are your only keyboards (no Emoji)"),
                         isOn: binding(\.switchForPasswords)
                     )
 

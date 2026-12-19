@@ -198,11 +198,11 @@ final class TranslationPasteSwitchTests: XCTestCase {
         menu.languageChoices = ["es-ES", "en-US"]
         menu.translationTarget = "en"
         menu.translationTargets = ["en", "ja"]
-        XCTAssertFalse(labels(in: menu).contains("Open Jex"), "no handler, no row")
+        XCTAssertFalse(labels(in: menu).contains("Open ZvuKey"), "no handler, no row")
 
         var opened = 0
         menu.onOpenHex = { opened += 1 }
-        XCTAssertEqual(labels(in: menu).last, "Open Jex", "below Translation language")
+        XCTAssertEqual(labels(in: menu).last, "Open ZvuKey", "below Translation language")
         XCTAssertEqual(opened, 0, "showing it opens nothing")
         let row = controls(in: menu).last
         XCTAssertEqual(row?.accessibilityTraits, .button)
@@ -210,10 +210,10 @@ final class TranslationPasteSwitchTests: XCTestCase {
         XCTAssertEqual(opened, 1)
 
         menu.show(page: .languages)
-        XCTAssertFalse(labels(in: menu).contains("Open Jex"), "only on the first page")
+        XCTAssertFalse(labels(in: menu).contains("Open ZvuKey"), "only on the first page")
         menu.show(page: .styles)
         menu.translationTarget = nil
-        XCTAssertEqual(labels(in: menu).suffix(2), ["Language, Automatic", "Open Jex"][...], "after the language row without translation")
+        XCTAssertEqual(labels(in: menu).suffix(2), ["Language, Automatic", "Open ZvuKey"][...], "after the language row without translation")
     }
 
     func testTheSwitchIsSettingsSwitch() {
@@ -255,7 +255,7 @@ final class TranslationPasteSwitchTests: XCTestCase {
 
         XCTAssertNil(
             settings.keyboardSpokenLanguage(languages: languages, iPhoneLanguages: chineseIPhone),
-            "before Jex has listed Apple's languages or the keyboard has dictated: unknown, never a guess"
+            "before ZvuKey has listed Apple's languages or the keyboard has dictated: unknown, never a guess"
         )
 
         languages.supportedDictationLanguages = ["en-US", "ja-JP", "zh-TW", "zh-CN"]
@@ -263,12 +263,12 @@ final class TranslationPasteSwitchTests: XCTestCase {
         XCTAssertEqual(
             settings.keyboardSpokenLanguage(languages: languages, iPhoneLanguages: chineseIPhone),
             "zh-CN",
-            "before the keyboard's first dictation: the iPhone's first language Jex dictates, as the keyboard's Automatic picks"
+            "before the keyboard's first dictation: the iPhone's first language ZvuKey dictates, as the keyboard's Automatic picks"
         )
         XCTAssertEqual(
             settings.keyboardSpokenLanguage(languages: languages, iPhoneLanguages: ["ga-IE"]),
             "en-US",
-            "an iPhone in a language Jex doesn't dictate: US English, the keyboard's last resort"
+            "an iPhone in a language ZvuKey doesn't dictate: US English, the keyboard's last resort"
         )
 
         settings.noteKeyboardDictation(in: "zh-TW", languages: languages, at: Date(timeIntervalSince1970: 100))
@@ -310,7 +310,7 @@ final class TranslationPasteSwitchTests: XCTestCase {
         let key = HexKeyControl()
         key.isWarm = true
         key.translatingTo = "en"
-        XCTAssertEqual(key.accessibilityLabel, "Dictate with Jex, Translating to English")
+        XCTAssertEqual(key.accessibilityLabel, "Dictate with ZvuKey, Translating to English")
     }
 
     /// No language pack, or a pair Apple can't translate: the transcript goes in as spoken, and
@@ -446,14 +446,14 @@ final class TranslationPasteSwitchTests: XCTestCase {
             suggestions: [],
             showsUndo: true,
             statusText: nil,
-            notice: KeyboardStripNotice(title: TranslationFailure.note, detail: note.fix, button: "Open Jex")
+            notice: KeyboardStripNotice(title: TranslationFailure.note, detail: note.fix, button: "Open ZvuKey")
         )
         strip.layoutIfNeeded()
         let shown = visibleLabels(in: strip)
         XCTAssertTrue(shown.contains("Couldn't translate, pasted as spoken"))
         XCTAssertTrue(shown.contains("Download Chinese in Settings"))
         XCTAssertFalse(visibleControls(in: strip).contains { $0.configuration?.title == "Undo dictation" }, "the note takes Undo's place")
-        visibleControls(in: strip).first { $0.configuration?.title == "Open Jex" }?.sendActions(for: .touchUpInside)
+        visibleControls(in: strip).first { $0.configuration?.title == "Open ZvuKey" }?.sendActions(for: .touchUpInside)
         XCTAssertTrue(opened)
 
         strip.update(suggestions: [], showsUndo: true, statusText: nil, notice: nil)

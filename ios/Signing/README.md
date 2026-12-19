@@ -1,4 +1,4 @@
-# Jex iOS signing
+# ZvuKey iOS signing
 
 This is a fork of [Hex](https://github.com/anomalyco/hex) ([MIT](../../LICENSE),
 Copyright (c) 2026 Christopher Langton).
@@ -42,7 +42,7 @@ profiles or sign binaries.
 For the shared build, the app and keyboard profiles must both include
 the same App Group. If automatic signing can't register it, use the Apple
 Developer portal to create the group and assign it to both App IDs.
-Enable **Allow Full Access** for the installed Jex keyboard.
+Enable **Allow Full Access** for the installed ZvuKey keyboard.
 
 Standalone mode uses `Signing/none.entitlements` for both targets. The
 keyboard can use Apple Speech on supported devices. The app's settings,

@@ -17,7 +17,7 @@ struct HexWordsRows: View {
                 SettingsDivider()
                 row(
                     String(localized: "Word replacements"),
-                    count == 0 ? String(localized: "Words Jex hears, and what to write instead") : HexWordsReviewSheet.replacements(count)
+                    count == 0 ? String(localized: "Words ZvuKey hears, and what to write instead") : HexWordsReviewSheet.replacements(count)
                 ) { showsReplacements = true }
                 SettingsDivider()
                 row(String(localized: "Words file"), String(localized: "Open, share or save your words")) { showsFile = true }
@@ -92,14 +92,14 @@ struct WordReplacementsPage: View {
     @State private var problem: WordReplacementsSettings.Problem?
 
     var body: some View {
-        Text(String(localized: "Jex writes these instead of the words it hears, matching whole words, up to 8. Yours win over fixes Jex learned."))
+        Text(String(localized: "ZvuKey writes these instead of the words it hears, matching whole words, up to 8. Yours win over fixes ZvuKey learned."))
             .font(.callout)
             .foregroundStyle(HexTheme.textMuted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
 
         SettingsCard {
-            field(String(localized: "Words Jex hears"), text: $heard, axis: .horizontal)
+            field(String(localized: "Words ZvuKey hears"), text: $heard, axis: .horizontal)
             SettingsDivider()
             field(String(localized: "What to write"), text: $write, axis: .vertical)
             SettingsDivider()
@@ -187,7 +187,7 @@ struct WordReplacementsPage: View {
 
     static func text(for problem: WordReplacementsSettings.Problem) -> String {
         switch problem {
-        case .noLetters: String(localized: "The words Jex hears need a letter or digit.")
+        case .noLetters: String(localized: "The words ZvuKey hears need a letter or digit.")
         case .hiddenCharacters: String(localized: "This has a hidden character in it.")
         case .tooLong: String(localized: "Too long: up to 128 characters heard and 1,000 written.")
         case .tooManyWords: String(localized: "Up to 8 words heard.")
@@ -239,7 +239,7 @@ struct WordsFilePage: View {
             SettingsCard {
                 if learnedInUse {
                     SettingsToggleRow(
-                        title: String(localized: "Include fixes Jex learned"),
+                        title: String(localized: "Include fixes ZvuKey learned"),
                         detail: String(localized: "Adds the learned fixes in use, marked as learned"),
                         isOn: $includesLearned
                     )
@@ -277,7 +277,7 @@ struct WordsFilePage: View {
     private func share() {
         let written = Self.write(includeLearned: includesLearned && learnedInUse)
         guard let url = try? HexWordsWriter.temporaryFile(written.data) else {
-            status = String(localized: "Jex couldn’t write the file.")
+            status = String(localized: "ZvuKey couldn’t write the file.")
             return
         }
         ShareSheet.present([url]) { _ in

@@ -267,7 +267,7 @@ struct ExperimentsSettingsPage: View {
                     Button("Cancel", role: .cancel) {}
                     Button("Turn On") { checkingAstra = true }
                 } message: {
-                    Text("Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to \(provider.name). The relay or provider may keep audio or text, even on failure. Jex shares timing and outcome with the relay. Incognito stays on this iPhone.")
+                    Text("Dictations up to 30 seconds, including auto-start and shortcuts, go through your relay to \(provider.name). The relay or provider may keep audio or text, even on failure. ZvuKey shares timing and outcome with the relay. Incognito stays on this iPhone.")
                 }
                 SettingsDivider()
                 if astraEnabled {

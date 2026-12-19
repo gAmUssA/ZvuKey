@@ -1,6 +1,6 @@
 # Build and test
 
-Part of [Hex for iPhone](../README.md).
+Part of [ZvuKey for iPhone](../README.md).
 
 For device installation, [set up a personal project](../Signing/README.md) first.
 

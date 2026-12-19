@@ -1,6 +1,6 @@
 # Reporting a security issue
 
-Report a Jex issue privately to the repository owner. For issues shared with
+Report a ZvuKey issue privately to the repository owner. For issues shared with
 upstream Hex, use [Hex's private reporting form](https://github.com/anomalyco/hex/security/advisories/new).
 
 Include the app version, iOS version, enabled options and reproduction steps

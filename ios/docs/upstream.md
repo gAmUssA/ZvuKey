@@ -1,15 +1,15 @@
-# Bringing Hex updates into Jex
+# Bringing Hex updates into ZvuKey
 
-Jex keeps its iPhone app, keyboard, widgets and build inputs under `ios/`.
+ZvuKey keeps its iPhone app, keyboard, widgets and build inputs under `ios/`.
 [Hex](https://github.com/anomalyco/hex) develops those targets alongside
-other platforms on `dev`. Import selected changes into a Jex branch. Merging
-the entire upstream branch can restore projects Jex has removed.
+other platforms on `dev`. Import selected changes into a ZvuKey branch. Merging
+the entire upstream branch can restore projects ZvuKey has removed.
 
 ## Review the changes
 
 From a clean checkout on `main`, add the upstream remote once. If it already
 exists, check that it points to `anomalyco/hex`. This fetch is for maintainers.
-Building Jex itself needs only the Jex checkout.
+Building ZvuKey itself needs only the ZvuKey checkout.
 
 ```sh
 git remote get-url upstream || git remote add upstream https://github.com/anomalyco/hex.git
@@ -36,12 +36,12 @@ git diff --cached --stat
 ```
 
 Skip the patch command for a change entirely outside `ios/`. Port relevant
-parts by hand using the table below. Retain Jex changes and resolve conflicts
+parts by hand using the table below. Retain ZvuKey changes and resolve conflicts
 before continuing. Review `git diff --cached` for unrelated files and record
-the Hex commit in the Jex commit message. Once the whole range has been
+the Hex commit in the ZvuKey commit message. Once the whole range has been
 reviewed, advance `base` above to the last reviewed upstream commit.
 
-| In upstream Hex | In Jex |
+| In upstream Hex | In ZvuKey |
 | --- | --- |
 | `app/AppIcon.icon` | `ios/AppIcon.icon` |
 | `scripts/audit-ios-privacy.*` and its test | `ios/scripts/` with paths relative to `ios/` |

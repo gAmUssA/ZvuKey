@@ -10,10 +10,10 @@ struct HexDictationControl: ControlWidget {
         StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: ToggleHexControlIntent()) {
                 Label("Dictate", systemImage: "mic.fill")
-                Text("Jex")
+                Text("ZvuKey")
             }
         }
-        .displayName("Dictate with Jex")
+        .displayName("Dictate with ZvuKey")
         .description("Starts or finishes dictation and copies the text.")
     }
 }

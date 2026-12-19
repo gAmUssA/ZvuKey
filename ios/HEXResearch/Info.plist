@@ -14,7 +14,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Hex words file</string>
+			<string>ZvuKey words file</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -57,9 +57,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Hex turns what you say into text on this iPhone. Audio never leaves it and is deleted once it's transcribed.</string>
+	<string>ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Hex uses Apple's on-device speech recognition to turn what you say into text. Nothing you say is sent to a server.</string>
+	<string>ZvuKey uses Apple's on-device speech recognition for local dictation.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
@@ -92,7 +92,7 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Hex words file</string>
+			<string>ZvuKey words file</string>
 			<key>UTTypeIdentifier</key>
 			<string>anomaly.hex.words</string>
 			<key>UTTypeTagSpecification</key>

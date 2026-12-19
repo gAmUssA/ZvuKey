@@ -2,17 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BellhopReportKey</key>
+	<string>$(BELLHOP_REPORT_KEY)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Jex</string>
+	<string>ZvuKey</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Jex words file</string>
+			<string>ZvuKey words file</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -55,9 +57,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Jex transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.</string>
+	<string>ZvuKey transcribes on this iPhone by default. If you enable remote dictation, your private server sends audio to the provider you choose.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Jex uses Apple's on-device speech recognition for local dictation.</string>
+	<string>ZvuKey uses Apple's on-device speech recognition for local dictation.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
@@ -90,7 +92,7 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Jex words file</string>
+			<string>ZvuKey words file</string>
 			<key>UTTypeIdentifier</key>
 			<string>anomaly.hex.words</string>
 			<key>UTTypeTagSpecification</key>

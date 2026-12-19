@@ -1,6 +1,6 @@
 # Set up optional remote dictation
 
-Jex defaults to on-device speech. Skip this guide for a local-only build.
+ZvuKey defaults to on-device speech. Skip this guide for a local-only build.
 For remote speech you need a shared App Group, a private Linux host and
 Tailscale on the host and phone. The optional Gboard typing model is
 independent of speech recognition.
@@ -9,7 +9,7 @@ independent of speech recognition.
    speech server, OpenAI, Groq, other multipart endpoints and my Astra setup.
 2. [Install the relay](#2-set-up-the-relay) and check it from your phone.
 3. [Add the ignored endpoint plist](#3-build-and-try-the-lab) while
-   [building Jex](../../README.md#full-installation-instructions-ios).
+   [building ZvuKey](../../README.md#full-installation-instructions-ios).
 4. [Choose, enable, switch or disable a provider](providers.md#turn-it-on-switch-or-turn-it-off)
    in Labs. Optionally add [Work context](#work-context).
 
@@ -30,7 +30,7 @@ independent of speech recognition.
    A hosted provider receives audio outside your network. Check what
    your relay, proxy and provider retain, including logs, temporary
    files, backups and errors that quote input.
-4. Jex applies the usual local formatting and corrections. A connection
+4. ZvuKey applies the usual local formatting and corrections. A connection
    failure, limit or empty result sends the complete local recording
    through the iPhone's speech engine. A failed request can still have
    sent audio. The phone never retries with a different provider.
@@ -40,13 +40,13 @@ start and stop. If iOS omits the field ID, the same keyboard must remain
 visible with unchanged field traits. Once iOS supplies an ID it must match.
 During a warm session, the keyboard confirms the job and field after
 each batch of samples is read in the app. If confirmation stalls before
-any upload, Jex can send one clip on a permitted stop. Once an upload has
+any upload, ZvuKey can send one clip on a permitted stop. Once an upload has
 started it cannot retry. Incognito, protected fields, recovery and clips
-over the selected limit use local recognition. Jex sends no typed words,
+over the selected limit use local recognition. ZvuKey sends no typed words,
 local vocabulary or partial text. The optional [work profile](#work-context)
 comes from the relay.
 
-A keyboard tap that opens Jex can hand off a named field via a fresh,
+A keyboard tap that opens ZvuKey can hand off a named field via a fresh,
 single-use App Group permit. Only a stop in the foreground app or the
 same field can send that recording. A URL alone cannot authorize an upload.
 
@@ -68,7 +68,7 @@ This quick check uses [whisper.cpp v1.8.3](https://github.com/ggml-org/whisper.c
 and `tiny.en`, a small English-only model. Run in an isolated environment as
 an unprivileged user with Git, CMake, a C++ compiler and curl or wget. Keep the server
 on loopback and leave file conversion off. The example server has no
-authentication. Keep the checkout and downloaded weights outside Jex.
+authentication. Keep the checkout and downloaded weights outside ZvuKey.
 
 ```sh
 git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git
@@ -80,7 +80,7 @@ build/bin/whisper-server -m models/ggml-tiny.en.bin --no-gpu -t 2 \
   --host 127.0.0.1 --port 8178 --inference-path /v1/audio/transcriptions
 ```
 
-In another terminal on the same host, run this from your Jex checkout
+In another terminal on the same host, run this from your ZvuKey checkout
 with Node 24.22 or later.
 
 ```sh
@@ -308,7 +308,7 @@ recognition working. It cannot retract information already sent.
 
 ### Try it and check the result
 
-Enable a prompt-capable provider first, then Work context. Jex checks the profile without
+Enable a prompt-capable provider first, then Work context. ZvuKey checks the profile without
 sending audio. Dictate a sentence containing a project name, then a
 similar-sounding everyday word. Look for **Work context used** under
 **Dictation diagnostics** or **Astra diagnostics** on the resulting attempts. This means
@@ -318,7 +318,7 @@ profile nor the destination hint appears in diagnostics.
 
 iOS exposes limited keyboard traits. A search field, Send key or social
 keyboard can suggest a search, message or post. Other fields, shortcuts
-and recordings started in Jex use the general profile. Jex sends no host
+and recordings started in ZvuKey use the general profile. ZvuKey sends no host
 app name, document identifier, clipboard or surrounding text. It never
 gets a live copy of the conversation.
 
@@ -374,7 +374,7 @@ both the app and keyboard. It contains only the endpoint. The Lab stays
 hidden if the file is missing or the endpoint is invalid.
 
 1. Keep Tailscale connected. Open **Settings → Labs → Dictation →
-   Provider** in Jex. Select a name, enable **Remote dictation** or
+   Provider** in ZvuKey. Select a name, enable **Remote dictation** or
    **Astra dictation** and confirm. The switch stays off if the phone
    cannot complete a fresh readiness check.
 2. Tap the mic in an ordinary text field. Look for a cloud outline and tap
@@ -472,8 +472,8 @@ With Work context off, the relay buffers up to 960,000 audio bytes and 33 traile
 It cuts off a stalled upload after five idle seconds or 35 seconds total,
 then allows 10 seconds for inference. The phone caps the streaming request
 at 47 seconds. All modes share one slot and six starts per rolling minute,
-including cancelled uploads. Jex never retries a failed upload. For a very
-short clip that finishes before any upload has started, Jex can still send
+including cancelled uploads. ZvuKey never retries a failed upload. For a very
+short clip that finishes before any upload has started, ZvuKey can still send
 one whole recording after stop.
 
 ### Transcribe during pauses
@@ -506,7 +506,7 @@ and discards partial results. It cannot recall earlier requests.
    counts model requests, `early` counts those started before stop and
    `overlapMs` measures time those requests ran during upload. The relay
    reports the remaining wait in `upstreamMs`. A failed piece fails the
-   whole request. Jex then uses the original recording locally.
+   whole request. ZvuKey then uses the original recording locally.
 
 Each piece is transcribed independently with the same optional work profile. Punctuation can differ across a pause,
 and a quiet speaker or background noise can affect pause detection.

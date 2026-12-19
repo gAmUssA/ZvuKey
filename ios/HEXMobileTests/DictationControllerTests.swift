@@ -393,7 +393,7 @@ final class DictationControllerTests: XCTestCase {
             now += 2
             bridge.send(.stop, jobID: job, sentAt: now)
             try await settle()
-            XCTAssertEqual(controller.phase, .transcribing, "\(duration): Done reached Jex")
+            XCTAssertEqual(controller.phase, .transcribing, "\(duration): Done reached ZvuKey")
 
             now += 4
             try await settle()
@@ -858,7 +858,7 @@ final class DictationControllerTests: XCTestCase {
         controller.handleKeyboardLaunch(.startRecording(jobID: "late", requestedAt: now - 30, style: .polished))
         try await settle()
         XCTAssertEqual(controller.handoffNotice, String(localized: "Timed out"))
-        XCTAssertEqual(record.handedToHex?.reason, .openedHex, "no record from the keyboard: Jex writes one")
+        XCTAssertEqual(record.handedToHex?.reason, .openedHex, "no record from the keyboard: ZvuKey writes one")
         XCTAssertEqual(controller.warmDuration, .fifteenMinutes)
         XCTAssertTrue(controller.showsKeepMicWarm)
         XCTAssertTrue(controller.keyboardSessionEnabled, "a late handoff warms, as before 129")
@@ -1529,7 +1529,7 @@ final class DictationControllerTests: XCTestCase {
         controller.followDictationLanguageSetting()
         try await settle()
         XCTAssertEqual(preparations, 5, "no change, no preparation")
-        XCTAssertEqual(languages.recentDictationLanguages, ["de-DE", "nb-NO"], "picks in Jex are recents")
+        XCTAssertEqual(languages.recentDictationLanguages, ["de-DE", "nb-NO"], "picks in ZvuKey are recents")
     }
 
     /// With English and Spanish on the keyboard, dictation on Automatic and Switch dictation too
@@ -1992,7 +1992,7 @@ final class DictationControllerTests: XCTestCase {
         loads.begin()
         let nextLaunch = ParakeetLoadGuard(defaults: defaults)
         nextLaunch.noteLaunch()
-        XCTAssertFalse(nextLaunch.lastLoadWasInterrupted, "Jex ended once mid-load: tried again")
+        XCTAssertFalse(nextLaunch.lastLoadWasInterrupted, "ZvuKey ended once mid-load: tried again")
 
         // The same again: two in a row set it aside.
         nextLaunch.begin()
@@ -2072,7 +2072,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertNil(settings.language(set: "nl-NL", keyboard: nil, preferred: ["nl-NL"], physicalMemory: Self.sixGB))
         XCTAssertNil(
             ParakeetUltraTranscriber.chosenLanguage(language: settings.language(), availableMemory: 0, setAside: false),
-            "off, Jex keeps the engine it uses without it"
+            "off, ZvuKey keeps the engine it uses without it"
         )
     }
 
@@ -2093,7 +2093,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(ParakeetUltraTranscriber.chosenLanguage(language: "nl-NL", availableMemory: 2_500 << 20, setAside: false), "nl-NL")
         XCTAssertEqual(ParakeetUltraTranscriber.chosenLanguage(language: "nl-NL", availableMemory: 0, setAside: false), "nl-NL", "no limit (simulator)")
         XCTAssertNil(ParakeetUltraTranscriber.chosenLanguage(language: "nl-NL", availableMemory: 900 << 20, setAside: false), "too little left")
-        XCTAssertNil(ParakeetUltraTranscriber.chosenLanguage(language: "nl-NL", availableMemory: 0, setAside: true), "a load ended Jex")
+        XCTAssertNil(ParakeetUltraTranscriber.chosenLanguage(language: "nl-NL", availableMemory: 0, setAside: true), "a load ended ZvuKey")
     }
 
     func testAMultilingualParakeetLoadThatEndedHexIsKeptApartFromV2s() {
@@ -2133,7 +2133,7 @@ final class DictationControllerTests: XCTestCase {
         let keyboard = KeyboardSelfDictation(defaults: defaults)
         XCTAssertNil(keyboard.handoffReason(osMajorVersion: 26, includeRecentHandoff: false), "off")
         settings.isEnabled = true
-        XCTAssertNil(keyboard.handoffReason(osMajorVersion: 26, includeRecentHandoff: false), "on, only Jex has it loaded")
+        XCTAssertNil(keyboard.handoffReason(osMajorVersion: 26, includeRecentHandoff: false), "on, only ZvuKey has it loaded")
         KeyboardParakeetSettings(defaults: defaults).isEnabled = false
         XCTAssertNil(keyboard.handoffReason(osMajorVersion: 26, includeRecentHandoff: false), "Speech model in keyboard off")
         XCTAssertEqual(keyboard.handoffReason(osMajorVersion: 18, includeRecentHandoff: false), .openedHex, "before iOS 26, as before")
@@ -2148,7 +2148,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertTrue(settings.isTurnedOff)
         XCTAssertFalse(
             MultilingualParakeetSettings(defaults: nil).isTurnedOff,
-            "an App Group Jex can't read says nothing about the switch"
+            "an App Group ZvuKey can't read says nothing about the switch"
         )
     }
 
@@ -2194,7 +2194,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertTrue(KeyboardParakeetBudget.allowsTranscription(footprint: 60 * mb, available: 117 * mb, audioSeconds: 10))
         XCTAssertTrue(
             KeyboardParakeetBudget.allowsTranscription(footprint: 56 * mb, available: 121 * mb, audioSeconds: 9.4),
-            "Jex's keyboard recording on the iPhone 17 Pro"
+            "ZvuKey's keyboard recording on the iPhone 17 Pro"
         )
         XCTAssertFalse(KeyboardParakeetBudget.allowsTranscription(footprint: 160 * mb, available: 17 * mb, audioSeconds: 5))
         XCTAssertTrue(
@@ -2300,7 +2300,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertFalse(network.mayDownload(.english), "only for that model")
         XCTAssertTrue(
             SpeechModelDownloadNetwork(defaults: defaults, watchesConnection: false).usesMobileData(for: .multilingual),
-            "kept for a download Jex picks up at the next launch"
+            "kept for a download ZvuKey picks up at the next launch"
         )
         network.forgetMobileData(for: .english)
         XCTAssertTrue(network.usesMobileData(for: .multilingual), "English finishing leaves Multilingual's alone")
@@ -2835,7 +2835,7 @@ final class DictationControllerTests: XCTestCase {
         )
         try await settle()
 
-        let message = "Jex couldn't start the microphone. Try again."
+        let message = "ZvuKey couldn't start the microphone. Try again."
         XCTAssertEqual(controller.phase, .failed(message))
         let failed = bridge.snapshot()
         XCTAssertEqual(failed.state, .failed)
@@ -2882,7 +2882,7 @@ final class DictationControllerTests: XCTestCase {
         audio.captureShouldThrow = true
         controller.performPrimaryAction()
         try await settle()
-        XCTAssertEqual(controller.phase, .failed("Jex couldn't start the microphone. Try again."))
+        XCTAssertEqual(controller.phase, .failed("ZvuKey couldn't start the microphone. Try again."))
         XCTAssertTrue(controller.isModelReady)
         XCTAssertFalse(controller.primaryActionPreparesModel, "Dictate, not Set up")
 
@@ -2924,7 +2924,7 @@ final class DictationControllerTests: XCTestCase {
         audio.captureShouldThrow = true
         bridge.send(.start, jobID: "busy-mic", style: .polished, sentAt: now)
         try await settle()
-        let message = "Jex couldn't start the microphone. Try again."
+        let message = "ZvuKey couldn't start the microphone. Try again."
         XCTAssertEqual(controller.phase, .failed(message))
         let failed = bridge.snapshot()
         XCTAssertEqual(failed.state, .failed)
@@ -3091,7 +3091,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(
             device(memory: 2_813 << 20).engine(for: "en-US", appleSpeechPicks: false),
             .onDeviceRecognizer,
-            "iPhone XR, 3 GB: iOS ended Jex while Parakeet loaded (build 56)"
+            "iPhone XR, 3 GB: iOS ended ZvuKey while Parakeet loaded (build 56)"
         )
         XCTAssertEqual(device(memory: 3 * Self.gigabyte).engine(for: "en-US", appleSpeechPicks: false), .onDeviceRecognizer)
         XCTAssertEqual(
@@ -3128,7 +3128,7 @@ final class DictationControllerTests: XCTestCase {
         }
         XCTAssertTrue(device(system: 26, memory: 5_500 << 20).parakeetFitsBesideAppleSpeech)
         XCTAssertFalse(device(system: 26, memory: 3_700 << 20).parakeetFitsBesideAppleSpeech, "iPhone 11, as before")
-        XCTAssertFalse(device(system: 26, setAside: true).parakeetFitsBesideAppleSpeech, "Apple Speech after a load that ended Jex")
+        XCTAssertFalse(device(system: 26, setAside: true).parakeetFitsBesideAppleSpeech, "Apple Speech after a load that ended ZvuKey")
         XCTAssertFalse(device(system: 26, available: 1 << 30).parakeetFitsBesideAppleSpeech)
         if #available(iOS 26.0, *) {
             // Only `OnDeviceSpeechTranscriber.prepare` asks for Speech Recognition; iOS 26's
@@ -3149,7 +3149,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(choice.engine(for: "en-US", appleSpeechPicks: false), .onDeviceRecognizer)
         XCTAssertEqual(
             choice.notice(for: "en-US"),
-            "Not enough memory for the speech model. Jex is using Apple's on-device speech recognition."
+            "Not enough memory for the speech model. ZvuKey is using Apple's on-device speech recognition."
         )
         let transcriber = DictationController.transcriberBeforeAppleSpeech(choice: choice, suite: suiteName, resolve: { _ in "en-US" })
         XCTAssertTrue(transcriber is OnDeviceSpeechTranscriber)
@@ -3180,11 +3180,11 @@ final class DictationControllerTests: XCTestCase {
         )
         controller.prepareModel()
         try await settle()
-        XCTAssertEqual(made, 2, "prepared again with what Jex picks now")
+        XCTAssertEqual(made, 2, "prepared again with what ZvuKey picks now")
         XCTAssertEqual(controller.phase, .ready)
         XCTAssertEqual(
             controller.languageNotice,
-            "Not enough memory for the speech model. Jex is using Apple's on-device speech recognition."
+            "Not enough memory for the speech model. ZvuKey is using Apple's on-device speech recognition."
         )
     }
 
@@ -3206,7 +3206,7 @@ final class DictationControllerTests: XCTestCase {
             XCTAssertEqual(error as? OnDeviceSpeechTranscriber.TranscriberError, .notAllowed)
             XCTAssertEqual(
                 UserFacingError.message(for: error, context: .model),
-                "Allow Speech Recognition for Jex in Settings. It runs on this iPhone."
+                "Allow Speech Recognition for ZvuKey in Settings. It runs on this iPhone."
             )
         }
         XCTAssertEqual(access.requests, 1)
@@ -3266,7 +3266,7 @@ final class DictationControllerTests: XCTestCase {
     func testBeforeIOS26ATranslationWithoutHexsWindowSaysSo() async {
         XCTAssertEqual(DictationTranslator.reason(for: TranslationEngine.NoSession()), .needsHexOpen)
         let failure = TranslationFailure(.needsHexOpen, source: Locale.Language(identifier: "zh"), target: Locale.Language(identifier: "en"))
-        XCTAssertEqual(failure.fix, "iOS 18 translates only with Jex open")
+        XCTAssertEqual(failure.fix, "iOS 18 translates only with ZvuKey open")
         XCTAssertLessThanOrEqual(failure.fix.count, 40, "fits the keyboard's second line")
 
         let settings = DictationTranslationSettings(defaults: defaults)
@@ -4210,22 +4210,22 @@ final class SpeechModelInstallTests: XCTestCase {
             settings.clearKeyboardNeedsHex()
             // One failure is no evidence: the keyboard keeps dictating itself.
             let first = SpeechModelNeedsHex.keyboardError(for: error, language: "en-US", settings: settings)
-            XCTAssertEqual(UserFacingError.message(for: first, context: .transcription), "Jex couldn't transcribe that. Try again.")
+            XCTAssertEqual(UserFacingError.message(for: first, context: .transcription), "ZvuKey couldn't transcribe that. Try again.")
             XCTAssertFalse(settings.keyboardNeedsHex(), "\(error)")
             // The second in a row hands its dictations to Hex.
             let shown = SpeechModelNeedsHex.keyboardError(for: error, language: "en-US", settings: settings)
             XCTAssertEqual(shown as? SpeechModelNeedsHex, SpeechModelNeedsHex(language: "en-US"), "\(error)")
-            XCTAssertEqual(UserFacingError.message(for: shown, context: .transcription), "Download English in Jex to dictate")
-            XCTAssertTrue(settings.keyboardNeedsHex(), "a dictation tap says so with Open Jex, and Jex downloads it")
+            XCTAssertEqual(UserFacingError.message(for: shown, context: .transcription), "Download English in ZvuKey to dictate")
+            XCTAssertTrue(settings.keyboardNeedsHex(), "a dictation tap says so with Open ZvuKey, and ZvuKey downloads it")
         }
         // Hebrew picked by hand on an English iPhone: the keyboard's install failing names
         // English to try, but Hex set nothing aside, so Hex downloads Hebrew too.
         let hebrew = SpeechModelUnavailable(language: "he-IL", reason: .notOnThisIPhone, fallback: "en-US", automatic: false)
         settings.clearKeyboardNeedsHex()
         let first = SpeechModelNeedsHex.keyboardError(for: hebrew, language: "he-IL", settings: settings)
-        XCTAssertEqual(UserFacingError.message(for: first, context: .transcription), "Jex couldn't transcribe that. Try again.")
+        XCTAssertEqual(UserFacingError.message(for: first, context: .transcription), "ZvuKey couldn't transcribe that. Try again.")
         let shown = SpeechModelNeedsHex.keyboardError(for: hebrew, language: "he-IL", settings: settings)
-        XCTAssertEqual(UserFacingError.message(for: shown, context: .transcription), "Download Hebrew in Jex to dictate")
+        XCTAssertEqual(UserFacingError.message(for: shown, context: .transcription), "Download Hebrew in ZvuKey to dictate")
         XCTAssertTrue(settings.keyboardNeedsHex())
     }
 
@@ -4256,7 +4256,7 @@ final class SpeechModelInstallTests: XCTestCase {
         XCTAssertTrue(settings.isUnavailable("ru-RU"))
         for error in [switched, offer] {
             let shown = SpeechModelNeedsHex.keyboardError(for: error, language: "ru-RU", settings: settings)
-            XCTAssertEqual(shown as? SpeechModelUnavailable, error, "the next dictation works without Jex")
+            XCTAssertEqual(shown as? SpeechModelUnavailable, error, "the next dictation works without ZvuKey")
         }
         XCTAssertTrue(SpeechModelNeedsHex.keyboardError(for: CancellationError(), language: "en-US", settings: settings) is CancellationError)
         XCTAssertFalse(settings.keyboardNeedsHex())
@@ -4270,7 +4270,7 @@ final class SpeechModelInstallTests: XCTestCase {
         XCTAssertTrue(settings.keyboardNeedsHex())
 
         _ = try await run(FakeAssets())
-        XCTAssertFalse(settings.keyboardNeedsHex(), "downloaded, by Jex or the keyboard")
+        XCTAssertFalse(settings.keyboardNeedsHex(), "downloaded, by ZvuKey or the keyboard")
 
         settings.markKeyboardNeedsHex()
         let installed = FakeAssets()

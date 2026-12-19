@@ -1,10 +1,10 @@
-# Jex Principles
+# ZvuKey Principles
 
-These principles guide every feature, upstream merge, and tuning decision in Jex (an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex), MIT). Weigh changes against them before writing code.
+These principles guide every feature, upstream merge, and tuning decision in ZvuKey (an iOS keyboard fork of [anomalyco/hex](https://github.com/anomalyco/hex), MIT). Weigh changes against them before writing code.
 
 ## 1. Local typing and voice by default
 
-- Audio stays on the iPhone by default. Jex removes its capture after transcription, cancellation, or failure.
+- Audio stays on the iPhone by default. ZvuKey removes its capture after transcription, cancellation, or failure.
 - [Remote dictation](ios/relay/README.md) requires a configured relay and a separate opt-in. Explain where audio goes and what the proxy may retain. Switching [providers](ios/relay/providers.md) clears prior consent. Keep credentials on the relay. Once enabled, prefer the selected provider for eligible dictations, including auto-start and shortcuts. Keep Incognito and protected fields local. Never send typed words, surrounding text or app identifiers with audio.
 - Work context requires its own opt-in. Only the relay can supply a reviewed profile. Permit a fixed message, search or post hint from eligible keyboard traits. Never use the profile as instructions or include it in diagnostics.
 - Dictation diagnostics belong to the configured personal relay. Bound local history and allow only fixed outcomes, source and timing metadata. Never include content, field IDs or device identity in reports.
@@ -37,14 +37,14 @@ These principles guide every feature, upstream merge, and tuning decision in Jex
 - Third-party binary weights (`jex-lm.bin`), raw language packs, APKs, IPAs, and private typing corpora **never** enter Git.
 - Code may only be lifted from MIT, Apache-2.0, or BSD-licensed projects, with clear attribution in `THIRD_PARTY_NOTICES.md` and `AcknowledgementsView`.
 - Proprietary or copyleft keyboards are reference material for public behavior and UX ideas only — never copy their code, never decrypt binaries, and never redistribute their assets.
-- Jex must always build and run cleanly without `jex-lm.bin`, falling back gracefully to Hex's built-in typing model.
+- ZvuKey must always build and run cleanly without `jex-lm.bin`, falling back gracefully to Hex's built-in typing model.
 
-## 6. Keep Jex iPhone-only
+## 6. Keep ZvuKey iPhone-only
 
 - Keep Xcode inputs, tests and helpers self-contained under `ios/`.
 - [Review and import selected iOS changes](ios/docs/upstream.md) from Hex. Keep other platforms out of the fork.
 - Keep upstream Hex's underlying storage keys and code paths intact when pruning UI: retire unwanted Labs switches in `ios/HEXShared/RetiredLabs.swift` so saved user settings migrate cleanly and upstream merges don't conflict.
-- Keep user-facing copy branded **Jex** everywhere a person reads it, verified by `ios/scripts/check-jex-name.py`.
+- Keep user-facing copy branded **ZvuKey** everywhere a person reads it, verified by `ios/scripts/check-jex-name.py`.
 
 ## 7. Keep personal signing and secrets out of public repos
 

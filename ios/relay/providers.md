@@ -1,14 +1,14 @@
 # Choose a dictation provider
 
-Jex works on the iPhone without a server. If you want another engine, the
-phone talks to one private Jex relay over Tailscale. You control which
+ZvuKey works on the iPhone without a server. If you want another engine, the
+phone talks to one private ZvuKey relay over Tailscale. You control which
 providers appear on the phone. You can change the list, keys and models
 on that server without rebuilding the app.
 
 | I want to use | What to set up | What receives my audio |
 | --- | --- | --- |
 | On-device dictation | Leave the switch off or build without the relay plist | The iPhone |
-| [A model on my own computer](#local-speech-server) | Jex relay and a compatible speech server on that computer | The relay host |
+| [A model on my own computer](#local-speech-server) | ZvuKey relay and a compatible speech server on that computer | The relay host |
 | [OpenAI or Groq](#hosted-transcription) | Relay and a separate server credential for each account | The relay and the chosen provider |
 | [The original Astra setup](#astra-through-cliproxyapi) | Relay and a private CLIProxyAPI service with audio access | Relay, proxy and OpenAI |
 | [Several providers](#several-providers-on-one-relay) | A single provider list and one credential per authenticated entry | The relay and only the provider you select |
@@ -18,7 +18,7 @@ on that server without rebuilding the app.
 1. Follow the [relay and iPhone setup](README.md). The ignored iPhone plist
    points to the relay's `/v1/dictate` URL. Keep the provider URL and API
    key on the server.
-2. In Jex, open **Settings → Labs → Dictation → Provider** with Tailscale
+2. In ZvuKey, open **Settings → Labs → Dictation → Provider** with Tailscale
    connected and Incognito off. The phone loads the list when you open it.
    This sends no audio and costs no model calls. An older relay only
    supports the original Astra option.
@@ -41,7 +41,7 @@ on that server without rebuilding the app.
    cannot retrieve earlier uploads or delete provider records.
 
 An unavailable, removed or slow provider means local recognition for that
-recording. Jex never sends the same recording to a second provider. Leave
+recording. ZvuKey never sends the same recording to a second provider. Leave
 streaming off to keep audio on the phone until you stop. Phrase mode may
 send audio before Stop and can incur up to three charges per recording.
 
@@ -61,7 +61,7 @@ the [whisper.cpp CPU quick start](README.md#try-whispercpp-on-cpu).
 Another option is to run [Speaches](https://speaches.ai/installation/) on the
 relay computer. Bind its port to loopback, install the model you want
 and verify [speech transcription](https://speaches.ai/usage/speech-to-text/)
-works before adding Jex. Warm the model first if loading takes longer than
+works before adding ZvuKey. Warm the model first if loading takes longer than
 the relay's timeout. The relay does not download models.
 
 ```ini
