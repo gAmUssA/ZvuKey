@@ -371,7 +371,7 @@ final class FullKeyboardView: UIView {
             hidesWordSuggestions = initialSettings.hideWordSuggestions
             syncHexPlacement()
             syncNumberRow()
-            syncJoinsUnfoldedKeyboard()
+            syncSplitKeyboard()
             syncDvorakPunctuation()
             syncCommaPeriodKeys()
             refreshEmojiKey()
@@ -815,6 +815,7 @@ final class FullKeyboardView: UIView {
             panel.sideKeyWidth = layout.modifierWidth
             panel.hexOnLeading = layout.hexOnLeading
             panel.column = layout.isSplit ? layout.liveColumn : nil
+            panel.isLandscapeSplit = layout.split?.isLandscapePhone == true
         }
         if let menu = styleMenu, let hex = layout.key(.hex) {
             menu.frame = bounds
@@ -1071,6 +1072,7 @@ final class FullKeyboardView: UIView {
             self?.model.onCancelTap?()
         }
         panel.hexOnLeading = engine.layout.hexOnLeading
+        panel.isLandscapeSplit = engine.layout.split?.isLandscapePhone == true
         insertSubview(panel, belowSubview: callout)
         recordingPanel = panel
         setNeedsLayout()

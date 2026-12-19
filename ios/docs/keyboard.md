@@ -1230,6 +1230,21 @@ globe and emoji. Its labels are 0.875 of the iPhone's there, as Apple's are: its
 is 70 px wide folded against ZvuKey's 80 at 2.95 px per point. The unfolded postures are
 measured in the simulator.
 
+## Split in landscape
+
+In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
+sideways. Each letter has one position. The top row splits after **ЙЦУКЕ**
+in standard Russian, **ЯШЕРТ** or **ЯВЕРТ** in phonetic Russian, and **QWERT**
+in English. Tapping the gap types nothing. Tap either space bar for a space,
+swipe across it to change languages, or hold before sliding to move the
+cursor. Arrows appear when switching is available and the label fits.
+
+The App Group preference `settings.keyboardSplitInLandscape` defaults to
+off. Portrait, numeric PIN and decimal pads, iPad, and the Duo's independent
+unfolded setting keep their existing layouts. Rows stay joined below 480 pt
+of usable width. Both halves share the same touch geometry for keys, swipe
+typing and autocorrect. The number row and URL and email keys still work.
+
 ## Number row (full keyboard, iPhone)
 
 Settings › Keyboard › Number row (off by default,
@@ -1805,16 +1820,37 @@ binary-searches it in place (about 0.7 MB on the heap), loading it on the first
 emoji key press or word typed in a field that takes emoji. Emoji newer than 15.1 are listed only where the
 emoji font draws them. Nothing leaves the iPhone.
 
+## Recording meter
+
+The full keyboard and dictation bar read the existing microphone level.
+`HEXShared/RecordingWaveform.swift` keeps 18 recent loudness values in
+memory. New levels appear at the centre and travel outwards. Silence leaves
+a row of dots. Ending the recording, removing the view, or enabling Reduce
+Motion stops the display link and clears these values. The keyboard receives
+no extra audio or transcript for this animation.
+
+On a split phone, **✓** finishes on the side chosen for the dictation key
+and **×** cancels at the opposite end. The label beside **✓** shows the
+style chosen before recording. Hold the dictation key before the next
+recording to change it. The spinner marks microphone startup and transcription.
+When live words replace the keys, the meter remains above them.
+
+To preview simulated speech, rotate a Debug simulator to landscape and run
+the app with these launch arguments. No microphone or recorded speech is needed.
+
+```text
+--snap-state full-keyboard-recording --keyboard-layout ru --dictation-language ru-RU --split-landscape on --show-globe on --keyboard-languages en,ru,ru-phonetic --shifted
+```
+
+For a dark phonetic preview, use `full-keyboard-recording-dark`,
+`--keyboard-layout ru-phonetic` and `--keyboard-letters yaverty`.
+Pass `--split-landscape off` to reset the simulator preference.
+
 ## GPU Dot Scope (`HEXShared/DotScope.swift`, `DotScopeShader.metal`)
 
-Both `HEXMobile` and `HEXKeyboard` render Hex's desktop menu-bar braided
-oscilloscope in [desktop Hex](https://github.com/anomalyco/hex/tree/dev/src/rune_hud) at native display
-refresh via `CAMetalLayer` + `CADisplayLink`, pausing at 0% CPU/GPU once
-settled in idle. The keyboard extension mounts it only while a capture or
-transcription is active and shows a static `Canvas` dot row at rest, so a
-fresh keyboard process builds no Metal device, pipeline, layer, display
-link, or idle pre-roll before its first frame; the app's docked keyboard
-preview keeps the live scope. The home-indicator swipe cue's pipeline is
+The host app's desktop-style oscilloscope uses `CAMetalLayer` and
+`CADisplayLink`. The compact keyboard extension draws a static row of dots
+while idle and uses the recording meter above during capture. The home-indicator swipe cue's pipeline is
 compiled on first use, which only the app shows. Both layers turn off the Metal
 Performance HUD (Settings › Developer › Graphics HUD), which would draw its frame
 rate under the home well's Dictate pill, unless launched with `MTL_HUD_ENABLED=1`. Lock Screen / Dynamic

@@ -1191,7 +1191,15 @@ struct KeyboardSurfaceView: View {
         return ZStack {
             HexRecessedWell(isDark: p.isDark)
 
-            if defersDotScopeUntilActive && !isStageActive {
+            if isStageActive {
+                RecordingWaveform(phase: model.dotScopePhase, isDark: p.isDark) { [weak model] in
+                    model?.liveLoudnessDB ?? -62
+                }
+                .padding(.leading, CGFloat(leadInset))
+                .padding(.trailing, CGFloat(trailInset))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            } else if defersDotScopeUntilActive {
                 KeyboardRestingDotBar(
                     isDark: p.isDark,
                     leadingInset: CGFloat(leadInset),

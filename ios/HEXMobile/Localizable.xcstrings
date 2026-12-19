@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Split in landscape" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横屏时拆分键盘"
+          }
+        }
+      }
+    },
+    "Move the keys closer to your thumbs when you turn your iPhone sideways" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 iPhone 横过来时，按键会向两侧移动，方便双手拇指输入"
+          }
+        }
+      }
+    },
     "Slide onto Delete" : {
       "localizations" : {
         "zh-Hans" : {

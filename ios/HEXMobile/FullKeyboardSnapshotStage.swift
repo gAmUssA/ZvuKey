@@ -16,6 +16,7 @@ import UIKit
 /// being typed) and `strip-stopped` (a dictation the screen lock cut short, with Paste).
 struct FullKeyboardSnapshotStage: View {
     let scene: String
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// The `sequence` scene's dictation, once it lands in the field.
     @State private var landed: String?
 
@@ -256,6 +257,7 @@ struct FullKeyboardSnapshotStage: View {
         let canvas = darkApp
             ? Color(red: 0x09 / 255, green: 0x0A / 255, blue: 0x0C / 255)
             : Color(red: 0xF5 / 255, green: 0xF6 / 255, blue: 0xF8 / 255)
+        let orientation: KeyboardOrientation = verticalSizeClass == .compact ? .landscape : .portrait
         let backdrop = FullKeyboardPalette(isDark: darkApp || darkField).backdrop
         VStack(spacing: 0) {
             Spacer()
@@ -272,8 +274,8 @@ struct FullKeyboardSnapshotStage: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 10)
             FullKeyboardFixture(state: state, draft: draft, darkKeyboard: darkApp || darkField)
-                .frame(height: KeyboardLayout.height(for: .portrait, numberRow: FullKeyboardSettings().numberRow)
-                    + (state == "emoji-search" ? KeyboardMetrics.for(.portrait).stripHeight : 0)
+                .frame(height: KeyboardLayout.height(for: orientation, numberRow: FullKeyboardSettings().numberRow)
+                    + (state == "emoji-search" ? KeyboardMetrics.for(orientation).stripHeight : 0)
                     // `--short-by 20`: a view shorter than the keyboard asks for, as iOS gives in Spotlight.
                     - (Self.argument(after: "--short-by").flatMap(Double.init).map { CGFloat($0) } ?? 0))
                 .background(Color(uiColor: backdrop).ignoresSafeArea(edges: .bottom))
@@ -308,7 +310,7 @@ private struct FullKeyboardFixture: UIViewRepresentable {
     func makeUIView(context: Context) -> FullKeyboardView {
         let model = context.coordinator.model
         // The live words keep iOS's globe key where it was, as the Duo's keyboard always shows one.
-        model.needsGlobeKey = state == "live-words"
+        model.needsGlobeKey = state == "live-words" || FullKeyboardSnapshotStage.argument(after: "--show-globe") == "on"
         let now: TimeInterval = 10_000
         let warm = KeyboardSnapshot(state: .ready, heartbeat: now - 0.1, expiresAt: now + 14 * 60)
         switch state {
@@ -361,16 +363,30 @@ private struct FullKeyboardFixture: UIViewRepresentable {
         if let p = args.firstIndex(of: "--hex-placement"), p + 1 < args.count {
             view.hexPlacementOverride = HexKeyPlacement(rawValue: args[p + 1])
         }
-        view.languageOverride = FullKeyboardSnapshotStage.layout
+        if let names = FullKeyboardSnapshotStage.argument(after: "--keyboard-languages") {
+            let suite = "zvukey.fixture.languages"
+            let defaults = UserDefaults(suiteName: suite)
+            defaults?.removePersistentDomain(forName: suite)
+            let settings = LanguageSettings(defaults: defaults)
+            settings.keyboardLanguages = names.split(separator: ",").compactMap { KeyboardLanguage(rawValue: String($0)) }
+            settings.currentKeyboardLanguage = FullKeyboardSnapshotStage.layout
+            view.languageSettings = settings
+        } else {
+            view.languageOverride = FullKeyboardSnapshotStage.layout
+        }
         view.letterLayoutOverride = FullKeyboardSnapshotStage.argument(after: "--keyboard-letters")
             .flatMap(KeyboardLetterLayout.init(rawValue:)) ?? FullKeyboardSnapshotStage.layout.defaultLetterLayout
         view.appearanceOverride = darkKeyboard
-        view.orientationOverride = .portrait
         view.drawsBackdrop = true
         view.prepareForField()
         view.warmUpTextCheckerAsync()
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            if args.contains("--shifted"), !view.engine.keycapsUppercase {
+                let point = center(of: .shift, in: view)
+                view.engine.touchBegan(id: 904, at: point)
+                view.engine.touchEnded(id: 904, at: point)
+            }
             switch state {
             case "paste-notice":
                 view.showAllowPasteHint()

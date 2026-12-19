@@ -19,6 +19,11 @@ cursor. On ЯШЕРТЫ, tap the positions for `privet` to type `привет`. 
 ЯВЕРТЫ, use `priwet`. Hold **е** for **ё** and **ь** for **ъ**.
 See the [full key maps](ios/docs/keyboard.md#phonetic-russian).
 
+For two-thumb typing, turn on **Keyboard → Split in landscape** and rotate
+your iPhone. Either space bar changes languages with a swipe. During
+dictation the dots rise with your voice and settle when you pause. Tap
+**✓** to finish or **×** to discard the recording.
+
 ## Choose where dictation runs
 
 **On-device is the default.** To keep it that way, follow the

@@ -224,6 +224,15 @@ struct KeyboardSettingsPage: View {
                             detail: String(localized: "Shows 1 to 0 above the letters"),
                             isOn: binding(\.numberRow)
                         )
+                        if !FullKeyboardView.isFoldable {
+                            SettingsDivider()
+
+                            SettingsToggleRow(
+                                title: String(localized: "Split in landscape"),
+                                detail: String(localized: "Move the keys closer to your thumbs when you turn your iPhone sideways"),
+                                isOn: binding(\.splitInLandscape)
+                            )
+                        }
                     }
 
                     // Only on foldable hardware (iPhone Duo); out of Labs since Jex kept it.
