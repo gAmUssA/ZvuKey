@@ -118,16 +118,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 and 2 have shipped.
-   The examples use build 3. Substitute an unused number throughout.
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 3 have shipped
+   to both TestFlight groups. The examples use build 4. Confirm that number
+   is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:3
+   bundle exec fastlane ios build_beta version:1.0.0 build:4
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-3.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-4.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -144,7 +145,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:3
+bundle exec fastlane ios upload_beta version:1.0.0 build:4
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -158,7 +159,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-3
+release=build/testflight/signed/ZvuKey-1.0.0-4
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -186,13 +187,21 @@ Open the invitation after approval to confirm that new testers can join.
 
 Keep the archive and its dSYMs. The prebuilt CTranscribe framework in
 [transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
-has no matching dSYM. Apple accepted the first upload with a symbol warning
+has no matching dSYM. Apple accepted builds 1 through 3 with a symbol warning
 for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. Allow Full Access for the ZvuKey keyboard and
+Install the processed build. When upgrading from build 2 to build 3, check
+that **What’s new** appears once and the previous settings are intact.
+On a fresh install, open **Try ZvuKey** before granting any permissions.
+Type `privet` on ЯШЕРТЫ and `priwet` on ЯВЕРТЫ. Both should produce
+`привет`. On Транслит, type `shchuka` for `щука` and swipe across
+`s-h-k-o-l-a` for `школа`. Add the layouts and repeat in Notes with
+Full Access off.
+
+For optional dictation, allow Full Access for the ZvuKey keyboard and
 grant microphone access to the app. Keep remote dictation off. In **Dictation
 → Russian and English**, download only **GigaAM Dev** and tap **Use**.
 Switch to airplane mode. In Notes, try English, ЙЦУКЕН and both phonetic
