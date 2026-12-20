@@ -694,11 +694,11 @@ Settings › Labs › Swipe typing in more languages (`experiments.swipeMoreLang
 off by default) adds French (France), Polish, Italian, Portuguese and Norwegian
 Bokmål. It adds German when both spatial autocorrect switches for German are on.
 With VoiceOver running, or on a layout without a word list, a drag stays a slide
-to a key. A touch that goes down on a letter and
-travels more than a key's pitch (width plus gap) is a swipe (`SwipeTyping`): its key
-no longer types, a light trail (a shape layer, the last 0.45 s of the path) follows the finger,
-and the strip shows what the path reads as so far, decoded off the main thread at most
-every 70 ms. Lifting types the best reading after a space, unless the text before
+to a key. A touch that starts on a letter and travels more than a key's pitch
+(width plus gap) becomes a swipe (`SwipeTyping`). The letter pop-up disappears
+as soon as the swipe starts. A light trail follows the last 0.45 seconds of
+the path. The strip previews the word, decoded off the main thread at most
+once every 70 ms. Lifting types the best reading after a space, unless the text before
 ends in a space, a line break, an attachment (U+FFFC: a shared link's card in Messages,
 a picture in the text) or opening punctuation (`( [ { « “ ‘ ¿ ¡ @ # /`, or a
 straight quote after a space), as Apple's QuickPath does; shift capitalises its first
