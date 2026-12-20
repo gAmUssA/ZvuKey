@@ -64,7 +64,15 @@ say why in one line instead ("Not enough memory to dictate here", "Download
 English in ZvuKey to dictate", "Finish setting up ZvuKey to dictate") with **Open
 ZvuKey** and ✕, for 8 s, and nothing opens unless Open ZvuKey is tapped
 (`KeyboardDictationBlock`). With a warm session the bar's ZvuKey mark dictates as
-Dictate does; VoiceOver names it for what it does.
+Dictate does. VoiceOver names it for what it does.
+
+The capture page checks for `getUserMedia` and `AudioContext` without turning
+on the microphone. If either is missing, as can happen in Lockdown Mode, a
+dictation tap shows **Microphone unavailable in the keyboard** and offers
+**Open ZvuKey**. The check stays silent while typing. Each new page refreshes
+the result in the App Group, and a system update invalidates it. A warm session
+and GigaAM keep their usual routes.
+
 In-keyboard dictation prepares the capture page on touch-down. The microphone
 starts when the tap or hold commits. Moving more than 10 pt first opens
 the style menu. Release over a row to select it, or elsewhere to leave
@@ -442,9 +450,10 @@ so deliberate abbreviations stay literal while off-centre slips and strong bigra
 An ambiguous shifted neighbour of `I` waits for the following word's Space. The real-word
 margin stays at seven nats except for a lowercase, spatially ambiguous substitution backed
 by a strong explicit bigram, where it is 5.5 nats.
-Polish reads `pl.hextm` (150,000 words, 184,327 pairs, 3.60 MB) and `pl.validb` (525,084 words,
-1,277,076 bytes, packed from the original 8.29 MB `pl.valid`), built from NKJP's n-grams, ParlaMint and
-PoliMorf (Settings › Acknowledgements). Its letters are held on their base keys, so the model
+Polish reads `pl.hextm` (150,000 words, 184,327 pairs, 3.60 MB) and `pl.validb` (525,089 words,
+1,276,987 bytes, packed from the original 8.29 MB `pl.valid`), built from NKJP's n-grams, ParlaMint and
+PoliMorf (Settings › Acknowledgements), plus everyday words the corpus never writes ("postować",
+"postuje"), which `scripts/add-polish-valid-words.py` unions in and repacks. Its letters are held on their base keys, so the model
 puts them back ("zolw" -> "żółw", "wiem ze" -> "wiem że"). iOS's own Polish dictionary is no
 use without Apple's word data (it takes any letters for a word), and the list replaces it. On
 the held-out Polish replay (`scripts/typing-gate.py run … pl`): 85.98% fewer word errors than

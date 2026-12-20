@@ -2381,6 +2381,38 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(keyboard.handoffReason(osMajorVersion: 18, includeRecentHandoff: false), .openedHex, "before iOS 26, as before")
     }
 
+    /// Even with the legacy two-language setting, a model the keyboard won't load
+    /// must never hold up an in-keyboard dictation or force an app handoff.
+    func testTwoLanguageDictationWithTheMultilingualModelDictatesInTheKeyboard() {
+        LanguageSettings(defaults: defaults).chooseDictationLanguage("de-DE")
+        MultilingualParakeetSettings(defaults: defaults).isEnabled = true
+        TwoLanguageDictationSettings(defaults: defaults).isEnabled = true
+
+        let plan = KeyboardParakeetPlan.resolve(
+            isEnabled: true,
+            fitsDevice: true,
+            twoLanguageEnabled: TwoLanguageDictationSettings(defaults: defaults).isEnabled,
+            multilingualLanguage: "de-DE",
+            wantedLanguage: "de-DE",
+            keyboardLimit: 177 * KeyboardParakeetBudget.megabyte,
+            v2Downloaded: true,
+            ultraDownloaded: true
+        )
+        XCTAssertEqual(plan, .twoLanguage)
+        XCTAssertNil(plan.modelChoice, "Apple Speech, two languages, in the keyboard")
+
+        let reason = KeyboardSelfDictation(defaults: defaults)
+            .handoffReason(osMajorVersion: 26, includeRecentHandoff: false)
+        XCTAssertNil(reason, "The multilingual setting alone should not open ZvuKey")
+        XCTAssertEqual(
+            DictationRoute.resolve(
+                hasFullAccess: true, isModelInstalled: true, isWarmAvailable: false,
+                localAvailable: reason == nil, opensHexReason: reason
+            ),
+            .inKeyboard
+        )
+    }
+
     func testOnlyASwitchTurnedOffDeletesTheMultilingualModelAtLaunch() {
         let settings = MultilingualParakeetSettings(defaults: defaults)
         XCTAssertFalse(settings.isTurnedOff, "never set: nothing to delete")

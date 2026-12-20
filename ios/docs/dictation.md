@@ -72,6 +72,11 @@ See [ADR 0001](../../docs/adr/0001-host-gigaam-dictation.md) and the
 
 ## App status and engines
 
+Cohere Transcribe 2 Nano can wrap a whole passage in extra quotation
+marks. ZvuKey removes a single enclosing pair from each chunk before joining
+the transcript. Quotes within a sentence and separately quoted phrases stay
+intact. This step runs only on Cohere output, before spoken punctuation.
+
 The self-built iPhone app (`HEXMobile`), custom keyboard extension
 (`HEXKeyboard`), and Live Activity + Control Center widget extension
 (`HEXWidgets`) share settings. The containing app records a generation-scoped temporary WAV,
