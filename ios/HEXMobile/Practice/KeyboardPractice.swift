@@ -112,6 +112,8 @@ final class KeyboardPractice {
         engine.letterLayout = next == .phonetic ? layout : nil
         engine.configureForField()
         swipeModel = next == .swipe ? FullKeyboardSettings(defaults: nil).swipeModel(for: language) : nil
+        // The two phonetic maps share a size and space label, so UIKit may reuse the old drawing.
+        engine.onChange?()
     }
 
     func selectLayout(_ selection: KeyboardLetterLayout) {

@@ -21,8 +21,10 @@ xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=
 1. On a clean install, tap **Start typing** before adding a keyboard in iOS.
    Check that there’s no microphone prompt or speech download. Quit, relaunch
    and open **Try ZvuKey** from Home.
-2. Complete the [typing lessons](onboarding-and-setup.md#try-zvukey). Compare
-   both phonetic maps and use the backspace key in the middle of a combination.
+2. In the [typing lessons](onboarding-and-setup.md#try-zvukey), switch from
+   ЯШЕРТЫ to ЯВЕРТЫ and back before typing. Check that **в** moves from
+   the bottom row to the top row and back immediately. Tap `привет` on both
+   layouts. On Транслит, use backspace in the middle of a combination.
    Typing `shkola` one letter at a time should leave the swipe lesson unchecked.
    Tap **Try again** and swipe the same word. Rotate and slide on the space bar.
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,

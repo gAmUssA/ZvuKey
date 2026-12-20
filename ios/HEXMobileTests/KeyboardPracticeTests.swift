@@ -52,6 +52,28 @@ final class KeyboardPracticeTests: XCTestCase {
         XCTAssertEqual(defaults.persistentDomain(forName: suite) as NSDictionary?, original)
     }
 
+    func testSwitchingPhoneticMapsRepaintsTheKeysBeforeTheNextTap() {
+        let keys = PracticeKeys(practice: practice)
+        keys.frame = CGRect(x: 0, y: 0, width: 393, height: practice.engine.layout.totalHeight)
+        keys.configure(orientation: .portrait, language: practice.language, model: nil)
+        keys.layoutIfNeeded()
+        let layer = keys.plane.layer
+        func displayedKeys() -> Data {
+            // Capture the cached layer. Calling draw directly would hide a missing redraw.
+            layer.displayIfNeeded()
+            return UIGraphicsImageRenderer(bounds: layer.bounds).pngData { layer.render(in: $0.cgContext) }
+        }
+
+        let first = displayedKeys()
+        practice.selectLayout(.yaverty)
+        let second = displayedKeys()
+        XCTAssertNotEqual(second, first)
+        layer.setNeedsDisplay()
+        XCTAssertEqual(displayedKeys(), second)
+        practice.selectLayout(.own)
+        XCTAssertEqual(displayedKeys(), first)
+    }
+
     func testTranslitExamplesRequireRealTextAndKeepProgressOnlyForThisSession() throws {
         practice.start(.combinations)
         try type("shch")
