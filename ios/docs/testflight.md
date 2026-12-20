@@ -6,7 +6,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 ## Local checks
 
-Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3
+Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
 The workflow has been exercised with Xcode 27.2, Ruby 4.0.10 and Bundler 4.1.0.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -14,7 +14,8 @@ For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
 Run from the repository root, then stay in `ios/` for the rest of this guide.
 Use a clean checkout with no personal settings for the simplest rehearsal.
 The simulator and archive need network access on the first run for the pinned
-Swift dependencies. The following steps need no Apple account.
+Swift dependencies and the [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech).
+The following steps need no Apple account.
 
 ```sh
 cd ios
@@ -59,8 +60,10 @@ bundle exec fastlane ios gigaam_dev
 The lane synthesizes a Russian sentence with GitHub and Docker to a file,
 downloads and verifies Dev (255 MB) through the app installer in an empty
 test directory, and sends Stop through the keyboard bridge. It checks that
-the local decoder delivers one result, removes the recording and keeps
-Multilingual absent. The check requires one pass and zero skips. It uses a
+the app delivers one result and removes the recording. It then exercises
+the optional keyboard decoder with a verified copy in a temporary folder,
+turns the experiment back off and checks that the app still has Dev.
+Multilingual stays absent. The check requires one pass and zero skips. It uses a
 simulated microphone and plays no sound. See [both-model tests](build-and-test.md#check-gigaam-with-synthetic-speech)
 to compare the recognizers.
 
@@ -193,13 +196,18 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. When upgrading from build 2 to build 3, check
+Install the processed build. When upgrading from build 3 to build 4, check
 that **What’s new** appears once and the previous settings are intact.
 On a fresh install, open **Try ZvuKey** before granting any permissions.
-Type `privet` on ЯШЕРТЫ and `priwet` on ЯВЕРТЫ. Both should produce
-`привет`. On Транслит, type `shchuka` for `щука` and swipe across
+On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
+the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Транслит, type
+`shchuka` for `щука` and swipe across
 `s-h-k-o-l-a` for `школа`. Add the layouts and repeat in Notes with
 Full Access off.
+
+In **Keyboard**, select **Full**. Under **Placement**, set **Dictation key**
+to **Left**. Try opposite sides for **Corner hints** and **Word suggestions**.
+Check persistence across app switches, portrait and split landscape.
 
 For optional dictation, allow Full Access for the ZvuKey keyboard and
 grant microphone access to the app. Keep remote dictation off. In **Dictation
@@ -211,7 +219,16 @@ recording and confirm nothing is inserted. Repeat after opening the host
 app from a cold keyboard and returning to Notes. Check that the microphone
 stops when the session ends. Repeat with Multilingual if comparing accuracy.
 
-For the waveform key in build 2, start with **Keep mic warm** set to **Off**.
+On iOS 26 or later, turn on **GigaAM Dev in keyboard (experimental)**.
+The shared copy can use another 255 MB. End the mic session and return to
+Notes. With enough memory, the waveform starts recording in place.
+Say “Открой GitHub и проверь логи на сервере” and tap ✓. Check for one
+insertion, then record again and cancel with ×. Check that no partial
+text appears after a failure, and that the next attempt offers the app.
+Turning the experiment off should remove just the keyboard copy. On
+iOS 18 or with Multilingual, expect the usual app handoff.
+
+For the waveform key, start with **Keep mic warm** set to **Off**.
 The five bars should have no outline. Choose **15m** and start a recording.
 After finishing it, check for the red tile with white bars and the orange
 iOS microphone indicator. Switch languages and immediately dictate again in

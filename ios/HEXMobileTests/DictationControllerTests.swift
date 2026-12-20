@@ -397,8 +397,33 @@ final class DictationControllerTests: XCTestCase {
         try await GigaAMInstaller(files: files).download(.developer, cellular: false) { _ in }
         XCTAssertTrue(files.contains(.developer))
         XCTAssertFalse(files.contains(.multilingual))
-        try await checkGigaAMHandoff(.developer, files: files, clip: URL(fileURLWithPath: path))
+        let clip = URL(fileURLWithPath: path)
+        try await checkGigaAMHandoff(.developer, files: files, clip: clip)
+        try await checkDevInKeyboard(files: files, clip: clip)
         XCTAssertFalse(files.contains(.multilingual))
+    }
+
+    private func checkDevInKeyboard(files: GigaAMFiles, clip: URL) async throws {
+        let keyboard = GigaAMFiles(directory: files.directory.appending(path: "keyboard"))
+        let settings = LanguageSettings(defaults: defaults)
+        settings.gigaAMModel = .developer
+        settings.dictationLanguage = "ru-RU"
+        let store = GigaAMDownloads(files: files, keyboard: keyboard, settings: settings)
+        let key = "TestFlightDev.\(UUID().uuidString)"
+        let decoder = KeyboardGigaAM(guardName: key)
+        defer { ParakeetLoadGuard(model: key).forget() }
+        let route = KeyboardSelfDictation(defaults: defaults)
+        XCTAssertEqual(route.handoffReason(osMajorVersion: 26, devReady: true), .gigaAM)
+        await store.setKeyboardDev(true)
+        XCTAssertTrue(settings.keyboardDevEnabled)
+        XCTAssertFalse(keyboard.contains(.multilingual))
+        XCTAssertNil(route.handoffReason(osMajorVersion: 26, devReady: decoder.canStart(files: keyboard)))
+        let text = try await decoder.transcribe(clip, files: keyboard).lowercased()
+        for token in ["открой", "github", "сервер"] { XCTAssertTrue(text.contains(token), token) }
+        await store.setKeyboardDev(false)
+        XCTAssertFalse(keyboard.contains(.developer))
+        XCTAssertTrue(files.contains(.developer))
+        XCTAssertEqual(route.handoffReason(osMajorVersion: 26, devReady: true), .gigaAM)
     }
 
     private func checkGigaAMHandoff(
