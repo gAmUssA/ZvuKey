@@ -475,7 +475,7 @@ enum SettingsSnapshotFixture {
             emojiUsage.record("🎉")
         }
         if scene.hasPrefix("settings-keyboard-languages-ru") {
-            LanguageSettings().keyboardLanguages = [.english, .russian, .russianPhonetic]
+            LanguageSettings().keyboardLanguages = [.english, .russian, .russianPhonetic, .russianTranslit]
             LanguageSettings().setLetterLayout(scene.hasSuffix("-yaverty") ? .yaverty : .own, for: .russianPhonetic)
         } else {
             LanguageSettings().keyboardLanguages = on ? [.english, .french, .russian] : []

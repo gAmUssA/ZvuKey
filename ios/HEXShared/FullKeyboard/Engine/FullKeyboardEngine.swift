@@ -56,8 +56,8 @@ final class FullKeyboardEngine {
     var lastKeyTouchAt: TimeInterval?
     /// Two-thumb selection: the switch, the range picked, and the Dictate waiting on its words.
     var trackpadSelectionState = TrackpadSelectionState()
-    /// Settings › Labs › Korean keyboard (두벌식): its switch and composing run.
-    var korean = KoreanKeyboardState()
+    var koreanKeyboardEnabled = KoreanKeyboardExperiment.isEnabled
+    var composition = KeyboardComposition()
 
     /// Where each letter of the word being typed was tapped (nil for one that came another
     /// way, such as an accent), for Spatial autocorrect.
@@ -205,7 +205,7 @@ final class FullKeyboardEngine {
     var language: KeyboardLanguage = .english {
         didSet {
             guard language != oldValue else { return }
-            commitHangulComposition()
+            commitComposition()
             cancelAllTouches()
             retroactiveRepair.resetForLanguage()
             autocorrect.setLanguage(language)
@@ -337,7 +337,7 @@ final class FullKeyboardEngine {
         activeTakesEmoji = route.field.takesWords && target.keyboardType != .asciiCapable
         activeDocumentIdentifier = target.documentIdentifier
         shift.reset()
-        korean.reset()
+        commitComposition()
         lastSpaceAt = nil
         suggestionSpaceBefore = nil
         forgetTypingContext()
@@ -361,7 +361,7 @@ final class FullKeyboardEngine {
     /// Call after the text or the cursor changed (including UIKit's per-keystroke echoes).
     func textDidChange() {
         adoptLazyDocumentIdentifierIfNeeded()
-        commitHangulIfHostMoved()
+        commitCompositionIfHostMoved()
         // The host following the space bar's cursor: the rest waits for the finger to lift.
         if spaceCursorHostChanged() { return }
         if isOwnEditEcho {
@@ -373,7 +373,7 @@ final class FullKeyboardEngine {
                 refreshSuggestions()
             }
             trackpadFieldChanged()
-            if layout.language.isFrench, layout.key(.character(FrenchTyping.key)) != nil { onChange?() }
+            refreshContextualKeycaps()
             return
         }
         forgetTypingContext()
@@ -390,8 +390,15 @@ final class FullKeyboardEngine {
         refreshAutoCapitalization()
         refreshSuggestions()
         trackpadFieldChanged()
-        // French's apostrophe key shows ’ or ´ by the character before the cursor.
-        if layout.language.isFrench, layout.key(.character(FrenchTyping.key)) != nil { onChange?() }
+        refreshContextualKeycaps()
+    }
+
+    /// A cursor move changes French's apostrophe key and Russian's transliteration hints.
+    private func refreshContextualKeycaps() {
+        if layout.language == .russianTranslit ||
+            (layout.language.isFrench && layout.key(.character(FrenchTyping.key)) != nil) {
+            onChange?()
+        }
     }
 
     /// Text moved by a path of Hex's own around the keys (a delete slide, a paste, a
@@ -601,7 +608,7 @@ final class FullKeyboardEngine {
 
     /// Types an emoji from the emoji panel: no spacing or autocorrect around it.
     func insertEmoji(_ text: String, source: String) {
-        commitHangulComposition()
+        commitComposition()
         adaptiveTouch?.forget()
         learning?.didFinish(word: AutocorrectEngine.currentToken(in: typingContext), language: autocorrect.language.rawValue)
         insert(text, source: source)
@@ -690,7 +697,7 @@ final class FullKeyboardEngine {
         case .delete:
             deleteBackward()
         case .layerSwitch(let next):
-            commitHangulComposition()
+            commitComposition()
             touch.returnLayer = layerState.layer
             layerState.switchTo(next)
             if next == .letters, shift.state != .locked { shift.reset() }
@@ -706,6 +713,7 @@ final class FullKeyboardEngine {
 
     @discardableResult
     func openAccentMenuIfEligible(forTouch id: Int) -> Bool {
+        if language == .russianTranslit, layerState.layer == .letters, !transliteratesRussian { return false }
         guard activeAccentMenu == nil,
               let touch = touches[id],
               !touch.committed,
@@ -895,7 +903,7 @@ final class FullKeyboardEngine {
     /// The trackpad moved the cursor `offset` UTF-16 units: what the keys knew of the text
     /// by the old cursor no longer holds. No haptic per character, as on Apple's.
     func trackpadMovedCursor(by offset: Int) {
-        commitHangulComposition()
+        commitComposition()
         forgetTypingContext()
         tokenTaps.removeAll()
         finishedWord = nil
@@ -974,7 +982,7 @@ final class FullKeyboardEngine {
                 typeSpace(at: CGPoint(x: layout.unsplitX(touch.startPoint.x), y: touch.startPoint.y))
             }
         case .returnKey:
-            commitHangulComposition()
+            commitComposition()
             if target.enablesReturnKeyAutomatically == true && !target.hasText {
                 typingLog?.edit("return", [
                     TypingLogField("returnKeyType", .string(TypingLogTraits.name(target.returnKeyType ?? .default))),
@@ -1052,10 +1060,7 @@ final class FullKeyboardEngine {
     /// `down`: where a tap's finger went down, for Adaptive touch (nil for a slide from shift).
     private func commitCharacter(_ key: KeyboardKey, at point: CGPoint, down: CGPoint? = nil) {
         guard let character = key.character else { return }
-        if typeHangul(character) {
-            shift.didTypeOneShot()
-            return
-        }
+        if typeComposedCharacter(character) { return }
         // The Dvorak punctuation keys' symbols follow a shift you pressed, or caps lock, not
         // auto-capitalization; the docked iPad's two-symbol keys have always followed both.
         let shifted = layout.metrics.pad?.isDocked == true || shift.isUserShift ? key.shifted : nil
@@ -1279,7 +1284,7 @@ final class FullKeyboardEngine {
     /// `point` is where the space bar was tapped, as on the unsplit keyboard.
     private func typeSpace(at point: CGPoint? = nil) {
         spaceDecodeUs = 0
-        commitHangulComposition()
+        commitComposition()
         if needsLiteralText {
             insert(" ", source: "key")
             return
@@ -1354,7 +1359,7 @@ final class FullKeyboardEngine {
 
     /// `source` names the edit in typing logs; nil when the caller writes its own line.
     func insert(_ text: String, source: String?, at point: CGPoint? = nil) {
-        commitHangulComposition()
+        commitComposition()
         retroactiveRepair.clearTransient()
         swipedWord = nil
         // Anything but the next word's letters ends the chance to revise the word before.

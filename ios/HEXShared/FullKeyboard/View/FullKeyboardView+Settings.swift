@@ -112,7 +112,7 @@ extension FullKeyboardView {
             }
             engine.adaptiveHitTest = kbSettings.adaptiveTouchHitTest
             syncSmartContext(kbSettings)
-            engine.korean.isEnabled = kbSettings.koreanKeyboard
+            engine.koreanKeyboardEnabled = kbSettings.koreanKeyboard
             engine.showsKeyPopups = kbSettings.keyPopups
             StripMotion.animatesSuggestions = kbSettings.animateSuggestions
             engine.autoCapitalizes = kbSettings.autoCapitalization

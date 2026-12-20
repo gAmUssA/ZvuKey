@@ -12,7 +12,7 @@ extension FullKeyboardEngine {
     /// keyboard does (black box, iOS 27.2), and the strip then offers what you typed
     /// (`offeringRevert`); Adaptive touch keeps the word's taps for that revert.
     func deleteBackward(takesSwipeBack: Bool = true, source: String = "key") {
-        if deleteHangulBackward() { return }
+        if deleteCompositionBackward() { return }
         if source == "key", undoRetroactiveRepairIfNeeded() { return }
         // The held space is a boundary question that deletes nothing: ask it before forgetting
         // what Hex typed, and keep the record when it answers, as the text has not changed.
@@ -49,7 +49,7 @@ extension FullKeyboardEngine {
     }
 
     func deleteWordBackward() {
-        commitHangulComposition()
+        commitComposition()
         retroactiveRepair.clearTransient()
         swipedWord = nil
         adaptiveTouch?.forget()

@@ -5,9 +5,11 @@
 Control Center widget extension). For end-to-end setup, signing, and optional neural LM
 (`jex-lm.bin`) extraction instructions, start with the root [`README.md`](../README.md).
 
-In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН and
-[phonetic Russian](docs/keyboard.md#phonetic-russian) can all stay selected.
-Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика**.
+In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН,
+[Русский (фонетика)](docs/keyboard.md#phonetic-russian) and
+[Русский (транслит)](docs/keyboard.md#russian-transliteration) can all stay selected.
+Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика** for one Cyrillic letter
+per key. Use Транслит to type combinations such as `sh` → `ш`.
 [Split in landscape](docs/keyboard.md#split-in-landscape) puts a space bar under each thumb.
 
 Open **Dictation → Russian and English** for

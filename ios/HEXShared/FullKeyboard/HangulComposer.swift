@@ -5,7 +5,7 @@ import Foundation
 /// commit points (space, return, punctuation, a language or page change); `backspace()` takes
 /// the last one back, so a compound vowel or final splits one step at a time and 한 becomes 하,
 /// then ㅎ, then nothing. The keyboard keeps the run in the field itself, so a commit is only
-/// `reset()` (`FullKeyboardEngine+Hangul`).
+/// `reset()` (`FullKeyboardEngine+Composition`).
 nonisolated struct HangulComposer {
     /// The jamo typed since the last commit, in order: what `backspace()` steps through.
     private(set) var jamo: [String] = []
@@ -214,30 +214,4 @@ nonisolated struct HangulComposer {
         "ㄽ": ["ㄹ", "ㅅ"], "ㄾ": ["ㄹ", "ㅌ"], "ㄿ": ["ㄹ", "ㅍ"],
         "ㅀ": ["ㄹ", "ㅎ"], "ㅄ": ["ㅂ", "ㅅ"],
     ]
-}
-
-/// Settings › Labs › Korean keyboard, and the composing run it feeds
-/// (`FullKeyboardEngine+Hangul`). The switch is read once when the engine is made and again
-/// whenever Settings applies.
-nonisolated struct KoreanKeyboardState {
-    var isEnabled = KoreanKeyboardExperiment.isEnabled
-    var composer = HangulComposer()
-    /// The last 32 characters before the run, the field's text after the cursor, and the
-    /// field itself when the run was last written: a cursor move to text that ends alike
-    /// still has to commit the run.
-    var beforeTail = ""
-    var afterText: String? = nil
-    var documentIdentifier: UUID? = nil
-    /// True while `replaceHangul` writes the field. Host notifications arrive asynchronously,
-    /// so the recorded text comparison is the real protection; this only fences a callback
-    /// that lands during the write.
-    var isUpdating = false
-
-    /// The run is in the field: forget it and what the host looked like around it.
-    mutating func reset() {
-        composer.reset()
-        beforeTail = ""
-        afterText = nil
-        documentIdentifier = nil
-    }
 }

@@ -8,6 +8,42 @@ import XCTest
 /// there as a 3x PNG.
 @MainActor
 final class KeyboardHintRenderTests: XCTestCase {
+    func testRenderRussianKeycaps() throws {
+        guard let dir = ProcessInfo.processInfo.environment["HEX_RENDER_DIR"] else {
+            throw XCTSkip("set HEX_RENDER_DIR to render")
+        }
+        for width: CGFloat in [320, 402, 667, 874] {
+            for language: KeyboardLanguage in [.russianPhonetic, .russianTranslit] {
+                let target = FixtureTextTarget()
+                let engine = FullKeyboardEngine(target: target, autocorrect: AutocorrectEngine())
+                engine.width = width
+                engine.orientation = width > 500 ? .landscape : .portrait
+                engine.splitInLandscape = true
+                engine.language = language
+                engine.configureForField()
+                let plane = KeyboardKeyPlaneView(engine: engine)
+                plane.spaceLabel = language.shortName
+                plane.palette = FullKeyboardPalette(isDark: true)
+                let size = CGSize(width: width, height: engine.layout.totalHeight)
+                plane.frame = CGRect(origin: .zero, size: size)
+                if language == .russianTranslit {
+                    let key = try XCTUnwrap(engine.layout.key(.character("s")))
+                    let point = CGPoint(x: key.frame.midX, y: key.frame.midY)
+                    engine.touchBegan(id: 1, at: point)
+                    engine.touchEnded(id: 1, at: point)
+                    XCTAssertEqual(engine.translitHints["h"], "Ш")
+                }
+                let png = UIGraphicsImageRenderer(size: size).pngData { context in
+                    UIColor(white: 0.11, alpha: 1).setFill()
+                    context.fill(plane.bounds)
+                    plane.draw(plane.bounds)
+                }
+                let name = "\(language.rawValue)-\(Int(width)).png"
+                try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+            }
+        }
+    }
+
     func testRenderHintsOnEveryPosture() throws {
         guard let dir = ProcessInfo.processInfo.environment["HEX_RENDER_DIR"] else {
             throw XCTSkip("set HEX_RENDER_DIR to render")

@@ -806,13 +806,16 @@ the same with it on as with it off: it is only the switch. The schema is in
 Open **Keyboard → Full → Languages** and choose **English**, **Русский**
 and **Русский (фонетика)**. Drag the selected rows into the order you want.
 Slide across the space bar to cycle between them. Under **Layout → Фонетика**,
-choose either of the two phonetic maps. Each tap inserts one Cyrillic letter.
-Hold **е** for **ё**, **ь** for **ъ** or **#** for **№**.
+choose either of the two phonetic maps. The large Latin symbol marks the
+QWERTY position. Each tap inserts the Cyrillic letter in the corner, also
+shown in the key pop-up. Hold the key marked **е** for **ё**, **ь** for
+**ъ** or **#** for **№**.
 
 | Keyboard | Top | Middle | Bottom |
 | --- | --- | --- | --- |
 | English | qwertyuiop | asdfghjkl | zxcvbnm |
 | Русский | йцукенгшщзх | фывапролджэ | ячсмитьбю |
+| Phonetic keys | qwertyuiop[ | asdfghjkl;' | zxcvbnm,. |
 | ЯШЕРТЫ | яшертыуиопэ | асдфгчйклжщ | зхцвбнмью |
 | ЯВЕРТЫ | явертыуиопш | асдфгхйклчщ | зьцжбнмэю |
 
@@ -821,12 +824,35 @@ the 26 letter positions in the [Unicode phonetic layout](https://unicode.org/cld
 and fits five extra letters at the ends of the rows. For **привет**, use
 the positions of **privet** on ЯШЕРТЫ or **priwet** on ЯВЕРТЫ.
 
-Both Russian keyboards report `ru-RU`, share spelling and learned words, and
-stay out of bilingual Latin autocorrect. **Switch dictation too** follows
-both as Russian. Automatic keeps choosing ЙЦУКЕН for Russian. The saved
-keyboard list distinguishes `ru` from `ru-phonetic`. The latter stores the
-chosen arrangement in the existing layout dictionary, as `own` or `yaverty`.
-The older single-layout setting still reads `ru`.
+### Russian transliteration
+
+Select **Русский (транслит)** in **Keyboard → Languages**. Type `privet`
+for `привет`, `zhizn'` for `жизнь` or `Shchuka` for `Щука`. The result appears
+as you type. After `s`, the corner of `h` changes to **ш**. Tap it to turn
+**с** into **ш**. Backspace reverses that last tap, so **ш** becomes **с**.
+
+| Latin keys | Russian output |
+| --- | --- |
+| `sh`, `zh`, `ch`, `shch` | ш, ж, ч, щ |
+| `kh`, `ts` | х, ц |
+| `ya`, `yu`, `yo`, `ye`, `eh` | я, ю, ё, е, э |
+| `'`, `''` | ь, ъ |
+| `y` | ы, or й after a vowel (`my` → мы, `moy` → мой) |
+| `j`, `q`, `w`, `x`, `c` | й, я, в, х, ц |
+
+Hold `e`, `s`, `z`, `c`, `y` or `'` for alternate letters. Use **123** for
+punctuation. Shift the first key to capitalize a combination. Space,
+punctuation, a cursor move, a selection, paste or changing keyboards ends
+the combination. Existing text stays in place. The keyboard converts only
+its own taps. In credential, payment, email, URL and ASCII-only fields,
+Транслит leaves Latin input unchanged.
+
+All three Russian keyboards report `ru-RU`, share spelling and learned words,
+and stay out of bilingual Latin autocorrect. **Switch dictation too** follows
+each as Russian. Automatic keeps choosing ЙЦУКЕН for Russian. The saved
+keyboard list distinguishes `ru`, `ru-phonetic` and `ru-translit`. Phonetic
+keeps its chosen arrangement in the existing layout dictionary, as `own` or
+`yaverty`. The older single-layout setting still reads `ru`.
 
 ## Keyboard languages (Settings › Keyboard › Languages, with Full chosen)
 
@@ -1240,8 +1266,8 @@ measured in the simulator.
 
 In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
 sideways. Each letter has one position. The top row splits after **ЙЦУКЕ**
-in standard Russian, **ЯШЕРТ** or **ЯВЕРТ** in phonetic Russian, and **QWERT**
-in English. Tapping the gap types nothing. Tap either space bar for a space,
+in standard Russian and **QWERT** in English, Фонетика and Транслит.
+Tapping the gap types nothing. Tap either space bar for a space,
 swipe across it to change languages, or hold before sliding to move the
 cursor. Arrows appear when switching is available and the label fits.
 
@@ -1852,6 +1878,7 @@ the app with these launch arguments. No microphone or recorded speech is needed.
 
 For a dark phonetic preview, use `full-keyboard-recording-dark`,
 `--keyboard-layout ru-phonetic` and `--keyboard-letters yaverty`.
+Use `--keyboard-layout ru-translit` for the separate transliteration keyboard.
 Pass `--split-landscape off` to reset the simulator preference.
 
 ## GPU Dot Scope (`HEXShared/DotScope.swift`, `DotScopeShader.metal`)

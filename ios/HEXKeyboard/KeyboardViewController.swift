@@ -288,7 +288,7 @@ final class KeyboardViewController: UIInputViewController {
         launchWork.forEach { $0.cancel() }
         launchWork = []
         viewModel.dismissDictationBlock()
-        fullKeyboard?.engine.commitHangulComposition()
+        fullKeyboard?.engine.commitComposition()
         fullKeyboard?.tearDownKeyHaptics()
         barCoreHaptics?.tearDown()
         barCoreHaptics = nil
@@ -397,11 +397,11 @@ final class KeyboardViewController: UIInputViewController {
         noteHostTextChange()
     }
 
-    /// The cursor moved or a selection changed: a Hangul run that is no longer right before
+    /// The cursor moved or a selection changed: a composition that is no longer right before
     /// the cursor commits, as its text is already in the field.
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
-        fullKeyboard?.engine.commitHangulIfHostMoved()
+        fullKeyboard?.engine.commitCompositionIfHostMoved()
         // The host following the space bar's cursor (`SpaceCursor`), if it says so here first.
         _ = fullKeyboard?.engine.spaceCursorHostChanged()
     }
@@ -676,7 +676,7 @@ final class KeyboardViewController: UIInputViewController {
         if dictationEdits.isTracking { dictationEdits.finish(nil) }
         TypingJournal.sharedIfEnabled()?.flush()
         AdaptiveTouch.current?.save()
-        fullKeyboard?.engine.commitHangulComposition()
+        fullKeyboard?.engine.commitComposition()
         fullKeyboard?.tearDownKeyHaptics()
         barCoreHaptics?.tearDown()
         barCoreHaptics = nil
@@ -1191,7 +1191,7 @@ final class KeyboardViewController: UIInputViewController {
     ) {
         // A two-thumb Dictate's words replace the range it picked, if the field still shows
         // it; either way, the context below is read after that, so spacing sees the result.
-        fullKeyboard?.engine.commitHangulComposition()
+        fullKeyboard?.engine.commitComposition()
         fullKeyboard?.applyPendingSelectionDictation()
         // Type as I speak's words come out first: the text goes in where and as it would without them.
         let context = liveTyping.handOver() ?? editContext

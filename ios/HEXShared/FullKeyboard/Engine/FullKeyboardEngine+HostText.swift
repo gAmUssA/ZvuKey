@@ -145,7 +145,7 @@ extension FullKeyboardEngine {
     /// Hex's own `insertText` / `deleteBackward`, rather than an external edit, selection, clear,
     /// or cursor movement.
     var isOwnEditEcho: Bool {
-        if ownEditDepth > 0 || korean.isUpdating { return true }
+        if ownEditDepth > 0 { return true }
         guard let shadow = hostShadow,
               (target.selectedText ?? "").isEmpty,
               target.documentContextAfterInput == shadow.after,
