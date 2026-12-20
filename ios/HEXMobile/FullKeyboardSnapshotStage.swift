@@ -332,7 +332,7 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 snapshot: KeyboardSnapshot(state: .transcribing, heartbeat: now - 0.05, expiresAt: now + 15 * 60, jobID: "snap-job"),
                 now: now
             )
-        case "cold":
+        case "cold", "gigaam":
             model.configureFixture(snapshot: .offline, now: now)
         case "language-unavailable":
             // In-keyboard dictation on an iPhone whose Apple Speech can't install Russian.
@@ -390,6 +390,10 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 view.engine.touchEnded(id: 904, at: point)
             }
             switch state {
+            case "gigaam":
+                // Show the first tap with the mic off. No model or microphone is needed.
+                model.opensHexReason = .gigaAM
+                model.dictateWhereUnavailable()
             case "paste-notice":
                 view.showAllowPasteHint()
             case "pressed":

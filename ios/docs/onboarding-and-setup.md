@@ -8,11 +8,14 @@ opens ZvuKey, and the cold-start handoff. The keyboard itself is in
 
 ## First run (`HEXMobile/Onboarding.swift`)
 
-The desktop's pages and
-order. **Setting up ZvuKey** starts the speech model downloading (the engine
-`transcriberFactory` picks; a launch that found Parakeet ended mid-load
-stays failed until Try again) and moves on after a beat. **With Hex**, a
-short demo, moves on by itself. **Let ZvuKey hear you** has two rows, the
+**Setting up ZvuKey** downloads the speech model chosen by
+`transcriberFactory`. The five bars beside the percentage fill from left
+to right as the download progresses. If Parakeet stopped mid-load on
+the previous launch, tap **Try again** to restart it.
+**With ZvuKey** shows the five bars on the dictation key. The demo
+advances automatically. The key is available in text fields that allow
+the ZvuKey keyboard.
+**Let ZvuKey hear you** has two rows, the
 microphone (its pill and the page's Continue say Continue before iOS's
 prompt, never Allow, per App Review 5.1.1(iv)) and the ZvuKey keyboard with
 Full Access (Open Settings, ZvuKey's page); a done row shows only its check,

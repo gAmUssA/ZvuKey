@@ -165,6 +165,8 @@ final class KeyboardViewModel: ObservableObject {
     @Published var returnKeyEnabled = true
     @Published var isModelInstalled = false
     @Published private(set) var isWarmAvailable = false
+    /// The mic can turn off while a transcription still accepts commands.
+    @Published private(set) var showsActiveMicrophone = false
     @Published private(set) var stagePhase: StagePhase = .idle
     @Published private(set) var statusMessage: String?
     /// Why Dictate opens Hex when in-keyboard dictation can't take it, fed by `KeyboardViewController`.
@@ -560,11 +562,13 @@ final class KeyboardViewModel: ObservableObject {
     ) {
         let nextWarm = newFullAccess && snap.isAvailable(at: now)
         let nextStage = computeStagePhase(snapshot: snap, now: now, hasFullAccess: newFullAccess)
+        let nextMicrophoneActive = nextStage == .recording || (nextWarm && snap.expiresAt > now)
         let trimmedMsg = snap.message?.trimmingCharacters(in: .whitespacesAndNewlines)
         let nextMessage = (trimmedMsg?.isEmpty == false) ? trimmedMsg : nil
 
         let changed = hasFullAccess != newFullAccess
             || isWarmAvailable != nextWarm
+            || showsActiveMicrophone != nextMicrophoneActive
             || isModelInstalled != newModelInstalled
             || stagePhase != nextStage
             || statusMessage != nextMessage
@@ -575,6 +579,7 @@ final class KeyboardViewModel: ObservableObject {
         let commit = {
             if self.hasFullAccess != newFullAccess { self.hasFullAccess = newFullAccess }
             if self.isWarmAvailable != nextWarm { self.isWarmAvailable = nextWarm }
+            if self.showsActiveMicrophone != nextMicrophoneActive { self.showsActiveMicrophone = nextMicrophoneActive }
             if self.isModelInstalled != newModelInstalled { self.isModelInstalled = newModelInstalled }
             if self.stagePhase != nextStage { self.stagePhase = nextStage }
             if self.statusMessage != nextMessage { self.statusMessage = nextMessage }

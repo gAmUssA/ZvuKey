@@ -251,6 +251,38 @@
         }
       }
     },
+    "Microphone session active" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон активен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风会话已开启"
+          }
+        }
+      }
+    },
+    "Microphone session off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон выключен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风会话已关闭"
+          }
+        }
+      }
+    },
     "Open ZvuKey to dictate with GigaAM" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4325,12 +4357,12 @@
         }
       }
     },
-    "Tap the dictation key in any app to talk." : {
+    "To dictate, tap the five bars on the ZvuKey keyboard." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在任何 App 中轻点听写键即可说话。"
+            "value" : "轻点 ZvuKey 键盘上的五条竖线即可听写。"
           }
         }
       }
@@ -4761,12 +4793,12 @@
         }
       }
     },
-    "Tap the dictation key and say it." : {
+    "Tap the five bars to dictate." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点听写键，说出来。"
+            "value" : "轻点五条竖线即可听写。"
           }
         }
       }
@@ -4931,12 +4963,12 @@
         }
       }
     },
-    "It types wherever your cursor is, in any app." : {
+    "ZvuKey inserts your words at the cursor." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在任何 App 中，它都会输入到光标所在的位置。"
+            "value" : "ZvuKey 会将你说的话插入到光标所在的位置。"
           }
         }
       }

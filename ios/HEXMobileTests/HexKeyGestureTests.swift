@@ -1,3 +1,4 @@
+import Combine
 import CoreGraphics
 import SwiftUI
 import Translation
@@ -6,6 +7,95 @@ import XCTest
 @testable import HEX
 
 final class HexKeyGestureTests: XCTestCase {
+    @MainActor
+    func testZvuKeyWaveformHasFiveBareBarsWhenOffAndASolidTileWhenActive() throws {
+        // Sample the compact bar, a key beside space and the suggestion strip at 3x.
+        for side in [54, 66, 90] {
+            for active in [false, true] {
+                let context = try XCTUnwrap(CGContext(
+                    data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ))
+                let bounds = CGRect(x: 0, y: 0, width: side, height: side)
+                context.clear(bounds)
+                ZvuKeyMark.draw(in: context, rect: bounds, ink: .white, isActive: active)
+                let bytes = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+                // White has a high green channel, unlike the red plate or a transparent gap.
+                let row = (0..<side).map { bytes[(side / 2 * side + $0) * 4 + 1] > 155 }
+                let starts = row.indices.filter { row[$0] && ($0 == 0 || !row[$0 - 1]) }
+                XCTAssertEqual(starts.count, 5, "No surrounding line on the idle waveform")
+                let aboveWave = (side / 12 * side + side / 2) * 4
+                XCTAssertEqual(bytes[aboveWave + 3], active ? 255 : 0)
+                if active { XCTAssertGreaterThan(bytes[aboveWave], bytes[aboveWave + 1]) }
+                if !active {
+                    for edge in [0, side - 1] {
+                        XCTAssertEqual(bytes[(side / 2 * side + edge) * 4 + 3], 0)
+                        XCTAssertEqual(bytes[(edge * side + side / 2) * 4 + 3], 0)
+                    }
+                }
+                XCTAssertEqual(bytes[3], 0, "Leave corners transparent")
+            }
+        }
+    }
+
+    @MainActor
+    func testZvuKeyMarkTracksCaptureAndWarmMicWithoutChangingTheButtonAction() {
+        let model = KeyboardViewModel()
+        let key = HexKeyControl()
+        let now = 1_000.0
+        var taps = 0
+        key.onHold = { taps += 1 }
+        let ready = KeyboardSnapshot(state: .ready, heartbeat: now, expiresAt: now + 300)
+        let cases: [(KeyboardSnapshot, TimeInterval, Bool, Bool)] = [
+            (.offline, now, true, false),
+            (ready, now, true, true),
+            (ready, now, false, false),
+            (ready, now + 4, true, false),
+            (.init(state: .recording, heartbeat: now, expiresAt: 0, jobID: "one-shot"), now, true, true),
+            (.init(state: .transcribing, heartbeat: now, expiresAt: 0, jobID: "one-shot"), now, true, false),
+            (.init(state: .transcribing, heartbeat: now, expiresAt: now + 300, jobID: "warm"), now, true, true),
+            (.init(state: .ready, heartbeat: now, expiresAt: now), now, true, false),
+        ]
+        for (snapshot, time, access, expected) in cases {
+            model.configureFixture(snapshot: snapshot, now: time, hasFullAccess: access)
+            XCTAssertEqual(model.showsActiveMicrophone, expected, "\(snapshot.state)")
+            key.isWarm = model.showsActiveMicrophone
+            XCTAssertEqual(key.accessibilityLabel, "Dictate with ZvuKey")
+            XCTAssertEqual(key.accessibilityValue, expected
+                ? String(localized: "Microphone session active") : String(localized: "Microphone session off"))
+        }
+        XCTAssertEqual(taps, 0)
+        XCTAssertTrue(key.accessibilityActivate())
+        XCTAssertEqual(taps, 1)
+    }
+
+    @MainActor
+    func testZvuKeyMarkRefreshesWhenTheMicExpiresDuringTranscription() {
+        let model = KeyboardViewModel()
+        let job = KeyboardSnapshot(state: .transcribing, heartbeat: 100, expiresAt: 101, jobID: "warm")
+        func tick(_ now: TimeInterval) {
+            model.applyBridgeState(
+                hasFullAccess: true, snapshot: job, isModelInstalled: true,
+                style: .polished, now: now, animated: false
+            )
+        }
+        tick(100)
+        XCTAssertTrue(model.showsActiveMicrophone)
+        var updates = 0
+        let subscription = model.objectWillChange.sink { updates += 1 }
+        defer { subscription.cancel() }
+        tick(100.5)
+        XCTAssertEqual(updates, 0)
+        tick(101)
+        XCTAssertFalse(model.showsActiveMicrophone)
+        XCTAssertEqual(model.stagePhase, .transcribing)
+        XCTAssertTrue(model.isWarmAvailable, "The job still accepts commands")
+        XCTAssertGreaterThan(updates, 0, "Both keyboards need to redraw when only the timer changes")
+        let afterExpiry = updates
+        tick(101.5)
+        XCTAssertEqual(updates, afterExpiry)
+    }
+
     func testTapDictates() {
         var gesture = HexKeyGesture()
         gesture.touchDown(at: .zero)

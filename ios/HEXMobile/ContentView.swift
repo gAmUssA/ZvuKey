@@ -465,10 +465,7 @@ struct ContentView: View {
         let showSetupStatus = !showRecordingPill && !showWarmPill
 
         return HStack(alignment: .center, spacing: 9) {
-            HexMarkView(
-                size: headerMarkSize,
-                color: showRecordingPill ? HexTheme.warmPearl : HexTheme.textBase
-            )
+            ZvuKeyMark(size: headerMarkSize, isActive: showRecordingPill || dictation.keyboardSessionEnabled)
 
             Text("ZvuKey")
                 .font(.title3.weight(.semibold))
@@ -726,10 +723,7 @@ struct ContentView: View {
             ZStack(alignment: .bottom) {
                 VStack(spacing: 0) {
                     HStack(alignment: .center, spacing: 9) {
-                        HexMarkView(
-                            size: headerMarkSize,
-                            color: showRecordingControls ? HexTheme.warmPearl : HexTheme.textBase
-                        )
+                        ZvuKeyMark(size: headerMarkSize, isActive: showRecordingControls || dictation.keyboardSessionEnabled)
 
                         Text("ZvuKey")
                             .font(.title3.weight(.semibold))

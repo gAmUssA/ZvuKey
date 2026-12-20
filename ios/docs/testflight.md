@@ -180,3 +180,10 @@ check for a responsive meter and one insertion on Stop. Cancel a second
 recording and confirm nothing is inserted. Repeat after opening the host
 app from a cold keyboard and returning to Notes. Check that the microphone
 stops when the session ends. Repeat with Multilingual if comparing accuracy.
+
+For the waveform key in build 2, start with **Keep mic warm** set to **Off**.
+The five bars should have no outline. Choose **15m** and start a recording.
+After finishing it, check for the red tile with white bars and the orange
+iOS microphone indicator. Switch languages and immediately dictate again in
+a different app that allows ZvuKey. End the session from the timer. Check
+that the tile and the iOS indicator disappear and the five bars remain.
