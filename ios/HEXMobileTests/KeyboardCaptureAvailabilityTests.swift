@@ -83,6 +83,29 @@ final class KeyboardCaptureAvailabilityTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testProbeStaysSilentUntilTapAndOnlyExplicitOpenLeavesTheKeyboard() throws {
+        try XCTSkipIf(ProcessInfo.processInfo.operatingSystemVersion.majorVersion < KeyboardSelfDictation.firstVersion)
+        let model = KeyboardViewModel()
+        var opened: [URL] = []
+        model.onOpenURL = { opened.append($0) }
+        model.configureFixture(snapshot: .offline, now: 50_000)
+        model.opensHexReason = .webCapture
+        model.localDictationChanged(available: false, was: true, reason: .webCapture)
+        XCTAssertNil(model.dictationBlock)
+        XCTAssertFalse(model.dictationTapOpensHex)
+        model.dictateWhereUnavailable()
+        XCTAssertEqual(model.statusSlot, .dictationBlock(.webCapture))
+        model.localDictationChanged(available: true, was: false, reason: nil)
+        XCTAssertNil(model.dictationBlock)
+        XCTAssertTrue(opened.isEmpty)
+
+        model.dictateWhereUnavailable()
+        model.openHexForDictationBlock()
+        XCTAssertEqual(opened, [model.coldStartURL])
+        XCTAssertNil(model.dictationBlock)
+    }
+
     func testMissingWebAudioDoesNotOverrideFullAccessWarmAudioOrGigaAM() {
         let check = KeyboardCaptureAvailability(defaults: defaults)
         check.record(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: false))

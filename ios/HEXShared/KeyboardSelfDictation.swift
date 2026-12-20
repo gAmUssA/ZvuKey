@@ -19,6 +19,15 @@ nonisolated struct KeyboardSelfDictation {
         case webCapture
         /// Hex saw the keyboard open it for a dictation, whatever the keyboard's reason.
         case openedHex
+
+        var availabilityNote: String {
+            switch self {
+            case .gigaAM: "GigaAM runs in the app"
+            case .speechModel, .languageUnavailable: "speech model missing here, Dictate says so"
+            case .webCapture: "keyboard microphone unavailable"
+            case .memory, .openedHex: "short of memory, Dictate says so with Open ZvuKey"
+            }
+        }
     }
 
     static let handedToHexKey = "keyboard.handedDictationToHex"
