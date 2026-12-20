@@ -231,18 +231,21 @@ final class SettingsHierarchyTests: XCTestCase {
     }
 
     @MainActor
-    func testBuildThreeIntroducesRussianTypingOnceWithoutBumpingTheVersion() throws {
+    func testKeyboardUpdatesAppearOncePerBuildWithNews() throws {
         XCTAssertNil(WhatsNew.release(forAppVersion: "1.0.0", build: 2))
         let actual = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 3))
         XCTAssertEqual(actual.id, "1.0.0+3")
-        XCTAssertEqual(WhatsNew.release(forAppVersion: "1.0.0", build: 4), actual)
         WhatsNew.markSeen(list("1.0.0"), defaults: defaults)
         XCTAssertEqual(WhatsNew.decideAtLaunch(actual, defaults: defaults, firstRun: false), actual)
         WhatsNew.markSeen(actual, defaults: defaults)
         XCTAssertNil(WhatsNew.decideAtLaunch(actual, defaults: defaults, firstRun: false))
-        let later = WhatsNewRelease(version: "1.0.0", minimumBuild: 5, items: [])
+        let later = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 4))
+        XCTAssertEqual(later.id, "1.0.0+4")
+        XCTAssertEqual(WhatsNew.decideAtLaunch(later, defaults: defaults, firstRun: false), later)
+        WhatsNew.markSeen(later, defaults: defaults)
         let selected = WhatsNew.release(forAppVersion: "1.0.0", build: 5, in: [later, actual])
-        XCTAssertEqual(WhatsNew.decideAtLaunch(selected, defaults: defaults, firstRun: false), later)
+        XCTAssertEqual(selected, later)
+        XCTAssertNil(WhatsNew.decideAtLaunch(selected, defaults: defaults, firstRun: false))
     }
 
     @MainActor

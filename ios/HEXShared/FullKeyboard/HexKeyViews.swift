@@ -1,8 +1,7 @@
 import UIKit
 
-/// The Hex key right of space. Warm session: an orange core, and a hold records here.
-/// Otherwise the plain mark: the keyboard dictates itself, says why it can't with Open Hex
-/// (iOS 26 and later), or before iOS 26 opens Hex to record.
+/// The ZvuKey waveform is filled while the microphone session is warm.
+/// The bare waveform works with in-keyboard dictation or offers to open the app.
 /// A tap dictates, a hold dictates until released (push to talk), and sliding opens the
 /// style menu (`HexKeyGesture`).
 @MainActor
@@ -68,6 +67,7 @@ final class HexKeyControl: UIControl {
     private func updateAccessibility() {
         let label = opensHexToDictate ? "Open ZvuKey to dictate" : "Dictate with ZvuKey"
         accessibilityLabel = translatingTo.map { "\(label), \(TranslationPasteChoice.translatingLabel(target: $0))" } ?? label
+        accessibilityValue = ZvuKeyMark.sessionValue(isActive: isWarm)
         accessibilityHint = "Tap to dictate, hold to talk, slide for styles"
     }
 
@@ -177,12 +177,7 @@ final class HexKeyControl: UIControl {
         }
         let markSize = Self.markSize(inStrip: inStrip, room: room)
         let markRect = CGRect(x: cap.midX - markSize / 2, y: markMidY - markSize / 2, width: markSize, height: markSize)
-        if isWarm {
-            HexMarkPath.draw(in: context, rect: markRect, color: ink, coreColor: palette.warmCore)
-        } else {
-            // A tap dictates inside the keyboard now, so no ↗ "opens Hex" badge.
-            HexMarkPath.draw(in: context, rect: markRect, color: ink, coreColor: nil)
-        }
+        ZvuKeyMark.draw(in: context, rect: markRect, ink: ink, isActive: isWarm)
         if let translatingTo {
             drawTranslationBadge(TranslationPasteChoice.badge(target: translatingTo), keycap: cap, mark: markRect)
         }

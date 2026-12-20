@@ -67,7 +67,7 @@ this visit. **Try again** clears the current input.
 
 | Lesson | Try | Result |
 | --- | --- | --- |
-| Phonetic | `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ | привет |
+| Phonetic | Tap п, р, и, в, е, т on ЯШЕРТЫ or ЯВЕРТЫ | привет |
 | Combinations | `shchuka` on Транслит | щука |
 | Phrase | `ya lyublyu tebya` | я люблю тебя |
 | Swipe | Slide through `shkola` in one gesture | школа |

@@ -6,10 +6,14 @@ import UIKit
 /// `FullKeyboardView.syncSettings`.
 @MainActor
 extension FullKeyboardView {
-    /// Settings › Keyboard › Hex key: Right (the strip's trailing end) or Left (its leading
-    /// end), kept in `HexKeyPlacement.current` too for typing logs.
-    func syncHexPlacement() {
-        let placement = hexPlacementOverride ?? FullKeyboardSettings().hexKeyPlacement
+    func syncPlacement(_ settings: FullKeyboardSettings) {
+        plane.keyHintsOnLeft = settings.keyHintsOnLeft
+        let words = settings.wordSuggestionPlacement
+        if stripView.placement != words {
+            stripView.placement = words
+            setNeedsLayout()
+        }
+        let placement = hexPlacementOverride ?? settings.hexKeyPlacement
         HexKeyPlacement.current = placement
         guard engine.hexPlacement != placement else { return }
         plane.cancelAllTouches()
@@ -158,7 +162,7 @@ extension FullKeyboardView {
                     activeCoreHapticsTicks().prepare()
                 }
             }
-            syncHexPlacement()
+            syncPlacement(kbSettings)
             syncNumberRow()
             syncSplitKeyboard()
             syncDvorakPunctuation()

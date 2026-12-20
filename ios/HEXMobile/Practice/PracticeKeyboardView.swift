@@ -32,6 +32,7 @@ final class PracticeKeys: UIView {
         super.init(frame: .zero)
         addSubview(plane)
         plane.palette = FullKeyboardPalette(isDark: true)
+        plane.keyHintsOnLeft = practice.keyHintsOnLeft
         practice.engine.onChange = { [weak self] in
             self?.plane.invalidateChanges()
             self?.updateAccessibleKeys()

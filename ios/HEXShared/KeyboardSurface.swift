@@ -606,7 +606,7 @@ struct KeyboardSurfaceView: View {
                     model.dictateWhereUnavailable()
                 }
             } label: {
-                HexMarkView(size: 18, color: isStageActive && p.isDark ? HexTheme.warmPearl : p.textBase)
+                ZvuKeyMark(size: 18, color: p.textBase, isActive: model.showsActiveMicrophone)
                     .frame(width: TopBarMetrics.hexMarkWidth, height: 26, alignment: .leading)
                     .padding(.leading, TopBarMetrics.sideInset)
                     .frame(minWidth: TopBarMetrics.hitWidth, minHeight: TopBarMetrics.height, alignment: .leading)
@@ -616,6 +616,7 @@ struct KeyboardSurfaceView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(hexMarkLabel)
+            .accessibilityValue(ZvuKeyMark.sessionValue(isActive: model.showsActiveMicrophone))
 
             // The mark's tap area reaches past its pill into this group's slot: the
             // outdent keeps the badge and the status where they were.

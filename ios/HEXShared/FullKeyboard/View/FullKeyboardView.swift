@@ -373,7 +373,7 @@ final class FullKeyboardView: UIView {
             plane.slideToDelete = initialSettings.slideToDelete
             syncEmojiShortcodes()
             hidesWordSuggestions = initialSettings.hideWordSuggestions
-            syncHexPlacement()
+            syncPlacement(initialSettings)
             syncNumberRow()
             syncSplitKeyboard()
             syncDvorakPunctuation()
@@ -636,7 +636,7 @@ final class FullKeyboardView: UIView {
     }
 
     /// Fixtures pin where the Hex key sits; otherwise Settings › Keyboard › Hex key.
-    var hexPlacementOverride: HexKeyPlacement? { didSet { syncHexPlacement() } }
+    var hexPlacementOverride: HexKeyPlacement? { didSet { syncPlacement(FullKeyboardSettings()) } }
 
     /// Fixtures and tests turn Swipe typing on or off; otherwise its switch in Settings › Keyboard.
     var swipeOverride: Bool? { didSet { syncSwipeTyping() } }
@@ -773,17 +773,22 @@ final class FullKeyboardView: UIView {
         plane.frame = content
         callout.frame = content
         accentCallout.frame = content
-        stripView.frame = layout.stripFrame.offsetBy(dx: 0, dy: lift)
-        selectionStrip.frame = stripView.frame
-        stripView.slotFrames = layout.stripSlotFrames.map { $0.offsetBy(dx: -layout.stripFrame.minX, dy: -layout.stripFrame.minY) }
+        let placement = stripView.activePlacement
+        let strip = layout.suggestionFrame(for: placement)
+        plane.suggestionFrame = placement == .automatic ? nil : strip
+        stripView.frame = strip.offsetBy(dx: 0, dy: lift)
+        selectionStrip.frame = layout.stripFrame.offsetBy(dx: 0, dy: lift)
+        stripView.slotFrames = placement == .automatic
+            ? layout.stripSlotFrames.map { $0.offsetBy(dx: -strip.minX, dy: -strip.minY) } : nil
         stripView.pillInset = layout.metrics.stripInset
         stripView.textCenterY = layout.metrics.stripTextCenter
         stripView.chipHeight = layout.metrics.stripChipHeight
         stripView.appleBar = layout.metrics.appleBar
-        stripView.dividerBesideHex = layout.metrics.appleBar && layout.key(.hex).map { $0.row < 0 } == true
+        let adjacent = !layout.isSplit || placement == .automatic || (placement == .left) == layout.hexOnLeading
+        stripView.dividerBesideHex = adjacent && layout.metrics.appleBar && layout.key(.hex).map { $0.row < 0 } == true
         stripView.hexOnLeading = layout.hexOnLeading
-        stripView.hintBand = layout.stripHintBand.offsetBy(dx: -layout.stripFrame.minX, dy: -layout.stripFrame.minY)
-        stripView.barMidX = layout.stripBarFrame.midX - layout.stripFrame.minX
+        stripView.hintBand = layout.stripHintBand.offsetBy(dx: -strip.minX, dy: -strip.minY)
+        stripView.barMidX = layout.stripBarFrame.midX - strip.minX
         // The bar from the keyboard's top to the strip's bottom, stopping before the Hex cell's buffer.
         var bar = CGRect(x: layout.stripBarFrame.minX, y: 0, width: layout.stripBarFrame.width, height: layout.stripBarFrame.maxY)
         if let hex = layout.key(.hex), hex.row < 0 {
@@ -793,7 +798,7 @@ final class FullKeyboardView: UIView {
                 ? CGRect(x: leadingEnd, y: bar.minY, width: bar.maxX - leadingEnd, height: bar.height)
                 : CGRect(x: bar.minX, y: bar.minY, width: trailingEnd - bar.minX, height: bar.height)
         }
-        stripView.barTouchFrame = bar.offsetBy(dx: -layout.stripFrame.minX, dy: -layout.stripFrame.minY)
+        stripView.barTouchFrame = bar.offsetBy(dx: -strip.minX, dy: -strip.minY)
 
         hexKey.cornerRadius = layout.metrics.cornerRadius
         if let hex = layout.key(.hex) {
@@ -881,7 +886,7 @@ final class FullKeyboardView: UIView {
     }
 
     private func refreshFromModel() {
-        hexKey.isWarm = model.dictatesThroughHex
+        hexKey.isWarm = model.showsActiveMicrophone
         hexKey.opensHexToDictate = model.dictationTapOpensHex
         hexKey.translatingTo = model.translatingTo
         syncGlobe()
@@ -989,6 +994,7 @@ final class FullKeyboardView: UIView {
         if hidesWordSuggestions {
             suggestions = suggestions.filter { $0.kind == .revert }
         }
+        let priorPlacement = stripView.activePlacement
         stripView.update(
             suggestions: suggestions,
             showsUndo: lastDictation != nil,
@@ -999,6 +1005,7 @@ final class FullKeyboardView: UIView {
             showsClipboardHistory: showsClipboardHistoryInStrip,
             astraResult: model.astraResult
         )
+        if priorPlacement != stripView.activePlacement { setNeedsLayout() }
     }
 
     private struct StripEmojiCacheKey: Equatable {

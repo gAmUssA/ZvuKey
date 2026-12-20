@@ -2,24 +2,53 @@ import UIKit
 import XCTest
 @testable import HEX
 
-/// Jex: renders the dark key plane with Gboard-style hints (`KeyboardHints`) on an iPhone and in
-/// each foldable posture, for visually inspecting hint placement. Opt-in: set HEX_RENDER_DIR
-/// (TEST_RUNNER_HEX_RENDER_DIR through xcodebuild) to a directory, and each posture is written
-/// there as a 3x PNG.
+/// Set TEST_RUNNER_HEX_RENDER_DIR to inspect the same key planes used for the pixel comparisons.
 @MainActor
 final class KeyboardHintRenderTests: XCTestCase {
+    private func render(_ plane: KeyboardKeyPlaneView) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        return UIGraphicsImageRenderer(size: plane.bounds.size, format: format).pngData { context in
+            UIColor(white: 0.11, alpha: 1).setFill()
+            context.fill(plane.bounds)
+            plane.draw(plane.bounds)
+        }
+    }
+
+    func testMovingHintsChangesOnlyLayoutsThatDrawThemAndKeepsTapTargets() {
+        for language: KeyboardLanguage in [.english, .russian, .russianPhonetic, .russianTranslit] {
+            let engine = FullKeyboardEngine(target: FixtureTextTarget(), autocorrect: AutocorrectEngine())
+            engine.width = 393
+            engine.language = language
+            engine.configureForField()
+            let keys = engine.layout.keys
+            let plane = KeyboardKeyPlaneView(engine: engine)
+            plane.frame = CGRect(x: 0, y: 0, width: 393, height: engine.layout.totalHeight)
+            let original = render(plane)
+            plane.keyHintsOnLeft = true
+            XCTAssertEqual(render(plane) != original, language == .english || language == .russianTranslit)
+            XCTAssertEqual(engine.layout.keys, keys)
+            plane.keyHintsOnLeft = false
+            XCTAssertEqual(render(plane), original)
+        }
+    }
+
     func testRenderRussianKeycaps() throws {
         guard let dir = ProcessInfo.processInfo.environment["HEX_RENDER_DIR"] else {
             throw XCTSkip("set HEX_RENDER_DIR to render")
         }
         for width: CGFloat in [320, 402, 667, 874] {
-            for language: KeyboardLanguage in [.russianPhonetic, .russianTranslit] {
+            let keyboards: [(KeyboardLanguage, KeyboardLetterLayout)] = [
+                (.russianPhonetic, .own), (.russianPhonetic, .yaverty), (.russianTranslit, .own)
+            ]
+            for (language, layout) in keyboards {
                 let target = FixtureTextTarget()
                 let engine = FullKeyboardEngine(target: target, autocorrect: AutocorrectEngine())
                 engine.width = width
                 engine.orientation = width > 500 ? .landscape : .portrait
                 engine.splitInLandscape = true
                 engine.language = language
+                engine.letterLayout = layout
                 engine.configureForField()
                 let plane = KeyboardKeyPlaneView(engine: engine)
                 plane.spaceLabel = language.shortName
@@ -33,13 +62,14 @@ final class KeyboardHintRenderTests: XCTestCase {
                     engine.touchEnded(id: 1, at: point)
                     XCTAssertEqual(engine.translitHints["h"], "Ш")
                 }
-                let png = UIGraphicsImageRenderer(size: size).pngData { context in
-                    UIColor(white: 0.11, alpha: 1).setFill()
-                    context.fill(plane.bounds)
-                    plane.draw(plane.bounds)
+                let variant = layout == .yaverty ? "-yaverty" : ""
+                let name = "\(language.rawValue)\(variant)-\(Int(width))"
+                let destination = URL(fileURLWithPath: dir)
+                try render(plane).write(to: destination.appendingPathComponent("\(name).png"))
+                if language == .russianTranslit {
+                    plane.keyHintsOnLeft = true
+                    try render(plane).write(to: destination.appendingPathComponent("\(name)-left.png"))
                 }
-                let name = "\(language.rawValue)-\(Int(width)).png"
-                try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
             }
         }
     }
@@ -73,14 +103,10 @@ final class KeyboardHintRenderTests: XCTestCase {
             plane.spaceLabel = KeyboardLanguage.english.shortName
             let size = CGSize(width: width, height: engine.layout.totalHeight)
             plane.frame = CGRect(origin: .zero, size: size)
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 3
-            let png = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
-                UIColor(red: 23 / 255, green: 24 / 255, blue: 26 / 255, alpha: 1).setFill()
-                context.fill(CGRect(origin: .zero, size: size))
-                plane.draw(plane.bounds)
-            }
-            try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+            let destination = URL(fileURLWithPath: dir)
+            try render(plane).write(to: destination.appendingPathComponent("\(name).png"))
+            plane.keyHintsOnLeft = true
+            try render(plane).write(to: destination.appendingPathComponent("\(name)-left.png"))
         }
     }
 }

@@ -14,7 +14,7 @@ private extension PracticeLesson {
 
     var instruction: LocalizedStringKey {
         switch self {
-        case .phonetic: "Tap the Latin keys below. The small letter in each corner shows what you’ll type."
+        case .phonetic: "Tap the Cyrillic letters below. Switch layouts to see where в moves."
         case .combinations: "On Транслит, letters work together. Watch sh become ш and shch become щ."
         case .phrase: "Stay on Транслит. Use ya for я and lyu for лю. Include both spaces."
         case .swipe: "Start on s and slide through h, k, o, l and a without lifting your finger."
@@ -151,16 +151,18 @@ struct TryZvuKey: View {
         if lesson == .phonetic {
             PhoneticPicker(practice: practice)
         }
-        if let example = lesson.example(practice.layout) {
+        if let example = lesson.example {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    Text(verbatim: example.input)
-                    Image(systemName: "arrow.right").font(.body)
+                    if let input = example.input {
+                        Text(verbatim: input)
+                        Image(systemName: "arrow.right").font(.body)
+                    }
                     Text(verbatim: example.output).foregroundStyle(HexTheme.agentBlue)
                 }
                 .fixedSize(horizontal: true, vertical: false)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: example.input)
+                    if let input = example.input { Text(verbatim: input) }
                     Text(verbatim: example.output).foregroundStyle(HexTheme.agentBlue)
                 }
             }
@@ -189,9 +191,14 @@ struct TryZvuKey: View {
                 .foregroundStyle(HexTheme.textMuted)
         } else if lesson == .swipe && !practice.alternatives.isEmpty {
             HStack {
-                ForEach(practice.alternatives, id: \.self) { alternate in
-                    Button(alternate) { practice.engine.replaceSwipedWord(with: alternate) }
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                let slots = practice.alternativeSlots
+                ForEach(slots.indices, id: \.self) { index in
+                    if let alternate = slots[index] {
+                        Button(alternate) { practice.engine.replaceSwipedWord(with: alternate) }
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    } else {
+                        Spacer().frame(maxWidth: .infinity)
+                    }
                 }
             }
             .background(HexTheme.layer01, in: RoundedRectangle(cornerRadius: 12))

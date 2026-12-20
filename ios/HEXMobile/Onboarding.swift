@@ -313,7 +313,7 @@ private struct OnboardingSetupPage: View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
             VStack(spacing: 14) {
-                HexMarkView(size: 56)
+                ZvuKeyMark(size: 56)
                     .padding(.bottom, 10)
                     .onboardingStagger(0)
                 OnboardingTitle("Setting up ZvuKey")
@@ -377,7 +377,7 @@ private struct OnboardingDemoPage: View {
             OnboardingTopBar(model: model, onSkip: onNext)
             VStack(spacing: 10) {
                 OnboardingTitle("With ZvuKey")
-                Text("Tap the dictation key and say it.")
+                Text("Tap the five bars to dictate.")
                     .font(.body)
                     .foregroundStyle(HexTheme.textMuted)
             }
@@ -424,10 +424,8 @@ private struct OnboardingDemoPage: View {
                 .font(.body)
                 .lineLimit(1)
                 Spacer(minLength: 8)
-                // The Hex key, lit while it listens.
-                HexMarkView(size: 16, color: beat == 1 || beat == 2 ? HexTheme.textContrast : HexTheme.textBase)
+                ZvuKeyMark(size: 20, isActive: beat == 1 || beat == 2)
                     .frame(width: 34, height: 30)
-                    .background(beat == 1 || beat == 2 ? HexTheme.bgContrast : Color.white.opacity(0.09), in: Capsule())
             }
             .padding(.leading, 14)
             .padding(.trailing, 6)
@@ -760,7 +758,7 @@ private struct OnboardingPracticePage: View {
 
                     Group {
                         if complete {
-                            Text("It types wherever your cursor is, in any app.")
+                            Text("ZvuKey inserts your words at the cursor.")
                         } else {
                             Text("Switch to ZvuKey with \(Image(systemName: "globe")), then tap the dictation key.")
                         }
@@ -1025,7 +1023,7 @@ private struct OnboardingReadyPage: View {
                 default:
                     VStack(spacing: 14) {
                         if left == .nothing {
-                            HexMarkView(size: 56)
+                            ZvuKeyMark(size: 56)
                                 .padding(.bottom, 10)
                         }
                         OnboardingTitle(left == .nothing ? "ZvuKey is ready" : "Almost ready")
@@ -1058,7 +1056,7 @@ private struct OnboardingReadyPage: View {
     @ViewBuilder
     private var subtitle: some View {
         switch left {
-        case .nothing, .model: Text("Tap the dictation key in any app to talk.")
+        case .nothing, .model: Text("To dictate, tap the five bars on the ZvuKey keyboard.")
         case .microphone: Text("Allow the microphone in Settings.")
         case .keyboard: Text("Add the ZvuKey keyboard in Settings.")
         case .fullAccess: Text("Use the ZvuKey keyboard once to finish.")

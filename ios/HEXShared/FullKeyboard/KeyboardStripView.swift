@@ -88,6 +88,16 @@ final class KeyboardStripView: UIView {
     private let routeButton = AstraBadgeButton(type: .system)
     private let slotButtons: [SlotButton] = [SlotButton(), SlotButton(), SlotButton()]
     private var currentSuggestions: [KeyboardSuggestion] = []
+    var placement: WordSuggestionPlacement = .automatic {
+        didSet {
+            guard placement != oldValue, slotButtons.contains(where: { $0.suggestion != nil }) else { return }
+            configureWords(animated: false)
+            setNeedsLayout()
+        }
+    }
+    var activePlacement: WordSuggestionPlacement {
+        slotButtons.contains { $0.suggestion != nil } ? placement : .automatic
+    }
     private var showsUndo = false
     private var astraResult: AstraStatus?
     private var statusText: String?
@@ -228,8 +238,7 @@ final class KeyboardStripView: UIView {
         nextKeyboardChip.addTarget(self, action: #selector(keyboardListTouch(_:with:)), for: .allTouchEvents)
         addSubview(nextKeyboardChip)
 
-        for (index, button) in slotButtons.enumerated() {
-            button.tag = index
+        for button in slotButtons {
             button.addTarget(self, action: #selector(handleSlotTap(_:)), for: .touchUpInside)
             button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(handleSlotHold(_:))))
             addSubview(button)
@@ -337,11 +346,7 @@ final class KeyboardStripView: UIView {
             slotButtons.forEach { $0.configure(with: nil, palette: palette, animated: animated) }
         } else {
             show(statusLabel, false)
-            let slots = Self.slots(for: suggestions)
-            for (idx, button) in slotButtons.enumerated() {
-                let item = slots.firstIndex(of: idx).map { suggestions[$0] }
-                button.configure(with: item, palette: palette, animated: animated)
-            }
+            configureWords(animated: animated)
         }
         setNeedsLayout()
         updateDividers(animated: animated)
@@ -382,11 +387,30 @@ final class KeyboardStripView: UIView {
     /// How small a chip is as it arrives and leaves (Kit's motion: in-place enters from 0.96).
     private static let chipScale: CGFloat = 0.96
 
-    /// Which slot shows each suggestion: in order, except a lone emoji, swiped word or reading
-    /// of one, which takes the centre. A revert keeps the left slot.
-    static func slots(for suggestions: [KeyboardSuggestion]) -> [Int] {
-        if suggestions.count == 1, ![.keepLiteral, .secondary, .revert].contains(suggestions[0].kind) { return [1] }
-        return Array(suggestions.indices.prefix(3))
+    private func configureWords(animated: Bool) {
+        let slots = Self.slots(for: currentSuggestions, placement: placement)
+        for (index, button) in slotButtons.enumerated() {
+            let item = slots.firstIndex(of: index).map { currentSuggestions[$0] }
+            button.configure(with: item, palette: palette, animated: animated)
+        }
+    }
+
+    /// The engine centres the best correction and swipe reading, but supplies next words in rank order.
+    static func slots(
+        for suggestions: [KeyboardSuggestion], placement: WordSuggestionPlacement = .automatic
+    ) -> [Int] {
+        var ranks = Array(suggestions.indices.prefix(3))
+        if placement == .automatic {
+            if ranks.count == 1, ![.keepLiteral, .secondary, .revert].contains(suggestions[0].kind) { return [1] }
+            return ranks
+        }
+        if ranks.count > 1 {
+            switch suggestions[1].kind {
+            case .primary, .swiped: ranks.swapAt(0, 1)
+            default: break
+            }
+        }
+        return ranks.map(placement.slot(forRank:))
     }
 
     /// Clipboard chips replace the empty strip; suggestions and status win.
@@ -482,8 +506,8 @@ final class KeyboardStripView: UIView {
         undoChip.configuration = chip
         fullAccessHintView?.palette = palette
         noticeView?.palette = palette
-        for (item, slot) in Self.slots(for: currentSuggestions).enumerated() {
-            slotButtons[slot].configure(with: currentSuggestions[item], palette: palette, animated: false)
+        for button in slotButtons {
+            button.configure(with: button.suggestion, palette: palette, animated: false)
         }
         updateDividers(animated: false)
     }
@@ -598,20 +622,19 @@ final class KeyboardStripView: UIView {
         let none: [CGRect?] = [nil, nil, nil]
         guard !showsUndo, !showsClipboard, !showsFullAccessHint, notice == nil, statusText == nil || !currentSuggestions.isEmpty,
               bounds.width > 60 else { return none }
-        let reverting = currentSuggestions.first?.kind == .revert
         let lineH: CGFloat = min(24, bounds.height - 2, chipHeight ?? .infinity, 2 * contentCenterY)
         let y = contentCenterY - lineH / 2
-        let slots = Self.slots(for: currentSuggestions)
-        let filled = Set(slots)
-        let bubbled: Set<Int> = appleBar ? Set(zip(currentSuggestions, slots).filter { $0.0.willAutoReplace || $0.0.kind == .revert }.map(\.1)) : []
+        func needsDivider(_ slot: Int) -> Bool {
+            guard let word = slotButtons[slot].suggestion, word.kind != .revert else { return false }
+            return !appleBar || !word.willAutoReplace
+        }
         var frames = none
         for (index, slot) in currentSlotFrames.prefix(2).enumerated()
-        where slot.maxX < bounds.width - 1 && filled.contains(index) && filled.contains(index + 1) && !(reverting && index == 0)
-            && !bubbled.contains(index) && !bubbled.contains(index + 1) {
+        where slot.maxX < bounds.width - 1 && needsDivider(index) && needsDivider(index + 1) {
             frames[index] = CGRect(x: slot.maxX - 1, y: y, width: 1, height: lineH)
         }
         let besideHex = hexOnLeading ? 0 : 2
-        if dividerBesideHex, filled.contains(besideHex), !bubbled.contains(besideHex) {
+        if dividerBesideHex, needsDivider(besideHex) {
             frames[2] = CGRect(x: hexOnLeading ? 0 : bounds.width - 1, y: y, width: 1, height: lineH)
         }
         return frames
@@ -664,8 +687,8 @@ final class KeyboardStripView: UIView {
     }
 
     @objc private func handleSlotTap(_ sender: SlotButton) {
-        guard let item = Self.slots(for: currentSuggestions).firstIndex(of: sender.tag) else { return }
-        onSelectSuggestion?(currentSuggestions[item])
+        guard let word = sender.suggestion else { return }
+        onSelectSuggestion?(word)
     }
 
     private var canPullUndo: Bool {
@@ -685,9 +708,8 @@ final class KeyboardStripView: UIView {
     }
 
     @objc private func handleSlotHold(_ recognizer: UILongPressGestureRecognizer) {
-        guard recognizer.state == .began, let slot = recognizer.view?.tag,
-              let item = Self.slots(for: currentSuggestions).firstIndex(of: slot) else { return }
-        onHoldSuggestion?(currentSuggestions[item])
+        guard recognizer.state == .began, let word = (recognizer.view as? SlotButton)?.suggestion else { return }
+        onHoldSuggestion?(word)
     }
 
     /// A chip whose touch can reach past its frame (`touchArea`, in the strip's coordinates): it
@@ -773,7 +795,7 @@ final class KeyboardStripView: UIView {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: revertArrowSize, weight: .medium)
         )?.withRenderingMode(.alwaysTemplate)
 
-        private var suggestion: KeyboardSuggestion?
+        private(set) var suggestion: KeyboardSuggestion?
         private var palette = FullKeyboardPalette(isDark: false)
         private let pillView = UIView()
         private let label = UILabel()

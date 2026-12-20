@@ -58,20 +58,6 @@ private extension LongPressDelay {
     var label: String { "\(rawValue)" }
 }
 
-private enum HexKeySide: CaseIterable {
-    case left
-    case right
-
-    var label: String {
-        switch self {
-        case .left: String(localized: "Left")
-        case .right: String(localized: "Right")
-        }
-    }
-}
-
-/// Settings › Keyboard: grouped by task into Layout, Typing, Feedback and Emoji so the page scans
-/// cleanly instead of one 11-row card.
 struct KeyboardSettingsPage: View {
     /// `KeyboardSetupMonitor.fullAccessOn`.
     let fullAccessOn: Bool
@@ -150,7 +136,6 @@ struct KeyboardSettingsPage: View {
                 )
             }
 
-            // Layout: mode, languages, Hex key placement, number row.
             SettingsCard {
                 SettingsAdaptiveRow(
                     title: String(localized: "Keyboard"),
@@ -195,23 +180,6 @@ struct KeyboardSettingsPage: View {
 
                     SettingsDivider()
 
-                    let hexOnLeft = { _ = revision; return settings.hexKeyOnLeft }()
-                    SettingsAdaptiveRow(title: String(localized: "Dictation key side")) {
-                        SettingsSegments(
-                            items: HexKeySide.allCases,
-                            selected: hexOnLeft ? .left : .right,
-                            label: \.label,
-                            onSelect: { side in
-                                FullKeyboardSettings().hexKeyOnLeft = side == .left
-                                revision += 1
-                            }
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-
-                    SettingsDivider()
-
                     if Self.runsOnIPad {
                         SettingsToggleRow(
                             title: String(localized: "Key flicks"),
@@ -250,8 +218,13 @@ struct KeyboardSettingsPage: View {
                 }
             }
 
-            // Typing: autocorrect, swipe, vocabulary.
             if fullKeyboard {
+                KeyboardPlacementSection(
+                    dictationOnLeft: binding(\.hexKeyOnLeft),
+                    hintsOnLeft: binding(\.keyHintsOnLeft),
+                    suggestions: binding(\.wordSuggestionPlacement)
+                )
+
                 SettingsSectionHeader(title: "Typing")
 
                 SettingsCard {

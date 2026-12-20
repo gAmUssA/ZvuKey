@@ -22,6 +22,8 @@ final class KeyboardKeyPlaneView: UIView {
     var spaceLabel: String? { didSet { if spaceLabel != oldValue { setNeedsDisplay() } } }
     /// Settings › Keyboard › Incognito: a small glyph at the space bar's left end.
     var showsIncognito = false { didSet { if showsIncognito != oldValue { setNeedsDisplay() } } }
+    var keyHintsOnLeft = false { didSet { if keyHintsOnLeft != oldValue { setNeedsDisplay() } } }
+    var suggestionFrame: CGRect?
     /// A key just let go whose pop-up is still up: drawn held a moment longer, with it.
     var lingeringKind: KeyKind? { didSet { if lingeringKind != oldValue { invalidateChanges() } } }
     /// Called on every key going down, for clicks and haptics.
@@ -97,8 +99,8 @@ final class KeyboardKeyPlaneView: UIView {
     /// The key area, and while you type the strip's lower half (`takesStripTouch(at:)`):
     /// this view lies over the strip, so it gets those touches before the suggestions.
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        engine.layout.touchAreaFrame.contains(point) || engine.takesStripTouch(at: point)
-            || (engine.startsTwoThumbSelection && engine.layout.stripFrame.contains(point))
+        engine.layout.touchAreaFrame.contains(point) || engine.takesStripTouch(at: point, suggestions: suggestionFrame)
+            || (engine.startsTwoThumbSelection && (suggestionFrame ?? engine.layout.stripFrame).contains(point))
     }
 
     // MARK: - Drawing
@@ -390,24 +392,23 @@ final class KeyboardKeyPlaneView: UIView {
         let wide = frame.width >= frame.height
         let capital = latin.first?.isUppercase == true
         let faceSize = min((capital ? 19.5 : 22) * scale, frame.height * 0.61, frame.width * 0.83)
-        let face = frame.offsetBy(dx: wide ? -4 * scale : 0, dy: wide ? 0 : 4 * scale)
+        let faceOffset: CGFloat = keyHintsOnLeft ? 4 : -4
+        let face = frame.offsetBy(dx: wide ? faceOffset * scale : 0, dy: wide ? 0 : 4 * scale)
         drawText(latin, in: face, font: .systemFont(ofSize: faceSize), color: palette.keyText)
         let hintSize = min(11 * scale, frame.width * 0.41, frame.height * 0.36)
-        let box = CGRect(x: frame.maxX - hintSize - 3 * scale, y: frame.minY + 1.5 * scale,
-                         width: hintSize, height: hintSize)
+        let edge = keyHintsOnLeft ? frame.minX + 3 * scale : frame.maxX - hintSize - 3 * scale
+        let box = CGRect(x: edge, y: frame.minY + 1.5 * scale, width: hintSize, height: hintSize)
         drawText(output, in: box, font: .systemFont(ofSize: hintSize, weight: .medium), color: palette.keyHint)
     }
 
-    /// Jex: a key's Gboard-style hint (`KeyboardHints`): 8.5 pt, its ink's right edge 5.2 pt in
-    /// from the keycap's, so a narrow mark (' , . : ! -) sits as far in as a digit instead of
-    /// floating, and on a baseline 9.6 pt below the keycap's top, which puts a digit's top 3 pt
-    /// down and leaves , and . low, as Gboard's are.
+    /// Align the ink itself so a narrow mark sits as far from the edge as a digit.
     private func drawHint(_ hint: String, in frame: CGRect, scale: CGFloat) {
         let font = UIFont.systemFont(ofSize: 8.5 * scale, weight: .regular)
         let text = NSAttributedString(string: hint, attributes: [.font: font, .foregroundColor: palette.keyHint])
         let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(text), .useGlyphPathBounds)
         guard !ink.isNull, ink.width > 0 else { return }
-        let baselineX = frame.maxX - 5.2 * scale - ink.maxX
+        let inset = 5.2 * scale
+        let baselineX = keyHintsOnLeft ? frame.minX + inset - ink.minX : frame.maxX - inset - ink.maxX
         let baselineY = frame.minY + 9.6 * scale
         // NSAttributedString draws from the line's top: the baseline is the font's ascender below it.
         text.draw(at: CGPoint(x: baselineX, y: baselineY - font.ascender))

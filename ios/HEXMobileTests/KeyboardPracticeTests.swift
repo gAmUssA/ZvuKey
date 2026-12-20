@@ -37,13 +37,13 @@ final class KeyboardPracticeTests: XCTestCase {
         settings.keyboardLanguages = [.spanish]
         settings.currentKeyboardLanguage = .spanish
         let original = defaults.persistentDomain(forName: suite) as NSDictionary?
-        try type("privet")
+        try type("привет")
         XCTAssertEqual(practice.text, "привет")
         XCTAssertTrue(practice.matched)
         practice.selectLayout(.yaverty)
         XCTAssertEqual(practice.text, "")
         XCTAssertFalse(practice.matched)
-        try type("priwet")
+        try type("привет")
         XCTAssertEqual(practice.text, "привет")
         XCTAssertEqual(practice.completed, [.phonetic])
         XCTAssertTrue(practice.engine.incognito)
@@ -76,8 +76,9 @@ final class KeyboardPracticeTests: XCTestCase {
             return try XCTUnwrap(elements.first { $0.accessibilityIdentifier == "practice.key.\(letter)" })
         }
         keys.configure(orientation: .portrait, language: practice.language, model: nil)
-        XCTAssertEqual(try key("p").accessibilityValue, "п")
-        XCTAssertTrue(try key("p").accessibilityActivate())
+        XCTAssertEqual(try key("п").accessibilityLabel, "п")
+        XCTAssertNil(try key("п").accessibilityValue)
+        XCTAssertTrue(try key("п").accessibilityActivate())
         XCTAssertEqual(practice.text, "п")
 
         practice.start(.combinations)
@@ -93,6 +94,11 @@ final class KeyboardPracticeTests: XCTestCase {
     }
 
     func testSwipeNeedsARealGestureAndUsesTheBundledRussianModel() throws {
+        let keyboard = FullKeyboardSettings(defaults: defaults)
+        keyboard.keyHintsOnLeft = true
+        keyboard.wordSuggestionPlacement = .right
+        practice = KeyboardPractice(settings: settings, keyboard: keyboard)
+        practice.engine.width = 393
         practice.start(.swipe)
         try type("shkola")
         XCTAssertEqual(practice.text, "школа")
@@ -101,6 +107,7 @@ final class KeyboardPracticeTests: XCTestCase {
         let keys = PracticeKeys(practice: practice)
         keys.configure(orientation: .portrait, language: practice.language, model: try XCTUnwrap(practice.swipeModel))
         let plane = keys.plane
+        XCTAssertTrue(plane.keyHintsOnLeft)
         let path = SwipePath.through("shkola", keys: plane.engine.swipeKeys)
         let samples = path.map { TypingLogTouchSample(point: $0, timestamp: 0) }
         plane.began(id: 7, sample: try XCTUnwrap(samples.first))
@@ -109,6 +116,7 @@ final class KeyboardPracticeTests: XCTestCase {
         XCTAssertEqual(practice.text, "школа")
         XCTAssertTrue(practice.matched)
         let other = try XCTUnwrap(practice.alternatives.first)
+        XCTAssertEqual(practice.alternativeSlots[2], other)
         practice.engine.replaceSwipedWord(with: other)
         XCTAssertEqual(practice.text, other)
         XCTAssertFalse(practice.matched)

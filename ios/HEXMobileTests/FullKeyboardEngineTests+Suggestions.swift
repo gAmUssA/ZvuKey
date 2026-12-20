@@ -438,8 +438,13 @@ extension FullKeyboardEngineTests {
     /// The same through the view: the key plane lies over the strip and claims its lower half
     /// while you type, so the suggestions never see the touch.
     func testTheKeysTakeTheStripsLowerHalfWhileTyping() throws {
+        let priorPlacement = HexKeyPlacement.current
+        defer { HexKeyPlacement.current = priorPlacement }
         let view = FullKeyboardView(model: KeyboardViewModel(), target: target)
         view.languageOverride = .english
+        // This fixture aims above E and P. An enabled number row would put 3 and 0 there.
+        view.engine.showsNumberRow = false
+        view.syncPlacement(FullKeyboardSettings(defaults: defaults))
         var clock: TimeInterval = 50
         view.engine.clock = { clock }
         view.frame = CGRect(x: 0, y: 0, width: 402, height: 262)
