@@ -731,6 +731,13 @@ final class KeyboardViewController: UIInputViewController {
             guard let self, self.isShown, !self.isSyncingFromBridge else { return }
             self.syncFromBridge(animated: true)
         }
+        localDictation.onCaptureAvailabilityChanged = { [weak self] interrupted in
+            guard let self, self.isShown else { return }
+            self.syncLocalDictationAvailability(access: self.dictationAccess(now: Date().timeIntervalSince1970))
+            if interrupted, let block = self.viewModel.routeDictationBlock {
+                self.viewModel.showDictationBlock(block)
+            }
+        }
         liveTyping.attach(viewModel.liveText)
         liveTyping.mayType = { [weak self] in self?.fullKeyboard?.engine.hasPendingSelectionDictation != true }
         viewModel.liveText.fieldTakesTyping = { [weak self] in self?.liveTyping.takesTyping ?? true }
@@ -1353,12 +1360,7 @@ final class KeyboardViewController: UIInputViewController {
         let now = Date().timeIntervalSince1970
         if localDictationAvailable != nil || !available, now - lastAvailabilityNote >= 5 {
             lastAvailabilityNote = now
-            let change: String = switch reason {
-            case nil: "dictating in the keyboard"
-            case .gigaAM: "GigaAM runs in the app"
-            case .speechModel, .languageUnavailable: "speech model missing here, Dictate says so"
-            case .memory, .openedHex: "short of memory, Dictate says so with Open ZvuKey"
-            }
+            let change = reason?.availabilityNote ?? "dictating in the keyboard"
             KeyboardProbeLog.shared.write("\(change) \(KeyboardProbeLog.memory())")
         }
         let wasAvailable = localDictationAvailable
@@ -1376,14 +1378,12 @@ final class KeyboardViewController: UIInputViewController {
         viewModel.localDictationChanged(available: available, was: wasAvailable, reason: reason)
     }
 
-    /// Loads in-keyboard dictation's capture page once the keyboard has shown
-    /// (`scheduleLaunchWork`, after its first frame), so the Hex key only waits for the
-    /// microphone. Only when the route dictates in the keyboard; `prepare` checks memory.
+    /// Load the page after the first frame, even after a cached failure, so it can
+    /// check for the microphone again. `prepare` also checks available memory.
     private func prepareLocalDictationIfNeeded() {
-        guard viewModel.route == .inKeyboard else { return }
+        guard viewModel.route.shouldPrepareCapture(reason: viewModel.opensHexReason) else { return }
         localDictation.prepare(in: view)
     }
-
 
     private func refreshColdStartURL(now: TimeInterval, force: Bool) {
         let bucket = Int(now / 2.0)

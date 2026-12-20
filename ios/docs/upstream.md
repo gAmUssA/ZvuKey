@@ -7,15 +7,16 @@ the entire upstream branch can restore projects ZvuKey has removed.
 
 ## Review the changes
 
-From a clean checkout on `main`, add the upstream remote once. If it already
-exists, check that it points to `anomalyco/hex`. This fetch is for maintainers.
-Building ZvuKey itself needs only the ZvuKey checkout.
+From a clean checkout on `main`, fetch Hex directly. The fork's `upstream`
+remote may already track Jex. This command leaves it alone. Building ZvuKey
+itself needs only the ZvuKey checkout.
 
 ```sh
-git remote get-url upstream || git remote add upstream https://github.com/anomalyco/hex.git
-git fetch --no-tags upstream dev
-base=0866310d664a3e23c0c65f3f9e1f6ed928089d17
-git log --reverse --oneline "$base"..upstream/dev -- ios/ app/AppIcon.icon \
+git fetch --no-tags https://github.com/anomalyco/hex.git refs/heads/dev:refs/remotes/hex/dev
+base=e8393fe68e734dcf801d2290cc7f8949717fa79e
+head=$(git rev-parse --verify 'refs/remotes/hex/dev^{commit}')
+git merge-base --is-ancestor "$base" "$head" &&
+git log --reverse --oneline "$base..$head" -- ios/ app/AppIcon.icon \
   'scripts/audit-ios-privacy.*' scripts/test_audit_ios_privacy.py \
   tests/fixtures/hex-words/ tests/fixtures/vocabulary/ docs/specs/hex-words.md \
   src/dictation/cleanup/v2/fixtures/ tools/typing-lm/eval-suites/ \
@@ -59,3 +60,39 @@ and local settings, and verify the app, keyboard and widgets. Check the branding
 and unit tests. Replay the [typing benchmark](../benchmark/typing/README.md)
 when a change can affect typing. Keep the optional neural model out of Git
 and check that the keyboard still works without it.
+
+## Build 4 review, December 20, 2026
+
+The [reviewed range](https://github.com/anomalyco/hex/compare/0866310d664a3e23c0c65f3f9e1f6ed928089d17...e8393fe68e734dcf801d2290cc7f8949717fa79e)
+contains 31 iOS commits and two changes to related paths. The checkpoint
+marks the end of the review. The four imports each carry a `Hex-Commit`
+trailer for future comparisons.
+
+| Hex revision | Decision |
+| --- | --- |
+| `9a4f6008` | Check microphone APIs on each page load, including idle preparation. Only the user can open ZvuKey. Keep GigaAM and warm sessions first. |
+| `b734bd23` | Remove a pair of quotes around a Cohere chunk. Preserve separately quoted phrases. |
+| `bdaf2a71` | Test the legacy two-language route with Multilingual enabled. Leave the switch retired. |
+| `2c154950` | Add five forms of *postować* to the packed Polish word list with the repacker and membership tests. |
+
+The fork already had the swipe, short-word, prediction, tap and replay
+changes (`d0a2be84`, `268d1d47`, `740287d1`, `9d5adf77`, `df03c6ec`,
+`49bd2e3d`), streaming resampling (`5d3ad657`), correction editing and
+apostrophe learning (`25604a4d`, `ae4212f8`), engine selection and load
+guards (`e10d6988`, `124d56f6`, `df55a43c`) and Duo/iPad geometry
+(`897f2a4d`). Keep the fork's implementations.
+
+Leave these changes out of build 4.
+
+- German digraph correction (`f91d4d91`) needs a passing accent baseline.
+  See `zvukey-agrx`. Keep the existing accuracy thresholds.
+- Keep download consent unchanged (`8d93b965`), two-language Apple Speech
+  retired (`018516d1`) and English prices literal. The pound rewrite
+  (`9872f26a`) also changes prices outside GBP regions.
+- Skip the extra Labs switches for numbers, previews, signatures, live
+  speech, punctuation, emoji and holding Space (`b096a644`, `dc272060`,
+  `71320759`, `62637237`, `61a594d8`, `34945157`, `42856ad6`, `1ce49cb3`).
+  ZvuKey already uses corner hints and holds Space for cursor movement.
+- Touch bookkeeping and a comment edit (`5a8ce1f2`, `a97a1309`) add no
+  behavior. The desktop vocabulary instructions and Android Portuguese
+  replay (`02fd5ef8`, `f5357b8f`) change no shared iPhone inputs.

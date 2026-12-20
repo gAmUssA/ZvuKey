@@ -81,6 +81,8 @@ final class KeyboardWebCapture: NSObject, WKNavigationDelegate, WKUIDelegate, WK
         case samples(Data, peak: Float)
         /// The page's audio context or microphone track changed (`KeyboardCapturePageState`).
         case state(KeyboardCapturePageState)
+        /// Which capture APIs this page can use, reported once on load.
+        case capability(KeyboardWebCaptureCapability)
         case stopped
         case loaded
         case failed(String)
@@ -252,6 +254,12 @@ final class KeyboardWebCapture: NSObject, WKNavigationDelegate, WKUIDelegate, WK
                 ended: (body["ended"] as? Bool) ?? false,
                 at: ((body["at"] as? Double) ?? 0) / 1000
             )))
+        case "capability":
+            guard let mic = body["mic"] as? Bool, let audio = body["audio"] as? Bool else { return }
+            let capability = KeyboardWebCaptureCapability(hasGetUserMedia: mic, hasAudioContext: audio)
+            // A page can finish loading while parked between keyboards.
+            KeyboardCaptureAvailability().record(capability)
+            onEvent?(.capability(capability))
         case "stopped":
             didStop()
             onEvent?(.stopped)
@@ -261,7 +269,9 @@ final class KeyboardWebCapture: NSObject, WKNavigationDelegate, WKUIDelegate, WK
             break
         }
     }
+}
 
+extension KeyboardWebCapture {
     private static let page = """
     <!doctype html><meta charset="utf-8"><script>
     let ctx, stream, source, node, running = false, generation = 0, revive = null, hasPermissionLabels = false;
@@ -272,6 +282,12 @@ final class KeyboardWebCapture: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     // muted, the next try and its back-off, and the state the keyboard last heard (`report`).
     let constraints = null, mutedAt = 0, reopening = false, nextReopen = 0, backoff = 1000, reported = "";
     const post = (m) => webkit.messageHandlers.hex.postMessage(m);
+    // Check the APIs once, without starting the microphone or prompting for permission.
+    post({
+      type: "capability",
+      mic: typeof navigator.mediaDevices?.getUserMedia === "function",
+      audio: typeof AudioContext === "function"
+    });
     const release = (s, c) => {
       if (s) s.getTracks().forEach((t) => t.stop());
       if (c) c.close().catch(() => {});
