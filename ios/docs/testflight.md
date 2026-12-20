@@ -8,7 +8,9 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-The workflow has been exercised with Xcode 27.2, Ruby 4.0.10 and Bundler 4.1.0.
+Build 4 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+After an Xcode update, finish installing its components and check the
+[Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
 
 Run from the repository root, then stay in `ios/` for the rest of this guide.
@@ -121,17 +123,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 3 have shipped
-   to both TestFlight groups. The examples use build 4. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 4 have shipped
+   to both TestFlight groups. The examples use build 5. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:4
+   bundle exec fastlane ios build_beta version:1.0.0 build:5
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-4.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-5.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -148,7 +150,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:4
+bundle exec fastlane ios upload_beta version:1.0.0 build:5
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -162,7 +164,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-4
+release=build/testflight/signed/ZvuKey-1.0.0-5
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -180,12 +182,17 @@ Confirm [processing](https://developer.apple.com/help/app-store-connect/manage-b
 with the API build list. For an authorized distribution, use the same API
 key with [Fastlane Pilot](https://docs.fastlane.tools/actions/pilot/) or the
 App Store Connect API. Pin both `--app_version` and `--build_number` when
-using `pilot distribute`. Check existing assignments first. Set **What to
-Test** in English and Russian and verify that **ZvuKey Internal** has access.
+using `pilot distribute`. Check existing assignments first.
+
+Set **What to Test** in English and Russian. Use “tap the checkmark” and
+«нажмите на галочку» because Apple rejected the checkmark symbol in the
+build 4 notes. Read both localizations back from Apple and verify that
+**ZvuKey Internal** has access.
 
 For the public beta, add the same build to **ZvuKey Public Beta** if needed
-and submit it for Beta App Review if required. Verify the exact build is
-**Testing** in both groups. Check the [public link and 1,000-tester limit](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/).
+and submit it for Beta App Review if required. Check the notification
+setting. Verify that the exact build is **Testing** in both groups before
+announcing it. Check the [public link and 1,000-tester limit](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/).
 Open the invitation after approval to confirm that new testers can join.
 
 Keep the archive and its dSYMs. The prebuilt CTranscribe framework in
