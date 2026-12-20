@@ -9,6 +9,7 @@ import UIKit
 final class DictationController {
     static let shared = DictationController(
         autoPrepareOnInit: ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+        deferSpeech: OnboardingProgress.defersSpeech(page: OnboardingProgress.launchPage),
         cleaner: AppleIntelligenceCleaner()
     )
 
@@ -151,6 +152,8 @@ final class DictationController {
     private(set) var microphone: MicrophoneChoice
     var handoffNotice: String?
     var engine: DictationEngine = .undecided
+    private(set) var speechDeferred: Bool
+    private let onboardingDefaults: UserDefaults
     var engineName: String { engine.displayName }
     var transcriptionLanguage = "English"
     /// The BCP 47 identifier of `transcriptionLanguage`, for the steps that depend on it.
@@ -210,6 +213,8 @@ final class DictationController {
         fileManager: FileManager = .default,
         now: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
         autoPrepareOnInit: Bool = true,
+        deferSpeech: Bool = false,
+        onboardingDefaults: UserDefaults = .standard,
         cleaner: (any TranscriptCleaning)? = nil,
         cleanupSettings: AppleIntelligenceCleanupSettings = AppleIntelligenceCleanupSettings(),
         cleanupTagger: any CleanupV3Cleaning = CleanupV3Engine.shared,
@@ -236,6 +241,8 @@ final class DictationController {
         let initialTranscriber = transcriber ?? ParakeetTranscriber()
 
         self.audio = resolvedAudio
+        self.speechDeferred = deferSpeech
+        self.onboardingDefaults = onboardingDefaults
         self.keyboardBridge = resolvedBridge
         self.astra = astra
         self.transcriber = initialTranscriber
@@ -301,9 +308,16 @@ final class DictationController {
         }
         #endif
 
-        if autoPrepareOnInit {
+        if autoPrepareOnInit && !speechDeferred {
             prepareAtLaunch(hasCachedModel: hasCachedModel)
         }
+    }
+
+    func didRequestSpeech() {
+        guard speechDeferred else { return }
+        followDictationLanguageSetting()
+        speechDeferred = false
+        OnboardingProgress.didRequestSpeech(defaults: onboardingDefaults)
     }
 
     var isRecording: Bool {
@@ -477,6 +491,12 @@ final class DictationController {
         let stored = languageSettings.dictationLanguage
         let following = languageSettings.keyboardDictationLanguage()
         guard stored != dictationLanguage || following != followedKeyboardLanguage else { return }
+        // Sliding across the space bar must never initiate a speech download.
+        if speechDeferred {
+            dictationLanguage = stored
+            followedKeyboardLanguage = following
+            return
+        }
         applyDictationLanguage(stored)
     }
 

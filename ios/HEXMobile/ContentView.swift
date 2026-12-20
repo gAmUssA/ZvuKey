@@ -53,9 +53,7 @@ struct ContentView: View {
     @State private var settingsPath = SettingsSnapshotFixture.initialPath
     /// Settings › Dictation opened from the speech model card: it starts at that card's row.
     @State private var dictationOpensAtSpeechModel = false
-    @State private var showAcknowledgements = false
-    /// What's new, open over Home: once after an update (WhatsNew), or from its row.
-    @State private var whatsNew: WhatsNewRelease?
+    @State private var homeSheet: HomeSheet?
     /// Whether Hex went to the background, so only a real return starts the keyboard's check over.
     @State private var keyboardCheckWasInBackground = false
 
@@ -83,7 +81,11 @@ struct ContentView: View {
                 keyboardHandoffView
                     .transition(.opacity)
             } else if onboardingPage != nil {
-                OnboardingView(dictation: dictation, monitor: setupMonitor, keyboardSpeech: keyboardSpeech, page: $onboardingPage)
+                OnboardingView(
+                    dictation: dictation, monitor: setupMonitor, keyboardSpeech: keyboardSpeech, page: $onboardingPage
+                ) {
+                    homeSheet = .practice
+                }
                     .transition(.opacity)
             } else {
                 standaloneView
@@ -99,11 +101,16 @@ struct ContentView: View {
                 TranslationSessionHostView()
             }
         }
-        .task { keyboardSpeech.start { dictation.engine } }
+        .task(id: dictation.speechDeferred) {
+            guard !dictation.speechDeferred else { return }
+            keyboardSpeech.start { dictation.engine }
+        }
         .onChange(of: dictation.engine.isGigaAM) { _, _ in
+            guard !dictation.speechDeferred else { return }
             keyboardSpeech.start(recheck: true) { dictation.engine }
         }
         .onChange(of: scenePhase) { _, phase in
+            guard !dictation.speechDeferred else { return }
             switch phase {
             case .background:
                 keyboardCheckWasInBackground = true
@@ -200,8 +207,21 @@ struct ContentView: View {
         .sheet(isPresented: $showSetup) {
             SetupSheet(dictation: dictation, monitor: setupMonitor, keyboardSpeech: keyboardSpeech)
         }
-        .sheet(item: $whatsNew) { release in
-            WhatsNewSheet(release: release)
+        .sheet(item: $homeSheet) { sheet in
+            switch sheet {
+            case .news(let release):
+                WhatsNewSheet(release: release) { homeSheet = .practice }
+            case .acknowledgements:
+                AcknowledgementsView()
+            case .report:
+                ProblemReportView()
+            case .practice:
+                TryZvuKey(
+                    monitor: setupMonitor,
+                    speechReady: dictation.isModelReady && keyboardSpeech.isReady,
+                    setUpDictation: setUpDictation
+                )
+            }
         }
         // A moment after Home comes to the front, so a link that opened Hex (the keyboard, a
         // words file) has arrived first; then only over Home itself, with nothing being dictated.
@@ -252,7 +272,7 @@ struct ContentView: View {
             shownThisLaunch: WhatsNew.shownThisLaunch,
             setupSheet: showSetup,
             settingsPage: !settingsPath.isEmpty,
-            presenting: whatsNew != nil || WhatsNew.somethingIsPresented,
+            presenting: homeSheet != nil || WhatsNew.somethingIsPresented,
             dictationBusy: busy.contains(appStageMode),
             active: scenePhase == .active
         )
@@ -265,7 +285,7 @@ struct ContentView: View {
             setupComplete: onboardingPage == nil && setupStepsLeft == 0,
             setupSheet: showSetup,
             settingsPage: !settingsPath.isEmpty,
-            presenting: whatsNew != nil || showAcknowledgements || WhatsNew.somethingIsPresented,
+            presenting: homeSheet != nil || WhatsNew.somethingIsPresented,
             dictationBusy: busy.contains(appStageMode),
             active: scenePhase == .active,
             isSnapshot: OnboardingFixture.isSnapshot && !ReviewPrompt.snapshotShows
@@ -276,14 +296,21 @@ struct ContentView: View {
     private func showWhatsNew(_ release: WhatsNewRelease) {
         WhatsNew.shownThisLaunch = true
         if !OnboardingFixture.isSnapshot { WhatsNew.markSeen(release) }
-        whatsNew = release
+        homeSheet = .news(release)
+    }
+
+    private func setUpDictation() {
+        homeSheet = nil
+        OnboardingProgress.save(.setup)
+        onboardingPage = .setup
+        if dictation.speechDeferred { dictation.prepareModel() }
     }
 
     private var setupIsShowing: Bool {
         scenePhase == .active && (settingsPath.isEmpty || showSetup)
     }
 
-    /// Fits one screen: the header (with its status), Dictate, and the four pages. A wide
+    /// Home groups the keyboard, voice controls and settings in a single scroll view. A wide
     /// window puts dictation on the left and the pages on the right.
     private var homeView: some View {
         ScrollView {
@@ -326,7 +353,11 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 16) {
             headerRow
 
-            stageBar
+            if dictation.speechDeferred {
+                KeyboardStartCard(monitor: setupMonitor, setUpDictation: setUpDictation)
+            } else {
+                stageBar
+            }
 
             if hasTranscript {
                 transcriptCard
@@ -353,7 +384,7 @@ struct ContentView: View {
                 useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
             )
 
-            if !dictation.engine.isGigaAM {
+            if !dictation.speechDeferred && !dictation.engine.isGigaAM {
                 SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
                     dictationOpensAtSpeechModel = true
                     settingsPath = [.dictation]
@@ -374,68 +405,11 @@ struct ContentView: View {
         }
     }
 
-    /// A wide window's other column: the four pages and the links below them.
     private var homeLinksColumn: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SettingsCard {
-                ForEach(Array(SettingsPage.allCases.enumerated()), id: \.element) { index, page in
-                    if index > 0 {
-                        SettingsDivider(leading: 50)
-                    }
-                    NavigationLink(value: page) {
-                        SettingsLinkLabel(title: page.title, icon: page.icon)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            SettingsCard {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
-                } label: {
-                    SettingsLinkLabel(title: String(localized: "iOS Settings"), icon: "gearshape", trailingIcon: "arrow.up.right")
-                }
-                .buttonStyle(.plain)
-
-                SettingsDivider(leading: 50)
-
-                Button {
-                    OnboardingProgress.save(.setup)
-                    onboardingPage = .setup
-                } label: {
-                    SettingsLinkLabel(title: String(localized: "Run setup again"), icon: "arrow.counterclockwise")
-                }
-                .buttonStyle(.plain)
-
-                if let release = WhatsNew.current {
-                    SettingsDivider(leading: 50)
-
-                    Button {
-                        showWhatsNew(release)
-                    } label: {
-                        SettingsLinkLabel(title: String(localized: "What's new"), icon: "newspaper")
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            // The upstream support and store links refer to a different app.
-            SettingsCard {
-                Button {
-                    showAcknowledgements = true
-                } label: {
-                    SettingsLinkLabel(title: String(localized: "Acknowledgements"), icon: "doc.text")
-                }
-                .buttonStyle(.plain)
-                .sheet(isPresented: $showAcknowledgements) {
-                    AcknowledgementsView()
-                }
-
-                // Absent in a build without a report key (FeedbackRow).
-                FeedbackRow(screen: "Home", dictation: dictation, divider: true)
-            }
+        HomeLinks(homeSheet: $homeSheet, dictation: dictation, showWhatsNew: showWhatsNew) {
+            let page: OnboardingPage = dictation.speechDeferred ? .keyboard : .setup
+            OnboardingProgress.save(page)
+            onboardingPage = page
         }
     }
 
@@ -462,7 +436,7 @@ struct ContentView: View {
         let showWarmPill = appStageMode != .recording
             && appStageMode != .transcribing
             && dictation.keyboardSessionEnabled
-        let showSetupStatus = !showRecordingPill && !showWarmPill
+        let showSetupStatus = !dictation.speechDeferred && !showRecordingPill && !showWarmPill
 
         return HStack(alignment: .center, spacing: 9) {
             HexMarkView(

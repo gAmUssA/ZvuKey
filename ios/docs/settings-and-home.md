@@ -7,11 +7,17 @@ and every `--snap-state` scene the app and the keyboard render.
 
 ## Settings (`ContentView`, `HEXMobile/Settings/`)
 
-Home fits one screen: the
-ZvuKey header (with "Ready" or "Finish setup ›" on the right, swapping with the recording and warm-mic pills),
-Dictate, and four rows that each open a short page, then **iOS Settings ↗**
-(ZvuKey's page in iOS Settings), **Run setup again** and **What's new** (see
-[What's new](#whats-new-hexmobilewhatsnew)), then **Acknowledgements** and [Send feedback](#send-feedback-hexmobilefeedback) in builds with a report key.
+Home shows **Add ZvuKey** until iOS reports that the keyboard is enabled.
+People who chose to start with typing see **Set up dictation**. After voice
+setup, the header shows readiness, recording or the warm microphone alongside
+the dictation controls.
+
+**Try ZvuKey** opens the [practice keyboard](onboarding-and-setup.md#try-zvukey).
+**Report a problem** opens an editable [email draft](#report-a-problem).
+The four settings pages, iOS Settings, **Run setup again**,
+[What’s new](#whats-new-hexmobilewhatsnew) and **Acknowledgements** follow.
+A build with a report key also offers [Send feedback](#send-feedback-hexmobilefeedback).
+
 After 10 completed dictations (counted silently in the App Group under
 `successful_dictation_count`), the container app invokes Apple's native StoreKit review
 prompt at most once per `CFBundleShortVersionString` on a calm Home open (never inside the
@@ -116,45 +122,38 @@ look.
 
 ## What's new (`HEXMobile/WhatsNew/`)
 
-A sheet over Home, at full height with a grab bar: "What's new in ZvuKey", then the release's
-items one under another, each a picture from the real app over a name and one sentence, and
-**Continue** kept at the bottom. Continue or swiping the sheet down closes it. Home's
-**What's new** row (under Run setup again) opens the same sheet any time.
+**What’s new** opens the latest notes and the **Try ZvuKey** button. Tap
+**Done** or swipe down to return to Home. Build 3 covers phonetic typing,
+transliteration, Russian swipes and optional speech setup.
 
-When it shows by itself (`WhatsNew`, `WhatsNewMoment`):
+- Add a `WhatsNewRelease` to `WhatsNew.releases` with the marketing version,
+  optional minimum build, and a unique symbol, title and short description for
+  each item. The app chooses the newest matching version and build. A build
+  without new notes keeps the previous list for replay.
+- Home records the displayed release in `whatsNew.seen`, for example
+  `1.0.0+3`. Entries without a minimum build keep their earlier version-only
+  identifiers. A first install or resumed onboarding marks the current list
+  seen without interrupting setup.
+- An upgrade shows the notes once on a plain launch. After a one-second
+  delay, the app checks that Home is active, no link or other sheet needs
+  attention and the microphone and transcription are idle. Otherwise the
+  notes wait for a later visit. The keyboard never presents them.
 
-- Each list belongs to the App Store version that brings it (`WhatsNew.releases`, newest
-  first). A build shows the newest list at or below its `CFBundleShortVersionString`, so
-  TestFlight's 9.0.0 shows the newest list too, once. A version without a list of its own
-  shows nothing new: the last list has shown by then.
-- Once: the list is marked seen (`whatsNew.seen` in ZvuKey's own `UserDefaults`, the list's
-  version) as it appears. A lock or a quit part-way doesn't bring it back.
-- Never on a first run: when onboarding opened at launch (a new install, or setup left
-  part-way), the current list is marked seen as Home first shows after it. Someone
-  updating has `onboarding.completed`, so the list is due.
-- Only on a plain open, over Home itself: it waits 1 s after ZvuKey comes to the front, then
-  shows only if no link opened ZvuKey since it was last in the background (the keyboard's
-  hand-off or Open ZvuKey, a ZvuKey words file, setup), no setup sheet, Settings page or other
-  sheet is showing, nothing is recording or transcribing, ZvuKey isn't asking for the
-  microphone and ZvuKey is active. Otherwise it waits for the next open.
-- The keyboard never reads or shows it, and it downloads nothing.
+## Report a problem
 
-A release with something new adds one `WhatsNewRelease` at the top of `WhatsNew.releases`
-(its version, then each item's picture name, name, sentence and VoiceOver label, with
-Simplified Chinese in `Localizable.xcstrings`) and its pictures in
-`Assets.xcassets/WhatsNew/<name>.imageset`. Pictures are crops of real simulator
-screenshots, never drawn: dark (ZvuKey is always dark), one JPEG at 3× (quality 82, 1206 px
-wide on an iPhone 18 Pro), with a `zh-Hans` variant where the picture shows ZvuKey's own words.
-1.0.5's eight files are 336 KB. The 1.0.5 crops, from iPhone 18 Pro screenshots (1206 × 2622):
+Home → **Report a problem** works without a feedback service key.
+The tester can review and edit the message, toggle the device and layout
+details and open a draft addressed to `support@gamov.io`. The email app
+handles review and sending. ZvuKey never sends a report on its own.
 
-| Picture | Scene | Crop (w×h+x+y) |
-| --- | --- | --- |
-| `languages` | `full-keyboard-typing-dark --keyboard-layout sv --dictation-language sv-SE` | 1206x800+0+1766 |
-| `emoji` | `full-keyboard-emoji-word-dark` (debug builds) | 1206x470+0+1766 |
-| `replacements` | Settings › Dictation › Custom vocabulary › Word replacements, three entries added by hand | 1206x530+0+1030 |
-| `kept` (and `zh-Hans`) | `full-keyboard-strip-stopped-dark` (debug builds) | 1206x470+0+1766 |
-| `key-colors` | `full-keyboard-typing-dark --experiment-keyboard-themes --keyboard-theme burgundy` | 1206x800+0+1766 |
-| `feedback` (and `zh-Hans`) | Home › Send feedback with Idea picked (a message typed in English) | 1206x780+0+250 |
+The optional details contain the app version and build, iOS version,
+device model and configured keyboard layouts, including the phonetic map.
+The draft omits device names, account or installation identifiers, typed
+history, dictation text, audio, logs and screenshots. Testers control the
+text they enter. **Copy report** puts the displayed details and message
+on the local pasteboard for ten minutes. If no mail app opens, the alert
+also offers a copy button and the support address. Closing the form
+discards the draft.
 
 ## Send feedback (`HEXMobile/Feedback/`)
 

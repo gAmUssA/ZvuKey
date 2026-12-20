@@ -366,6 +366,7 @@ extension DictationController {
 
     /// Not while Hex's own Parakeet V2 gets ready: it downloads into the same folder.
     func startKeyboardParakeetDownloadIfWanted() {
+        guard !speechDeferred else { return }
         guard languageSettings.gigaAMChoice() == nil else { return }
         guard !(transcriber is ParakeetTranscriber && phase == .preparingModel) else { return }
         KeyboardParakeetDownload.shared.startIfWanted()
