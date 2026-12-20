@@ -31,10 +31,10 @@ the formatting language. Recognition accepts both languages without a hint.
    Access for ZvuKey, and grant microphone permission to the app.
 2. Choose **Automatic** or a Russian or English dictation language. With
    multiple keyboards and **Switch dictation too** enabled, Automatic follows
-   the space bar. Both Russian layouts use `ru-RU`. Other languages keep
+   the space bar. All Russian layouts use `ru-RU`. Other languages keep
    their existing speech engines.
 3. Tap the dictation key. If prompted, tap **Open ZvuKey**, then return to
-   the original text field. The app records and recognizes speech. Tap **✓**
+   the original text field. The app handles this recording. Tap **✓**
    to insert the result or **×** to discard it. The [recording meter](keyboard.md#recording-meter)
    responds during capture. GigaAM returns a single result after Stop.
 4. For repeated use, choose a duration under **Keep mic warm**. While the
@@ -43,8 +43,32 @@ the formatting language. Recognition accepts both languages without a hint.
    leaves warming off unless you already chose a duration.
 
 With **Switch dictation too** enabled, you can start speaking right after
-switching between English and either Russian keyboard. The loaded GigaAM
-model stays ready. Only the language used to format the next result changes.
+switching between English and either Russian keyboard. In the app, the
+loaded GigaAM model stays ready. Only the language used to format the
+next result changes.
+
+**Try Dev without opening the app**
+
+On iOS 26 or later, download and select **GigaAM Dev**. Turn on **GigaAM
+Dev in keyboard (experimental)** under **From the keyboard**. The app
+verifies a copy in the shared group before enabling the switch. This can
+take up to 255 MB more space. Turning it off removes only the copy. Removing
+Dev also removes the copy. Multilingual v2 always runs in the app.
+
+With the mic session off, return to a text field and tap the waveform.
+When the keyboard can record and has enough memory, it starts there. Tap
+**✓** to transcribe or **×** to discard. The keyboard never loads an extra
+live recognizer for Dev. It splits long speech near pauses in windows of at
+most eight seconds and returns one result. For continuous speech, pause
+between sentences to avoid splitting words. A warm session still takes priority.
+
+If the model copy, capture API or memory is unavailable before recording,
+use **Open ZvuKey**. If the keyboard runs out of headroom during recognition,
+it stops without inserting partial text or switching speech models. Start
+a fresh recording in the app. After a memory, verification or load failure,
+or two interrupted decoder runs, the keyboard leaves Dev to the app for
+a day on that build. To retry sooner, turn the experiment off and on again
+to prepare a fresh copy.
 
 **Privacy and recovery**
 
@@ -56,18 +80,21 @@ model stays ready. Only the language used to format the next result changes.
   downloads during inference. The app verifies file length and SHA-256
   before installation and on load, then checks the native decoder variant.
 - **Standard speech models** restores the regular settings. Select it before
-  removing the active download. A missing, invalid or unloadable file clears
+  removing the active download. In the app a missing, invalid or unloadable file clears
   the GigaAM selection and retries the standard local engine. Check the message
   on the model page. Remove a damaged file and download it again. If memory
   is short, try Dev. A failed or cancelled transcription returns no partial
   text. Continuous long speech without pauses can still lose words.
 - The shared preference `settings.dictation.gigaAM` holds `gigaam` or
   `gigaam-dev`. An absent or unknown value selects the standard route.
-  Earlier builds ignore it. Only the app maps weights. The existing App
-  Group recording commands, meter snapshots and completed results keep
-  their formats.
+  The opt-in `settings.dictation.gigaAM.keyboardDev` is absent by default.
+  The app writes a fresh copy ID only after successful verification.
+  The keyboard verifies the copy in `KeyboardDev/` before mapping it, checks
+  the variant and releases it after each recording. The folder is excluded
+  from backups. Interrupted recordings can carry an optional `devLanguage`.
+  Existing commands, meter snapshots and result formats remain compatible.
 
-See [ADR 0001](../../docs/adr/0001-host-gigaam-dictation.md) and the
+See [ADR 0002](../../docs/adr/0002-optional-keyboard-gigaam-dev.md) and the
 [offline test](build-and-test.md#check-gigaam-with-synthetic-speech).
 
 ## App status and engines
@@ -103,12 +130,15 @@ hold commits; sliding to the style menu never opens the microphone. Until the fi
 real PCM audio buffer arrives, the keyboard shows a calm starting state
 (dim resting dots and a spinner in Done's spot, with ✕ active to cancel) and
 switches to active recording only once audio is flowing. iOS ends a keyboard that passes
-its memory limit (about 60–90 MB depending on the model), so while less is left
+its device-specific memory limit, so while less is left
 than starting needs (`os_proc_available_memory`: 32 MB for the first
 dictation, 24 MB once the capture web view is loaded) Dictate and the dictation key
 say "Not enough memory to dictate here" in one line with **Open ZvuKey** and ✕
-instead, and nothing opens unless Open ZvuKey is tapped (`KeyboardDictationBlock`);
-Dictate works again by itself once there is room. Audio stays on the iPhone by default. From iOS 26 ZvuKey
+instead, and nothing opens unless Open ZvuKey is tapped (`KeyboardDictationBlock`).
+The optional Dev decoder needs more headroom. It checks for 56 MiB at
+capture start, 40 MiB before loading the model and 32 MiB before each
+decode window. The simulator tests inject these limits. Actual headroom
+depends on the phone. Audio stays on the iPhone by default. From iOS 26 ZvuKey
 never asks for Speech Recognition access: that permission covers `SFSpeechRecognizer`,
 which ZvuKey uses only before iOS 26, and `SpeechAnalyzer` runs without it in the app and
 the keyboard alike (a TestFlight tester who turned it off dictated, iOS 27.0.1, build 51).

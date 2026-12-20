@@ -5,6 +5,7 @@ options:
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "2660"
+  preGenCommand: uv run --no-python-downloads --locked scripts/keyboard-decoder.py
   # XcodeGen keeps the old workspace between builds. Seed SwiftPM with the
   # committed pin so resolution doesn't apply new traits to an old checkout.
   postGenCommand: >-
@@ -36,6 +37,13 @@ settings:
     # The compiler finds the interface's strings for the String Catalogs (Localizable.xcstrings).
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+settingGroups:
+  # Both keyboards compile HEXShared. The app's prebuilt CTranscribe
+  # framework enables Metal on device, so keyboards use this CPU build.
+  KeyboardDecoder:
+    SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard"'
+    LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard/$(PLATFORM_NAME)"'
+    OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate
 targets:
   HEXMobile:
     type: application
@@ -185,6 +193,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
+      groups: [KeyboardDecoder]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: $(HEX_KEYBOARD_ENTITLEMENTS)
@@ -376,6 +385,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
+      groups: [KeyboardDecoder]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: Signing/Research.entitlements

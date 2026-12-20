@@ -1,6 +1,6 @@
 import Foundation
 
-/// Stable App Group IDs. Only the containing app has the model files and decoder.
+/// Stable App Group IDs. The keyboard experiment supports only developer.
 nonisolated enum GigaAMModel: String, CaseIterable, Sendable {
     case multilingual = "gigaam"
     case developer = "gigaam-dev"

@@ -18,6 +18,15 @@ nonisolated enum GigaAMError: HexDescribedError, NoSpeechError {
     }
 
     var meansNoSpeech: Bool { self == .noSpeech }
+
+    /// The shared copy can fail independently of the app's download.
+    var keyboardHint: String? {
+        switch self {
+        case .insufficientMemory: String(localized: "Not enough memory to dictate here")
+        case .integrity, .load: String(localized: "Open ZvuKey to dictate with GigaAM")
+        case .download, .decode, .noSpeech: nil
+        }
+    }
 }
 
 nonisolated struct GigaAMArtifact: Sendable {
@@ -26,19 +35,28 @@ nonisolated struct GigaAMArtifact: Sendable {
     let sha256: String
     let variant: String
 
+    func hasExpectedSize(_ file: URL) -> Bool {
+        guard let info = try? file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
+        else { return false }
+        return info.isRegularFile == true && info.isSymbolicLink != true && info.fileSize == Int(bytes)
+    }
+
     func verify(_ file: URL) throws {
         try Task.checkCancellation()
-        let info = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
-        guard info.isRegularFile == true, info.isSymbolicLink != true, info.fileSize == Int(bytes) else {
-            throw GigaAMError.integrity
-        }
+        guard hasExpectedSize(file) else { throw GigaAMError.integrity }
         let stream = try FileHandle(forReadingFrom: file)
         defer { try? stream.close() }
         var digest = SHA256()
-        while let block = try stream.read(upToCount: 1 << 20), !block.isEmpty {
+        // A worker task can otherwise retain a file's worth of autoreleased buffers.
+        var reachedEnd = false
+        repeat {
             try Task.checkCancellation()
-            digest.update(data: block)
-        }
+            reachedEnd = try autoreleasepool {
+                guard let block = try stream.read(upToCount: 1 << 20), !block.isEmpty else { return true }
+                digest.update(data: block)
+                return false
+            }
+        } while !reachedEnd
         let actual = digest.finalize().map { String(format: "%02x", $0) }.joined()
         guard actual == sha256 else { throw GigaAMError.integrity }
     }
@@ -71,7 +89,7 @@ extension GigaAMModel {
     }
 }
 
-/// App-private files. A download is only published after size and SHA-256 verification.
+/// Downloads live in the app. Only an explicit opt-in publishes Dev to the App Group.
 nonisolated struct GigaAMFiles: Sendable {
     let directory: URL
 
@@ -87,19 +105,59 @@ nonisolated struct GigaAMFiles: Sendable {
         FileManager.default.fileExists(atPath: file(model).path)
     }
 
-    func install(_ temporary: URL, as model: GigaAMModel) throws {
-        try model.artifact.verify(temporary)
-        let manager = FileManager.default
+    private func createFolder() throws {
         var folder = directory
-        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try folder.setResourceValues(values)
+    }
+
+    func install(_ temporary: URL, as model: GigaAMModel) throws {
+        try model.artifact.verify(temporary)
+        try createFolder()
         try Task.checkCancellation()
-        try manager.moveItem(at: temporary, to: file(model))
+        try FileManager.default.moveItem(at: temporary, to: file(model))
+    }
+
+    static var keyboard: GigaAMFiles? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup)
+            .map { GigaAMFiles(directory: $0.appending(path: "KeyboardDev", directoryHint: .isDirectory)) }
+    }
+
+    private var stagingFile: URL { file(.developer).appendingPathExtension("partial") }
+
+    private func clearStagingFile() throws {
+        if FileManager.default.fileExists(atPath: stagingFile.path) {
+            try FileManager.default.removeItem(at: stagingFile)
+        }
+    }
+
+    /// Copy inside the destination volume, verify, then atomically publish. Never
+    /// truncate a file another process may still have mapped.
+    func publishDeveloper(from source: GigaAMFiles) throws {
+        try Task.checkCancellation()
+        try createFolder()
+        let manager = FileManager.default
+        // The app's installer is the only writer. Reclaim any interrupted
+        // copy before allocating another 255 MB, even after a process exit.
+        try clearStagingFile()
+        let temporary = stagingFile
+        defer { try? clearStagingFile() }
+        try manager.copyItem(at: source.file(.developer), to: temporary)
+        try manager.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: temporary.path)
+        try GigaAMModel.developer.artifact.verify(temporary)
+        try Task.checkCancellation()
+        let destination = file(.developer)
+        if contains(.developer) {
+            _ = try manager.replaceItemAt(destination, withItemAt: temporary)
+        } else {
+            try manager.moveItem(at: temporary, to: destination)
+        }
     }
 
     func remove(_ model: GigaAMModel) throws {
+        if model == .developer { try clearStagingFile() }
         if contains(model) { try FileManager.default.removeItem(at: file(model)) }
     }
 }

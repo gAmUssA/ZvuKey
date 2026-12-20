@@ -1,12 +1,114 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Couldn’t prepare GigaAM Dev for the keyboard. Check free space and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法为键盘准备 GigaAM Dev。请检查可用空间后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подготовить GigaAM Dev для клавиатуры. Проверьте свободное место и повторите попытку."
+          }
+        }
+      }
+    },
+    "GigaAM Dev in keyboard (experimental)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘中使用 GigaAM Dev（实验功能）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev в клавиатуре (эксперимент)"
+          }
+        }
+      }
+    },
+    "Select GigaAM Dev and enable Full Access to dictate without leaving your text field. Text appears after Stop. The keyboard copy uses up to 255 MB. Turn this off to remove it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 GigaAM Dev 并允许完全访问，即可留在输入框中听写。停止录音后会显示文字。键盘副本最多占用 255 MB，关闭此选项即可将其移除。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите GigaAM Dev и разрешите полный доступ, чтобы диктовать прямо в поле ввода. Текст появится после остановки записи. Копия модели для клавиатуры занимает до 255 МБ. Выключите эту настройку, чтобы удалить копию."
+          }
+        }
+      }
+    },
+    "If memory is low or the keyboard can’t record, open ZvuKey when prompted. A warm mic session still uses the app." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存不足或键盘无法录音时，请按提示打开 ZvuKey。已开启的麦克风会话仍由 App 处理。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если мало памяти или клавиатура не может записать звук, откройте ZvuKey по запросу. Если микрофон уже включён в приложении, диктовка продолжит работать через него."
+          }
+        }
+      }
+    },
+    "Try GigaAM Dev in the keyboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘中试用 GigaAM Dev"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте GigaAM Dev в клавиатуре"
+          }
+        }
+      }
+    },
+    "On iOS 26 or later, download and select Dev in Dictation → Russian and English. Turn on the experiment to dictate in place when memory allows." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 26 或更高版本中，前往「听写 → 俄语和英语」下载并选择 Dev。开启实验功能后，内存充足时即可直接在键盘中听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На iOS 26 и новее загрузите и выберите Dev в разделе «Диктовка → Русский и английский». Включите эксперимент, чтобы диктовать без перехода в приложение, если хватает памяти."
+          }
+        }
+      }
+    },
     "ZvuKey transcribes when you stop. Select Standard speech models to restore your other speech settings." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止录音后，ZvuKey 会进行转写。选择“标准语音模型”即可恢复其他语音设置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey расшифрует речь после остановки записи. Чтобы вернуться к прежним настройкам, выберите «Стандартные модели речи»."
           }
         }
       }
@@ -18,6 +120,12 @@
             "state" : "translated",
             "value" : "无法移除 GigaAM。请重试。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить GigaAM. Повторите попытку."
+          }
         }
       }
     },
@@ -27,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法下载 GigaAM。请检查网络连接和可用空间，然后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить GigaAM. Проверьте подключение и свободное место, затем повторите попытку."
           }
         }
       }
@@ -38,6 +152,12 @@
             "state" : "translated",
             "value" : "GigaAM 未通过验证。请移除文件并重新下载。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл GigaAM не прошёл проверку. Удалите его и загрузите заново."
+          }
         }
       }
     },
@@ -47,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行 GigaAM 所需的内存不足。请关闭其他 App 或尝试较小的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недостаточно памяти для GigaAM. Закройте другие приложения или выберите модель поменьше."
           }
         }
       }
@@ -58,6 +184,12 @@
             "state" : "translated",
             "value" : "无法在这台 iPhone 上载入 GigaAM。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить GigaAM на этом iPhone."
+          }
         }
       }
     },
@@ -67,6 +199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GigaAM 无法转写完这段录音。请尝试较短的语句。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM не удалось распознать всю запись. Попробуйте фразу покороче."
           }
         }
       }
@@ -94,6 +232,12 @@
             "state" : "translated",
             "value" : "用于混合语言听写的可选 GigaAM 模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели GigaAM для речи на двух языках"
+          }
         }
       }
     },
@@ -103,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载 GigaAM？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить GigaAM?"
           }
         }
       }
@@ -114,6 +264,12 @@
             "state" : "translated",
             "value" : "从 iPhone 上移除此模型？"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить эту модель с iPhone?"
+          }
         }
       }
     },
@@ -123,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GigaAM 可以识别一句话中混合的俄语和英语。下载模型后，轻点“使用”。其他语言仍使用原来的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM распознаёт русскую и английскую речь в одной фразе. Загрузите модель и нажмите «Выбрать». Для других языков останутся прежние модели."
           }
         }
       }
@@ -134,6 +296,12 @@
             "state" : "translated",
             "value" : "远程听写已开启。若要将所有录音保留在这台 iPhone 上，请前往实验室关闭此功能。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включена удалённая диктовка. Чтобы записи оставались на iPhone, выключите её в разделе экспериментов."
+          }
         }
       }
     },
@@ -143,6 +311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在键盘上听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка с клавиатуры"
           }
         }
       }
@@ -154,6 +328,12 @@
             "state" : "translated",
             "value" : "允许完全访问后，轻点听写键，按照提示打开 ZvuKey。返回文本框即可结束录音。如需连续听写，请在“听写”中选择“保持麦克风就绪”。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите полный доступ и нажмите кнопку диктовки. Если появится запрос, откройте ZvuKey и вернитесь в поле ввода. Для нескольких записей подряд можно оставить микрофон включённым в настройках диктовки."
+          }
         }
       }
     },
@@ -163,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型从 Hugging Face 下载。移除正在使用的模型前，请先选择“标准语音模型”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели загружаются с Hugging Face. Чтобы удалить активную модель, сначала выберите «Стандартные модели речи»."
           }
         }
       }
@@ -174,6 +360,12 @@
             "state" : "translated",
             "value" : "标准语音模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стандартные модели речи"
+          }
         }
       }
     },
@@ -184,6 +376,12 @@
             "state" : "translated",
             "value" : "仅限无线局域网"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только Wi-Fi"
+          }
         }
       }
     },
@@ -193,6 +391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许使用蜂窝数据"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить сотовые данные"
           }
         }
       }
@@ -214,6 +418,12 @@
             "state" : "translated",
             "value" : "适用于夹杂英语单词和名称的日常对话。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для повседневных разговоров с английскими словами и именами."
+          }
         }
       }
     },
@@ -223,6 +433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "适用于夹杂英语编程术语的俄语听写，体积更小。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компактная модель для русской речи с английскими терминами из программирования."
           }
         }
       }
@@ -234,6 +450,12 @@
             "state" : "translated",
             "value" : "正在验证 GigaAM"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка GigaAM"
+          }
         }
       }
     },
@@ -244,6 +466,12 @@
             "state" : "translated",
             "value" : "下载 %@，%@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить %@, %@"
+          }
         }
       }
     },
@@ -253,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать"
           }
         }
       }
@@ -296,6 +530,12 @@
             "state" : "translated",
             "value" : "打开 ZvuKey 以使用 GigaAM 听写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте ZvuKey для диктовки с GigaAM"
+          }
         }
       }
     },
@@ -305,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在载入 GigaAM"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка GigaAM"
           }
         }
       }
@@ -2484,10 +2730,16 @@
     },
     "Download %@" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下载%@语言包"
+            "value" : "下载 %@"
           }
         }
       }
@@ -3263,6 +3515,12 @@
     },
     "Remove" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4143,6 +4401,12 @@
     },
     "Remove %@" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4774,6 +5038,12 @@
     },
     "Use %@" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9381,6 +9651,12 @@
     },
     "Selected" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10955,18 +11231,18 @@
         }
       }
     },
-    "In Keyboard → Placement, move the dictation key, corner hints and word suggestions independently." : {
+    "In Keyboard, choose Full. Under Placement, move the dictation key, corner hints and word suggestions independently." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「键盘 → 位置」中，可分别设置听写键、按键角标和候选词的位置。"
+            "value" : "在「键盘」中选择「全键盘」，然后在「位置」中分别设置听写键、按键角标和候选词的位置。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В разделе «Клавиатура → Расположение» можно отдельно выбрать сторону для клавиши диктовки, подсказок в углу и вариантов слов."
+            "value" : "В разделе «Клавиатура» выберите «Полная». В разделе «Расположение» можно отдельно выбрать сторону для клавиши диктовки, подсказок в углу и вариантов слов."
           }
         }
       }

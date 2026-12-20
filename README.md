@@ -56,6 +56,9 @@ Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 Tap the dictation key, open ZvuKey when prompted, and return to your text
 field. Tap **✓** when you finish speaking. **Keep mic warm** lets you
 start subsequent recordings from the keyboard during the selected time.
+On iOS 26 or later, try **GigaAM Dev in keyboard (experimental)** after
+selecting Dev. With Full Access and enough memory, you can dictate without
+opening ZvuKey even when the mic session is off.
 See [model choices, privacy and troubleshooting](ios/docs/dictation.md#russian-and-english-on-device).
 
 The optional relay supports several providers. Configure it only if you want remote dictation.
@@ -142,8 +145,8 @@ on iPhone, so the exporter leaves them out unless you pass `--include-sounds-lik
 - macOS with **Xcode 26+** and iOS 18+ SDK (iOS 26+ recommended for in-keyboard Apple Speech dictation)
 - **[XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+** (`brew install xcodegen`)
 - An **Apple Developer account** (a paid membership is required for App Group sharing between the host app and keyboard extension; a free account can build in no-App-Group mode using `ios/Signing/none.entitlements`)
-- **Python 3** for the project generator. It uses only the standard library.
-- Optional, for converting `jex-lm.bin`: **[uv](https://docs.astral.sh/uv/)** (for `uvx`), `xz` and [`apkeep`](https://github.com/EFForg/apkeep) (or any verified Gboard Android APK)
+- **Python 3.12+** and **[uv](https://docs.astral.sh/uv/)** for the [pinned keyboard decoder build](ios/docs/build-and-test.md#check-gigaam-with-synthetic-speech).
+- Optional, for converting `jex-lm.bin`: `xz` and [`apkeep`](https://github.com/EFForg/apkeep) (or any verified Gboard Android APK)
 
 ### 1. Clone the repo
 

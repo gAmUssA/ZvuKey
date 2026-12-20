@@ -224,7 +224,16 @@ final class KeyboardViewController: UIInputViewController {
             // Settings › Dictation › Speech model in keyboard: last, and it loads off the main thread.
             // After a memory warning it loads nothing, and says so.
             if let self, self.isShown, self.hasFullAccess {
-                guard LanguageSettings().gigaAMChoice() == nil else { return }
+                let settings = LanguageSettings()
+                if let choice = settings.gigaAMChoice() {
+                    // iOS can reuse the extension after a change in Settings.
+                    // Give Dev the headroom of any previously loaded recognizer.
+                    if choice.model == .developer, settings.keyboardDevEnabled {
+                        KeyboardParakeet.shared.releaseForOtherModel()
+                        KeyboardCohereNano.shared.releaseIfUnused()
+                    }
+                    return
+                }
                 if KeyboardCohereNano.wantsTakeover() {
                     KeyboardParakeet.shared.releaseForOtherModel()
                     KeyboardCohereNano.shared.warmUp(memoryWarned: self.memoryWarned)
@@ -1351,7 +1360,8 @@ final class KeyboardViewController: UIInputViewController {
             ? nil
             : KeyboardSelfDictation().handoffReason(
                 hasMemoryToStart: localDictation.hasMemoryToStart,
-                includeRecentHandoff: false
+                includeRecentHandoff: false,
+                devReady: localDictation.hasDevCopy
             )
         let available = reason == nil
         viewModel.opensHexReason = reason
