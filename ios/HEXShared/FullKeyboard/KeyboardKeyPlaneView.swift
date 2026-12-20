@@ -64,6 +64,7 @@ final class KeyboardKeyPlaneView: UIView {
     private var lastDrawnUppercase = false
     private var lastDrawnShift = ShiftStateMachine()
     private var lastDrawnPressed: Set<KeyKind> = []
+    private var lastDrawnTranslitHints: [String: String] = [:]
     private var lastDrawnHideGlyphs = false
     /// Settings › Keyboard › Swipe typing, while it's on for the layout's language; its trail draws
     /// above the keys.
@@ -120,6 +121,7 @@ final class KeyboardKeyPlaneView: UIView {
         lastDrawnUppercase = engine.keycapsUppercase
         lastDrawnShift = engine.shift
         lastDrawnPressed = pressed
+        lastDrawnTranslitHints = engine.translitHints
         lastDrawnHideGlyphs = hideGlyphs
         let glyphAlpha = currentGlyphAlpha()
         let keycapAlpha = 1 - (1 - Self.trackpadKeycapAlpha) * (1 - glyphAlpha)
@@ -161,23 +163,7 @@ final class KeyboardKeyPlaneView: UIView {
                     drawFlickKey(key, flick: flick, in: labelFrame)
                     continue
                 }
-                var label = Self.keycapLabel(engine.keycapLabel(for: key))
-                let isUpperLetter = layout.layer == .letters && engine.keycapsUppercase && label.first?.isUppercase == true
-                var style = isLandscape
-                    ? (isUpperLetter ? Self.landscapeCapital
-                        : label.first?.isLetter == true ? Self.landscapeLowercase
-                        : Self.landscapeSymbolOverrides[label] ?? Self.landscapeSymbol)
-                    : isUpperLetter ? LabelStyle.capital
-                    : label.first?.isLetter == true ? LabelStyle.lowercase
-                    : LabelStyle.symbolOverrides[label] ?? LabelStyle.symbol
-                style = style.scaled(by: labelScale)
-                if let shown = style.shows { label = shown }
-                if !isLandscape, layout.layer == .letters, label.first?.isLetter == true {
-                    drawLetter(label, in: labelFrame, style: style, capital: isUpperLetter)
-                } else {
-                    drawText(label, in: labelFrame, font: style.font, color: palette.keyText, yOffset: style.yOffset)
-                }
-                if let hint = key.hint { drawHint(hint, in: frame, scale: labelScale) }
+                drawCharacterLabel(key, in: labelFrame, frame: frame, isLandscape: isLandscape)
             case .space:
                 // Apple's space bar unshades as it becomes the trackpad.
                 let fill = pressed.contains(.space) && !hideGlyphs ? palette.spaceHeldFill : palette.keyFill
@@ -370,6 +356,46 @@ final class KeyboardKeyPlaneView: UIView {
         let flickFrame = CGRect(x: frame.minX, y: centre - frame.height / 2, width: frame.width, height: frame.height)
         let color = palette.keyText.withAlphaComponent(0.45 + 0.55 * min(1, 2 * p))
         drawText(flick, in: flickFrame, font: UIFont.systemFont(ofSize: size, weight: .regular), color: color)
+    }
+
+    private func drawCharacterLabel(_ key: KeyboardKey, in labelFrame: CGRect, frame: CGRect, isLandscape: Bool) {
+        let layout = engine.layout
+        let labelScale = layout.keyLabelScale
+        var label = Self.keycapLabel(engine.keycapLabel(for: key))
+        if let output = engine.russianOutput(for: key, translitHints: lastDrawnTranslitHints) {
+            drawRussianKey(label, output: output, in: labelFrame, scale: labelScale)
+            return
+        }
+        let isUpperLetter = layout.layer == .letters && engine.keycapsUppercase && label.first?.isUppercase == true
+        var style = isLandscape
+            ? (isUpperLetter ? Self.landscapeCapital
+                : label.first?.isLetter == true ? Self.landscapeLowercase
+                : Self.landscapeSymbolOverrides[label] ?? Self.landscapeSymbol)
+            : isUpperLetter ? LabelStyle.capital
+            : label.first?.isLetter == true ? LabelStyle.lowercase
+            : LabelStyle.symbolOverrides[label] ?? LabelStyle.symbol
+        style = style.scaled(by: labelScale)
+        if let shown = style.shows { label = shown }
+        if !isLandscape, layout.layer == .letters, label.first?.isLetter == true {
+            drawLetter(label, in: labelFrame, style: style, capital: isUpperLetter)
+        } else {
+            drawText(label, in: labelFrame, font: style.font, color: palette.keyText, yOffset: style.yOffset)
+        }
+        if let hint = key.hint { drawHint(hint, in: frame, scale: labelScale) }
+    }
+
+    /// Leave the tap area intact. Short landscape keys have room beside the Latin face,
+    /// while portrait keys have room for the Cyrillic result above it.
+    private func drawRussianKey(_ latin: String, output: String, in frame: CGRect, scale: CGFloat) {
+        let wide = frame.width >= frame.height
+        let capital = latin.first?.isUppercase == true
+        let faceSize = min((capital ? 19.5 : 22) * scale, frame.height * 0.61, frame.width * 0.83)
+        let face = frame.offsetBy(dx: wide ? -4 * scale : 0, dy: wide ? 0 : 4 * scale)
+        drawText(latin, in: face, font: .systemFont(ofSize: faceSize), color: palette.keyText)
+        let hintSize = min(11 * scale, frame.width * 0.41, frame.height * 0.36)
+        let box = CGRect(x: frame.maxX - hintSize - 3 * scale, y: frame.minY + 1.5 * scale,
+                         width: hintSize, height: hintSize)
+        drawText(output, in: box, font: .systemFont(ofSize: hintSize, weight: .medium), color: palette.keyHint)
     }
 
     /// Jex: a key's Gboard-style hint (`KeyboardHints`): 8.5 pt, its ink's right edge 5.2 pt in
@@ -873,7 +899,14 @@ final class KeyboardKeyPlaneView: UIView {
         var pressed = engine.pressedKinds
         if let lingeringKind { pressed.insert(lingeringKind) }
         pressed.formUnion(lingeringFunctionKinds)
-        let diff = pressed.symmetricDifference(lastDrawnPressed)
+        var diff = pressed.symmetricDifference(lastDrawnPressed)
+        if layout.language == .russianTranslit {
+            let hints = engine.translitHints
+            for (key, output) in hints where output != lastDrawnTranslitHints[key] {
+                diff.insert(.character(key))
+            }
+            if hints.isEmpty, !lastDrawnTranslitHints.isEmpty { setNeedsDisplay(); return }
+        }
         guard !diff.isEmpty else { return }
         for key in layout.keys where diff.contains(key.kind) {
             setNeedsDisplay(key.frame.insetBy(dx: -3, dy: -3))

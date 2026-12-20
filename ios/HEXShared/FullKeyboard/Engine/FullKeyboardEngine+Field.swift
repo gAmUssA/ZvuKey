@@ -7,6 +7,7 @@ extension FullKeyboardEngine {
     /// Host apps can leave autocorrection at Default even in a credential field.
     /// Trust the field's security and content traits, not the autocorrection preference.
     var needsLiteralText: Bool {
+        if language == .russianTranslit, target.keyboardType == .asciiCapable { return true }
         if target.isSecureTextEntry == true || target.keyboardType == .emailAddress || target.keyboardType == .URL {
             return true
         }

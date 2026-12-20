@@ -12,14 +12,19 @@ typing works with Full Access off. Your signing choices stay out of Git.
 
 ## Type in English and Russian
 
-In **ZvuKey → Keyboard**, choose **Full**, then open **Languages** and tick
-**English**, **Русский** and **Русский (фонетика)**. Under **Layout**, set
-**Фонетика** to **ЯШЕРТЫ** (Apple QWERTY) or **ЯВЕРТЫ**.
+Choose **Full** in **ZvuKey → Keyboard**. Open **Languages** and select
+any combination of these keyboards.
 
-Swipe across the space bar to change keyboards. Hold it first to move the
-cursor. On ЯШЕРТЫ, tap the positions for `privet` to type `привет`. On
-ЯВЕРТЫ, use `priwet`. Hold **е** for **ё** and **ь** for **ъ**.
-See the [full key maps](ios/docs/keyboard.md#phonetic-russian).
+| Keyboard | What to type |
+| --- | --- |
+| **English** | Type English on QWERTY. |
+| **Русский** | Type Cyrillic directly on ЙЦУКЕН. |
+| **Русский (фонетика)** | Each Latin key types the Cyrillic letter in its corner. For `привет`, type `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ. |
+| **Русский (транслит)** | Combine letters as you go. Type `shkola` for `школа`, `zhuk` for `жук` or `ya` for `я`. |
+
+Choose **ЯШЕРТЫ** or **ЯВЕРТЫ** under **Layout → Фонетика**.
+Slide across the space bar to change keyboards. Hold it first to move the
+cursor. See the [key maps and combinations](ios/docs/keyboard.md#phonetic-russian).
 
 For two-thumb typing, turn on **Keyboard → Split in landscape** and rotate
 your iPhone. Either space bar changes languages with a swipe. During

@@ -95,7 +95,7 @@ final class GigaAMTests: XCTestCase {
         let settings = LanguageSettings(defaults: defaults)
         let bridge = KeyboardBridge(defaults: defaults)
         let keyboard = KeyboardSelfDictation(defaults: defaults)
-        settings.keyboardLanguages = [.english, .russian, .russianPhonetic]
+        settings.keyboardLanguages = [.english, .russian, .russianPhonetic, .russianTranslit]
         settings.supportedDictationLanguages = ["en-US", "de-DE"]
         settings.dictationFollowsKeyboard = true
         settings.currentKeyboardLanguage = .russianPhonetic
@@ -131,7 +131,7 @@ final class GigaAMTests: XCTestCase {
     private func checkRussianRouting(
         model: GigaAMModel, settings: LanguageSettings, keyboard: KeyboardSelfDictation, defaults: UserDefaults
     ) async throws {
-        for layout in [KeyboardLanguage.russian, .russianPhonetic] {
+        for layout in [KeyboardLanguage.russian, .russianPhonetic, .russianTranslit] {
             settings.currentKeyboardLanguage = layout
             let choice = try XCTUnwrap(settings.gigaAMChoice())
             XCTAssertEqual(choice.model, model)

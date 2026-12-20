@@ -128,7 +128,7 @@ final class HangulKeyboardTests: XCTestCase {
         target.autocapitalizationType = UITextAutocapitalizationType.none
         engine = FullKeyboardEngine(suggestionExecution: .immediate, target: target)
         engine.width = 393
-        engine.korean.isEnabled = true
+        engine.koreanKeyboardEnabled = true
         engine.language = .korean
         engine.configureForField()
     }
@@ -219,7 +219,7 @@ final class HangulKeyboardTests: XCTestCase {
         XCTAssertEqual(target.text, "이")
         target.selectedText = "이"
         engine.deleteBackward()
-        XCTAssertEqual(target.text, "", "the host's delete, not deleteHangulBackward's stepping")
+        XCTAssertEqual(target.text, "", "the host's delete, not deleteCompositionBackward's stepping")
     }
 
     /// A host with no text after the cursor still tells two lines ending alike apart from the

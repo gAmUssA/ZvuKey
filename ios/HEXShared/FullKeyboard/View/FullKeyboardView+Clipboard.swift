@@ -88,7 +88,7 @@ extension FullKeyboardView {
             return
         }
         if emojiPanel != nil { closeEmojiPanel() }
-        engine.commitHangulComposition()
+        engine.commitComposition()
         typingLog?.ui("clipboard_history_open")
         dismissStyleMenu()
         plane.cancelAllTouches()
@@ -208,7 +208,7 @@ extension FullKeyboardView {
         keyFeedback()
         typingLog?.ui(clean ? "clipboard_history_paste_clean" : "clipboard_history_paste")
         closeClipboardPanel()
-        engine.commitHangulComposition()
+        engine.commitComposition()
         engine.forgetTextAroundKeys()
         engine.target.insertText(text)
         engine.textDidChange()

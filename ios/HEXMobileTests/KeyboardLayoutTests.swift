@@ -855,6 +855,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .romanian: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
             .russian: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"],
             .russianPhonetic: ["яшертыуиопэ", "асдфгчйклжщ", "зхцвбнмью"],
+            .russianTranslit: ["qwertyuiop", "asdfghjkl'", "zxcvbnm"],
             .ukrainian: ["йцукенгшщзхї", "фівапролджєʼ", "ячсмитьбюґ"],
             .greek: ["ερτυθιοπ´", "ασδφγηξκλ", "ζχψωβνμ"],
             .serbianLatin: ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
@@ -893,6 +894,7 @@ final class KeyboardLayoutTests: XCTestCase {
             .swedish: [.own],
             .russian: [.own],
             .russianPhonetic: [.own, .yaverty],
+            .russianTranslit: [.own],
             .ukrainian: [.own],
             .greek: [.own],
             .czech: [.own, .qwerty],
@@ -2945,8 +2947,8 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(KeyboardLanguage.serbianLatin.inputModeLanguage, "sr-Latn-RS")
         XCTAssertEqual(
             Set(KeyboardLanguage.allCases.map(\.inputModeLanguage)).count,
-            KeyboardLanguage.allCases.count - 1,
-            "only the two Russian keyboards share an identifier"
+            KeyboardLanguage.allCases.count - 2,
+            "only the three Russian keyboards share an identifier"
         )
     }
 

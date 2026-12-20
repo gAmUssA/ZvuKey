@@ -52,6 +52,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     case romanian = "ro"
     case russian = "ru"
     case russianPhonetic = "ru-phonetic"
+    case russianTranslit = "ru-translit"
     case ukrainian = "uk"
     case greek = "el"
     case serbianLatin = "sr-Latn"
@@ -78,6 +79,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .romanian: "Română"
         case .russian: "Русский"
         case .russianPhonetic: "Русский (фонетика)"
+        case .russianTranslit: "Русский (транслит)"
         case .ukrainian: "Українська"
         case .greek: "Ελληνικά"
         case .serbianLatin: "Srpski"
@@ -91,6 +93,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         switch self {
         case .french, .frenchCanadian, .frenchSwiss: "Français"
         case .russianPhonetic: "Фонетика"
+        case .russianTranslit: "Транслит"
         default: displayName
         }
     }
@@ -104,8 +107,13 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         }
     }
 
-    /// The two Russian keyboards share spelling, learned words and dictation.
-    var dictionaryLanguage: KeyboardLanguage { self == .russianPhonetic ? .russian : self }
+    /// The Russian keyboards share spelling, learned words and dictation.
+    var dictionaryLanguage: KeyboardLanguage {
+        switch self {
+        case .russianPhonetic, .russianTranslit: .russian
+        default: self
+        }
+    }
 
     /// Regional and phonetic keyboards share a language code.
     var baseLanguage: String {
@@ -134,7 +142,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .hungarian: "hu-HU"
         case .dutch: "nl-NL"
         case .romanian: "ro-RO"
-        case .russian, .russianPhonetic: "ru-RU"
+        case .russian, .russianPhonetic, .russianTranslit: "ru-RU"
         case .ukrainian: "uk-UA"
         case .greek: "el-GR"
         case .serbianLatin: "sr-Latn-RS"
@@ -147,7 +155,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// Korean's Hangul.
     var isLatin: Bool {
         switch self {
-        case .russian, .russianPhonetic, .ukrainian, .greek, .korean: false
+        case .russian, .russianPhonetic, .russianTranslit, .ukrainian, .greek, .korean: false
         default: true
         }
     }
@@ -273,7 +281,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .serbianLatin: [.qwertz, .qwerty, .azerty]
         case .russianPhonetic: [.own, .yaverty]
         // Apple's one Swedish layout, "QWERTY-Swedish-Finnish" (InputMode_sv, iOS 27.2 runtime).
-        case .norwegian, .swedish, .russian, .ukrainian, .greek, .korean: [.own]
+        case .norwegian, .swedish, .russian, .russianTranslit, .ukrainian, .greek, .korean: [.own]
         }
     }
 
@@ -331,6 +339,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .russian: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
         // Russian – QWERTY on iPhone. Hold е for ё or ь for ъ on either phonetic layout.
         case .russianPhonetic: ["яшертыуиопэ", "асдфгчйклжщ", "зхцвбнмью"]
+        case .russianTranslit: ["qwertyuiop", "asdfghjkl'", "zxcvbnm"]
         // The standard Ukrainian ЙЦУКЕН (ДСТУ 4862:2007) in the rows the iPhone's own Ukrainian
         // keyboard shows. From iOS 27 (27.0 and 27.2 simulators): ї after х, є and the apostrophe
         // ʼ (U+02BC, the one Ukrainian spelling uses) after ж, ґ after ю. Before it (26.2 to 26.5
@@ -582,6 +591,11 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
                 "s": ["s", "ș", "ß", "ś", "š"],
                 "t": ["t", "ț"],
             ]
+        case .russianTranslit:
+            [
+                "e": ["е", "ё", "э"], "y": ["ы", "й", "я", "ю", "ё"],
+                "s": ["с", "ш", "щ"], "z": ["з", "ж"], "c": ["ц", "ч"], "ь": ["ь", "ъ"]
+            ]
         case .russian, .russianPhonetic:
             [
                 "й": ["й", "ї", "ј", "ѵ"],
@@ -763,7 +777,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
                 "€": ["€", "$", "£", "¥", "₩", "₽"],
                 "\"": ["\"", "„", "”", "»", "«", "“"],
             ]
-        case .russian, .russianPhonetic:
+        case .russian, .russianPhonetic, .russianTranslit:
             [
                 "#": ["#", "№"],
             ]
@@ -800,7 +814,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .hungarian: ["hu", "hu_HU"]
         case .dutch: ["nl", "nl_NL", "nl_BE"]
         case .romanian: ["ro", "ro_RO"]
-        case .russian, .russianPhonetic: ["ru", "ru_RU"]
+        case .russian, .russianPhonetic, .russianTranslit: ["ru", "ru_RU"]
         case .ukrainian: ["uk", "uk_UA"]
         case .greek: ["el", "el_GR"]
         // Latin only: a Cyrillic `sr` dictionary would reject every Latin word.
@@ -849,7 +863,8 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .hungarian:
             ["az", "és", "is", "de", "ha", "ez", "el", "ki", "be", "rá", "én", "te", "mi", "ne", "se"]
         case .norwegian, .swedish, .german, .french, .frenchCanadian, .frenchSwiss, .portuguese, .polish,
-             .czech, .slovak, .dutch, .romanian, .russian, .russianPhonetic, .ukrainian, .greek, .serbianLatin, .korean:
+             .czech, .slovak, .dutch, .romanian, .russian, .russianPhonetic, .russianTranslit, .ukrainian,
+             .greek, .serbianLatin, .korean:
             []
         }
     }
@@ -879,7 +894,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
             ]
         case .english, .norwegian, .swedish, .spanish, .german, .french, .frenchCanadian, .frenchSwiss,
              .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian,
-             .russianPhonetic, .ukrainian, .greek, .serbianLatin, .korean:
+             .russianPhonetic, .russianTranslit, .ukrainian, .greek, .serbianLatin, .korean:
             [:]
         }
     }
@@ -892,7 +907,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .italian: ["e": "è", "ce": "c'è"]
         case .english, .norwegian, .swedish, .spanish, .german, .french, .frenchCanadian, .frenchSwiss,
              .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian,
-             .russianPhonetic, .ukrainian, .greek, .serbianLatin, .korean:
+             .russianPhonetic, .russianTranslit, .ukrainian, .greek, .serbianLatin, .korean:
             [:]
         }
     }
@@ -926,6 +941,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .qwerty where self == .frenchCanadian, .qwertz where self == .frenchSwiss: [0.0, 0.0, 1.5]
         case .azerty: [0.0, 0.0, 2.0]
         case .dvorak: [1.85, 0.0, 1.33]
+        case .own where self == .russianTranslit: [0.0, 0.0, 1.5]
         case .own where dictionaryLanguage == .russian || self == .ukrainian || self == .greek || typesOnCzechKeys:
             [0.0, 0.0, 1.0]
         case .yaverty: [0.0, 0.0, 1.0]
@@ -1085,8 +1101,9 @@ nonisolated struct KeyboardLanguageList: Equatable, Sendable {
     /// The space bar's label while it switches: the current language's short name, with
     /// its region only when another layout of it is chosen too ("Français (Canada)").
     var spaceLabel: String? {
+        // Both Latin-faced Russian modes should identify themselves even when used alone.
+        if current != current.dictionaryLanguage { return current.shortName }
         guard switches else { return nil }
-        if current == .russianPhonetic { return current.shortName }
         let twins = languages.filter { $0.baseLanguage == current.baseLanguage }.count
         return twins > 1 ? current.displayName : current.shortName
     }

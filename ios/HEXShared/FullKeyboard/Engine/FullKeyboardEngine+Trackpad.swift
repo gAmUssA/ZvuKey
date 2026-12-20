@@ -46,7 +46,7 @@ extension FullKeyboardEngine {
 
     private func startTrackpad(_ touch: inout ActiveTouch, id: Int, hold: Bool, time: TimeInterval?) {
         // A held space moves the cursor: the run it would have followed is in the field already.
-        commitHangulComposition()
+        commitComposition()
         let startTime = time ?? clock()
         touch.isTrackpad = true
         if trackpad2D {
@@ -172,7 +172,7 @@ extension FullKeyboardEngine {
     /// longer holds. No suggestions or capitals worked out, and nothing logged, per step: once
     /// the finger lifts (`liftSpaceCursor`).
     private func spaceCursorMoved(by offset: Int) {
-        commitHangulComposition()
+        commitComposition()
         forgetTypingContext()
         tokenTaps.removeAll()
         finishedWord = nil

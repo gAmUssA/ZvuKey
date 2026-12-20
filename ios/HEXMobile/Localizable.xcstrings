@@ -1296,6 +1296,36 @@
         }
       }
     },
+    "Russian Translit · sh → ш, ya → я" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语转写 · sh → ш，ya → я"
+          }
+        }
+      }
+    },
+    "Транслит combines keys. Try zh → ж, shch → щ, yo → ё, ' → ь or '' → ъ." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Транслит 时，可组合按键输入一个字母。试试 zh → ж、shch → щ、yo → ё、' → ь 或 '' → ъ。"
+          }
+        }
+      }
+    },
+    "Фонетика types the corner letter. For привет, use privet (ЯШЕРТЫ) or priwet (ЯВЕРТЫ)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фонетика 的每个按键都输入键帽角落的字母。要输入 привет，请在 ЯШЕРТЫ 上键入 privet，在 ЯВЕРТЫ 上键入 priwet。"
+          }
+        }
+      }
+    },
     "More languages" : {
       "localizations" : {
         "zh-Hans" : {

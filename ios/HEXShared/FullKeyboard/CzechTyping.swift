@@ -76,10 +76,11 @@ extension FullKeyboardEngine {
         layout.language.isFrench && character == FrenchTyping.key && FrenchTyping.typesApostrophe(after: typingContext)
     }
 
-    /// The key a held `character` offers options for: French's apostrophe key after a letter
-    /// holds the 123 page's ', else itself.
+    /// On the letters page the transliteration apostrophe represents a soft sign.
+    /// French's apostrophe key after a letter holds the 123 page's '.
     func heldBase(_ character: String) -> String {
-        typesFrenchApostrophe(character) ? "'" : character
+        if character == "'", transliteratesRussian { return "ь" }
+        return typesFrenchApostrophe(character) ? "'" : character
     }
 
     /// Czech: a held ˇ's ˇ or ˚ accents the letter before it, as a tapped ˇ does. True when it
