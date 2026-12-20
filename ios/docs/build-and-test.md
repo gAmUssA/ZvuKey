@@ -16,6 +16,31 @@ fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
+## Try the beta on an iPhone
+
+1. On a clean install, tap **Start typing** before adding a keyboard in iOS.
+   Check that there’s no microphone prompt or speech download. Quit, relaunch
+   and open **Try ZvuKey** from Home.
+2. Complete the [typing lessons](onboarding-and-setup.md#try-zvukey). Compare
+   both phonetic maps and use the backspace key in the middle of a combination.
+   Typing `shkola` one letter at a time should leave the swipe lesson unchecked.
+   Tap **Try again** and swipe the same word. Rotate and slide on the space bar.
+3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
+   hold the globe key and select ZvuKey. Try typing with Full Access off.
+   Earlier language choices should still be there.
+4. On an upgrade from build 2, open the app normally. Check that **What’s new**
+   appears once and remains available from Home. A keyboard handoff should
+   go directly to dictation.
+5. In **Report a problem**, enter a fictional example. Turn off device and
+   layout details and check the draft. Cancel it without sending. On a device
+   without a mail app, check that the support address and copy action appear.
+6. Voice is optional. If you set it up, verify the [GigaAM handoff](#check-gigaam-with-synthetic-speech)
+   with the network off after installation. A real recording on a physical
+   iPhone remains a separate manual check.
+
+The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `ProblemReportTests`,
+`SettingsHierarchyTests` and `DictationControllerTests`.
+
 ## Check GigaAM with synthetic speech
 
 Xcode resolves the [local Swift package](../TranscribeCpp/Package.swift) to

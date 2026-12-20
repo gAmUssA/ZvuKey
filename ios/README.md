@@ -5,6 +5,11 @@
 Control Center widget extension). For end-to-end setup, signing, and optional neural LM
 (`jex-lm.bin`) extraction instructions, start with the root [`README.md`](../README.md).
 
+Choose **Start typing** on first launch or open **Try ZvuKey** from Home.
+The [practice keyboard](docs/onboarding-and-setup.md#try-zvukey) works
+before you enable ZvuKey in iOS. **Use in apps → Add layouts** saves the
+layouts you tried. Dictation setup can wait.
+
 In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН,
 [Русский (фонетика)](docs/keyboard.md#phonetic-russian) and
 [Русский (транслит)](docs/keyboard.md#russian-transliteration) can all stay selected.

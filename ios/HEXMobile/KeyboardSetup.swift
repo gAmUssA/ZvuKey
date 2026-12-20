@@ -304,7 +304,9 @@ struct SetupSheet: View {
                     icon: modelReady ? .done : .todo
                 ) {
                     // A check or download that ended is never the last word: try it again here.
-                    if modelFailed {
+                    if dictation.speechDeferred {
+                        smallButton("Set up") { dictation.prepareModel() }
+                    } else if modelFailed {
                         smallButton("Try again") {
                             keyboardSpeech.start(retry: true) { dictation.engine }
                             if case .failed = dictation.phase { dictation.prepareModel() }
@@ -399,6 +401,7 @@ struct SetupSheet: View {
     }
 
     private var modelStatus: String {
+        if dictation.speechDeferred { return String(localized: "Not set up") }
         if dictation.isModelReady && !keyboardSpeech.isReady {
             switch keyboardSpeech.state {
             case .downloading(let fraction): return "\(Int(fraction * 100))%"

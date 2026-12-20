@@ -1,97 +1,54 @@
 import SwiftUI
 
-/// What's new: a title, the items one under another, each a picture from the real app over
-/// its name and sentence, and Continue kept at the bottom. Swiping the sheet down closes it too.
 struct WhatsNewSheet: View {
     let release: WhatsNewRelease
+    let tryKeyboard: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var visibleHeight: CGFloat = 700
-
-    /// A picture leaves room for its words: half the visible height, so in landscape a whole
-    /// item fits, and at most 360 pt.
-    private var pictureHeight: CGFloat {
-        min(360, max(150, visibleHeight * 0.5))
-    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("What's new in ZvuKey")
-                    .font(.title.weight(.semibold))
-                    .tracking(-0.4)
-                    .foregroundStyle(HexTheme.textBase)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 24) {
+                Text("What’s new in ZvuKey")
+                    .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 36)
-                    .padding(.bottom, 28)
-
-                VStack(alignment: .leading, spacing: 36) {
-                    ForEach(release.items) { item in
-                        WhatsNewItemView(item: item, pictureHeight: pictureHeight)
+                PhoneticGreeting()
+                ForEach(release.items) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Image(systemName: item.symbol)
+                            .font(.title3)
+                            .frame(width: 28)
+                            .foregroundStyle(HexTheme.agentBlue)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(item.title).font(.headline)
+                            Text(item.detail)
+                                .foregroundStyle(HexTheme.textMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
             .frame(maxWidth: 500, alignment: .leading)
-            .padding(.horizontal, HexTheme.pageMargin)
-            .padding(.bottom, 24)
-            .frame(maxWidth: .infinity)
+            .padding(.top, 32)
+            .padding(.horizontal, 22)
+            .padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            OnboardingPrimaryButton(title: "Continue") { dismiss() }
-                .frame(maxWidth: 500)
-                .padding(.horizontal, HexTheme.pageMargin)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity)
-                .background(HexTheme.bgDeep)
+            VStack(spacing: 2) {
+                OnboardingPrimaryButton(title: "Try ZvuKey", action: tryKeyboard)
+                    .accessibilityIdentifier("news.practice")
+                OnboardingQuietButton(title: "Done") { dismiss() }
+            }
+            .frame(maxWidth: 500)
+            .padding(.horizontal, 22)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity)
+            .background(HexTheme.bgDeep)
         }
-        .background(HexTheme.bgDeep.ignoresSafeArea())
-        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(HexTheme.bgDeep)
         .preferredColorScheme(.dark)
-    }
-}
-
-private struct WhatsNewItemView: View {
-    let item: WhatsNewItem
-    let pictureHeight: CGFloat
-
-    private static let pictureShape = RoundedRectangle(cornerRadius: HexTheme.cardRadius, style: .continuous)
-
-    /// VoiceOver reads the name, the sentence, then what the picture shows.
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(item.imageName)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .clipShape(Self.pictureShape)
-                .overlay(Self.pictureShape.strokeBorder(HexTheme.borderWeak, lineWidth: 0.5))
-                .frame(maxWidth: .infinity, maxHeight: pictureHeight, alignment: .leading)
-                .accessibilityLabel(Text(item.pictureLabel))
-                .accessibilityAddTraits(.isImage)
-                .accessibilitySortPriority(1)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                    .font(.headline)
-                    .tracking(-0.2)
-                    .foregroundStyle(HexTheme.textBase)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilitySortPriority(3)
-                Text(item.detail)
-                    .font(.body)
-                    .foregroundStyle(HexTheme.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilitySortPriority(2)
-            }
-            .padding(.horizontal, 4)
-            .accessibilityElement(children: .contain)
-            .accessibilitySortPriority(2)
-        }
-        .accessibilityElement(children: .contain)
     }
 }

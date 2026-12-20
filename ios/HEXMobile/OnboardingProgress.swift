@@ -1,9 +1,8 @@
 import Foundation
 
-/// The first-run pages, in the desktop's order: Setting up Hex (the model starts downloading),
-/// the demo, permissions, Almost ready (only while the model downloads), the practice, and
-/// Hex is ready.
+/// Typing is available immediately. The remaining pages set up dictation on request.
 enum OnboardingPage: String, CaseIterable {
+    case keyboard
     case setup
     case demo
     case permissions
@@ -63,11 +62,18 @@ enum OnboardingPractice {
 enum OnboardingProgress {
     static let completedKey = "onboarding.completed"
     static let pageKey = "onboarding.page"
+    private static let typingOnlyKey = "onboarding.typingOnly"
 
     /// The page to open at launch, decided once per process.
     static let launchPage: OnboardingPage? = decideLaunchPage(defaults: .standard)
 
-    static func decideLaunchPage(defaults: UserDefaults) -> OnboardingPage? {
+    static func decideLaunchPage(
+        defaults: UserDefaults,
+        alreadySetUp: @MainActor () -> Bool = {
+            let monitor = KeyboardSetupMonitor()
+            return monitor.keyboardReady && monitor.microphone == .granted
+        }
+    ) -> OnboardingPage? {
         if OnboardingFixture.isSnapshot {
             return OnboardingFixture.current?.page
         }
@@ -78,12 +84,20 @@ enum OnboardingProgress {
             return saved
         }
         // Someone whose keyboard and microphone already work (an earlier build) never sees it.
-        let monitor = KeyboardSetupMonitor()
-        if monitor.keyboardReady && monitor.microphone == .granted {
+        if alreadySetUp() {
             defaults.set(true, forKey: completedKey)
             return nil
         }
-        return .setup
+        return .keyboard
+    }
+
+    /// An older completed install has no typing-only choice. Keep its voice setup intact.
+    static func defersSpeech(page: OnboardingPage?, defaults: UserDefaults = .standard) -> Bool {
+        page == .keyboard || (page == nil && defaults.bool(forKey: typingOnlyKey))
+    }
+
+    static func didRequestSpeech(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: typingOnlyKey)
     }
 
     static func save(_ page: OnboardingPage, defaults: UserDefaults = .standard) {
@@ -92,8 +106,9 @@ enum OnboardingProgress {
         defaults.set(page.rawValue, forKey: pageKey)
     }
 
-    static func complete(defaults: UserDefaults = .standard) {
+    static func complete(typingOnly: Bool = false, defaults: UserDefaults = .standard) {
         guard !OnboardingFixture.isSnapshot else { return }
+        defaults.set(typingOnly, forKey: typingOnlyKey)
         defaults.set(true, forKey: completedKey)
         defaults.removeObject(forKey: pageKey)
     }

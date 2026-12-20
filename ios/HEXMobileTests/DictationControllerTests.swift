@@ -227,6 +227,72 @@ final class DictationControllerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
+    func testTypingOnlyWaitsForAnExplicitSpeechRequest() async throws {
+        let languages = LanguageSettings(defaults: defaults)
+        let normal = ControlledTranscriber()
+        let audio = FakeAudioManager()
+        var loads = 0
+        OnboardingProgress.complete(typingOnly: true, defaults: defaults)
+        let controller = DictationController(
+            audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
+            astra: AstraDictation(defaults: defaults),
+            transcriberFactory: {
+                loads += 1
+                return normal
+            },
+            autoPrepareOnInit: false, deferSpeech: true, onboardingDefaults: defaults,
+            languageSettings: languages
+        )
+
+        controller.appBecameActive()
+        languages.dictationLanguage = "ru-RU"
+        controller.followDictationLanguageSetting()
+        controller.appMovedToBackground()
+        controller.appBecameActive()
+        controller.startKeyboardParakeetDownloadIfWanted()
+        XCTAssertEqual(controller.dictationLanguage, "ru-RU")
+        XCTAssertEqual(controller.phase, .modelRequired)
+        XCTAssertTrue(controller.speechDeferred)
+        XCTAssertEqual(loads, 0)
+        XCTAssertEqual(audio.permissionRequests, 0)
+
+        controller.performPrimaryAction()
+        try await waitUntil { controller.phase == .ready }
+        XCTAssertEqual(loads, 1)
+        XCTAssertFalse(controller.speechDeferred)
+        XCTAssertFalse(OnboardingProgress.defersSpeech(page: nil, defaults: defaults))
+        XCTAssertEqual(audio.permissionRequests, 0)
+    }
+
+    func testOnlyAVoiceHandoffEndsTypingOnlyMode() async throws {
+        let audio = FakeAudioManager()
+        audio.permissionGranted = false
+        let bridge = KeyboardBridge(defaults: defaults)
+        let languages = LanguageSettings(defaults: defaults)
+        OnboardingProgress.complete(typingOnly: true, defaults: defaults)
+        let controller = DictationController(
+            audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+            transcriberFactory: { ControlledTranscriber() },
+            autoPrepareOnInit: false, deferSpeech: true, onboardingDefaults: defaults,
+            languageSettings: languages
+        )
+        for link in [KeyboardLaunchRequest.home, .setup, .pasteSettings, .translationSettings] {
+            controller.handleKeyboardLaunch(link)
+            XCTAssertTrue(controller.speechDeferred)
+            XCTAssertEqual(controller.phase, .modelRequired)
+            XCTAssertEqual(audio.permissionRequests, 0)
+        }
+        controller.handleKeyboardLaunch(.startRecording(
+            jobID: "synthetic-deferred", requestedAt: Date().timeIntervalSince1970, style: .verbatim
+        ))
+        try await waitUntil { audio.permissionRequests > 0 }
+        XCTAssertFalse(controller.speechDeferred)
+        XCTAssertFalse(OnboardingProgress.defersSpeech(page: nil, defaults: defaults))
+        XCTAssertEqual(audio.permissionRequests, 1)
+        XCTAssertTrue(audio.createdCaptures.isEmpty)
+        XCTAssertFalse(controller.isRecording)
+    }
+
     func testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay() async throws {
         let languages = LanguageSettings(defaults: defaults)
         languages.dictationLanguage = "ru-RU"

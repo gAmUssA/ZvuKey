@@ -225,10 +225,24 @@ final class SettingsHierarchyTests: XCTestCase {
         // A version without a list of its own keeps the last one, which has shown by then.
         XCTAssertEqual(WhatsNew.release(forAppVersion: "1.0.6", in: lists)?.version, "1.0.5")
         XCTAssertEqual(WhatsNew.release(forAppVersion: "1.0.10", in: lists)?.version, "1.0.7")
-        // TestFlight stays at 9.0.0, above every App Store version: the newest list.
+        // Unconfigured local builds still get the newest list.
         XCTAssertEqual(WhatsNew.release(forAppVersion: "9.0.0", in: lists)?.version, "1.0.7")
-        XCTAssertEqual(WhatsNew.release(forAppVersion: "9.0.0")?.version, "1.0.5")
-        XCTAssertNil(WhatsNew.release(forAppVersion: "1.0.4"))
+        XCTAssertEqual(WhatsNew.release(forAppVersion: "9.0.0"), WhatsNew.releases.first)
+    }
+
+    @MainActor
+    func testBuildThreeIntroducesRussianTypingOnceWithoutBumpingTheVersion() throws {
+        XCTAssertNil(WhatsNew.release(forAppVersion: "1.0.0", build: 2))
+        let actual = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 3))
+        XCTAssertEqual(actual.id, "1.0.0+3")
+        XCTAssertEqual(WhatsNew.release(forAppVersion: "1.0.0", build: 4), actual)
+        WhatsNew.markSeen(list("1.0.0"), defaults: defaults)
+        XCTAssertEqual(WhatsNew.decideAtLaunch(actual, defaults: defaults, firstRun: false), actual)
+        WhatsNew.markSeen(actual, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(actual, defaults: defaults, firstRun: false))
+        let later = WhatsNewRelease(version: "1.0.0", minimumBuild: 5, items: [])
+        let selected = WhatsNew.release(forAppVersion: "1.0.0", build: 5, in: [later, actual])
+        XCTAssertEqual(WhatsNew.decideAtLaunch(selected, defaults: defaults, firstRun: false), later)
     }
 
     @MainActor
@@ -269,9 +283,15 @@ final class SettingsHierarchyTests: XCTestCase {
     }
 
     @MainActor
-    func testEveryWhatsNewItemHasItsPicture() {
-        for item in WhatsNew.releases.flatMap(\.items) {
-            XCTAssertNotNil(UIImage(named: item.imageName), item.picture)
+    func testEveryWhatsNewItemHasAUniqueSymbolAndCopy() {
+        for release in WhatsNew.releases {
+            XCTAssertFalse(release.items.isEmpty)
+            XCTAssertEqual(Set(release.items.map(\.id)).count, release.items.count)
+            for item in release.items {
+                XCTAssertNotNil(UIImage(systemName: item.symbol), item.symbol)
+                XCTAssertFalse(String(localized: item.title).isEmpty)
+                XCTAssertFalse(String(localized: item.detail).isEmpty)
+            }
         }
     }
 
