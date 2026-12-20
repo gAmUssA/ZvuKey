@@ -74,9 +74,9 @@ extension FullKeyboardEngineTests {
         XCTAssertNil(field.selectedText)
     }
 
-    /// Use the printed Latin labels, independent of the decoder's joined centre table.
+    /// Use the printed letters, independent of the decoder's joined centre table.
     func testBothRussianPhoneticLayoutsSwipeAcrossTheLandscapeSplit() throws {
-        for (letters, spelling) in [(KeyboardLetterLayout.own, "privet"), (.yaverty, "priwet")] {
+        for letters in [KeyboardLetterLayout.own, .yaverty] {
             let (field, plane) = try swipeKeyboard(language: .russianPhonetic)
             let keys = plane.engine
             keys.letterLayout = letters
@@ -84,11 +84,13 @@ extension FullKeyboardEngineTests {
             keys.orientation = .landscape
             keys.splitInLandscape = true
             let split = try XCTUnwrap(keys.layout.split)
-            let points = try printedPath(spelling, on: keys)
+            let letterVe = try XCTUnwrap(keys.layout.key(.character("в")))
+            XCTAssertEqual(letterVe.row, letters == .own ? 2 : 0)
+            let points = try printedPath("привет", on: keys)
             XCTAssertTrue(points.contains { $0.x < split.leftEdge })
             XCTAssertTrue(points.contains { $0.x > split.rightEdge })
             swipe(points: points, on: plane)
-            XCTAssertEqual(field.text, "привет", spelling)
+            XCTAssertEqual(field.text, "привет", letters.rawValue)
         }
     }
 
@@ -259,7 +261,7 @@ extension FullKeyboardEngineTests {
     func testRussianSwipePreviewsCyrillicBeforeLiftAndOnlyCommitsOnce() async throws {
         KeyboardHints.isEnabled = true
         try await verifyRussianPreview(.russianTranslit, path: "shkola", expected: "школа")
-        try await verifyRussianPreview(.russianPhonetic, path: "privet", expected: "привет", split: true)
+        try await verifyRussianPreview(.russianPhonetic, path: "привет", expected: "привет", split: true)
     }
 
     private func verifyRussianPreview(

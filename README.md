@@ -19,7 +19,7 @@ any combination of these keyboards.
 | --- | --- |
 | **English** | Type English on QWERTY. |
 | **Русский** | Type Cyrillic directly on ЙЦУКЕН. |
-| **Русский (фонетика)** | Each Latin key types the Cyrillic letter in its corner. For `привет`, type `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ. |
+| **Русский (фонетика)** | Type the Cyrillic letters you see. Find **в** in the bottom row on ЯШЕРТЫ or the top row on ЯВЕРТЫ. |
 | **Русский (транслит)** | Combine letters as you go. Type `shkola` for `школа`, `zhuk` for `жук` or `ya` for `я`. |
 
 Choose **ЯШЕРТЫ** or **ЯВЕРТЫ** under **Layout → Фонетика**.
@@ -28,7 +28,7 @@ cursor. See the [key maps and combinations](ios/docs/keyboard.md#phonetic-russia
 
 **Swipe typing** is on by default in English, Spanish and all Russian
 layouts. Slide through the letters of a word and lift. Try `привет` on
-ЙЦУКЕН, `privet` or `priwet` on Фонетика, and `shkola` on Транслит.
+ЙЦУКЕН or either phonetic layout, and `shkola` on Транслит.
 Tap a suggestion to replace a word. Recognition runs on your phone and
 works offline.
 

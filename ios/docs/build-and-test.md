@@ -95,12 +95,12 @@ this in Airplane Mode.
 
 1. From Notes, try each Russian layout and English in portrait and split
    landscape. Slide each space bar to switch. Tap in the gap and confirm
-   that the field stays unchanged. On Фонетика, verify `privet` (ЯШЕРТЫ)
-   and `priwet` (ЯВЕРТЫ) both type `привет`. On Транслит, try `sh zh ya`
+   that the field stays unchanged. On Фонетика, check for Cyrillic-only keys.
+   Type `привет` on both ЯШЕРТЫ and ЯВЕРТЫ. On Транслит, try `sh zh ya`
    and check for `ш ж я`. Press Backspace once to return `я` to `ы`.
    Move the cursor to an existing `с` and type `h`. Expect `сх`.
-   With **Swipe typing** on, repeat the two phonetic words in one gesture
-   each. Swipe `привет` on ЙЦУКЕН and `shkola` then `zhuk` on Транслит.
+   With **Swipe typing** on, swipe `привет` on each phonetic layout and
+   ЙЦУКЕН. Swipe `shkola` then `zhuk` on Транслит.
    Verify the preview, the space between words, one-tap replacement,
    whole-word deletion and a path across the landscape gap. Turn off Swipe
    typing and check that a drag picks one key. Check a password or email

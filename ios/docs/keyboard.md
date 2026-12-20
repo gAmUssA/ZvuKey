@@ -783,13 +783,12 @@ the strip. By default Backspace removes the entire word.
 | Layout | Path | Result |
 | --- | --- | --- |
 | Русский | п → р → и → в → е → т | привет |
-| Фонетика · ЯШЕРТЫ | p → r → i → v → e → t | привет |
-| Фонетика · ЯВЕРТЫ | p → r → i → w → e → t | привет |
+| Фонетика · ЯШЕРТЫ | п → р → и → в (bottom row) → е → т | привет |
+| Фонетика · ЯВЕРТЫ | п → р → и → в (top row) → е → т | привет |
 | Транслит | s → h → k → o → l → a | школа |
 
 On ЙЦУКЕН and Фонетика, use the **е** key for **ё** and **ь** for **ъ**.
-Use the Russian letter in the corner on a phonetic key. On Транслит,
-follow the letter combinations below, for example `zhuk` → `жук` and
+On Транслит, follow the letter combinations below, for example `zhuk` → `жук` and
 `chay` → `чай`. Skip apostrophes and let the dictionary supply the signs,
 as in `zhizn` → `жизнь` or `podezd` → `подъезд`. Tap the exact spelling
 for an unfamiliar word. Very short slides between adjacent keys can count
@@ -831,31 +830,29 @@ the same with it on as with it off: it is only the switch. The schema is in
 ## Phonetic Russian
 
 To compare both maps, open [Try ZvuKey](onboarding-and-setup.md#try-zvukey)
-on Home. Type `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ. Both spell
-**привет**. **Use in apps → Add layouts** keeps the chosen map alongside
+on Home. Type **привет** on each layout and watch where **в** moves.
+**Use in apps → Add layouts** keeps the chosen map alongside
 English, standard Russian and Транслит. Practice alone keeps your settings
 as they were.
 
 Open **Keyboard → Full → Languages** and choose **English**, **Русский**
 and **Русский (фонетика)**. Drag the selected rows into the order you want.
 Slide across the space bar to cycle between them. Under **Layout → Фонетика**,
-choose either of the two phonetic maps. The large Latin symbol marks the
-QWERTY position. Each tap inserts the Cyrillic letter in the corner, also
-shown in the key pop-up. Hold the key marked **е** for **ё**, **ь** for
+choose either of the two phonetic maps. The keys and their pop-ups show
+the Cyrillic letters you type. Hold **е** for **ё**, **ь** for
 **ъ** or **#** for **№**.
 
 | Keyboard | Top | Middle | Bottom |
 | --- | --- | --- | --- |
 | English | qwertyuiop | asdfghjkl | zxcvbnm |
 | Русский | йцукенгшщзх | фывапролджэ | ячсмитьбю |
-| Phonetic keys | qwertyuiop[ | asdfghjkl;' | zxcvbnm,. |
 | ЯШЕРТЫ | яшертыуиопэ | асдфгчйклжщ | зхцвбнмью |
 | ЯВЕРТЫ | явертыуиопш | асдфгхйклчщ | зьцжбнмэю |
 
 ЯШЕРТЫ matches Russian – QWERTY on the iOS 27.0 simulator. ЯВЕРТЫ keeps
 the 26 letter positions in the [Unicode phonetic layout](https://unicode.org/cldr/charts/43/keyboards/layouts/ru.html#ru-t-k0-chromeos-qwerty)
-and fits five extra letters at the ends of the rows. For **привет**, use
-the positions of **privet** on ЯШЕРТЫ or **priwet** on ЯВЕРТЫ.
+and fits five extra letters at the ends of the rows. The **в** key sits
+in the QWERTY **V** position on ЯШЕРТЫ and the **W** position on ЯВЕРТЫ.
 
 ### Russian transliteration
 
@@ -1307,7 +1304,8 @@ place, and the system buttons remain outside the keyboard's touch area.
 
 In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
 sideways. Each letter has one position. The top row splits after **ЙЦУКЕ**
-in standard Russian and **QWERT** in English, Фонетика and Транслит.
+in standard Russian, **ЯШЕРТ** or **ЯВЕРТ** on Фонетика, and **QWERT**
+in English and Транслит.
 Tapping the gap types nothing. Tap either space bar for a space,
 swipe across it to change languages, or hold before sliding to move the
 cursor. Arrows appear when switching is available and the label fits.

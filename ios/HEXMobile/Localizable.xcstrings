@@ -1328,12 +1328,18 @@
         }
       }
     },
-    "Фонетика types the corner letter. For привет, use privet (ЯШЕРТЫ) or priwet (ЯВЕРТЫ)." : {
+    "Find в in the bottom row on ЯШЕРТЫ or the top row on ЯВЕРТЫ." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фонетика 的每个按键都输入键帽角落的字母。要输入 привет，请在 ЯШЕРТЫ 上键入 privet，在 ЯВЕРТЫ 上键入 priwet。"
+            "value" : "「в」在 ЯШЕРТЫ 的底行，在 ЯВЕРТЫ 的顶行。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ЯШЕРТЫ буква «в» в нижнем ряду, в ЯВЕРТЫ — в верхнем."
           }
         }
       }
@@ -9877,22 +9883,6 @@
         }
       }
     },
-    "On the ЯШЕРТЫ phonetic layout, privet types привет." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 ЯШЕРТЫ 语音对应布局时，键入 privet 会得到 привет。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В фонетической раскладке ЯШЕРТЫ наберите privet, чтобы получить «привет»."
-          }
-        }
-      }
-    },
     "On Транслит, letters work together. Watch sh become ш and shch become щ." : {
       "localizations" : {
         "zh-Hans" : {
@@ -10405,34 +10395,34 @@
         }
       }
     },
-    "Tap or swipe on Latin keys to write in Cyrillic. Slide across the space bar to switch languages." : {
+    "Use Cyrillic keys on Фонетика or combine Latin letters on Транслит. Slide across the space bar to switch languages." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在拉丁字母键上轻点或滑动即可输入西里尔字母。在空格键上滑动可切换语言。"
+            "value" : "在「Фонетика」上直接输入俄文字母，或在「Транслит」上组合拉丁字母。沿空格键滑动即可切换语言。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Печатайте по-русски на латинице касаниями или свайпом. Для смены языка проведите по пробелу."
+            "value" : "В «Фонетике» нажимайте русские буквы, в «Транслите» сочетайте латинские. Чтобы сменить язык, проведите по пробелу."
           }
         }
       }
     },
-    "Tap the Latin keys below. The small letter in each corner shows what you’ll type." : {
+    "Tap the Cyrillic letters below. Switch layouts to see where в moves." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点下方的拉丁字母键。按键角落的小字母就是你将输入的字符。"
+            "value" : "轻点下方的俄文字母。切换布局，看看「в」移到了哪里。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажимайте латинские клавиши. Маленькая буква в углу показывает, что вы напечатаете."
+            "value" : "Наберите слово русскими буквами. Смените раскладку и найдите букву «в»."
           }
         }
       }
@@ -10581,18 +10571,18 @@
         }
       }
     },
-    "Type Russian on QWERTY" : {
+    "Type in Russian" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 QWERTY 键盘输入俄语"
+            "value" : "用俄语输入"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По-русски на QWERTY"
+            "value" : "Пишите по-русски"
           }
         }
       }

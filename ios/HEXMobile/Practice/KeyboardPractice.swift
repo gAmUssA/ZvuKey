@@ -12,9 +12,9 @@ enum PracticeLesson: String, CaseIterable {
         }
     }
 
-    func example(_ layout: KeyboardLetterLayout) -> (input: String, output: String)? {
+    var example: (input: String?, output: String)? {
         switch self {
-        case .phonetic: (layout == .yaverty ? "priwet" : "privet", "привет")
+        case .phonetic: (nil, "привет")
         case .combinations: ("shchuka", "щука")
         case .phrase: ("ya lyublyu tebya", "я люблю тебя")
         case .swipe: ("shkola", "школа")
@@ -112,7 +112,7 @@ final class KeyboardPractice {
         alternatives = Array((engine.swipedWord?.alternatives ?? []).prefix(3))
         guard lesson != .languages else { return }
         matched = false
-        guard let goal = lesson.example(layout)?.output,
+        guard let goal = lesson.example?.output,
               text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == goal else { return }
         if lesson == .swipe, engine.swipedWord?.word.lowercased() != goal { return }
         finishLesson()
