@@ -1,11 +1,11 @@
 ---
 # zvukey-y6lk
 title: Sign and deliver the first ZvuKey TestFlight beta
-status: in-progress
+status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T18:29:30Z
-updated_at: 2026-12-19T18:58:51Z
+updated_at: 2026-12-20T02:36:02Z
 ---
 
 Use the existing Apple account and ZvuKey record. Keep all signing material, personal data, logs, and artifacts out of Git. No App Store release.
@@ -17,7 +17,7 @@ Use the existing Apple account and ZvuKey record. Keep all signing material, per
 
 - [x] Configure a separate external group, Beta App Review and public link. Keep the internal invitation limited to the account holder.
 
-- [ ] Check the public invitation after Apple reviews the build.
+- [x] Check the public invitation after Apple reviews the build.
 
 ## Delivery
 
@@ -27,3 +27,9 @@ Use the existing Apple account and ZvuKey record. Keep all signing material, per
 - Apple reported a missing dSYM for the prebuilt CTranscribe framework. The published v0.6.0 XCFramework has no dSYM. No application or extension symbols are missing.
 
 - The signed-in Xcode upload is documented alongside Fastlane API delivery. Verified the Xcode snippet with a stub under zsh and Bash. The shareable QR code decoded to the public link.
+
+- [x] Verified four synthetic keyboard recordings per model on the simulator with Keep mic warm on. Build 1 passed with a pause after changing languages. Immediate switches exposed a dropped Start, fixed locally in zvukey-uqdf. Physical phone testing is still needed.
+
+## Summary of Changes
+
+Signed and uploaded ZvuKey 1.0.0 (1). Kept the internal group to the account owner. The public invitation is capped at 1,000 people. On December 20 at 02:34 UTC, Apple started showing Join the ZvuKey beta and a working TestFlight link on the public page. Verified the app name, enrollment action and matching link with iPhone and desktop user agents. No additional tester account was enrolled to verify it. No App Store release or build 2 upload.
