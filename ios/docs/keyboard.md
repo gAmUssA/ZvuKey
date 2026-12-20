@@ -1289,6 +1289,14 @@ globe and emoji. Its labels are 0.875 of the iPhone's there, as Apple's are: its
 is 70 px wide folded against ZvuKey's 80 at 2.95 px per point. The unfolded postures are
 measured in the simulator.
 
+On the upright cover screen, iOS can place its own globe and microphone
+beside the bottom row. In the iOS 27.1 simulator, focusing a field gave
+ZvuKey 346 pt on a 466 pt screen. Switching to ZvuKey from the globe menu
+in that field gave it about 439 pt with no safe-area insets. When iOS owns
+the globe, ZvuKey keeps the same 60 pt clear at each edge, counting any
+space iOS already reserved. The keys and swipe paths stay in the same
+place, and the system buttons remain outside the keyboard's touch area.
+
 ## Split in landscape
 
 In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
