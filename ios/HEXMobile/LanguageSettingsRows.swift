@@ -261,7 +261,8 @@ struct KeyboardLanguagesPage: View {
     )
 
     var body: some View {
-        let featured = [KeyboardLanguage.english, .russian, .russianPhonetic].filter { !chosen.contains($0) }
+        let featured = [KeyboardLanguage.english, .russian, .russianPhonetic, .russianTranslit]
+            .filter { !chosen.contains($0) }
         let onPhone = suggested.filter { !chosen.contains($0) && !featured.contains($0) }
         let others = KeyboardLanguage.selectable().filter {
             !chosen.contains($0) && !featured.contains($0) && !onPhone.contains($0)
@@ -290,11 +291,16 @@ struct KeyboardLanguagesPage: View {
                     // A row added in edit mode gets no drag handle until its rows are rebuilt.
                     .id(chosen.map(\.rawValue).joined(separator: ","))
                 } footer: {
-                    if chosen.count > 1 {
-                        Text("Slide the space bar to switch. Hold it first to move the cursor.")
-                            .font(.footnote)
-                            .foregroundStyle(HexTheme.textMuted)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if chosen.count > 1 {
+                            Text("Slide the space bar to switch. Hold it first to move the cursor.")
+                        }
+                        if chosen.contains(.russianTranslit) {
+                            Text("Транслит combines keys. Try zh → ж, shch → щ, yo → ё, ' → ь or '' → ъ.")
+                        }
                     }
+                    .font(.footnote)
+                    .foregroundStyle(HexTheme.textMuted)
                 }
             }
 
@@ -306,9 +312,15 @@ struct KeyboardLanguagesPage: View {
                 } header: {
                     LanguageSectionHeader(title: "Layout")
                 } footer: {
-                    Text("Accents and autocorrect still follow the language.")
-                        .font(.footnote)
-                        .foregroundStyle(HexTheme.textMuted)
+                    if chosen.contains(.russianPhonetic) {
+                        Text("Фонетика types the corner letter. For привет, use privet (ЯШЕРТЫ) or priwet (ЯВЕРТЫ).")
+                            .font(.footnote)
+                            .foregroundStyle(HexTheme.textMuted)
+                    } else {
+                        Text("Accents and autocorrect still follow the language.")
+                            .font(.footnote)
+                            .foregroundStyle(HexTheme.textMuted)
+                    }
                 }
             }
 
@@ -424,6 +436,7 @@ struct KeyboardLanguagesPage: View {
         let local: String? = switch language {
         case .russian: String(localized: "Russian · ЙЦУКЕН")
         case .russianPhonetic: String(localized: "Russian Phonetic · ЯШЕРТЫ or ЯВЕРТЫ")
+        case .russianTranslit: String(localized: "Russian Translit · sh → ш, ya → я")
         default: Locale.current.localizedString(forIdentifier: language == .french ? "fr-FR" : language.rawValue)
         }
         return LanguageChoiceRow(
@@ -475,7 +488,6 @@ private struct LanguageChoiceRow: View {
                         Text(detail)
                             .font(.footnote)
                             .foregroundStyle(HexTheme.textMuted)
-                            .lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)

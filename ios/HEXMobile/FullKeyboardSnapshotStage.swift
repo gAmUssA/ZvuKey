@@ -188,7 +188,7 @@ struct FullKeyboardSnapshotStage: View {
             case "accents": Self.accentKey == "t" ? "Mul" : "Cas"
             default: "Întârzii zece minute, "
             }
-        case .russian, .russianPhonetic:
+        case .russian, .russianPhonetic, .russianTranslit:
             return switch state {
             case "inserted": "Опаздываю на десять минут, буду дома в 19:30. Начинайте без меня."
             case "numbers": "Опаздываю на десять минут, буду дома в 19:3"

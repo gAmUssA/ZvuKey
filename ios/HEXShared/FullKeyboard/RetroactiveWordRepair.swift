@@ -435,7 +435,7 @@ extension FullKeyboardEngine {
 
         // 2. Zero active selection & zero active composition & unchanged right context.
         guard (target.selectedText ?? "").isEmpty,
-              korean.composer.isEmpty,
+              composition.text.isEmpty,
               target.documentContextAfterInput == finished.after else {
             return nil
         }

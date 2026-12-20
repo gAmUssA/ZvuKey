@@ -37,7 +37,7 @@ nonisolated struct SmartQuotes: Equatable, Sendable {
         case .french, .frenchCanadian, .frenchSwiss: .french
         case .polish: .polish
         case .swedish: .swedish
-        case .norwegian, .russian, .russianPhonetic, .ukrainian: .guillemets
+        case .norwegian, .russian, .russianPhonetic, .russianTranslit, .ukrainian: .guillemets
         default: .english
         }
     }

@@ -79,7 +79,10 @@ this in Airplane Mode.
 
 1. From Notes, try each Russian layout and English in portrait and split
    landscape. Slide each space bar to switch. Tap in the gap and confirm
-   that the field stays unchanged.
+   that the field stays unchanged. On Фонетика, verify `privet` (ЯШЕРТЫ)
+   and `priwet` (ЯВЕРТЫ) both type `привет`. On Транслит, try `sh zh ya`
+   and check for `ш ж я`. Press Backspace once to return `я` to `ы`.
+   Move the cursor to an existing `с` and type `h`. Expect `сх`.
 2. With warming off, tap Dictate, open ZvuKey and return to Notes. Check
    Cancel, then repeat and finish with ✓. Expect one insertion, no audio
    retained by the app and no lingering microphone indicator.

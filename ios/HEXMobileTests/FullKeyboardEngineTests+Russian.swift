@@ -3,6 +3,33 @@ import XCTest
 @testable import HEX
 
 extension FullKeyboardEngineTests {
+    func testPhoneticLatinFacesMatchQWERTYPositionsAndTypeTheCornerLetter() throws {
+        engine.language = .russianPhonetic
+        for (variant, input) in [(KeyboardLetterLayout.own, "privet"), (.yaverty, "priwet")] {
+            engine.letterLayout = variant
+            let keys = engine.layout.keys.filter { $0.character != nil }
+            XCTAssertEqual(keys.map { engine.keycapLabel(for: $0) }.joined(), "qwertyuiop[asdfghjkl;'zxcvbnm,.")
+            for key in keys {
+                XCTAssertNil(key.hint)
+                XCTAssertEqual(engine.russianOutput(for: key, translitHints: [:]), key.character)
+            }
+            tap(.shift)
+            for letter in input {
+                let key = try XCTUnwrap(keys.first { engine.keycapLabel(for: $0).lowercased() == String(letter) })
+                let output = try XCTUnwrap(engine.russianOutput(for: key, translitHints: [:]))
+                XCTAssertEqual(engine.displayLabel(for: key), output)
+                tap(key.kind)
+                XCTAssertTrue(target.text.hasSuffix(output))
+            }
+            XCTAssertTrue(target.text.hasSuffix("Привет"))
+            tap(.space)
+        }
+        engine.language = .russian
+        let key = try XCTUnwrap(engine.layout.key(.character("й")))
+        XCTAssertEqual(engine.keycapLabel(for: key), "й")
+        XCTAssertNil(engine.russianOutput(for: key, translitHints: [:]))
+    }
+
     func testRussianPhoneticKeyRowsAndHolds() throws {
         let phonetic = try XCTUnwrap(KeyboardLanguage(rawValue: "ru-phonetic"))
         let yaverty = try XCTUnwrap(KeyboardLetterLayout(rawValue: "yaverty"))

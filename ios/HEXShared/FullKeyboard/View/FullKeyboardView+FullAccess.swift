@@ -66,7 +66,7 @@ extension FullKeyboardView {
             clipboard.recordSilentPaste(pasteboard: pasteboard)
         }
         typingLog?.edit("paste", [TypingLogField("inserted", .string(text))])
-        engine.commitHangulComposition()
+        engine.commitComposition()
         engine.forgetTextAroundKeys()
         engine.target.insertText(text)
         engine.textDidChange()

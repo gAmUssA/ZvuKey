@@ -393,7 +393,13 @@ extension FullKeyboardEngineTests {
     /// Key haptics come from the same calls whatever the layout (a TestFlight tester felt
     /// none on the Portuguese one): every layout asks for a tap per key going down and a tick
     /// per accent step, the same number of times.
-    func testEveryLayoutAsksForTheSameKeyHaptics() {
+    func testEveryLayoutAsksForTheSameKeyHaptics() throws {
+        // Pick a key with alternatives for each script. Транслит holds Latin e.
+        // Hangul has no alternatives and is excluded from the accent count below.
+        let held: [KeyboardLanguage: String] = [
+            .ukrainian: "ʼ", .russian: "е", .russianPhonetic: "е", .serbianLatin: "c",
+            .romanian: "s", .czech: "r", .greek: "ε", .korean: "ㅂ"
+        ]
         var counts: [KeyboardLanguage: Int] = [:]
         for language in KeyboardLanguage.allCases {
             let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
@@ -405,29 +411,14 @@ extension FullKeyboardEngineTests {
                 asked += 1
                 return true
             }
-            // Russian and Ukrainian have no Latin letters: press their own а and hold their own
-            // е (Ukrainian's ʼ, its only key with long-press options); Greek its α and ε; Korean
-            // its ㅂ (Hangul holds nothing).
-            let first = language == .korean ? "ㅂ" : language == .greek ? "α" : language.isLatin ? "a" : "а"
-            for (id, kind) in [KeyKind.character(first), .space, .delete].enumerated() {
-                let key = view.engine.layout.key(kind)!
+            let first = try XCTUnwrap(view.engine.layout.keys.first { $0.character?.first?.isLetter == true })
+            for (id, kind) in [first.kind, .space, .delete].enumerated() {
+                let key = try XCTUnwrap(view.engine.layout.key(kind))
                 let sample = TypingLogTouchSample(point: CGPoint(x: key.frame.midX, y: key.frame.midY), timestamp: 0)
                 view.plane.began(id: id + 10, sample: sample)
                 view.plane.ended(id: id + 10, sample: sample)
             }
-            // Serbian's and Romanian's e hold nothing, as on the system keyboard; Serbian's c
-            // holds č and ć, Romanian's s ș. Czech's e opens with ě before e, so its r (ř).
-            let held: String = switch language {
-            case .ukrainian: "ʼ"
-            case .russian, .russianPhonetic: "е"
-            case .serbianLatin: "c"
-            case .romanian: "s"
-            case .czech: "r"
-            case .greek: "ε"
-            case .korean: "ㅂ"
-            default: "e"
-            }
-            view.debugHoldAccent(held, selectIndex: 1)
+            view.debugHoldAccent(held[language] ?? "e", selectIndex: 1)
             counts[language] = asked
         }
         XCTAssertGreaterThanOrEqual(counts[.english] ?? 0, 4, "three keys and an accent step")
@@ -440,15 +431,16 @@ extension FullKeyboardEngineTests {
     /// TestFlight: "Cannot hear the iOS typing sound when using your keyboard." Every key asks
     /// for the system click as it goes down, delete, shift, 123 and return too, once a press,
     /// whatever Haptics is set to.
-    func testEveryKeyClicksOnTouchDown() {
+    func testEveryKeyClicksOnTouchDown() throws {
         let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
         view.frame = CGRect(x: 0, y: 0, width: 393, height: 262)
         view.layoutIfNeeded()
         var clicks = 0
         view.playInputClick = { clicks += 1 }
-        let kinds: [KeyKind] = [.character("a"), .shift, .space, .delete, .returnKey, .layerSwitch(.numbers)]
+        let first = try XCTUnwrap(view.engine.layout.keys.first { $0.character?.first?.isLetter == true })
+        let kinds: [KeyKind] = [first.kind, .shift, .space, .delete, .returnKey, .layerSwitch(.numbers)]
         for (index, kind) in kinds.enumerated() {
-            let key = view.engine.layout.key(kind)!
+            let key = try XCTUnwrap(view.engine.layout.key(kind))
             let sample = TypingLogTouchSample(point: CGPoint(x: key.frame.midX, y: key.frame.midY), timestamp: 0)
             view.plane.began(id: index + 10, sample: sample)
             XCTAssertEqual(clicks, index + 1, "\(kind) clicks going down")
