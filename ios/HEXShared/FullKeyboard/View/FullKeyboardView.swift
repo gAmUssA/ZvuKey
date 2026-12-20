@@ -881,7 +881,7 @@ final class FullKeyboardView: UIView {
     }
 
     private func refreshFromModel() {
-        hexKey.isWarm = model.dictatesThroughHex
+        hexKey.isWarm = model.showsActiveMicrophone
         hexKey.opensHexToDictate = model.dictationTapOpensHex
         hexKey.translatingTo = model.translatingTo
         syncGlobe()

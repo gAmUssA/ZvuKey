@@ -114,22 +114,21 @@ struct OnboardingTopBar: View {
     }
 }
 
-/// A hexagon outline that fills as the model downloads, beside its percentage. The large one
-/// is Setting up Hex's; the small one sits in the top bar with the language.
+/// The five bars fill from left to right as the model downloads.
 struct OnboardingProgressPill: View {
     let model: OnboardingModel
     let large: Bool
 
     var body: some View {
+        let side: CGFloat = large ? 18 : 14
         HStack(spacing: large ? 10 : 8) {
             ZStack {
-                OnboardingHexagon()
-                    .stroke(Color.white.opacity(0.18), lineWidth: 1.6)
-                OnboardingHexagon()
-                    .trim(from: 0, to: model.isReady ? 1 : max(0.02, model.fraction))
-                    .stroke(model.isReady ? HexTheme.success : HexTheme.textBase, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                ZvuKeyMark(size: side, color: HexTheme.textBase.opacity(0.40))
+                ZvuKeyMark(size: side, color: model.isReady ? HexTheme.success : HexTheme.textBase)
+                    .mask(alignment: .leading) {
+                        Rectangle().frame(width: side * min(1, max(0, model.fraction)))
+                    }
             }
-            .frame(width: large ? 18 : 14, height: large ? 18 : 14)
             .animation(HexMotion.reducedFade, value: model.fraction)
 
             if !large {
@@ -153,20 +152,6 @@ struct OnboardingProgressPill: View {
         .background(HexTheme.bgBase, in: Capsule())
         .modifier(OnboardingPillFlight())
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct OnboardingHexagon: Shape {
-    func path(in rect: CGRect) -> Path {
-        let r = min(rect.width, rect.height) / 2
-        let c = CGPoint(x: rect.midX, y: rect.midY)
-        var path = Path()
-        for i in 0...6 {
-            let angle = Double(i) * .pi / 3 - .pi / 2
-            let point = CGPoint(x: c.x + r * cos(angle), y: c.y + r * sin(angle))
-            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-        }
-        return path
     }
 }
 

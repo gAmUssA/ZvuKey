@@ -9,11 +9,21 @@ Dictation itself is in [dictation.md](dictation.md).
 
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 
+The ZvuKey key shows five bars without a border when the mic session is
+off. White bars on a red square mean the mic is active. The compact
+dictation bar uses the same symbols. VoiceOver announces the session
+state. The moving meter appears during recording.
+
 For [GigaAM](dictation.md#russian-and-english-on-device), the app records
 and recognizes speech. In a warm session, tap the dictation key to start.
 When the app needs to open, tap **Open ZvuKey** and return to your text
 field. The keyboard displays the level meter and inserts the final text.
 The audio and downloaded models stay in the app.
+
+In the iOS 26+ simulator, launch a Debug build with
+`--snap-state full-keyboard-gigaam-dark --shifted --show-globe on`
+to see the first prompt. Compare it with `full-keyboard-warm-dark` for
+an active session. Both examples use simulated state and need no microphone.
 
 With standard speech models a tap or a still hold of 0.35 s starts
 dictation in a warm session, inside the keyboard (iOS 26+) or, on earlier
