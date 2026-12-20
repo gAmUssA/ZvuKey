@@ -41,11 +41,14 @@ off. White bars on a red square mean the mic is active. The compact
 dictation bar uses the same symbols. VoiceOver announces the session
 state. The moving meter appears during recording.
 
-For [GigaAM](dictation.md#russian-and-english-on-device), the app records
-and recognizes speech. In a warm session, tap the dictation key to start.
+For [GigaAM](dictation.md#russian-and-english-on-device), the app normally
+records and recognizes speech. In a warm session, tap the dictation key to start.
 When the app needs to open, tap **Open ZvuKey** and return to your text
 field. The keyboard displays the level meter and inserts the final text.
-The audio and downloaded models stay in the app.
+On iOS 26+, **GigaAM Dev in keyboard (experimental)** can record and decode
+in the keyboard with the app closed. It uses a verified copy of Dev and
+requires Full Access, a working capture page and enough free memory.
+The meter stays live. Text appears once after you finish.
 
 In the iOS 26+ simulator, launch a Debug build with
 `--snap-state full-keyboard-gigaam-dark --shifted --show-globe on`
@@ -71,7 +74,8 @@ on the microphone. If either is missing, as can happen in Lockdown Mode, a
 dictation tap shows **Microphone unavailable in the keyboard** and offers
 **Open ZvuKey**. The check stays silent while typing. Each new page refreshes
 the result in the App Group, and a system update invalidates it. A warm session
-and GigaAM keep their usual routes.
+and app-based GigaAM keep their usual routes. The Dev experiment needs
+the same two capture APIs as standard in-keyboard dictation.
 
 In-keyboard dictation prepares the capture page on touch-down. The microphone
 starts when the tap or hold commits. Moving more than 10 pt first opens

@@ -53,8 +53,16 @@ enum WhatsNew {
                 symbol: "waveform",
                 title: "Choose a side",
                 detail: """
-                    In Keyboard → Placement, move the dictation key, \
+                    In Keyboard, choose Full. Under Placement, move the dictation key, \
                     corner hints and word suggestions independently.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "mic",
+                title: "Try GigaAM Dev in the keyboard",
+                detail: """
+                    On iOS 26 or later, download and select Dev in Dictation → Russian and English. \
+                    Turn on the experiment to dictate in place when memory allows.
                     """
             )
         ]),

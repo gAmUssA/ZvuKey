@@ -39,7 +39,7 @@ private struct GigaAMSettingsPage: View {
     @State private var removing: GigaAMModel?
     @State private var requesting: GigaAMModel?
 
-    private var busy: Bool { dictation.phase.isBusy || dictation.isRecording }
+    private var busy: Bool { dictation.phase.isBusy || dictation.isRecording || downloads.preparingKeyboard }
 
     var body: some View {
         SettingsPageScaffold(title: "Russian and English") {
@@ -75,10 +75,21 @@ private struct GigaAMSettingsPage: View {
                     .padding(.horizontal, 12)
             }
             SettingsSectionHeader(title: "From the keyboard")
-            note("""
-                With Full Access on, tap the dictation key and open ZvuKey when prompted. \
-                Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation.
-                """)
+            if #available(iOS 26.0, *), downloads.canShareDev,
+               downloads.installed.contains(.developer) || downloads.keyboardDevEnabled {
+                keyboardDev
+            }
+            if downloads.keyboardDevEnabled, dictation.selectedGigaAM == .developer {
+                note("""
+                    If memory is low or the keyboard can’t record, open ZvuKey when prompted. \
+                    A warm mic session still uses the app.
+                    """)
+            } else {
+                note("""
+                    With Full Access on, tap the dictation key and open ZvuKey when prompted. \
+                    Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation.
+                    """)
+            }
             note("Downloads come from Hugging Face. Select Standard speech models before removing the active model.")
         }
         .onAppear { downloads.refresh() }
@@ -109,6 +120,31 @@ private struct GigaAMSettingsPage: View {
 
     private var selectionMark: some View {
         Image(systemName: "checkmark.circle.fill").foregroundStyle(HexTheme.success)
+    }
+
+    @ViewBuilder
+    private var keyboardDev: some View {
+        SettingsCard {
+            Toggle(isOn: Binding(
+                get: { downloads.keyboardDevEnabled },
+                set: { enabled in Task { await downloads.setKeyboardDev(enabled) } }
+            )) {
+                Text("GigaAM Dev in keyboard (experimental)")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .accessibilityIdentifier("keyboard-gigaam-dev")
+            .tint(HexTheme.success)
+            .disabled(busy || downloads.downloading != nil)
+        }
+        if downloads.preparingKeyboard {
+            ProgressView("Verifying GigaAM")
+        }
+        note("""
+            Select GigaAM Dev and enable Full Access to dictate without leaving your text field. \
+            Text appears after Stop. The keyboard copy uses up to 255 MB. Turn this off to remove it.
+            """)
     }
 
     private func note(_ text: LocalizedStringKey) -> some View {
@@ -150,6 +186,16 @@ private struct GigaAMSettingsPage: View {
         }
     }
 
+    private func useButton(_ model: GigaAMModel) -> some View {
+        Button { dictation.selectGigaAM(model) } label: {
+            Text("Use").foregroundStyle(HexTheme.textContrast).frame(minWidth: 44)
+        }
+        .accessibilityLabel(Text("Use \(model.name)"))
+        .buttonStyle(.borderedProminent)
+        .tint(HexTheme.bgContrast)
+        .controlSize(.large)
+    }
+
     private func controls(for model: GigaAMModel, selected: Bool, size: String) -> some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
         let layout = stacked
@@ -180,12 +226,7 @@ private struct GigaAMSettingsPage: View {
                         Text("Remove").frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text("Remove \(model.name)"))
-                    Button { dictation.selectGigaAM(model) } label: {
-                        Text("Use").frame(minWidth: 44)
-                    }
-                    .accessibilityLabel(Text("Use \(model.name)"))
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    useButton(model)
                 }
             } else {
                 Button {

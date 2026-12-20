@@ -49,9 +49,20 @@ def audit_resource(path):
 
 
 def audit_speech_resource(path: pathlib.Path, *, in_extension: bool):
-    assert path.suffix.lower() != ".gguf", "Optional speech weights must be downloaded separately"
+    assert not path.name.lower().endswith((".gguf", ".gguf.partial")), "Optional speech weights must be downloaded separately"
     if in_extension:
         assert path.name not in ("CTranscribe.framework", "GigaAMNotices.txt"), "App-only speech resources in extension"
+
+
+def audit_decoder_link(name, products, settings):
+    dynamic = "CTranscribe" in products
+    flags = settings.get("OTHER_LDFLAGS", "")
+    static = "-ltranscribe" in flags
+    assert dynamic == (name in ("HEXMobile", "HEXMobileResearch")), f"Unexpected app decoder linkage for {name}"
+    assert static == (name in ("HEXKeyboard", "HEXKeyboardResearch")), f"Unexpected static decoder linkage for {name}"
+    if static:
+        assert settings.get("APPLICATION_EXTENSION_API_ONLY") == "YES", "Keyboard needs extension-safe APIs"
+        assert "-lggml-cpu" in flags and "-lggml-metal" not in flags, "Keyboard needs the CPU decoder"
 
 
 def main():
@@ -68,18 +79,16 @@ def main():
     objects = json.loads(subprocess.check_output(["plutil", "-convert", "json", "-o", "-", str(project)]))["objects"]
     targets = {o["name"]: o for o in objects.values() if o.get("isa") == "PBXNativeTarget"}
 
-    # Only the containing app loads the optional mapped speech model. An extension
-    # must never start the native decoder, even if Xcode embeds its framework elsewhere.
-    for name, target in targets.items():
-        products = {objects[key].get("productName") for key in target.get("packageProductDependencies", [])}
-        if name in ("HEXMobile", "HEXMobileResearch"):
-            assert "CTranscribe" in products, f"{name} is missing the on-device speech decoder"
-        else:
-            assert "CTranscribe" not in products, f"Speech decoder linked into {name}"
-
     def configurations(target):
         config_list = objects[target["buildConfigurationList"]]
         return [objects[key] for key in config_list["buildConfigurations"]]
+
+    # The dynamic, Metal-capable framework stays in each app. Only the two
+    # keyboards link the extension-safe CPU build. Widgets use neither.
+    for name, target in targets.items():
+        products = {objects[key].get("productName") for key in target.get("packageProductDependencies", [])}
+        for config in configurations(target):
+            audit_decoder_link(name, products, config.get("buildSettings", {}))
 
     for obj in objects.values():
         if obj.get("isa") == "PBXProject":

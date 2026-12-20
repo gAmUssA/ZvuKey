@@ -4,7 +4,14 @@ Part of [ZvuKey for iPhone](../README.md).
 
 For device installation, [set up a personal project](../Signing/README.md) first.
 
-Prerequisites: Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+.
+Use Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+,
+Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+
+After an Xcode update, finish installing its components. If compilation of
+[`DotScopeShader.metal`](../HEXShared/DotScopeShader.metal) reports a missing
+Metal Toolchain, run `xcodebuild -downloadComponent MetalToolchain` for that
+Xcode version. The shader draws the sound meter. The keyboard's Dev
+recognizer uses the CPU.
 
 ```sh
 cd ios
@@ -49,9 +56,15 @@ The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `Pro
 
 ## Check GigaAM with synthetic speech
 
-Xcode resolves the [local Swift package](../TranscribeCpp/Package.swift) to
-the pinned transcribe.cpp iPhone and simulator binaries. The decoder is an
-app dependency. Both models are optional. The normal test suite exercises
+Xcode resolves the [app package](../TranscribeCpp/Package.swift) to the
+pinned transcribe.cpp binaries. Before generating the project, XcodeGen
+runs `uv run --no-python-downloads --locked scripts/keyboard-decoder.py`.
+It verifies the v0.6.0 source archive and builds static libraries with
+Metal off and extension API checks on. CMake comes from the script lock
+file. The first run needs a network connection. Later runs reuse output
+under `TranscribeCpp/.build/keyboard` for iPhone and the Mac's native
+simulator architecture. Regenerate after an Xcode upgrade. Both models
+are optional. The normal test suite exercises
 routing, silence, cancellation, corruption and local fallback without
 downloading either file.
 
@@ -84,6 +97,7 @@ TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$fixtures" \
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
   -only-testing:HEXMobileTests/GigaAMTests \
+  -only-testing:HEXMobileTests/KeyboardGigaAMTests \
   -only-testing:HEXMobileTests/DictationControllerTests/testKeyboardHandoffDeliversSyntheticRussianFromGigaAM \
   -only-testing:HEXMobileTests/DictationControllerTests/testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay
 ```
@@ -111,7 +125,7 @@ this in Airplane Mode.
    whole-word deletion and a path across the landscape gap. Turn off Swipe
    typing and check that a drag picks one key. Check a password or email
    field with synthetic input and confirm there is no gesture preview.
-2. With warming off, tap Dictate, open ZvuKey and return to Notes. Check
+2. With warming and the keyboard Dev experiment off, tap Dictate, open ZvuKey and return to Notes. Check
    Cancel, then repeat and finish with ✓. Expect one insertion, no audio
    retained by the app and no lingering microphone indicator.
 3. Choose a short warming interval and repeat without leaving Notes.
@@ -121,6 +135,13 @@ this in Airplane Mode.
    completion and technical names. Return to **Standard speech models**
    before removing downloads. A simulator run cannot establish those
    device limits.
+5. On iOS 26+, select Dev, enable **GigaAM Dev in keyboard (experimental)**
+   and end the mic session. In Notes, tap the waveform and say “Открой
+   GitHub и проверь логи на сервере”. Finish with ✓. Expect one complete
+   insertion with no app switch when memory permits. Check ×, a second
+   recording, a 30-second passage with pauses, interruption and low memory.
+   Turn off the experiment. Confirm Dev still works through the app.
+   On iOS 18, expect the original app handoff and no experiment switch.
 
 ## Other fixtures and optional models
 

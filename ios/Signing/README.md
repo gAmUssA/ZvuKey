@@ -3,7 +3,9 @@
 This is a fork of [Hex](https://github.com/anomalyco/hex) ([MIT](../../LICENSE),
 Copyright (c) 2026 Christopher Langton).
 
-Use a Mac with Xcode 26+, XcodeGen 2.46+ and Python 3. Sign in under
+Use a Mac with Xcode 26+, XcodeGen 2.46+, Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Project generation [builds the keyboard decoder](../docs/build-and-test.md#check-gigaam-with-synthetic-speech).
+Sign in under
 **Xcode › Settings › Accounts**. Choose your team and its ten-character
 Team ID. Run the commands from the repository root.
 
@@ -48,7 +50,8 @@ The examples above are for a new installation.
 A shared App Group lets the keyboard read the phonetic layout and
 landscape preferences. For [GigaAM](../docs/dictation.md#russian-and-english-on-device),
 enable **Allow Full Access** for the installed ZvuKey keyboard and grant
-microphone permission to the app.
+microphone permission to the app. The experimental Dev switch also needs
+the group to share the verified model copy. No weights belong in the project.
 
 Standalone mode uses `Signing/none.entitlements` for both targets. The
 keyboard can use Apple Speech on supported devices. The app's settings,

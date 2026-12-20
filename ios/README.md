@@ -25,6 +25,8 @@ Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
 The containing app loads the selected model locally and returns completed
 text to the keyboard through the [shared App Group](Signing/README.md).
+On iOS 26+, select Dev and turn on **GigaAM Dev in keyboard (experimental)**
+to use the keyboard's own recording path when memory allows.
 With both downloads absent, the regular speech
 settings apply.
 

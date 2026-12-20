@@ -6,8 +6,8 @@ import Foundation
 /// not while the keyboard can't dictate by itself: it couldn't get its speech model
 /// (`LanguageSettings.keyboardNeedsHex`), or Hex was opened for a dictation in the last
 /// `recentWindow` (recorded by the keyboard, and by Hex whatever the reason), until the
-/// keyboard next finishes a dictation by itself. GigaAM uses the containing app for both
-/// capture and inference because its weights exceed the extension's memory budget.
+/// keyboard next finishes a dictation by itself. GigaAM defaults to the app. Only an
+/// explicitly enabled, installed Dev copy with enough headroom can run in the keyboard.
 nonisolated struct KeyboardSelfDictation {
     enum Reason: String {
         case gigaAM
@@ -48,7 +48,7 @@ nonisolated struct KeyboardSelfDictation {
     /// the line that says why, or before iOS 26 Dictate itself.
     func recordHandedToHex(_ reason: Reason, at now: Date = Date()) {
         // A deliberate GigaAM handoff must not change the user's mic-warming defaults.
-        guard reason != .gigaAM else { return }
+        guard reason != .gigaAM, LanguageSettings(defaults: defaults).gigaAMChoice() == nil else { return }
         defaults?.set(reason.rawValue, forKey: Self.handedToHexKey)
         defaults?.set(now.timeIntervalSince1970, forKey: Self.handedToHexAtKey)
     }
@@ -80,10 +80,20 @@ nonisolated struct KeyboardSelfDictation {
         osMajorVersion: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         now: Date = Date(),
         hasMemoryToStart: Bool = true,
-        includeRecentHandoff: Bool = true
+        includeRecentHandoff: Bool = true,
+        devReady: @autoclosure () -> Bool = false,
+        devHeadroom: @autoclosure () -> Int = KeyboardDevBudget.available()
     ) -> Reason? {
         let languages = LanguageSettings(defaults: defaults)
-        if languages.gigaAMChoice() != nil { return .gigaAM }
+        if let choice = languages.gigaAMChoice() {
+            guard choice.model == .developer, languages.keyboardDevEnabled,
+                  osMajorVersion >= Self.firstVersion, devReady() else { return .gigaAM }
+            if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
+            // Apple speech assets are optional for Dev.
+            guard hasMemoryToStart, devHeadroom() >= KeyboardDevBudget.start,
+                  !Self.simulatesShortMemory(defaults) else { return .memory }
+            return nil
+        }
         guard osMajorVersion >= Self.firstVersion else { return .openedHex }
         if includeRecentHandoff,
            let handed = handedToHex,
