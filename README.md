@@ -26,6 +26,12 @@ Choose **ЯШЕРТЫ** or **ЯВЕРТЫ** under **Layout → Фонетика*
 Slide across the space bar to change keyboards. Hold it first to move the
 cursor. See the [key maps and combinations](ios/docs/keyboard.md#phonetic-russian).
 
+**Swipe typing** is on by default in English, Spanish and all Russian
+layouts. Slide through the letters of a word and lift. Try `привет` on
+ЙЦУКЕН, `privet` or `priwet` on Фонетика, and `shkola` on Транслит.
+Tap a suggestion to replace a word. Recognition runs on your phone and
+works offline.
+
 For two-thumb typing, turn on **Keyboard → Split in landscape** and rotate
 your iPhone. Either space bar changes languages with a swipe. During
 dictation the dots rise with your voice and settle when you pause. Tap

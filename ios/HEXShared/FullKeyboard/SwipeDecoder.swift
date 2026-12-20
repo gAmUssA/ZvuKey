@@ -113,6 +113,18 @@ nonisolated struct SwipeDecoder: Sendable {
         var contextMissingPair = 0.75
         var sentenceStartContractionBonus = 1.6
 
+        static func defaults(for language: String) -> Self {
+            var values = Self()
+            // The Russian news corpus strongly favors short function words.
+            // Give a distinct bend in the path more weight than that frequency gap.
+            if language == "ru" {
+                values.lmWeight *= 0.5
+                values.sentenceStartLmWeight *= 0.5
+                values.contextLmWeight *= 0.5
+            }
+            return values
+        }
+
         func cost(_ squared: Double, sigma: Double, stray strayingSigma: Double) -> Double {
             let near = (1 - stray) / (sigma * sigma)
             let far = stray / (strayingSigma * strayingSigma)
@@ -230,9 +242,9 @@ nonisolated struct SwipeDecoder: Sendable {
     /// by extraWords (~12.5 KB for 100k words), avoiding 60,000 Set hash lookups per swipe.
     private var skipBits: [UInt64] = []
 
-    init(model: TypingDecoderModel, parameters: Parameters = Parameters(), keyGaussians: KeyGaussians? = nil) {
+    init(model: TypingDecoderModel, parameters: Parameters? = nil, keyGaussians: KeyGaussians? = nil) {
         self.model = model
-        self.parameters = parameters
+        self.parameters = parameters ?? .defaults(for: model.language)
         self.keyGaussians = keyGaussians ?? KeyGaussians.bundled(model.language)
     }
 
@@ -307,6 +319,12 @@ nonisolated struct SwipeDecoder: Sendable {
         let endCost = endpoints.endCost
         let endMask = endpoints.endMask
         guard !starts.isEmpty, endMask != 0 else { return none }
+        let transliteration = grid.translitKeys.map {
+            RussianSwipeSpelling(
+                model: model, index: $0, active: activeKey, nearSq: nearSq, startCost: startCost, endMask: endMask
+            )
+        }
+        let prefixes = transliteration?.starts ?? grid.codesOfKey
         let closedReturnKey = Self.closedReturnStartKey(
             centres: grid.centres, rawCentres: grid.rawCentres,
             starts: starts, start: start, end: end, parameters: p
@@ -383,11 +401,24 @@ nonisolated struct SwipeDecoder: Sendable {
                                 nearness.append(squares / Double(vCount))
                             }
 
+                            var stroke: [UInt8] = []
+                            @inline(__always)
+                            func considerWord(_ bytes: UnsafePointer<UInt8>, count: Int, id: Int) {
+                                guard let spelling = transliteration else {
+                                    considerBytes(bytes, count: count, id: id)
+                                    return
+                                }
+                                let codes = UnsafeBufferPointer(start: bytes, count: count)
+                                spelling.forEachPath(codes, scratch: &stroke) { buf in
+                                    if let base = buf.baseAddress { considerBytes(base, count: buf.count, id: id) }
+                                }
+                            }
+
                             skipBits.withUnsafeBufferPointer { skipBuf in
                                 let skipPtr = skipBuf.baseAddress
                                 let hasSkips = !skipBuf.isEmpty
                                 for (s, _) in starts where nearSq[s] <= nearRadiusSq {
-                                    for code in grid.codesOfKey[s] {
+                                    for code in prefixes[s] {
                                         let (lo, hi) = model.narrow(0, model.wordCount, depth: 0, byte: Int(code))
                                         guard lo < hi else { continue }
                                         var i = lo
@@ -395,7 +426,8 @@ nonisolated struct SwipeDecoder: Sendable {
                                             if !hasSkips || (skipPtr![i >> 6] & (1 &<< UInt64(i & 63))) == 0 {
                                                 model.withCodes(i) { rawBuf in
                                                     guard let base = rawBuf.baseAddress else { return }
-                                                    considerBytes(base.assumingMemoryBound(to: UInt8.self), count: rawBuf.count, id: i)
+                                                    let codes = base.assumingMemoryBound(to: UInt8.self)
+                                                    considerWord(codes, count: rawBuf.count, id: i)
                                                 }
                                             }
                                             i &+= 1
@@ -407,7 +439,7 @@ nonisolated struct SwipeDecoder: Sendable {
                             for n in 0..<extraWords.count {
                                 extraWords.codes[n].withUnsafeBufferPointer { buf in
                                     guard let base = buf.baseAddress else { return }
-                                    considerBytes(base, count: buf.count, id: -1 - n)
+                                    considerWord(base, count: buf.count, id: -1 - n)
                                 }
                             }
                         }
@@ -566,8 +598,11 @@ nonisolated struct SwipeDecoder: Sendable {
         )
         scored.sort { $0.cost < $1.cost }
         var candidates: [Candidate] = []
-        for item in scored.prefix(limit) {
+        var seen = Set<Int>()
+        for item in scored {
+            guard candidates.count < limit else { break }
             let word = item.word
+            if transliteration != nil, !seen.insert(word).inserted { continue }
             let text = word >= 0 ? model.word(word) : extraWords.texts[-1 - word]
             let isOwn = word < 0 && extraWords.heads[-1 - word] == nil
             candidates.append(Candidate(

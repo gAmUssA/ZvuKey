@@ -10,6 +10,8 @@ In **Keyboard → Languages**, English QWERTY, Русский ЙЦУКЕН,
 [Русский (транслит)](docs/keyboard.md#russian-transliteration) can all stay selected.
 Choose ЯШЕРТЫ or ЯВЕРТЫ under **Layout → Фонетика** for one Cyrillic letter
 per key. Use Транслит to type combinations such as `sh` → `ш`.
+[Swipe typing](docs/keyboard.md#swiping-in-russian) works offline in all four Russian
+layouts. It uses the same switch as English and Spanish.
 [Split in landscape](docs/keyboard.md#split-in-landscape) puts a space bar under each thumb.
 
 Open **Dictation → Russian and English** for

@@ -151,7 +151,7 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
     // MARK: - Bundled Model Exhaustive Equivalence
 
     func testBundledModelsPrefixIndexMatchesLegacyNarrow() throws {
-        let languages = ["en", "de", "es", "fr", "it", "nb", "pl", "pt"]
+        let languages = ["en", "de", "es", "fr", "it", "nb", "pl", "pt", "ru-swipe"]
         var checked = 0
 
         for lang in languages {

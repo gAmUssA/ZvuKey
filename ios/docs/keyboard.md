@@ -698,14 +698,13 @@ off the list too. Unit tests only (`SuggestionBlockTests`).
 
 ## Swipe typing (Settings › Keyboard › Swipe typing)
 
-On by default (stored as
-`experiments.swipeTyping` from when it was an experiment off by default: unset or true
-is on, false off, so testers who turned it off keep it off), for the
-English and Spanish layouts (every other layout keeps a drag as a slide to
-another key), and with Settings › Labs › Swipe typing in more languages on
-(`experiments.swipeMoreLanguages`, off by default) for every language with a typing
-model too: French (France), Polish, Italian, Portuguese, Norwegian Bokmål, and German while Spatial autocorrect and German
-spatial autocorrect are on. Off under VoiceOver. A touch that goes down on a letter and
+English, Spanish and [Russian](#swiping-in-russian) support swipe typing by
+default. The existing `experiments.swipeTyping` preference still applies.
+Settings › Labs › Swipe typing in more languages (`experiments.swipeMoreLanguages`,
+off by default) adds French (France), Polish, Italian, Portuguese and Norwegian
+Bokmål. It adds German when both spatial autocorrect switches for German are on.
+With VoiceOver running, or on a layout without a word list, a drag stays a slide
+to a key. A touch that goes down on a letter and
 travels more than a key's pitch (width plus gap) is a swipe (`SwipeTyping`): its key
 no longer types, a light trail (a shape layer, the last 0.45 s of the path) follows the finger,
 and the strip shows what the path reads as so far, decoded off the main thread at most
@@ -783,6 +782,34 @@ Known gaps in these languages:
   words there.
 - The decoder's parameters are tuned on English and Spanish, so French, Polish and
   German accuracy is unmeasured.
+
+### Swiping in Russian
+
+Turn on **Keyboard → Swipe typing**. Touch the first letter, slide through the
+rest of the word, then lift. The top strip shows a preview as you move. Swipe
+the next word to add a space automatically, or tap a different reading in
+the strip. By default Backspace removes the entire word.
+
+| Layout | Path | Result |
+| --- | --- | --- |
+| Русский | п → р → и → в → е → т | привет |
+| Фонетика · ЯШЕРТЫ | p → r → i → v → e → t | привет |
+| Фонетика · ЯВЕРТЫ | p → r → i → w → e → t | привет |
+| Транслит | s → h → k → o → l → a | школа |
+
+On ЙЦУКЕН and Фонетика, use the **е** key for **ё** and **ь** for **ъ**.
+Use the Russian letter in the corner on a phonetic key. On Транслит,
+follow the letter combinations below, for example `zhuk` → `жук` and
+`chay` → `чай`. Skip apostrophes and let the dictionary supply the signs,
+as in `zhizn` → `жизнь` or `podezd` → `подъезд`. Tap the exact spelling
+for an unfamiliar word. Very short slides between adjacent keys can count
+as a tap. You can cross the gap on a split keyboard.
+
+The [Russian swipe dictionary](../benchmark/typing/README.md#russian-swipe-dictionary)
+is bundled with the keyboard. It uses no network or microphone. Tap spelling
+and dictation keep their own dictionaries. Swipe typing stays off for passwords,
+payment details, one-time codes, usernames, email and URL fields. Russian
+gestures also stay off in ASCII-only fields.
 
 ## Record typing logs (Settings › Privacy › Advanced › Record typing logs)
 
