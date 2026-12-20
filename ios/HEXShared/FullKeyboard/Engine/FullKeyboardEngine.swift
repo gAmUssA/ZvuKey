@@ -1464,6 +1464,11 @@ final class FullKeyboardEngine {
             return
         }
         layoutRevision &+= 1
+        // On the upright Duo cover, iOS can put its globe and mic beside row 4.
+        // On focus it reserves 60 pt on each side, but on a globe switch it gives
+        // us a wider view with zero safe-area insets. Keep the same key centres.
+        let systemButtonInset = posture == .cover && orientation == .portrait && !showsGlobe
+            ? max(0, 60 - windowInset) : 0
         layout = KeyboardLayout(
             width: width,
             orientation: orientation,
@@ -1471,11 +1476,11 @@ final class FullKeyboardEngine {
             field: field,
             showsGlobe: showsGlobe,
             showsEmoji: showsEmoji,
-            horizontalInset: horizontalInset,
+            horizontalInset: max(horizontalInset, systemButtonInset),
             language: layoutLanguage ?? language,
             letters: letterLayout,
             posture: posture,
-            windowInset: windowInset,
+            windowInset: windowInset + systemButtonInset,
             hexPlacement: hexPlacement,
             phoneSize: phoneSize,
             pad: pad,

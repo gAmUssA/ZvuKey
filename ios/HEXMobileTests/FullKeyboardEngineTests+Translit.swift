@@ -182,6 +182,41 @@ extension FullKeyboardEngineTests {
         XCTAssertTrue(engine.translitHints.isEmpty)
     }
 
+    func testDuoCoverKeepsSwipePathAndBottomKeysClearOfSystemControlsOnSwitch() throws {
+        let (field, plane) = try swipeKeyboard(language: .russianTranslit)
+        let keys = plane.engine
+        keys.posture = .cover
+        // On iOS 27.1 the same field gives us a wider view after a globe switch
+        // than on focus. The system buttons stay put in screen coordinates.
+        func present(width: CGFloat) {
+            keys.windowInset = (466 - width) / 2
+            keys.width = width
+        }
+        present(width: 346)
+        let path = SwipePath.through("shkola", keys: keys.swipeKeys)
+        let focusedInset = keys.windowInset
+        XCTAssertEqual(keys.layout.horizontalInset, 0)
+
+        present(width: 438 + 2.0 / 3)
+        let offset = focusedInset - keys.windowInset
+        let page = try XCTUnwrap(keys.layout.key(.layerSwitch(.numbers)))
+        let enter = try XCTUnwrap(keys.layout.key(.returnKey))
+        XCTAssertEqual(page.frame.minX, offset, accuracy: 0.01)
+        XCTAssertEqual(enter.frame.maxX, keys.width - offset, accuracy: 0.01)
+        XCTAssertFalse(plane.point(inside: CGPoint(x: 24, y: page.frame.midY), with: nil))
+        XCTAssertFalse(plane.point(inside: CGPoint(x: keys.width - 24, y: enter.frame.midY), with: nil))
+        swipe(points: path.map { CGPoint(x: $0.x + offset, y: $0.y) }, on: plane)
+        XCTAssertEqual(field.text, "школа")
+
+        keys.showsGlobe = true
+        XCTAssertEqual(keys.layout.horizontalInset, 0)
+        XCTAssertNotNil(keys.layout.key(.globe))
+
+        keys.orientation = .landscape
+        keys.showsGlobe = false
+        XCTAssertEqual(keys.layout.horizontalInset, 0)
+    }
+
     func testTranslitSwitchesAndRestoresIndependentlyOfBothRussianKeyboards() {
         let settings = LanguageSettings(defaults: defaults)
         settings.keyboardLanguages = [.english, .russian, .russianPhonetic, .russianTranslit]

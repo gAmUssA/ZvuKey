@@ -896,7 +896,12 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
 
     /// Where touches go to the keys: the key area plus `rowOneReach`. Hit frames tile it.
     var touchAreaFrame: CGRect {
-        CGRect(x: 0, y: metrics.stripArea - rowOneReach, width: width, height: metrics.keysArea + rowOneReach)
+        // Keep the system buttons beside the cover keyboard out of the key plane.
+        let inset = posture == .cover && orientation == .portrait ? horizontalInset : 0
+        return CGRect(
+            x: inset, y: metrics.stripArea - rowOneReach,
+            width: width - 2 * inset, height: metrics.keysArea + rowOneReach
+        )
     }
 
     /// A letter key's width on a 10-key row. Shift, delete and the bottom row are sized
