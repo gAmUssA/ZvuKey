@@ -20,11 +20,11 @@ struct KeyboardWelcome: View {
             VStack(alignment: .leading, spacing: short ? 12 : 24) {
                 welcomeHeader
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Type Russian on QWERTY")
+                    Text("Type in Russian")
                         .font(short ? .title.bold() : .largeTitle.bold())
                         .accessibilityAddTraits(.isHeader)
                     Text("""
-                        Tap or swipe on Latin keys to write in Cyrillic. \
+                        Use Cyrillic keys on Фонетика or combine Latin letters on Транслит. \
                         Slide across the space bar to switch languages.
                         """)
                         .foregroundStyle(HexTheme.textMuted)
@@ -89,29 +89,18 @@ struct KeyboardWelcome: View {
 
 struct PhoneticGreeting: View {
     var body: some View {
-        VStack(spacing: 16) {
-            Text(verbatim: "привет")
-                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
-                .foregroundStyle(HexTheme.agentBlue)
-            HStack(spacing: 6) {
-                ForEach(Array(zip(Array("privet"), Array("привет"))), id: \.0) { key, hint in
-                    Text(verbatim: String(key))
-                        .font(.title2.weight(.medium))
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(HexTheme.layer02, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(alignment: .topTrailing) {
-                            Text(verbatim: String(hint))
-                                .font(.caption2)
-                                .foregroundStyle(HexTheme.agentBlue)
-                                .padding(5)
-                        }
-                }
+        HStack(spacing: 6) {
+            ForEach(Array("привет"), id: \.self) { key in
+                Text(verbatim: String(key))
+                    .font(.title2.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(HexTheme.layer02, in: RoundedRectangle(cornerRadius: 10))
             }
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("On the ЯШЕРТЫ phonetic layout, privet types привет.")
+        .accessibilityLabel(Text(verbatim: "привет"))
     }
 }
 

@@ -697,7 +697,10 @@ struct ContentView: View {
             ZStack(alignment: .bottom) {
                 VStack(spacing: 0) {
                     HStack(alignment: .center, spacing: 9) {
-                        ZvuKeyMark(size: headerMarkSize, isActive: showRecordingControls || dictation.keyboardSessionEnabled)
+                        ZvuKeyMark(
+                            size: headerMarkSize,
+                            isActive: showRecordingControls || dictation.keyboardSessionEnabled
+                        )
 
                         Text("ZvuKey")
                             .font(.title3.weight(.semibold))

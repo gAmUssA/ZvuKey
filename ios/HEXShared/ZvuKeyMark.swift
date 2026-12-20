@@ -14,8 +14,9 @@ struct ZvuKeyMark: View {
 
     var body: some View {
         Canvas { context, canvas in
-            context.withCGContext { cg in
-                Self.draw(in: cg, rect: CGRect(origin: .zero, size: canvas), ink: UIColor(color), isActive: isActive)
+            context.withCGContext { drawing in
+                let rect = CGRect(origin: .zero, size: canvas)
+                Self.draw(in: drawing, rect: rect, ink: UIColor(color), isActive: isActive)
             }
         }
         .frame(width: size, height: size)
@@ -31,8 +32,8 @@ struct ZvuKeyMark: View {
         let path = CGMutablePath()
         // Preserve the asymmetric spacing and heights of the five bars in the icon.
         let bars: [(CGFloat, CGFloat)] = [(103, 172), (201, 322), (328, 432), (443, 266), (547, 172)]
-        for (x, height) in bars {
-            let bar = CGRect(x: x, y: 368 - height / 2, width: 80, height: height)
+        for (offset, height) in bars {
+            let bar = CGRect(x: offset, y: 368 - height / 2, width: 80, height: height)
             path.addRoundedRect(in: bar, cornerWidth: 40, cornerHeight: 40)
         }
         return path

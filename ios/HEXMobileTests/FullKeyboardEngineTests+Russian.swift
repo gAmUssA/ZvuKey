@@ -3,23 +3,25 @@ import XCTest
 @testable import HEX
 
 extension FullKeyboardEngineTests {
-    func testPhoneticLatinFacesMatchQWERTYPositionsAndTypeTheCornerLetter() throws {
+    func testPhoneticKeysShowAndTypeOnlyTheirCyrillicLetter() throws {
         engine.language = .russianPhonetic
-        for (variant, input) in [(KeyboardLetterLayout.own, "privet"), (.yaverty, "priwet")] {
+        for variant in [KeyboardLetterLayout.own, .yaverty] {
             engine.letterLayout = variant
             let keys = engine.layout.keys.filter { $0.character != nil }
-            XCTAssertEqual(keys.map { engine.keycapLabel(for: $0) }.joined(), "qwertyuiop[asdfghjkl;'zxcvbnm,.")
+            let letters = KeyboardLanguage.russianPhonetic.letterRows(variant).joined().joined()
+            XCTAssertEqual(keys.map { engine.keycapLabel(for: $0) }.joined(), letters)
+            XCTAssertTrue(engine.translitHints.isEmpty)
             for key in keys {
                 XCTAssertNil(key.hint)
-                XCTAssertEqual(engine.russianOutput(for: key, translitHints: [:]), key.character)
+                XCTAssertNil(engine.russianOutput(for: key, translitHints: ["в": "ж"]))
             }
             tap(.shift)
-            for letter in input {
-                let key = try XCTUnwrap(keys.first { engine.keycapLabel(for: $0).lowercased() == String(letter) })
-                let output = try XCTUnwrap(engine.russianOutput(for: key, translitHints: [:]))
-                XCTAssertEqual(engine.displayLabel(for: key), output)
+            XCTAssertEqual(keys.map { engine.keycapLabel(for: $0) }.joined(), letters.uppercased())
+            for letter in "Привет" {
+                let key = try XCTUnwrap(keys.first { engine.keycapLabel(for: $0) == String(letter) })
+                XCTAssertEqual(engine.displayLabel(for: key), String(letter))
                 tap(key.kind)
-                XCTAssertTrue(target.text.hasSuffix(output))
+                XCTAssertTrue(target.text.hasSuffix(String(letter)))
             }
             XCTAssertTrue(target.text.hasSuffix("Привет"))
             tap(.space)

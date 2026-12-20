@@ -1,10 +1,7 @@
 import UIKit
 
-/// Add to vocabulary from the strip: hold the word you typed (the strip's left slot) and the
-/// strip offers it; the chip adds it to Hex's vocabulary list (`CustomVocabularySettings`,
-/// the one Settings › Keyboard › Vocabulary and Settings › Dictation edit), which the keys
-/// then never autocorrect away, complete and swipe. With Labs › Don't suggest words on, holding
-/// any other word the strip offered offers Don't suggest instead.
+/// Hold the quoted spelling to add it to the vocabulary shared with dictation.
+/// Holding another suggestion can offer Don't suggest when enabled in Labs.
 @MainActor
 extension FullKeyboardView {
     func offerVocabulary(_ suggestion: KeyboardSuggestion) {

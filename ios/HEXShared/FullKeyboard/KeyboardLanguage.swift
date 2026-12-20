@@ -1101,7 +1101,7 @@ nonisolated struct KeyboardLanguageList: Equatable, Sendable {
     /// The space bar's label while it switches: the current language's short name, with
     /// its region only when another layout of it is chosen too ("Français (Canada)").
     var spaceLabel: String? {
-        // Both Latin-faced Russian modes should identify themselves even when used alone.
+        // Distinguish Фонетика and Транслит from ЙЦУКЕН even when used alone.
         if current != current.dictionaryLanguage { return current.shortName }
         guard switches else { return nil }
         let twins = languages.filter { $0.baseLanguage == current.baseLanguage }.count

@@ -7,6 +7,33 @@ gestures, autocorrect and the typing models, learning, languages and
 layouts, geometry, the iPhone Duo and iPad, emoji, and the Dot Scope.
 Dictation itself is in [dictation.md](dictation.md).
 
+## Placement
+
+Open **ZvuKey → Keyboard**, select **Full**, then scroll to **Placement**.
+Each control works independently. For example, keep the waveform on the
+right and move both kinds of hints to the left.
+
+| Setting | Choices | What moves |
+| --- | --- | --- |
+| Dictation key | Left, Right (default) | The waveform, its menu, the setup prompt and the recording controls. |
+| Corner hints | Left, Right (default) | The small numbers and symbols on English QWERTY and the changing Cyrillic hints on Транслит. |
+| Word suggestions | Left, Auto (default), Right | The top correction, next word, swipe preview or best alternative. |
+
+**Auto** keeps the familiar order, with a pending correction in the middle.
+With **Left** or **Right**, the best match sits on that side of the strip.
+On a split keyboard the group of words also moves over that half of the
+keys. Tap a word to choose it. Hold the quoted spelling to add it to your
+vocabulary. The space bar still applies the same correction.
+
+On ЯШЕРТЫ and ЯВЕРТЫ every key shows its Cyrillic letter, with no extra
+corner label. **Try ZvuKey** uses the saved hint side and order of swipe
+alternatives. The compact dictation bar keeps its own layout.
+
+The app and keyboard share `settings.keyboardHexKeyLeft` (preserved on
+upgrade), `settings.keyboardKeyHintsLeft` and
+`settings.keyboardWordSuggestionPlacement`. If iOS denies shared access,
+the keyboard uses the defaults above.
+
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 
 The ZvuKey key shows five bars without a border when the mic session is
@@ -679,7 +706,7 @@ alone. A word it may not offer, typed in full, is never corrected (as on Android
 Off by default (`experiments.suggestionBlocks`, App Group). Holding a word the strip
 suggested (a completion or correction, a next word, a swipe's other reading) shows
 "“word”" over "Never suggested again" with a Don't suggest chip, in the Add to vocabulary
-notice's place, until the text changes; holding what you typed (the left slot) still offers
+notice's place, until the text changes. Holding the quoted spelling still offers
 Add to vocabulary, and an emoji or the word autocorrect replaced offers nothing. Never in a
 field that takes text as typed (`needsLiteralText`: secure, email, URL, username, one-time
 code) or one that takes no words. The chip adds the word, lowercased, to
@@ -691,7 +718,7 @@ filters every result, a background search's late one included), suggested by eit
 language, put in by space or a slash, swiped, or written by a repair (retroactive, or the
 neural model's): it joins `OffensiveWords` in `mayOffer`, the strip worker's search and the
 decoders' `NeverSuggest`. Your text replacements still apply. A blocked word typed in full
-stays as typed and keeps its left slot. With Incognito on, or without Full Access, nothing is
+stays as typed and keeps its place in the strip. With Incognito on, or without Full Access, nothing is
 written: the notice says so and the word is blocked only while this keyboard runs. Labs lists
 the saved words, each with an ✕ to have it suggested again; Add to vocabulary takes a word
 off the list too. Unit tests only (`SuggestionBlockTests`).
@@ -793,13 +820,12 @@ the strip. By default Backspace removes the entire word.
 | Layout | Path | Result |
 | --- | --- | --- |
 | Русский | п → р → и → в → е → т | привет |
-| Фонетика · ЯШЕРТЫ | p → r → i → v → e → t | привет |
-| Фонетика · ЯВЕРТЫ | p → r → i → w → e → t | привет |
+| Фонетика · ЯШЕРТЫ | п → р → и → в (bottom row) → е → т | привет |
+| Фонетика · ЯВЕРТЫ | п → р → и → в (top row) → е → т | привет |
 | Транслит | s → h → k → o → l → a | школа |
 
 On ЙЦУКЕН and Фонетика, use the **е** key for **ё** and **ь** for **ъ**.
-Use the Russian letter in the corner on a phonetic key. On Транслит,
-follow the letter combinations below, for example `zhuk` → `жук` and
+On Транслит, follow the letter combinations below, for example `zhuk` → `жук` and
 `chay` → `чай`. Skip apostrophes and let the dictionary supply the signs,
 as in `zhizn` → `жизнь` or `podezd` → `подъезд`. Tap the exact spelling
 for an unfamiliar word. Very short slides between adjacent keys can count
@@ -841,31 +867,29 @@ the same with it on as with it off: it is only the switch. The schema is in
 ## Phonetic Russian
 
 To compare both maps, open [Try ZvuKey](onboarding-and-setup.md#try-zvukey)
-on Home. Type `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ. Both spell
-**привет**. **Use in apps → Add layouts** keeps the chosen map alongside
+on Home. Type **привет** on each layout and watch where **в** moves.
+**Use in apps → Add layouts** keeps the chosen map alongside
 English, standard Russian and Транслит. Practice alone keeps your settings
 as they were.
 
 Open **Keyboard → Full → Languages** and choose **English**, **Русский**
 and **Русский (фонетика)**. Drag the selected rows into the order you want.
 Slide across the space bar to cycle between them. Under **Layout → Фонетика**,
-choose either of the two phonetic maps. The large Latin symbol marks the
-QWERTY position. Each tap inserts the Cyrillic letter in the corner, also
-shown in the key pop-up. Hold the key marked **е** for **ё**, **ь** for
+choose either of the two phonetic maps. The keys and their pop-ups show
+the Cyrillic letters you type. Hold **е** for **ё**, **ь** for
 **ъ** or **#** for **№**.
 
 | Keyboard | Top | Middle | Bottom |
 | --- | --- | --- | --- |
 | English | qwertyuiop | asdfghjkl | zxcvbnm |
 | Русский | йцукенгшщзх | фывапролджэ | ячсмитьбю |
-| Phonetic keys | qwertyuiop[ | asdfghjkl;' | zxcvbnm,. |
 | ЯШЕРТЫ | яшертыуиопэ | асдфгчйклжщ | зхцвбнмью |
 | ЯВЕРТЫ | явертыуиопш | асдфгхйклчщ | зьцжбнмэю |
 
 ЯШЕРТЫ matches Russian – QWERTY on the iOS 27.0 simulator. ЯВЕРТЫ keeps
 the 26 letter positions in the [Unicode phonetic layout](https://unicode.org/cldr/charts/43/keyboards/layouts/ru.html#ru-t-k0-chromeos-qwerty)
-and fits five extra letters at the ends of the rows. For **привет**, use
-the positions of **privet** on ЯШЕРТЫ or **priwet** on ЯВЕРТЫ.
+and fits five extra letters at the ends of the rows. The **в** key sits
+in the QWERTY **V** position on ЯШЕРТЫ and the **W** position on ЯВЕРТЫ.
 
 ### Russian transliteration
 
@@ -1317,7 +1341,8 @@ place, and the system buttons remain outside the keyboard's touch area.
 
 In **Keyboard → Full**, enable **Split in landscape** and turn your iPhone
 sideways. Each letter has one position. The top row splits after **ЙЦУКЕ**
-in standard Russian and **QWERT** in English, Фонетика and Транслит.
+in standard Russian, **ЯШЕРТ** or **ЯВЕРТ** on Фонетика, and **QWERT**
+in English and Транслит.
 Tapping the gap types nothing. Tap either space bar for a space,
 swipe across it to change languages, or hold before sliding to move the
 cursor. Arrows appear when switching is available and the label fits.
@@ -1351,9 +1376,9 @@ for now: its docked keyboards would need Apple's own number row on the 13-inch a
 above the strip on the others. There the switch is hidden (ZvuKey is an iPhone app, so the page
 reads the device's model, not its idiom), and Key flicks takes its place.
 
-**Key hints (ZvuKey).** On an iPhone the letter keys carry Gboard-style hints: a small muted
-character in each keycap's top-right corner (8.5 pt at white 0.66, the ink's right edge 5.2 pt in
-from the keycap's so narrow marks don't float, and a digit's top 3 pt down), 1 to 0 over row 1,
+**Key hints (ZvuKey).** On iPhone, [Placement](#placement) selects the top-left
+or top-right corner. The hint is 8.5 pt, with the ink 5.2 pt from the chosen
+edge and the top of a digit 3 pt down. The hints are 1 to 0 over row 1,
 @ # $ % & - ( ) : over row 2 and " ' , . ! ? / over row 3 (`KeyboardHints`). English on QWERTY
 only, the rows they were read on; other languages and layouts keep Apple's long presses. With
 Number row on, row 1 keeps none. Held, a key opens its callout on the hint, under the
@@ -1441,6 +1466,9 @@ iOS targets, and no physical iPhone run checks it.
 
 ## Word suggestions (full keyboard)
 
+Slot positions below describe **Auto**. See [Placement](#placement) to
+put the best match near either thumb.
+
 The strip above the keys shows the words the engine
 offers as you type, the emoji of the word being typed, and after a space the finished
 word's emoji (Emoji below). Settings › Labs ›
@@ -1449,7 +1477,7 @@ the suggestions: the strip keeps its height, the dictation key, Undo, status, no
 chip, but shows no typing or next-word suggestions, swipe readings, typed or finished-word
 emoji, or the chip that keeps what you typed while a correction is still ahead (keep literal).
 Autocorrect still corrects on space, and the chip that puts back what it replaced (`.revert`)
-stays after Delete. With no words offered, tapping the left slot to keep what you typed
+stays after Delete. With no words offered, tapping the quoted spelling to keep what you typed
 mid-word and holding a word to add it to Custom vocabulary are gone. Off, the strip suggests
 exactly as it did.
 

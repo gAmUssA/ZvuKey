@@ -18,6 +18,8 @@ per key. Use Транслит to type combinations such as `sh` → `ш`.
 [Swipe typing](docs/keyboard.md#swiping-in-russian) works offline in all four Russian
 layouts. It uses the same switch as English and Spanish.
 [Split in landscape](docs/keyboard.md#split-in-landscape) puts a space bar under each thumb.
+Under [Placement](docs/keyboard.md#placement) choose where to put the waveform,
+corner hints and word suggestions on the full keyboard.
 
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).

@@ -316,6 +316,12 @@
             "state" : "translated",
             "value" : "横屏时拆分键盘"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разделять в альбомной ориентации"
+          }
         }
       }
     },
@@ -325,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将 iPhone 横过来时，按键会向两侧移动，方便双手拇指输入"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При повороте iPhone клавиши сдвигаются к краям экрана"
           }
         }
       }
@@ -1360,12 +1372,18 @@
         }
       }
     },
-    "Фонетика types the corner letter. For привет, use privet (ЯШЕРТЫ) or priwet (ЯВЕРТЫ)." : {
+    "Find в in the bottom row on ЯШЕРТЫ or the top row on ЯВЕРТЫ." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фонетика 的每个按键都输入键帽角落的字母。要输入 привет，请在 ЯШЕРТЫ 上键入 privet，在 ЯВЕРТЫ 上键入 priwet。"
+            "value" : "「в」在 ЯШЕРТЫ 的底行，在 ЯВЕРТЫ 的顶行。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ЯШЕРТЫ буква «в» в нижнем ряду, в ЯВЕРТЫ — в верхнем."
           }
         }
       }
@@ -1979,6 +1997,12 @@
             "state" : "translated",
             "value" : "自动"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто"
+          }
         }
       }
     },
@@ -1989,6 +2013,12 @@
             "state" : "translated",
             "value" : "自动大写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автопрописные"
+          }
         }
       }
     },
@@ -1998,6 +2028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动改正"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автокоррекция"
           }
         }
       }
@@ -2673,6 +2709,12 @@
             "state" : "translated",
             "value" : "按空格时修正拼写错误"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправляет опечатки при нажатии пробела"
+          }
         }
       }
     },
@@ -2851,6 +2893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "听写键"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша диктовки"
           }
         }
       }
@@ -3093,6 +3141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左侧"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слева"
           }
         }
       }
@@ -3409,6 +3463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数字行"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряд цифр"
           }
         }
       }
@@ -3856,6 +3916,12 @@
             "state" : "translated",
             "value" : "输入"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод текста"
+          }
         }
       }
     },
@@ -4102,6 +4168,12 @@
             "state" : "translated",
             "value" : "右侧"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справа"
+          }
         }
       }
     },
@@ -4239,6 +4311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在字母上方显示 1 到 0"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры от 1 до 0 над буквами"
           }
         }
       }
@@ -4496,6 +4574,12 @@
             "state" : "translated",
             "value" : "轻点 ZvuKey 键盘上的五条竖线即可听写。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы начать диктовку, нажмите на пять полосок на клавиатуре ZvuKey."
+          }
         }
       }
     },
@@ -4714,6 +4798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑过字母，输入英语、西班牙语或俄语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проводите пальцем по буквам на английском, испанском или русском языке"
           }
         }
       }
@@ -4944,6 +5034,12 @@
             "state" : "translated",
             "value" : "轻点五条竖线即可听写。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на пять полосок, чтобы начать диктовку."
+          }
         }
       }
     },
@@ -5113,6 +5209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZvuKey 会将你说的话插入到光标所在的位置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey вставит текст в месте, где стоит курсор."
           }
         }
       }
@@ -9909,22 +10011,6 @@
         }
       }
     },
-    "On the ЯШЕРТЫ phonetic layout, privet types привет." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 ЯШЕРТЫ 语音对应布局时，键入 privet 会得到 привет。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В фонетической раскладке ЯШЕРТЫ наберите privet, чтобы получить «привет»."
-          }
-        }
-      }
-    },
     "On Транслит, letters work together. Watch sh become ш and shch become щ." : {
       "localizations" : {
         "zh-Hans" : {
@@ -10437,34 +10523,34 @@
         }
       }
     },
-    "Tap or swipe on Latin keys to write in Cyrillic. Slide across the space bar to switch languages." : {
+    "Use Cyrillic keys on Фонетика or combine Latin letters on Транслит. Slide across the space bar to switch languages." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在拉丁字母键上轻点或滑动即可输入西里尔字母。在空格键上滑动可切换语言。"
+            "value" : "在「Фонетика」上直接输入俄文字母，或在「Транслит」上组合拉丁字母。沿空格键滑动即可切换语言。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Печатайте по-русски на латинице касаниями или свайпом. Для смены языка проведите по пробелу."
+            "value" : "В «Фонетике» нажимайте русские буквы, в «Транслите» сочетайте латинские. Чтобы сменить язык, проведите по пробелу."
           }
         }
       }
     },
-    "Tap the Latin keys below. The small letter in each corner shows what you’ll type." : {
+    "Tap the Cyrillic letters below. Switch layouts to see where в moves." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点下方的拉丁字母键。按键角落的小字母就是你将输入的字符。"
+            "value" : "轻点下方的俄文字母。切换布局，看看「в」移到了哪里。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажимайте латинские клавиши. Маленькая буква в углу показывает, что вы напечатаете."
+            "value" : "Наберите слово русскими буквами. Смените раскладку и найдите букву «в»."
           }
         }
       }
@@ -10613,18 +10699,18 @@
         }
       }
     },
-    "Type Russian on QWERTY" : {
+    "Type in Russian" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 QWERTY 键盘输入俄语"
+            "value" : "用俄语输入"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По-русски на QWERTY"
+            "value" : "Пишите по-русски"
           }
         }
       }
@@ -10753,6 +10839,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проблема с ZvuKey"
+          }
+        }
+      }
+    },
+    "Placement" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположение"
+          }
+        }
+      }
+    },
+    "Corner hints" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键角标"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки в углу"
+          }
+        }
+      }
+    },
+    "Word suggestions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候选词"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Варианты слов"
+          }
+        }
+      }
+    },
+    "Position of the best match" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首选词的位置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положение лучшей подсказки"
+          }
+        }
+      }
+    },
+    "Cyrillic phonetic keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语音译布局显示西里尔字母"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кириллица на фонетической клавиатуре"
+          }
+        }
+      }
+    },
+    "ЯШЕРТЫ and ЯВЕРТЫ show the letters you type. Choose Транслит for Latin keys and combinations like sh → ш." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ЯШЕРТЫ 和 ЯВЕРТЫ 直接显示要输入的俄文字母。选择「Транслит」可使用拉丁字母和 sh → ш 等组合。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ЯШЕРТЫ и ЯВЕРТЫ на клавишах видны русские буквы. Для латинских букв и сочетаний вроде sh → ш выберите «Транслит»."
+          }
+        }
+      }
+    },
+    "Choose a side" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择左右位置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите сторону"
+          }
+        }
+      }
+    },
+    "In Keyboard → Placement, move the dictation key, corner hints and word suggestions independently." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「键盘 → 位置」中，可分别设置听写键、按键角标和候选词的位置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Клавиатура → Расположение» можно отдельно выбрать сторону для клавиши диктовки, подсказок в углу и вариантов слов."
           }
         }
       }

@@ -12,9 +12,9 @@ enum PracticeLesson: String, CaseIterable {
         }
     }
 
-    func example(_ layout: KeyboardLetterLayout) -> (input: String, output: String)? {
+    var example: (input: String?, output: String)? {
         switch self {
-        case .phonetic: (layout == .yaverty ? "priwet" : "privet", "привет")
+        case .phonetic: (nil, "привет")
         case .combinations: ("shchuka", "щука")
         case .phrase: ("ya lyublyu tebya", "я люблю тебя")
         case .swipe: ("shkola", "школа")
@@ -63,6 +63,8 @@ final class KeyboardPractice {
     let engine: FullKeyboardEngine
     private let field = PracticeField()
     private let settings: LanguageSettings
+    let keyHintsOnLeft: Bool
+    let wordSuggestionPlacement: WordSuggestionPlacement
     private(set) var lesson: PracticeLesson = .phonetic
     private(set) var layout: KeyboardLetterLayout
     private(set) var language: KeyboardLanguage = .russianPhonetic
@@ -72,8 +74,10 @@ final class KeyboardPractice {
     private(set) var alternatives: [String] = []
     private(set) var swipeModel: TypingDecoderModel?
 
-    init(settings: LanguageSettings = LanguageSettings()) {
+    init(settings: LanguageSettings = LanguageSettings(), keyboard: FullKeyboardSettings = FullKeyboardSettings()) {
         self.settings = settings
+        keyHintsOnLeft = keyboard.keyHintsOnLeft
+        wordSuggestionPlacement = keyboard.wordSuggestionPlacement
         layout = settings.letterLayout(for: .russianPhonetic)
         let corrections = AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: nil))
         corrections.isEnabled = false
@@ -83,6 +87,15 @@ final class KeyboardPractice {
         engine.onEdit = { [weak self] in self?.edited() }
         engine.onLanguageSwipe = { [weak self] _ in self?.switchLanguage() }
         start(.phonetic)
+    }
+
+    var alternativeSlots: [String?] {
+        guard wordSuggestionPlacement != .automatic else { return alternatives }
+        var slots = [String?](repeating: nil, count: 3)
+        for (rank, word) in alternatives.enumerated() {
+            slots[wordSuggestionPlacement.slot(forRank: rank)] = word
+        }
+        return slots
     }
 
     func start(_ next: PracticeLesson) {
@@ -112,7 +125,7 @@ final class KeyboardPractice {
         alternatives = Array((engine.swipedWord?.alternatives ?? []).prefix(3))
         guard lesson != .languages else { return }
         matched = false
-        guard let goal = lesson.example(layout)?.output,
+        guard let goal = lesson.example?.output,
               text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == goal else { return }
         if lesson == .swipe, engine.swipedWord?.word.lowercased() != goal { return }
         finishLesson()

@@ -46,24 +46,22 @@ final class HexKeyGestureTests: XCTestCase {
         var taps = 0
         key.onHold = { taps += 1 }
         let ready = KeyboardSnapshot(state: .ready, heartbeat: now, expiresAt: now + 300)
-        let cases: [(KeyboardSnapshot, TimeInterval, Bool, Bool)] = [
-            (.offline, now, true, false),
-            (ready, now, true, true),
-            (ready, now, false, false),
-            (ready, now + 4, true, false),
-            (.init(state: .recording, heartbeat: now, expiresAt: 0, jobID: "one-shot"), now, true, true),
-            (.init(state: .transcribing, heartbeat: now, expiresAt: 0, jobID: "one-shot"), now, true, false),
-            (.init(state: .transcribing, heartbeat: now, expiresAt: now + 300, jobID: "warm"), now, true, true),
-            (.init(state: .ready, heartbeat: now, expiresAt: now), now, true, false),
-        ]
-        for (snapshot, time, access, expected) in cases {
-            model.configureFixture(snapshot: snapshot, now: time, hasFullAccess: access)
-            XCTAssertEqual(model.showsActiveMicrophone, expected, "\(snapshot.state)")
+        func check(_ snapshot: KeyboardSnapshot, access: Bool = true, elapsed: TimeInterval = 0, active: Bool) {
+            model.configureFixture(snapshot: snapshot, now: now + elapsed, hasFullAccess: access)
+            XCTAssertEqual(model.showsActiveMicrophone, active, "\(snapshot.state)")
             key.isWarm = model.showsActiveMicrophone
             XCTAssertEqual(key.accessibilityLabel, "Dictate with ZvuKey")
-            XCTAssertEqual(key.accessibilityValue, expected
+            XCTAssertEqual(key.accessibilityValue, active
                 ? String(localized: "Microphone session active") : String(localized: "Microphone session off"))
         }
+        check(.offline, active: false)
+        check(ready, active: true)
+        check(ready, access: false, active: false)
+        check(ready, elapsed: 4, active: false)
+        check(.init(state: .recording, heartbeat: now, expiresAt: 0, jobID: "one-shot"), active: true)
+        check(.init(state: .transcribing, heartbeat: now, expiresAt: 0, jobID: "one-shot"), active: false)
+        check(.init(state: .transcribing, heartbeat: now, expiresAt: now + 300, jobID: "warm"), active: true)
+        check(.init(state: .ready, heartbeat: now, expiresAt: now), active: false)
         XCTAssertEqual(taps, 0)
         XCTAssertTrue(key.accessibilityActivate())
         XCTAssertEqual(taps, 1)

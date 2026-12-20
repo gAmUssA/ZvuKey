@@ -156,6 +156,8 @@ struct FullKeyboardSettings {
         static let coreHapticsKeyTicks = "experiments.coreHapticsKeyTicks"
         static let hideWordSuggestions = "experiments.hideWordSuggestions"
         static let hexKeyOnLeft = "settings.keyboardHexKeyLeft"
+        static let keyHintsOnLeft = "settings.keyboardKeyHintsLeft"
+        static let wordSuggestionPlacement = "settings.keyboardWordSuggestionPlacement"
         static let numberRow = "settings.keyboardNumberRow"
         static let splitInLandscape = "settings.keyboardSplitInLandscape"
         static let keyFlicks = "settings.keyboardKeyFlicks"
@@ -474,14 +476,6 @@ struct FullKeyboardSettings {
         nonmutating set { defaults?.set(newValue, forKey: Key.swipeDeleteLetterByLetter) }
     }
 
-    /// Settings › Keyboard › Hex key: Right (false, the default) or Left. Left puts the Hex key
-    /// at the strip's leading end, for people who type with their left thumb; everything
-    /// tied to it (the recording bar's ✕ and ✓, its menu, the Full Access hint) follows.
-    var hexKeyOnLeft: Bool {
-        get { defaults?.bool(forKey: Key.hexKeyOnLeft) ?? false }
-        nonmutating set { defaults?.set(newValue, forKey: Key.hexKeyOnLeft) }
-    }
-
     /// Keep the familiar joined rows until a user opts into two thumb groups on a turned iPhone.
     var splitInLandscape: Bool {
         get { defaults?.bool(forKey: Key.splitInLandscape) ?? false }
@@ -585,11 +579,6 @@ struct FullKeyboardSettings {
         nonmutating set { defaults?.set(newValue.rawValue, forKey: Key.dictationBarAutoStart) }
     }
 
-    /// Where the full keyboard's Hex key sits for `hexKeyOnLeft`.
-    var hexKeyPlacement: HexKeyPlacement {
-        hexKeyOnLeft ? .stripLeading : .stripTrailing
-    }
-
     /// Simulator scenes pass `--experiment-full-keyboard` or `--keyboard full|dictation-bar`
     /// to pick the keyboard, `--experiment-emoji` to turn Emoji on, `--experiment-swipe` for
     /// Swipe typing (both on by default; the arguments override a stored off),
@@ -682,5 +671,30 @@ struct FullKeyboardSettings {
             default: break
             }
         }
+    }
+}
+
+extension FullKeyboardSettings {
+    /// The recording controls, menu and Full Access prompt follow the dictation key.
+    var hexKeyOnLeft: Bool {
+        get { defaults?.bool(forKey: Key.hexKeyOnLeft) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.hexKeyOnLeft) }
+    }
+
+    var keyHintsOnLeft: Bool {
+        get { defaults?.bool(forKey: Key.keyHintsOnLeft) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.keyHintsOnLeft) }
+    }
+
+    var wordSuggestionPlacement: WordSuggestionPlacement {
+        get {
+            let saved = defaults?.string(forKey: Key.wordSuggestionPlacement)
+            return saved.flatMap(WordSuggestionPlacement.init(rawValue:)) ?? .automatic
+        }
+        nonmutating set { defaults?.set(newValue.rawValue, forKey: Key.wordSuggestionPlacement) }
+    }
+
+    var hexKeyPlacement: HexKeyPlacement {
+        hexKeyOnLeft ? .stripLeading : .stripTrailing
     }
 }

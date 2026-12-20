@@ -1,11 +1,19 @@
-/// One slot in the 3-column suggestion strip above the keys.
+nonisolated enum WordSuggestionPlacement: String, CaseIterable, Sendable {
+    case left, automatic, right
+
+    func slot(forRank rank: Int) -> Int {
+        self == .right ? 2 - rank : rank
+    }
+}
+
+/// The engine supplies the default order. Only the view changes the slots for a preferred hand.
 nonisolated struct KeyboardSuggestion: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
-        /// Left slot (`"typed"`): keeps the exact characters and teaches Hex not to rewrite them.
+        /// Keeps the exact characters and teaches the keyboard to preserve them.
         case keepLiteral
-        /// Center slot: best replacement or completion (`autoReplace` highlights when Space will apply it).
+        /// Best replacement or completion. Auto-replace highlights when Space will apply it.
         case primary(autoReplace: Bool)
-        /// Right slot: runner-up completion or spelling guess.
+        /// Runner-up completion or spelling guess.
         case secondary
         /// A word that can follow the one just finished. Only an explicit pick inserts it.
         case nextWord

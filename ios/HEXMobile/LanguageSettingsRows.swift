@@ -313,7 +313,7 @@ struct KeyboardLanguagesPage: View {
                     LanguageSectionHeader(title: "Layout")
                 } footer: {
                     if chosen.contains(.russianPhonetic) {
-                        Text("Фонетика types the corner letter. For привет, use privet (ЯШЕРТЫ) or priwet (ЯВЕРТЫ).")
+                        Text("Find в in the bottom row on ЯШЕРТЫ or the top row on ЯВЕРТЫ.")
                             .font(.footnote)
                             .foregroundStyle(HexTheme.textMuted)
                     } else {

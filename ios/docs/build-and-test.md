@@ -31,9 +31,13 @@ see [ZvuKey TestFlight builds](testflight.md).
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
    hold the globe key and select ZvuKey. Try typing with Full Access off.
    Earlier language choices should still be there.
-4. On an upgrade from build 2, open the app normally. Check that **What’s new**
+4. On an upgrade from build 2 or 3, open the app normally. Check that **What’s new**
    appears once and remains available from Home. A keyboard handoff should
-   go directly to dictation.
+   go directly to dictation. Under **Keyboard → Placement**, keep the existing
+   dictation side, then move the other two controls left. Reopen the app and
+   keyboard. Check English hints, Транслит after `s`, corrections, swipe
+   alternatives and a long press on the quoted spelling. Change the waveform
+   side and repeat in split landscape. **Auto** should restore word order.
 5. In **Report a problem**, enter a fictional example. Turn off device and
    layout details and check the draft. Cancel it without sending. On a device
    without a mail app, check that the support address and copy action appear.
@@ -104,12 +108,12 @@ this in Airplane Mode.
 
 1. From Notes, try each Russian layout and English in portrait and split
    landscape. Slide each space bar to switch. Tap in the gap and confirm
-   that the field stays unchanged. On Фонетика, verify `privet` (ЯШЕРТЫ)
-   and `priwet` (ЯВЕРТЫ) both type `привет`. On Транслит, try `sh zh ya`
+   that the field stays unchanged. On Фонетика, check for Cyrillic-only keys.
+   Type `привет` on both ЯШЕРТЫ and ЯВЕРТЫ. On Транслит, try `sh zh ya`
    and check for `ш ж я`. Press Backspace once to return `я` to `ы`.
    Move the cursor to an existing `с` and type `h`. Expect `сх`.
-   With **Swipe typing** on, repeat the two phonetic words in one gesture
-   each. Swipe `привет` on ЙЦУКЕН and `shkola` then `zhuk` on Транслит.
+   With **Swipe typing** on, swipe `привет` on each phonetic layout and
+   ЙЦУКЕН. Swipe `shkola` then `zhuk` on Транслит.
    Verify the preview, the space between words, one-tap replacement,
    whole-word deletion and a path across the landscape gap. Turn off Swipe
    typing and check that a drag picks one key. Check a password or email

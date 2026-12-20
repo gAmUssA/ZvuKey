@@ -88,13 +88,13 @@ extension FullKeyboardEngine {
     /// Whether a finger going down at `point`, in the strip's bottom rim just above row 1 (8 pt
     /// under suggestions, 6 pt under the Hex cell), belongs to the keys while you type (a key is
     /// down, or one went down or came up within `stripTouchGuard`). Keeps the 25 pt centerline free.
-    func takesStripTouch(at point: CGPoint) -> Bool {
-        let strip = layout.stripFrame
+    func takesStripTouch(at point: CGPoint, suggestions: CGRect? = nil) -> Bool {
+        let strip = suggestions ?? layout.stripFrame
         let bar = layout.stripBarFrame
         let inSuggestions = point.x >= strip.minX && point.x < strip.maxX
         let rimTop = inSuggestions ? strip.maxY - 8 : bar.maxY - 6
         guard point.y < layout.touchAreaFrame.minY, point.y >= rimTop,
-              point.x >= bar.minX, point.x < bar.maxX else { return false }
+              inSuggestions || (point.x >= bar.minX && point.x < bar.maxX) else { return false }
         if !touches.isEmpty { return true }
         guard let last = lastKeyTouchAt else { return false }
         let elapsed = clock() - last
@@ -138,16 +138,6 @@ extension FullKeyboardEngine {
     /// Whether the letter keys read as capitals.
     var keycapsUppercase: Bool { isUppercase }
 
-    /// Preserve Cyrillic key identities for long presses, suggestions and touch geometry.
-    /// Each position has the same Latin face in both phonetic variants.
-    private static let phoneticFaces: [KeyboardLetterLayout: [String: String]] = {
-        let latin = "qwertyuiop[asdfghjkl;'zxcvbnm,.".map(String.init)
-        return Dictionary(uniqueKeysWithValues: KeyboardLanguage.russianPhonetic.letterLayouts.map { variant in
-            let rows = KeyboardLanguage.russianPhonetic.letterRows(variant)
-            return (variant, Dictionary(uniqueKeysWithValues: zip(rows.joined(), latin)))
-        })
-    }()
-
     /// These labels describe a tap. Keep them separate from long-press shortcuts in KeyboardHints.
     var translitHints: [String: String] {
         guard transliteratesRussian else { return [:] }
@@ -156,19 +146,14 @@ extension FullKeyboardEngine {
     }
 
     func russianOutput(for key: KeyboardKey, translitHints: [String: String]) -> String? {
-        guard layout.language == .russianPhonetic || layout.language == .russianTranslit,
-              layout.layer == .letters, !key.isNumberRow, let character = key.character else { return nil }
-        if layout.language == .russianPhonetic { return displayLabel(for: key) }
+        guard layout.language == .russianTranslit, layout.layer == .letters,
+              !key.isNumberRow, let character = key.character else { return nil }
         return translitHints[character]
     }
 
     /// A key's label as its keycap shows it (`keycapsUppercase`); pop-ups use `displayLabel`.
     func keycapLabel(for key: KeyboardKey) -> String {
         guard let character = key.character else { return key.label }
-        if layout.layer == .letters, layout.language == .russianPhonetic,
-           let latin = Self.phoneticFaces[layout.letters]?[character] {
-            return keycapsUppercase ? latin.uppercased() : latin
-        }
         if typesFrenchApostrophe(character) { return SmartPunctuation.apostrophe }
         guard keycapsUppercase else { return character }
         if let shifted = key.shifted, layout.metrics.pad?.isDocked != true, shift.isUserShift { return shifted }
