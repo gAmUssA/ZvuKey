@@ -337,7 +337,7 @@ final class KeyboardParakeet {
         if isTranscribing {
             releasesAfterTranscription = true
         } else {
-            release(reason: "14-language model active")
+            release(reason: "another speech model active")
         }
     }
 
@@ -531,27 +531,40 @@ nonisolated final class FootprintPeak: @unchecked Sendable {
     }
 }
 
-/// The keyboard's transcription: Parakeet where `KeyboardParakeet` can, else Apple's speech
-/// recognition exactly as before (`KeyboardSpeech`). Returns the engine's name with the text.
+/// An explicitly requested remote result takes precedence. A captured Dev job
+/// never silently switches to another local model.
 @available(iOS 26.0, *)
 enum KeyboardTranscription {
-    static func transcribe(_ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
-                           remoteEngine: String = "Astra", keyboardHints: Bool = false) async throws -> (String, SpeechLanguage, String) {
+    static func transcribe(
+        _ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
+        remoteEngine: String = "Astra", keyboardHints: Bool = false, devLanguage: String? = nil
+    ) async throws -> KeyboardParakeet.Transcript {
+        try Task.checkCancellation()
         if let astra {
             let settings = LanguageSettings()
             let locale = settings.effectiveDictationLanguage ?? settings.wantedDictationLanguage() ?? "en-US"
             let language = SpeechLanguage(locale: Locale(identifier: locale), module: .speech)
             noteLanguage(language)
-            return (astra, language, remoteEngine)
+            return .init(text: astra, language: language, engine: remoteEngine)
+        }
+        if let devLanguage {
+            guard LanguageSettings().keyboardDevEnabled, let files = GigaAMFiles.keyboard else {
+                throw GigaAMError.load
+            }
+            let text = try await KeyboardGigaAM.shared.transcribe(url, files: files)
+            try Task.checkCancellation()
+            let language = SpeechLanguage(locale: Locale(identifier: devLanguage), module: .speech)
+            noteLanguage(language)
+            return .init(text: text, language: language, engine: "GigaAM Dev (keyboard)")
         }
         if CohereNanoSettings().isEnabled,
            let cohere = await KeyboardCohereNano.shared.transcribe(url, audioSeconds: audioSeconds) {
             noteLanguage(cohere.language)
-            return (cohere.text, cohere.language, cohere.engine)
+            return cohere
         }
         if let parakeet = await KeyboardParakeet.shared.transcribe(url, audioSeconds: audioSeconds) {
             noteLanguage(parakeet.language)
-            return (parakeet.text, parakeet.language, parakeet.engine)
+            return parakeet
         }
         let started = Date()
         let (text, language) = try await KeyboardSpeech.transcribe(url, hints: hints, keyboardHints: keyboardHints)
@@ -563,7 +576,7 @@ enum KeyboardTranscription {
         }
         let engine = language.module == .dictation ? "Apple Speech (keyboard, DictationTranscriber)" : "Apple Speech (keyboard)"
         noteLanguage(language)
-        return (text, language, engine)
+        return .init(text: text, language: language, engine: engine)
     }
 
     /// For Settings' Translate what I say, which checks the pair the keyboard translates.

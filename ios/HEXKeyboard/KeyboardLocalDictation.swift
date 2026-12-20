@@ -16,6 +16,7 @@ final class KeyboardLocalDictation {
     private final class Job {
         let id: String
         let document: UUID?
+        var devLanguage: String?
         var preferences: DictationPipeline.Preferences
         var interrupted = false
         var route: AstraKeyboardRoute?
@@ -323,6 +324,18 @@ final class KeyboardLocalDictation {
         return headroom == 0 || headroom >= (warm ? Self.restartHeadroomNeeded : Self.startHeadroomNeeded)
     }
 
+    // The availability poll runs during typing. Probe the file at most once a
+    // second while opted in, then recheck on the actual capture request.
+    private var devCheck: (at: TimeInterval, ready: Bool)?
+
+    var hasDevCopy: Bool {
+        let now = Date.timeIntervalSinceReferenceDate
+        if let devCheck, now - devCheck.at < 1 { return devCheck.ready }
+        let ready = KeyboardGigaAM.shared.hasCopy()
+        devCheck = (now, ready)
+        return ready
+    }
+
     var isActive: Bool { phase.isActive }
 
     /// The capture for `jobID` is the one running: armed, starting, or recording.
@@ -616,6 +629,15 @@ final class KeyboardLocalDictation {
             corrections: corrections()
         )
         let job = Job(id: jobID, document: currentDocument(), preferences: preferences)
+        let settings = LanguageSettings()
+        if let choice = settings.gigaAMChoice() {
+            guard choice.model == .developer, settings.keyboardDevEnabled, KeyboardGigaAM.shared.canStart() else {
+                devCheck = nil
+                fail(String(localized: "Open ZvuKey to dictate with GigaAM"))
+                return nil
+            }
+            job.devLanguage = choice.language
+        }
         if !armed, let field = astraField() {
             let route = AstraKeyboardRoute(field: field, warm: false, automatic: automatic)
             let lab = AstraDictation()
@@ -791,7 +813,10 @@ final class KeyboardLocalDictation {
                     let url = FileManager.default.temporaryDirectory.appendingPathComponent("keyboard-\(jobID).wav")
                     let pcmFile = try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
-                    let live = KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText)
+                    // Dev produces one result after Stop. Running a second live
+                    // recognizer can insert competing text and exhaust the budget.
+                    let live = state.job.devLanguage == nil
+                        ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
                     state.resources = .awaitingFirstAudio(
                         sink: AudioSink(pcmFile: pcmFile, live: live),
                         timeline: timeline
@@ -932,6 +957,7 @@ final class KeyboardLocalDictation {
     /// (a send) or on into this one, so the cut is where the field first read empty.
     func holdForSend() {
         guard case .active(var state) = session,
+              state.job.devLanguage == nil,
               case .streaming(var sink, let startedAt) = state.resources,
               sink.sendHeld == nil else { return }
         sink.sendHeld = []
@@ -1080,11 +1106,12 @@ final class KeyboardLocalDictation {
                 KeyboardInterruptedRecording.clear(jobID: record.jobID)
             }
             do {
-                let (heard, language, _) = try await KeyboardTranscription.transcribe(
-                    record.url, hints: preferences.recognitionHints, audioSeconds: record.seconds
+                let result = try await KeyboardTranscription.transcribe(
+                    record.url, hints: preferences.recognitionHints, audioSeconds: record.seconds,
+                    devLanguage: record.devLanguage
                 )
-                let steps = await DictationPipeline(preferences: preferences, language: language.identifier)
-                    .run(heard, translationSource: language.locale.language)
+                let steps = await DictationPipeline(preferences: preferences, language: result.language.identifier)
+                    .run(result.text, translationSource: result.language.locale.language)
                 guard !steps.formatted.isEmpty else { return }
                 Self.hold(
                     resultID: UUID().uuidString,
@@ -1150,7 +1177,8 @@ final class KeyboardLocalDictation {
             document: job.document,
             seconds: recording.seconds,
             cutShort: job.stoppedAfter != nil,
-            at: Date().timeIntervalSince1970
+            at: Date().timeIntervalSince1970,
+            devLanguage: job.devLanguage
         ).save()
     }
 
@@ -1225,17 +1253,18 @@ final class KeyboardLocalDictation {
                         return job.route?.validate(self.astraField()) == true
                     }
                 )
-                let (heard, language, engine) = try await KeyboardTranscription.transcribe(
+                let result = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
                     remoteEngine: job.attempt?.provider.engineName ?? "Astra",
-                    keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true
+                    keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true,
+                    devLanguage: job.devLanguage
                 )
                 // A recording left for the next keyboard stays until its text is held.
                 if !job.interrupted { try? FileManager.default.removeItem(at: url) }
-                let locale = language.identifier
+                let locale = result.language.identifier
                 // The app's steps (but Apple Intelligence's cleanup), snapshotted at capture start.
                 let pipeline = DictationPipeline(preferences: preferences, language: locale)
-                let steps = await pipeline.run(heard, translationSource: language.locale.language)
+                let steps = await pipeline.run(result.text, translationSource: result.language.locale.language)
                 let translated = steps.translated
                 let text = steps.formatted
                 KeyboardProbeLog.shared.write("transcribed in \(String(format: "%.2f", Date().timeIntervalSince(started))) s: \(text.count) chars \(KeyboardProbeLog.memory())")
@@ -1261,12 +1290,12 @@ final class KeyboardLocalDictation {
                 // Record typing logs keeps every step; nothing is kept while it is off.
                 let stages: DictationStages? = TypingLogSettings().isEnabled
                     ? DictationStages(
-                        engine: engine,
+                        engine: result.engine,
                         locale: locale,
                         style: preferences.style.rawValue,
                         recordedMS: Int((seconds * 1000).rounded()),
                         transcribeMS: Int((Date().timeIntervalSince(started) * 1000).rounded()),
-                        raw: heard,
+                        raw: result.text,
                         fixed: steps.fixed,
                         spelled: preferences.vocabulary.isEmpty ? nil : steps.spelled,
                         tagged: preferences.cleanupTagger && preferences.style != .verbatim ? steps.tagged : nil,
@@ -1297,6 +1326,10 @@ final class KeyboardLocalDictation {
                       case .transcribing(let currentJob, _, _) = self.session, currentJob.id == jobID else { return }
                 if EmptyCapture.endsQuietly(error) {
                     self.endQuietly("no speech")
+                } else if job.devLanguage != nil, let failure = error as? GigaAMError,
+                          let message = failure.keyboardHint {
+                    self.devCheck = nil
+                    self.fail(message, detail: "Dev transcription failed: \(failure)")
                 } else {
                     self.fail(
                         UserFacingError.message(for: error, context: .transcription),

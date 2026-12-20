@@ -16,17 +16,39 @@ spec.loader.exec_module(audit)
 class PrivacyGateTests(unittest.TestCase):
     def test_speech_weights_are_never_in_the_bundle(self):
         for in_extension in (True, False):
-            for name in ("model.gguf", "model.GGUF"):
+            for name in ("model.gguf", "model.GGUF", "model.gguf.partial"):
                 with self.subTest(name=name, extension=in_extension), self.assertRaises(AssertionError):
                     audit.audit_speech_resource(pathlib.Path(name), in_extension=in_extension)
 
-    def test_speech_decoder_is_host_only(self):
+    def test_dynamic_speech_decoder_is_host_only(self):
         for name in ("CTranscribe.framework", "GigaAMNotices.txt"):
             path = pathlib.Path(name)
             audit.audit_speech_resource(path, in_extension=False)
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 audit.audit_speech_resource(path, in_extension=True)
         audit.audit_speech_resource(pathlib.Path("Localizable.strings"), in_extension=True)
+
+    def test_only_keyboard_links_extension_safe_cpu_decoder(self):
+        cpu = {"OTHER_LDFLAGS": "$(inherited) -ltranscribe -lggml-cpu -lc++", "APPLICATION_EXTENSION_API_ONLY": "YES"}
+        audit.audit_decoder_link("HEXKeyboard", set(), cpu)
+        audit.audit_decoder_link("HEXKeyboardResearch", set(), cpu)
+        audit.audit_decoder_link("HEXMobile", {"CTranscribe"}, {})
+        audit.audit_decoder_link("HEXMobileResearch", {"CTranscribe"}, {})
+        audit.audit_decoder_link("HEXWidgets", set(), {})
+        for name, products, flags in [
+            ("HEXKeyboard", {"CTranscribe"}, cpu),
+            ("HEXKeyboard", set(), {}),
+            ("HEXKeyboardResearch", set(), {}),
+            ("HEXKeyboardResearch", {"CTranscribe"}, cpu),
+            ("HEXKeyboard", set(), {**cpu, "OTHER_LDFLAGS": "-ltranscribe"}),
+            ("HEXKeyboard", set(), {**cpu, "OTHER_LDFLAGS": "-ltranscribe -lggml-cpu -lggml-metal"}),
+            ("HEXKeyboard", set(), {**cpu, "APPLICATION_EXTENSION_API_ONLY": "NO"}),
+            ("HEXMobile", {"CTranscribe"}, cpu),
+            ("HEXWidgets", set(), cpu),
+            ("HEXWidgets", {"CTranscribe"}, {}),
+        ]:
+            with self.subTest(name=name, flags=flags), self.assertRaises(AssertionError):
+                audit.audit_decoder_link(name, products, flags)
 
     def test_commented_endif_does_not_hide_public_code(self):
         with self.assertRaises(AssertionError):

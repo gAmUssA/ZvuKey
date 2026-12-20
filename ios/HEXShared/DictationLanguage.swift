@@ -6,6 +6,7 @@ nonisolated struct LanguageSettings {
     private enum Key {
         static let dictation = "settings.dictationLanguage"
         static let gigaAMModel = "settings.dictation.gigaAM"
+        static let keyboardDev = "settings.dictation.gigaAM.keyboardDev"
         static let resolvedDictation = "settings.dictationLanguage.resolved"
         static let automaticDictation = "settings.dictationLanguage.automatic"
         static let recent = "settings.dictationLanguage.recent"
@@ -249,6 +250,25 @@ nonisolated struct LanguageSettings {
     var gigaAMModel: GigaAMModel? {
         get { defaults?.string(forKey: Key.gigaAMModel).flatMap(GigaAMModel.init(rawValue:)) }
         nonmutating set { defaults?.set(newValue?.rawValue, forKey: Key.gigaAMModel) }
+    }
+
+    /// Only a successful publication creates an ID. Preparing a fresh copy
+    /// also allows the user to retry a decoder the keyboard set aside.
+    var keyboardDevCopy: String? {
+        guard let value = defaults?.string(forKey: Key.keyboardDev),
+              UUID(uuidString: value) != nil else { return nil }
+        return value
+    }
+
+    var keyboardDevEnabled: Bool {
+        get { keyboardDevCopy != nil }
+        nonmutating set {
+            if newValue {
+                defaults?.set(UUID().uuidString, forKey: Key.keyboardDev)
+            } else {
+                defaults?.removeObject(forKey: Key.keyboardDev)
+            }
+        }
     }
 
     /// The app and the extension must agree even when Apple has no Russian speech asset.
