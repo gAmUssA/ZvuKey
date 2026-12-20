@@ -491,6 +491,14 @@ final class DictationController {
         followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
         languageNotice = nil
         languageOffer = nil
+        // Both languages use the same GigaAM decoder with no language hint. Only
+        // formatting changes. Keep the session ready for a Start in this same poll.
+        if phase == .ready, isModelReady, let choice = languageSettings.gigaAMChoice(),
+           transcriber.engine == .gigaAM(choice.model) {
+            transcriptionLanguageID = choice.language
+            transcriptionLanguage = SpeechLanguagePicker.displayName(for: choice.language)
+            return
+        }
         switch phase {
         case .recording, .transcribing, .requestingPermission:
             pendingLanguagePreparation = true

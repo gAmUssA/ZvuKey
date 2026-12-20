@@ -42,6 +42,10 @@ the formatting language. Recognition accepts both languages without a hint.
    orange iOS microphone indicator remains visible. Selecting GigaAM alone
    leaves warming off unless you already chose a duration.
 
+With **Switch dictation too** enabled, you can start speaking right after
+switching between English and either Russian keyboard. The loaded GigaAM
+model stays ready. Only the language used to format the next result changes.
+
 **Privacy and recovery**
 
 - Leave **Remote dictation** or **Astra dictation** off to keep recognition

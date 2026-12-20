@@ -119,9 +119,13 @@ private actor SilentTranscriber: LocalTranscribing {
 }
 
 private actor ControlledTranscriber: LocalTranscribing {
-    nonisolated let engine: DictationEngine = .appleSpeech
+    nonisolated let engine: DictationEngine
     nonisolated let displayName = "Controlled Speech"
     let languageName = "English"
+
+    init(engine: DictationEngine = .appleSpeech) {
+        self.engine = engine
+    }
 
     private var gate: CheckedContinuation<String, Error>?
     private var pendingResume: String?
@@ -225,6 +229,55 @@ final class DictationControllerTests: XCTestCase {
 
     override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    func testWarmGigaAMStartsInTheSamePollAsAKeyboardLanguageChange() async throws {
+        for model in GigaAMModel.allCases {
+            let audio = FakeAudioManager()
+            let bridge = KeyboardBridge(defaults: defaults)
+            let languages = LanguageSettings(defaults: defaults)
+            languages.keyboardLanguages = [.english, .russianPhonetic, .russian]
+            languages.currentKeyboardLanguage = .english
+            languages.dictationFollowsKeyboard = true
+            languages.gigaAMModel = model
+            var loads = 0
+            let controller = DictationController(
+                audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+                transcriberFactory: {
+                    loads += 1
+                    return ControlledTranscriber(engine: .gigaAM(model))
+                },
+                autoPrepareOnInit: false, languageSettings: languages
+            )
+            controller.prepareModel()
+            try await waitUntil { controller.phase == .ready }
+            controller.selectWarmDuration(.fifteenMinutes)
+            defer { controller.selectWarmDuration(.off) }
+            try await waitUntil { bridge.snapshot().isAvailable }
+            controller.appMovedToBackground()
+
+            for layout in [KeyboardLanguage.russianPhonetic, .english, .russian] {
+                let job = UUID().uuidString
+                languages.currentKeyboardLanguage = layout
+                bridge.send(.start, jobID: job, allowsAstra: false)
+                // Match the warm loop's ordering, with no suspension between these calls.
+                controller.followDictationLanguageSetting()
+                controller.processPendingKeyboardCommandForTesting()
+                guard bridge.snapshot().jobID == job else {
+                    return XCTFail("Lost Start on a switch to \(layout)")
+                }
+                let language = try XCTUnwrap(languages.gigaAMChoice()?.language)
+                XCTAssertEqual(controller.transcriptionLanguageID, language)
+                XCTAssertEqual(controller.transcriptionLanguage, SpeechLanguagePicker.displayName(for: language))
+                try await waitUntil { controller.isRecording }
+                bridge.send(.cancel, jobID: job)
+                controller.processPendingKeyboardCommandForTesting()
+                try await waitUntil { controller.phase == .ready && bridge.snapshot().isAvailable }
+                XCTAssertFalse(bridge.snapshot().hasDeliverableResult())
+            }
+            XCTAssertEqual(loads, 1)
+            XCTAssertEqual(audio.createdCaptures.count, 3)
+        }
     }
 
     func testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay() async throws {
