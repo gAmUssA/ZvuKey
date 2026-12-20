@@ -15,6 +15,8 @@ nonisolated struct KeyboardSelfDictation {
         case speechModel
         /// Hex found Apple has no speech model for the language on this iPhone.
         case languageUnavailable
+        /// The capture page lacks the microphone or Web Audio API. ZvuKey can still record.
+        case webCapture
         /// Hex saw the keyboard open it for a dictation, whatever the keyboard's reason.
         case openedHex
     }
@@ -64,7 +66,7 @@ nonisolated struct KeyboardSelfDictation {
 
     /// Why the keyboard can't dictate in its own process, or nil when it dictates by itself.
     /// From iOS 26, with `includeRecentHandoff` false (the keyboard's own question), only
-    /// `gigaAM`, `speechModel`, `languageUnavailable` or `memory`.
+    /// `gigaAM`, `webCapture`, `speechModel`, `languageUnavailable` or `memory`.
     func handoffReason(
         osMajorVersion: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         now: Date = Date(),
@@ -79,6 +81,7 @@ nonisolated struct KeyboardSelfDictation {
            now.timeIntervalSince(handed.at) < Self.recentWindow {
             return handed.reason
         }
+        if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
         if languages.keyboardNeedsHex(now: now) {
             return languages.keyboardLanguageUnavailable ? .languageUnavailable : .speechModel
         }

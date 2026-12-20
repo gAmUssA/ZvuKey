@@ -64,7 +64,15 @@ say why in one line instead ("Not enough memory to dictate here", "Download
 English in ZvuKey to dictate", "Finish setting up ZvuKey to dictate") with **Open
 ZvuKey** and ✕, for 8 s, and nothing opens unless Open ZvuKey is tapped
 (`KeyboardDictationBlock`). With a warm session the bar's ZvuKey mark dictates as
-Dictate does; VoiceOver names it for what it does.
+Dictate does. VoiceOver names it for what it does.
+
+The capture page checks for `getUserMedia` and `AudioContext` without turning
+on the microphone. If either is missing, as can happen in Lockdown Mode, a
+dictation tap shows **Microphone unavailable in the keyboard** and offers
+**Open ZvuKey**. The check stays silent while typing. Each new page refreshes
+the result in the App Group, and a system update invalidates it. A warm session
+and GigaAM keep their usual routes.
+
 In-keyboard dictation prepares the capture page on touch-down. The microphone
 starts when the tap or hold commits. Moving more than 10 pt first opens
 the style menu. Release over a row to select it, or elsewhere to leave

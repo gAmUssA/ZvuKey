@@ -42,6 +42,15 @@ nonisolated enum DictationRoute: Equatable, Sendable {
     var dictatesInPlace: Bool {
         self == .warm || self == .inKeyboard
     }
+
+    /// A cached failure must allow a new page to check again, even before app model setup.
+    func shouldPrepareCapture(reason: KeyboardSelfDictation.Reason?) -> Bool {
+        switch self {
+        case .inKeyboard, .opensHex(.webCapture): true
+        case .needsModel: reason == .webCapture
+        case .warm, .setUp, .opensHex: false
+        }
+    }
 }
 
 /// Why a dictation tap can't dictate where you are, from iOS 26: both keyboards say so in one
@@ -60,6 +69,8 @@ nonisolated enum KeyboardDictationBlock: Equatable, Sendable {
     case memory
     /// Hex's own speech model isn't set up, and the keyboard can't dictate by itself.
     case setUp
+    /// Report only what the page can observe. Missing APIs cannot establish why they are absent.
+    case webCapture
 
     var line: String {
         switch self {
@@ -73,6 +84,8 @@ nonisolated enum KeyboardDictationBlock: Equatable, Sendable {
             String(localized: "Not enough memory to dictate here")
         case .setUp:
             String(localized: "Finish setting up ZvuKey to dictate")
+        case .webCapture:
+            String(localized: "Microphone unavailable in the keyboard")
         }
     }
 
@@ -104,6 +117,8 @@ nonisolated enum KeyboardDictationBlock: Equatable, Sendable {
             return .gigaAM
         case .opensHex(.memory):
             return .memory
+        case .opensHex(.webCapture):
+            return .webCapture
         case .opensHex(.openedHex), .opensHex(nil):
             // Only before iOS 26 (`KeyboardSelfDictation.handoffReason`).
             return nil

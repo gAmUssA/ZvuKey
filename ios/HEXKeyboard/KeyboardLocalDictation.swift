@@ -220,6 +220,8 @@ final class KeyboardLocalDictation {
     /// Fired when the visible dictation stage changes (e.g. starting -> recording on first audio),
     /// so the keyboard refreshes on the same frame without waiting for the next poll tick.
     var onPhaseChange: (() -> Void)?
+    /// Only a committed tap should show a message. Preparing the page stays silent.
+    var onCaptureAvailabilityChanged: ((_ interrupted: Bool) -> Void)?
     /// The words so far while recording (`KeyboardLiveDictation`), for the keyboard to show.
     var liveText: LiveDictationText?
     /// One capture web view shared across presentations in this extension process: making a new
@@ -507,6 +509,8 @@ final class KeyboardLocalDictation {
 
     private func handleIdle(_ event: KeyboardWebCapture.Event, capture: KeyboardWebCapture) {
         switch event {
+        case .capability:
+            onCaptureAvailabilityChanged?(false)
         case .loaded:
             let ms = Int((Date().timeIntervalSince1970 - capture.createdAt) * 1000)
             KeyboardProbeLog.shared.write("capture page loaded in \(ms) ms \(KeyboardProbeLog.memory())")
@@ -863,6 +867,13 @@ final class KeyboardLocalDictation {
             fail(UserFacingError.Context.microphone.fallback, detail: "WebKit capture process ended")
         case .loaded:
             break
+        case .capability(let capability):
+            // A fast tap can beat the page load. Cancel this start before WebKit runs
+            // its pending microphone request, without touching any subsequent job.
+            guard capability.isUnavailable, isCapturing(jobID) else { return }
+            let interrupted = phase.visibleStage == .starting
+            cancel()
+            onCaptureAvailabilityChanged?(interrupted)
         }
     }
 

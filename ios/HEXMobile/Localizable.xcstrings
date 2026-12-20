@@ -10970,6 +10970,22 @@
           }
         }
       }
+    },
+    "Microphone unavailable in the keyboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон недоступен в клавиатуре"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘中无法使用麦克风"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
