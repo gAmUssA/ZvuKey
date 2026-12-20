@@ -111,6 +111,21 @@ struct AcknowledgementsView: View {
             """
         ),
         Entry(
+            title: "Russian swipe word data",
+            body: """
+            ZvuKey counts Russian words and adjacent pairs from the Leipzig Corpora Collection, \
+            rus_news_2023_1M (Leipzig University and the Saxon Academy of Sciences and Humanities \
+            in Leipzig, D. Goldhahn, T. Eckart and U. Quasthoff, LREC 2012). The download at \
+            downloads.wortschatz-leipzig.de/corpora/rus_news_2023_1M.tar.gz is licensed under \
+            Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/).
+
+            Additional counts come from Tatoeba contributors' Russian CC0 export of 19 December \
+            2026 (downloads.tatoeba.org/exports/per_language/rus/, CC0 1.0 Universal, \
+            creativecommons.org/publicdomain/zero/1.0/). ZvuKey normalizes and filters both \
+            sources, adds common messages and converts the counts into word probabilities.
+            """
+        ),
+        Entry(
             title: "Norwegian Bokmål word data",
             body: """
             Norwegian Bokmål keyboard language model: N-grammer fra Nasjonalbiblioteket 2026, \
@@ -198,7 +213,7 @@ struct AcknowledgementsView: View {
             licensed under Creative Commons Attribution 4.0 International \
             (creativecommons.org/licenses/by/4.0). ZvuKey lowercased and classified the entries, \
             omitted ordinary, medical and search-only terms, and added common slurs, \
-            inflections and spelling variants.
+            inflections and spelling variants. ZvuKey maintains the Russian entries separately.
             """
         ),
         Entry(

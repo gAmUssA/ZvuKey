@@ -125,7 +125,9 @@ extension FullKeyboardEngine {
     /// Whether a letter touch may become a swipe now: on the letters page of a text or web
     /// search field (not an address or a URL), with no accent menu open.
     var allowsSwipes: Bool {
-        !needsLiteralText && layerState.layer == .letters && field.takesWords && activeAccentMenu == nil
+        if language.dictionaryLanguage == .russian, target.keyboardType == .asciiCapable { return false }
+        return !needsLiteralText && layerState.layer == .letters && field.takesWords
+            && activeAccentMenu == nil && !didSwitchField
     }
 
     /// The letter keys a swipe is read against, where they're drawn.
@@ -283,6 +285,10 @@ extension FullKeyboardEngine {
         guard isSwiping else { return }
         isSwiping = false
         swipePreview = nil
+        guard !needsLiteralText, !didSwitchField else {
+            discardSwipeForFieldChange()
+            return
+        }
         // The finger came up off a key: a quick tap on the strip's lower half next is a key.
         lastKeyTouchAt = clock()
         let retryRejected = swipeRetries.rejectedWords(before: typingContext)
@@ -309,6 +315,8 @@ extension FullKeyboardEngine {
             onChange?()
             return
         }
+        // Cancelled gestures and rescued taps must still be able to finish "sh".
+        commitComposition()
         let before = typingContext
         let rawBeforeInsert = !isHostLagging ? target.documentContextBeforeInput : nil
         let resolvedLeft = leftContext ?? swipeLeftContext

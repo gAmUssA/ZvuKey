@@ -387,6 +387,7 @@ nonisolated extension SwipeDecoder {
         var distances: [Double] = []
         var keyOfCode: [Int8]
         var codesOfKey: [[UInt8]]
+        let translitKeys: [Character: Int]?
 
         init(
             _ keys: TypingDecoder.Keys,
@@ -416,6 +417,13 @@ nonisolated extension SwipeDecoder {
                     distances[a * count + b] = d
                     distances[b * count + a] = d
                 }
+            }
+            translitKeys = model.language == "ru" && index["a"] != nil && count <= 64 ? index : nil
+            if translitKeys != nil {
+                // Expanded words already contain physical key indices.
+                keyOfCode = centres.indices.map(Int8.init)
+                codesOfKey = []
+                return
             }
             keyOfCode = [Int8](repeating: Self.missing, count: model.characters.count)
             codesOfKey = [[UInt8]](repeating: [], count: count)

@@ -139,6 +139,21 @@ What the simulator proves and what only a physical iPhone can.
   module fails for which language on iOS 26.x, whether a stalled Apple download
   ever moves again, the reservation limit on a full iPhone, and Parakeet's
   memory on 4 GB iPhones are unverified on hardware.
+- **Russian typing and swipes** were tested with Full Access off on an iPhone 17
+  simulator running iOS 27.0. A separate UIKit app received `да` after a swipe from д to а
+  on ЙЦУКЕН and both phonetic layouts. The next taps `privet` on ЯШЕРТЫ and
+  `priwet` on ЯВЕРТЫ each produced `да привет`. A swipe along `ya` on Транслит
+  produced `я`. Typing `sh`, deleting once and typing `h` again produced `ш`,
+  `с`, then `ш`. The editor also received `школа` and `жук`.
+  One initial switch after setup ended with an exception in the simulator's
+  extension service. Reopening the editor loaded the same build. Ten subsequent
+  cold launches and three switches back from Apple's keyboard each produced
+  `да привет` on ЯВЕРТЫ. Check the first switch on a phone before distribution.
+  `FullKeyboardEngineTests` cover previews, split paths, alternative words,
+  corrections, casing, cancellation and switching to a protected field.
+  [Synthetic gesture results](../benchmark/typing/README.md#measuring-russian-swipe-recognition)
+  describe the decoder. Use the [phone checklist](build-and-test.md) for
+  gesture feel, keyboard switching and behavior in real apps.
 - **Keyboard languages:** `KeyboardLayoutTests` cover the list (resolution, switching,
   space-bar label, pairing, migration, the dictation pick, English & Spanish's keys,
   dictation following the keyboard, Spanish's Americas variants and the iPhone's Region),

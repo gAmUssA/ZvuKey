@@ -272,7 +272,7 @@ struct KeyboardSettingsPage: View {
 
                     SettingsToggleRow(
                         title: String(localized: "Swipe typing"),
-                        detail: String(localized: "Slide through a word's letters, in English and Spanish"),
+                        detail: String(localized: "Slide through letters in English, Spanish or Russian"),
                         isOn: binding(\.swipeTyping)
                     )
 

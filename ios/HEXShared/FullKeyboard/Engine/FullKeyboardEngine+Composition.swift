@@ -32,7 +32,8 @@ extension FullKeyboardEngine {
             return false
         }
         commitCompositionIfHostMoved()
-        if spacePending { spaceBeforeNextWord(character) }
+        // A swipe holds its own implicit space, separate from a strip suggestion.
+        spaceBeforeNextWord(character)
         if hangul {
             let old = composition.hangul.text
             let jamo = isUppercase ? HangulComposer.shifted(character) : character

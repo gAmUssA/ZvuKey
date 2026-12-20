@@ -2,10 +2,8 @@ import QuartzCore
 import UIKit
 
 /// Settings › Keyboard › Swipe typing: slide from a letter through the letters of a word and lift,
-/// and the word goes in, as with Apple's QuickPath and Gboard's glide typing. English and
-/// Spanish, and with Settings › Labs › Swipe typing in more languages on every layout
-/// with a typing model (French (France), Polish, and German while its model is chosen); every
-/// other layout keeps a drag as a slide to another key.
+/// and the word goes in, as with Apple's QuickPath and Gboard's glide typing. English,
+/// Spanish and Russian are available by default. Additional layouts use the Labs switch.
 ///
 /// A touch on a letter key becomes a swipe once it travels more than a key's pitch from
 /// where it went down: the key no longer types, a light trail follows the finger, and the
@@ -152,6 +150,7 @@ final class SwipeTyping {
     /// True when the touch is a swipe (now or already): the plane leaves it to this.
     func moved(id: Int, to point: CGPoint, time: TimeInterval? = nil) -> Bool {
         if var swipe = active, swipe.id == id {
+            guard engine.isSwiping, engine.allowsSwipes else { cancelled(id: id); return true }
             swipe.stroke.add(point, at: time ?? clock())
             active = swipe
             trail.add(point)
@@ -219,6 +218,8 @@ final class SwipeTyping {
     }
 
     private func finish(_ id: Int, stroke: Stroke) {
+        // A host can change to a sensitive field between touch-down and lift.
+        guard engine.isSwiping, engine.allowsSwipes else { cancelled(id: id); return }
         active = nil
         pending[id] = nil
         generation += 1
@@ -417,7 +418,7 @@ final class SwipeTyping {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     self.previewInFlight = false
-                    guard self.generation == generation, self.active != nil else { return }
+                    guard self.generation == generation, self.active != nil, self.engine.allowsSwipes else { return }
                     let activeSnapshot = self.engine.swipeNeuralSnapshot(leftContext: leftContext) ?? initialSnapshot
                     self.engine.showSwipePreview(self.ranked(candidates, snapshot: activeSnapshot))
                 }
@@ -449,10 +450,10 @@ final class SwipeTyping {
 }
 
 extension KeyboardLanguage {
-    /// Swipe typing's default layouts, English and Spanish. Another language swipes too with a
-    /// typing model when Settings › Labs › Swipe typing in more languages is on
-    /// (`FullKeyboardSettings.swipesIn`); elsewhere a drag stays a slide to another key.
-    var supportsSwipeTyping: Bool { self == .english || self == .spanish }
+    /// These layouts are available without the additional languages experiment.
+    var supportsSwipeTyping: Bool {
+        self == .english || self == .spanish || dictionaryLanguage == .russian
+    }
 }
 
 /// The light trail behind a swiping finger: the last `tail` seconds of its path, which

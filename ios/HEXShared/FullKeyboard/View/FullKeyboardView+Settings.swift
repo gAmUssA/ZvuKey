@@ -188,11 +188,14 @@ extension FullKeyboardView {
         if stripNeedsRefresh { refreshStrip() }
     }
 
-    func syncSwipeTyping() {
+    @objc func voiceOverChanged(_ notification: Notification) {
+        syncSwipeTyping()
+    }
+
+    func syncSwipeTyping(voiceOver: Bool = UIAccessibility.isVoiceOverRunning) {
         let settings = FullKeyboardSettings()
-        let on = (swipeOverride ?? settings.swipeTyping) && settings.swipesIn(engine.language)
-            && !UIAccessibility.isVoiceOverRunning
-        let model = on ? settings.typingModel(for: engine.language) : nil
+        let enabled = (swipeOverride ?? settings.swipeTyping) && !voiceOver
+        let model = enabled ? settings.swipeModel(for: engine.language) : nil
         if plane.swipe?.model !== model {
             plane.swipe = model.map { SwipeTyping(engine: engine, model: $0) }
         } else {

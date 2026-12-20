@@ -40,6 +40,15 @@ The app shows these under Settings › Acknowledgements (`HEXMobile/Acknowledgem
   of Sciences and Humanities in Leipzig (D. Goldhahn, T. Eckart and U. Quasthoff, LREC 2012),
   licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
   Hex keeps only word counts, how many sites use each word and its spellings.
+- **Russian swipe word data** uses the [Leipzig Corpora Collection's Russian news download](https://downloads.wortschatz-leipzig.de/corpora/rus_news_2023_1M.tar.gz)
+  (Leipzig University and the Saxon Academy of Sciences and Humanities in Leipzig,
+  D. Goldhahn, T. Eckart and U. Quasthoff, LREC 2012) under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tatoeba contributors'
+  [Russian CC0 export](https://downloads.tatoeba.org/exports/per_language/rus/)
+  of 19 December 2026 supplies conversational counts under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). ZvuKey filters words
+  and word pairs, adds common messages and stores quantized probabilities in
+  [the offline dictionary](../benchmark/typing/README.md#russian-swipe-dictionary).
 - **Norwegian Bokmål word data:** Norwegian Bokmål keyboard language model: N-grammer fra Nasjonalbiblioteket 2026,
   National Library of Norway (Nasjonalbiblioteket). Book unigrams and bigrams ("digibok"),
   language nob, 1980–2019. CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
@@ -103,6 +112,7 @@ The app shows these under Settings › Acknowledgements (`HEXMobile/Acknowledgem
   [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
   Hex lowercased and classified the entries, omitted ordinary, medical and search-only
   terms, and added common slurs, inflections and spelling variants.
+  ZvuKey maintains the Russian entries separately.
 - **Parakeet V2:** Hex dictates English with NVIDIA's
   [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), licensed under
   [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/),

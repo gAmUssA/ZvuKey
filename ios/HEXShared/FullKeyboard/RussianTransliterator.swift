@@ -14,6 +14,20 @@ nonisolated struct RussianTransliterator {
         "ya": "я", "yu": "ю", "yo": "ё", "ye": "е", "eh": "э", "''": "ъ"
     ]
 
+    /// Reverse the tap rules once. Prefer "ya" to "q", "kh" to "h" or "x", and
+    /// the common "e" and "y" in "russkiy". No detour to punctuation for ь or ъ.
+    static let swipeSpellings: [Character: [String]] = {
+        var spellings: [Character: [String]] = ["е": ["e"], "й": ["y"]]
+        for table in [combinations, letters] {
+            for (keys, output) in table.sorted(by: { $0.key < $1.key }) {
+                guard let letter = output.first else { continue }
+                let path = keys.hasPrefix("'") ? "" : keys
+                if spellings[letter]?.first != path { spellings[letter, default: []].append(path) }
+            }
+        }
+        return spellings
+    }()
+
     private var keys = ""
     private var steps: [String] = []
     var text: String { steps.last ?? "" }
