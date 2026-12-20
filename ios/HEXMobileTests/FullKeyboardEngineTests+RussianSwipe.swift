@@ -244,6 +244,18 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(field.text, "ш")
     }
 
+    func testSwipingDismissesThePopupButATapKeepsItBriefly() {
+        let field = FixtureTextTarget()
+        let view = russianSwipeView(field, language: .russianTranslit)
+        view.engine.showsKeyPopups = true
+        swipe("shkola", on: view.plane, lift: false)
+        XCTAssertTrue(view.engine.isSwiping)
+        XCTAssertNil(view.plane.lingeringKind)
+        view.plane.swipe?.cancelled(id: 50)
+        tap(.character("s"), on: view.plane)
+        XCTAssertEqual(view.plane.lingeringKind, .character("s"))
+    }
+
     func testRussianSwipePreviewsCyrillicBeforeLiftAndOnlyCommitsOnce() async throws {
         KeyboardHints.isEnabled = true
         try await verifyRussianPreview(.russianTranslit, path: "shkola", expected: "школа")

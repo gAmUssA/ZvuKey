@@ -1124,6 +1124,9 @@ final class FullKeyboardView: UIView {
             let label = KeyboardKeyPlaneView.keycapLabel(engine.displayLabel(for: key))
             callout.show(balloon, label: label, style: KeyCalloutView.style(for: label))
             shownPreviewKind = key.kind
+        } else if engine.isSwiping {
+            // The finger is still down. A key crossed on the way to a swipe never typed.
+            endCalloutLinger()
         } else if let kind = shownPreviewKind, calloutLingerWork == nil, engine.touches.isEmpty {
             // The finger lifted: Apple's pop-up and its grey key stay up 3 frames more (about
             // 50 ms after the letter lands, iOS 27.2 at 60 fps), then go in one frame.
