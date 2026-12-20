@@ -191,9 +191,14 @@ struct TryZvuKey: View {
                 .foregroundStyle(HexTheme.textMuted)
         } else if lesson == .swipe && !practice.alternatives.isEmpty {
             HStack {
-                ForEach(practice.alternatives, id: \.self) { alternate in
-                    Button(alternate) { practice.engine.replaceSwipedWord(with: alternate) }
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                let slots = practice.alternativeSlots
+                ForEach(slots.indices, id: \.self) { index in
+                    if let alternate = slots[index] {
+                        Button(alternate) { practice.engine.replaceSwipedWord(with: alternate) }
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    } else {
+                        Spacer().frame(maxWidth: .infinity)
+                    }
                 }
             }
             .background(HexTheme.layer01, in: RoundedRectangle(cornerRadius: 12))

@@ -32,6 +32,11 @@ layouts. Slide through the letters of a word and lift. Try `привет` on
 Tap a suggestion to replace a word. Recognition runs on your phone and
 works offline.
 
+In **Keyboard → Placement**, choose a side for the waveform and for
+the small hints on the keys. Set **Word suggestions** to **Left** or
+**Right** to put the top match within reach of that thumb. **Auto** keeps
+the usual order. See [placement examples](ios/docs/keyboard.md#placement).
+
 For two-thumb typing, turn on **Keyboard → Split in landscape** and rotate
 your iPhone. Either space bar changes languages with a swipe. During
 dictation the dots rise with your voice and settle when you pause. Tap

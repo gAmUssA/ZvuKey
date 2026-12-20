@@ -40,6 +40,24 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 4, items: [
+            WhatsNewItem(
+                symbol: "keyboard",
+                title: "Cyrillic phonetic keys",
+                detail: """
+                    ЯШЕРТЫ and ЯВЕРТЫ show the letters you type. \
+                    Choose Транслит for Latin keys and combinations like sh → ш.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "waveform",
+                title: "Choose a side",
+                detail: """
+                    In Keyboard → Placement, move the dictation key, \
+                    corner hints and word suggestions independently.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 3, items: [
             WhatsNewItem(
                 symbol: "keyboard",

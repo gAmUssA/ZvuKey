@@ -338,6 +338,7 @@ struct SettingsSegments<Item: Hashable>: View {
     let selected: Item
     let label: KeyPath<Item, String>
     let onSelect: (Item) -> Void
+    var accessibilityContext: String?
     @ScaledMetric(relativeTo: .subheadline) private var segmentHeight: CGFloat = 30
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.settingsSegmentsFill) private var fillsRow
@@ -364,10 +365,11 @@ struct SettingsSegments<Item: Hashable>: View {
     private func segments(fill: Bool, wraps: Bool) -> some View {
         ForEach(items, id: \.self) { item in
             let isSelected = item == selected
+            let title = item[keyPath: label]
             Button {
                 onSelect(item)
             } label: {
-                Text(item[keyPath: label])
+                Text(title)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(wraps ? 2 : 1)
                     .multilineTextAlignment(.center)
@@ -382,6 +384,8 @@ struct SettingsSegments<Item: Hashable>: View {
                     .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: accessibilityContext.map { "\($0), \(title)" } ?? title))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 }

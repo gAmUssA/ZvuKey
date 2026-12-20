@@ -28,9 +28,13 @@ xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
    hold the globe key and select ZvuKey. Try typing with Full Access off.
    Earlier language choices should still be there.
-4. On an upgrade from build 2, open the app normally. Check that **What’s new**
+4. On an upgrade from build 2 or 3, open the app normally. Check that **What’s new**
    appears once and remains available from Home. A keyboard handoff should
-   go directly to dictation.
+   go directly to dictation. Under **Keyboard → Placement**, keep the existing
+   dictation side, then move the other two controls left. Reopen the app and
+   keyboard. Check English hints, Транслит after `s`, corrections, swipe
+   alternatives and a long press on the quoted spelling. Change the waveform
+   side and repeat in split landscape. **Auto** should restore word order.
 5. In **Report a problem**, enter a fictional example. Turn off device and
    layout details and check the draft. Cancel it without sending. On a device
    without a mail app, check that the support address and copy action appear.

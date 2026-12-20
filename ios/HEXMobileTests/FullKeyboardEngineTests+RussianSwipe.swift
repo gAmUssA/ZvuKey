@@ -3,7 +3,7 @@ import XCTest
 @testable import HEX
 
 extension FullKeyboardEngineTests {
-    private func russianSwipeView(
+    func russianSwipeView(
         _ field: FixtureTextTarget, language: KeyboardLanguage = .russian, split: Bool = false
     ) -> FullKeyboardView {
         let view = FullKeyboardView(model: KeyboardViewModel(), target: field)

@@ -139,8 +139,18 @@ What the simulator proves and what only a physical iPhone can.
   module fails for which language on iOS 26.x, whether a stalled Apple download
   ever moves again, the reservation limit on a full iPhone, and Parakeet's
   memory on 4 GB iPhones are unverified on hardware.
-- **Russian typing and swipes** were tested with Full Access off on an iPhone 17
-  simulator running iOS 27.0. A separate UIKit app received `да` after a swipe from д to а
+- **Phonetic keys and [placement](keyboard.md#placement)** were checked with
+  Full Access off on an iPhone 17 simulator running iOS 27.0. A separate
+  UIKit editor received `привет` from Cyrillic keys on both layouts. The
+  **в** key was on the bottom row for ЯШЕРТЫ and the top row for ЯВЕРТЫ.
+  Switching to Транслит and tapping `shchuka` added `щука`. The keyboard
+  kept the saved hint corner and dictation side across app launches.
+  In a split preview the best match moved to either thumb independently
+  of the waveform. Holding the quoted spelling still opened its vocabulary
+  action. Check thumb reach and microphone behavior on a physical phone.
+- **Russian typing and swipes with the earlier Latin labels** were tested
+  with Full Access off on an iPhone 17 simulator running iOS 27.0.
+  A separate UIKit app received `да` after a swipe from д to а
   on ЙЦУКЕН and both phonetic layouts. The next taps `privet` on ЯШЕРТЫ and
   `priwet` on ЯВЕРТЫ each produced `да привет`. A swipe along `ya` on Транслит
   produced `я`. Typing `sh`, deleting once and typing `h` again produced `ш`,

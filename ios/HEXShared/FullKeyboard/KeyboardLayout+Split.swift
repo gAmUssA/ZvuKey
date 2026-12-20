@@ -2,6 +2,18 @@ import CoreGraphics
 
 /// The split keyboard: each half laid out and tiled with its own touch targets.
 extension KeyboardLayout {
+    /// A chosen hand keeps all three words together over its keys, independent of the dictation key.
+    func suggestionFrame(for placement: WordSuggestionPlacement) -> CGRect {
+        guard placement != .automatic, let split else { return stripFrame }
+        let available = stripHintBand
+        let left = placement == .left
+        let half = (left ? split.leftEdge : width - split.rightEdge) - horizontalInset
+        // Allow at least 88 points per word even on a compact landscape keyboard.
+        let span = min(available.width, max(3 * 88, half + SplitGeometry.stripLead))
+        let start = left ? available.minX : available.maxX - span
+        return CGRect(x: start, y: available.minY, width: span, height: available.height)
+    }
+
     /// Two space bars, with touch targets that tile each half but leave the centre empty.
     /// The Duo keeps its fixed pitch and stagger. A turned phone aligns each row's edges
     /// so an odd row (such as ЙЦУКЕ | НГШЩЗХ) can keep each letter on just one side.
