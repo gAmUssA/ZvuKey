@@ -840,6 +840,12 @@ the same with it on as with it off: it is only the switch. The schema is in
 
 ## Phonetic Russian
 
+To compare both maps, open [Try ZvuKey](onboarding-and-setup.md#try-zvukey)
+on Home. Type `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ. Both spell
+**привет**. **Use in apps → Add layouts** keeps the chosen map alongside
+English, standard Russian and Транслит. Practice alone keeps your settings
+as they were.
+
 Open **Keyboard → Full → Languages** and choose **English**, **Русский**
 and **Русский (фонетика)**. Drag the selected rows into the order you want.
 Slide across the space bar to cycle between them. Under **Layout → Фонетика**,

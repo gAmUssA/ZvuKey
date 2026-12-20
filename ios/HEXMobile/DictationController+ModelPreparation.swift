@@ -76,6 +76,7 @@ extension DictationController {
     /// `fallbacksLeft` bounds how often Automatic moves on to another language after one
     /// whose model won't install here; each move sets a language aside, so it can't loop.
     func prepareModel(fallbacksLeft: Int = 2, candidate preset: (any LocalTranscribing)? = nil) {
+        didRequestSpeech()
         discardIncompatibleGigaAM(replacing: preset != nil)
         preparedEngineSettings = engineSettings()
         modelPrepGeneration &+= 1
@@ -341,6 +342,7 @@ extension DictationController {
         if isInBackground { suppressedAutomaticWarmUntilForeground = false }
         isInBackground = false
         hasActiveScene = true
+        guard !speechDeferred else { return }
         refreshWarmDuration()
         resumeInterruptedWarmSessionIfPossible()
         automaticallyWarmIfNeeded()

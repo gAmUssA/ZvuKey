@@ -628,7 +628,7 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(OnboardingPage(saved: "try"), .practice)
         XCTAssertEqual(OnboardingPage(saved: "waiting"), .waiting)
         XCTAssertNil(OnboardingPage(saved: "nope"))
-        XCTAssertEqual(OnboardingPage.allCases, [.setup, .demo, .permissions, .waiting, .practice, .ready])
+        XCTAssertEqual(OnboardingPage.allCases, [.keyboard, .setup, .demo, .permissions, .waiting, .practice, .ready])
         XCTAssertEqual(OnboardingPage.allCases.filter(\.isOptional), [.demo, .practice])
     }
 

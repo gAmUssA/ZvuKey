@@ -300,7 +300,9 @@ struct DictationSettingsPage: View {
             }
 
             Group {
-                if dictation.engine.isGigaAM {
+                if dictation.speechDeferred {
+                    SpeechSetupPrompt { dictation.prepareModel() }
+                } else if dictation.engine.isGigaAM {
                     SettingsCard {
                         SettingsRowLabel(
                             title: dictation.engine.displayName,

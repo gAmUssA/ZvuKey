@@ -1,26 +1,21 @@
 import SwiftUI
 import UIKit
 
-/// One release's What's new: the App Store version that brings it, and its items.
+/// A TestFlight build can add features without changing the marketing version.
 struct WhatsNewRelease: Identifiable, Equatable {
     let version: String
+    var minimumBuild = 0
     let items: [WhatsNewItem]
 
-    var id: String { version }
+    var id: String { minimumBuild > 0 ? "\(version)+\(minimumBuild)" : version }
 }
 
-/// A picture from the real app (Assets.xcassets › WhatsNew › `picture`), a name and a sentence.
 struct WhatsNewItem: Identifiable, Equatable {
-    let picture: String
+    let symbol: String
     let title: LocalizedStringResource
     let detail: LocalizedStringResource
-    /// What the picture shows, for VoiceOver.
-    let pictureLabel: LocalizedStringResource
 
-    var id: String { picture }
-    var imageName: String { "WhatsNew/\(picture)" }
-
-    static func == (lhs: WhatsNewItem, rhs: WhatsNewItem) -> Bool { lhs.picture == rhs.picture }
+    var id: String { symbol }
 }
 
 /// What else is going on when What's new could show.
@@ -44,64 +39,50 @@ struct WhatsNewMoment: Equatable {
 /// once it has shown. Home's What's new row opens it any time.
 @MainActor
 enum WhatsNew {
-    /// Newest first. A release with something to show adds its list at the top, with a
-    /// picture per item in Assets.xcassets › WhatsNew (docs/settings-and-home.md says how
-    /// they're made).
     static let releases: [WhatsNewRelease] = [
-        WhatsNewRelease(version: "1.0.5", items: [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 3, items: [
             WhatsNewItem(
-                picture: "languages",
-                title: "Dutch, Swedish and Slovak",
-                detail: "Add one in Keyboard › Languages to type with its own letters, like å, ä and ö.",
-                pictureLabel: "ZvuKey's Swedish keyboard, with the keys å, ä and ö."
+                symbol: "keyboard",
+                title: "Russian on Latin keys",
+                detail: "Pick ЯШЕРТЫ or ЯВЕРТЫ. The small Cyrillic letter on each key shows what you’ll type."
             ),
             WhatsNewItem(
-                picture: "emoji",
-                title: "Emoji as you type",
-                detail: "Type a word like “smile” and tap the 😊 above the keys to put it in its place.",
-                pictureLabel: "The keyboard offering 😊 above the keys while “smile” is typed."
+                symbol: "textformat.abc",
+                title: "Transliteration",
+                detail: "Choose Транслит for combinations like sh → ш, zh → ж and ya → я."
             ),
             WhatsNewItem(
-                picture: "replacements",
-                title: "Word replacements",
-                detail: "In Dictation › Custom vocabulary, tell ZvuKey to write “GitHub” when it hears “jet hub”, and share your list as a file.",
-                pictureLabel: "Word replacements, with “jet hub” written as “GitHub”."
+                symbol: "hand.draw",
+                title: "Swipe in Russian",
+                detail: "Slide through a word on any Russian layout, even offline. Try shkola for школа on Транслит."
             ),
             WhatsNewItem(
-                picture: "kept",
-                title: "Kept when the screen locks",
-                detail: "If your iPhone locks mid-dictation, what you said is kept: tap Paste in the keyboard to put it in.",
-                pictureLabel: "The keyboard saying the dictation stopped at 0:44, with Paste."
-            ),
-            WhatsNewItem(
-                picture: "key-colors",
-                title: "Key colors",
-                detail: "Turn on Key colors in Labs, which used to be Experiments, and pick a color for the keys.",
-                pictureLabel: "ZvuKey's keyboard with burgundy keys."
-            ),
-            WhatsNewItem(
-                picture: "feedback",
-                title: "Send feedback",
-                detail: "Tap Send feedback at the bottom of Home to tell us what to fix or add, with a screenshot if it helps.",
-                pictureLabel: "The Send feedback form."
+                symbol: "waveform",
+                title: "Start with typing",
+                detail: "Try the keyboard first. You can set up dictation and download a speech model later."
             ),
         ]),
     ]
 
-    /// The version of the last list that showed, in Hex's own `UserDefaults`.
     static let seenKey = "whatsNew.seen"
 
-    /// The list for this version: the newest one at or below it, so TestFlight's 9.0.0 shows
-    /// the newest list once, and a version without a list of its own shows nothing new.
-    static func release(forAppVersion version: String, in releases: [WhatsNewRelease] = releases) -> WhatsNewRelease? {
-        releases
-            .filter { version.compare($0.version, options: .numeric) != .orderedAscending }
-            .max { $0.version.compare($1.version, options: .numeric) == .orderedAscending }
+    /// A later build without a list of its own keeps the previous list for replay.
+    static func release(
+        forAppVersion version: String, build: Int = 0, in releases: [WhatsNewRelease] = releases
+    ) -> WhatsNewRelease? {
+        releases.filter { release in
+            let order = version.compare(release.version, options: .numeric)
+            return order == .orderedDescending || (order == .orderedSame && build >= release.minimumBuild)
+        }.max { lhs, rhs in
+            let order = lhs.version.compare(rhs.version, options: .numeric)
+            return order == .orderedSame ? lhs.minimumBuild < rhs.minimumBuild : order == .orderedAscending
+        }
     }
 
     static var current: WhatsNewRelease? {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        return release(forAppVersion: version)
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return release(forAppVersion: version, build: Int(build) ?? 0)
     }
 
     /// The list due at this launch, decided once per process as Home first shows. A first run
@@ -118,7 +99,7 @@ enum WhatsNew {
             markSeen(release, defaults: defaults)
             return nil
         }
-        return defaults.string(forKey: seenKey) == release.version ? nil : release
+        return defaults.string(forKey: seenKey) == release.id ? nil : release
     }
 
     /// Only over Home itself, on an open no link asked for, with nothing else going on.
@@ -130,7 +111,7 @@ enum WhatsNew {
 
     /// Seen as it shows, so a lock or a quit part-way never brings it back.
     static func markSeen(_ release: WhatsNewRelease, defaults: UserDefaults = .standard) {
-        defaults.set(release.version, forKey: seenKey)
+        defaults.set(release.id, forKey: seenKey)
     }
 
     /// `--snap-state settings-whats-new`: Home with the sheet open.

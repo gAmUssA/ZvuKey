@@ -110,6 +110,7 @@ struct OnboardingView: View {
     let monitor: KeyboardSetupMonitor
     let keyboardSpeech: KeyboardSpeechPreparation
     @Binding var page: OnboardingPage?
+    let tryKeyboard: () -> Void
     @Namespace private var pillSpace
     @State private var tryText = OnboardingFixture.current == .tryDone ? "On my way, see you at ten." : ""
     @State private var fixtureModel: OnboardingModel? = OnboardingView.initialFixtureModel
@@ -151,6 +152,15 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             switch page {
+            case .keyboard?:
+                KeyboardWelcome(monitor: monitor, skip: finish) {
+                    finish()
+                    tryKeyboard()
+                } setUpDictation: {
+                    go(to: .setup)
+                    if dictation.speechDeferred { dictation.prepareModel() }
+                }
+                .transition(pageTransition)
             case .setup?:
                 OnboardingSetupPage(model: model, onRetry: retryModel) { go(to: .demo) }
                     .transition(pageTransition)
@@ -203,20 +213,19 @@ struct OnboardingView: View {
                 monitor.refresh()
             }
         }
-        .task { await startModelDownload() }
+        .task(id: page == .keyboard) {
+            if page != .keyboard { await startModelDownload() }
+        }
         .task { await runTour() }
     }
 
-    /// The model starts downloading as onboarding opens, as on the desktop. Launch already
-    /// prepares a cached Parakeet or Apple Speech; this starts the Parakeet download that home's
-    /// Set up used to wait for, or, before iOS 26, gets Apple's on-device recognizer ready,
-    /// which asks for Speech Recognition here. A launch that found Parakeet ended mid-load
-    /// takes Apple's engine instead (SpeechEngineChoice), or stays failed where there's none.
+    /// Only the voice flow prepares missing models. Give launch time to pick the engine first.
     private func startModelDownload() async {
         guard !OnboardingFixture.isSnapshot else { return }
         // Launch decides Apple Speech or Parakeet in a task of its own; let it answer first.
         try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled, !dictation.isModelReady, dictation.phase == .modelRequired else { return }
+        guard !Task.isCancelled, page != nil, page != .keyboard,
+              !dictation.isModelReady, dictation.phase == .modelRequired else { return }
         dictation.prepareModel()
     }
 
@@ -284,7 +293,7 @@ struct OnboardingView: View {
     }
 
     private func finish() {
-        OnboardingProgress.complete()
+        OnboardingProgress.complete(typingOnly: dictation.speechDeferred)
         withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
             page = nil
         }

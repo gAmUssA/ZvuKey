@@ -78,6 +78,12 @@
             "state" : "translated",
             "value" : "俄语和英语"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский и английский"
+          }
         }
       }
     },
@@ -1265,6 +1271,12 @@
             "state" : "translated",
             "value" : "语言"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языки"
+          }
         }
       }
     },
@@ -1718,6 +1730,12 @@
             "state" : "translated",
             "value" : "致谢"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Благодарности"
+          }
         }
       }
     },
@@ -2037,6 +2055,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
         }
       }
     },
@@ -2225,6 +2249,12 @@
             "state" : "translated",
             "value" : "删除"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
         }
       }
     },
@@ -2315,6 +2345,12 @@
             "state" : "translated",
             "value" : "听写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка"
+          }
         }
       }
     },
@@ -2324,6 +2360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "听写栏"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель диктовки"
           }
         }
       }
@@ -2394,6 +2436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
           }
         }
       }
@@ -2664,6 +2712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全键盘"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полная"
           }
         }
       }
@@ -2968,6 +3022,12 @@
             "state" : "translated",
             "value" : "键盘"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура"
+          }
         }
       }
     },
@@ -2997,6 +3057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "实验室"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперименты"
           }
         }
       }
@@ -3634,6 +3700,12 @@
             "state" : "translated",
             "value" : "iOS 设置"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки iOS"
+          }
         }
       }
     },
@@ -3924,6 +3996,12 @@
             "state" : "translated",
             "value" : "隐私"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфиденциальность"
+          }
         }
       }
     },
@@ -4054,6 +4132,12 @@
             "state" : "translated",
             "value" : "重新运行设置"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить настройку"
+          }
         }
       }
     },
@@ -4063,6 +4147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始设置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить"
           }
         }
       }
@@ -4083,6 +4173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки"
           }
         }
       }
@@ -4344,6 +4440,12 @@
             "state" : "translated",
             "value" : "滑行键入"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод свайпом"
+          }
         }
       }
     },
@@ -4506,6 +4608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再试一次"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробовать снова"
           }
         }
       }
@@ -4809,6 +4917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить"
           }
         }
       }
@@ -5250,6 +5364,12 @@
             "state" : "translated",
             "value" : "键盘布局"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка"
+          }
         }
       }
     },
@@ -5390,6 +5510,12 @@
             "state" : "translated",
             "value" : "下一项"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее"
+          }
         }
       }
     },
@@ -5399,6 +5525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "换行"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод"
           }
         }
       }
@@ -7586,6 +7718,12 @@
             "state" : "translated",
             "value" : "新功能"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что нового"
+          }
         }
       }
     },
@@ -9335,6 +9473,1286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择服务提供方"
+          }
+        }
+      }
+    },
+    "Add ZvuKey" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 ZvuKey"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ZvuKey"
+          }
+        }
+      }
+    },
+    "Add ZvuKey to iOS" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 中添加 ZvuKey"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ZvuKey в iOS"
+          }
+        }
+      }
+    },
+    "Add layouts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить раскладки"
+          }
+        }
+      }
+    },
+    "Automatic · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动 · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически · %@"
+          }
+        }
+      }
+    },
+    "Choose your layouts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择键盘布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите раскладки"
+          }
+        }
+      }
+    },
+    "Choose Транслит for combinations like sh → ш, zh → ж and ya → я." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“Транслит”即可输入字母组合，例如 sh → ш、zh → ж 和 ya → я。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В раскладке «Транслит» можно набирать сочетания букв, например sh → ш, zh → ж и ya → я."
+          }
+        }
+      }
+    },
+    "Combine letters" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "组合字母"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания букв"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Copy report" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝报告"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать отчёт"
+          }
+        }
+      }
+    },
+    "Copy the report and send it to %@ from your preferred email app." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请拷贝报告，用你常用的邮件 App 发送到 %@。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопируйте отчёт и отправьте его на %@ из своего почтового приложения."
+          }
+        }
+      }
+    },
+    "Couldn’t open email" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开邮件 App"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть почту"
+          }
+        }
+      }
+    },
+    "Couldn’t save layouts. Check your settings in Keyboard → Languages." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存布局。请检查“键盘”→“语言”中的设置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить раскладки. Проверьте настройки в разделе «Клавиатура» → «Языки»."
+          }
+        }
+      }
+    },
+    "Describe the problem" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述问题"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опишите проблему"
+          }
+        }
+      }
+    },
+    "Dictate here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продиктуйте текст"
+          }
+        }
+      }
+    },
+    "Dictation (optional)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写（可选）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка по желанию"
+          }
+        }
+      }
+    },
+    "Dictation needs a speech model, microphone permission and Full Access for ZvuKey. You can skip this lesson." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写需要语音模型和麦克风权限，还需允许 ZvuKey 完全访问。你可以跳过本课。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для диктовки нужны речевая модель, доступ к микрофону и полный доступ для ZvuKey. Этот урок можно пропустить."
+          }
+        }
+      }
+    },
+    "Dictation received" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已插入听写文本"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст вставлен"
+          }
+        }
+      }
+    },
+    "Finish" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить"
+          }
+        }
+      }
+    },
+    "For dictation, turn on Allow Full Access in iOS Settings → ZvuKey → Keyboards." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用听写，请在 iOS 的“设置”→ ZvuKey →“键盘”中开启“允许完全访问”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для диктовки включите «Полный доступ» в настройках iOS → ZvuKey → Клавиатуры."
+          }
+        }
+      }
+    },
+    "In another app, touch and hold the globe key and choose ZvuKey." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在其他 App 中，按住地球键并选择 ZvuKey。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В другом приложении удерживайте клавишу с глобусом и выберите ZvuKey."
+          }
+        }
+      }
+    },
+    "Include device and layout details" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附上设备和键盘布局信息"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать устройство и раскладки"
+          }
+        }
+      }
+    },
+    "Keep your current languages and add English, ЙЦУКЕН, Фонетика and Транслит. Slide across the space bar to switch." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留现有语言，并添加英语、ЙЦУКЕН、Фонетика 和 Транслит。在空格键上滑动即可切换。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К вашим языкам добавятся английский, ЙЦУКЕН, «Фонетика» и «Транслит». Чтобы сменить раскладку, проведите по пробелу."
+          }
+        }
+      }
+    },
+    "Keyboard added" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加键盘"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура добавлена"
+          }
+        }
+      }
+    },
+    "Layouts added" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладки добавлены"
+          }
+        }
+      }
+    },
+    "Lesson %lld of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 课，共 %lld 课"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Урок %lld из %lld"
+          }
+        }
+      }
+    },
+    "May download a model. Typing works without it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能需要下载语音模型。打字时无需下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может потребоваться загрузка модели. Печатать можно и без неё."
+          }
+        }
+      }
+    },
+    "Not set up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未设置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не настроено"
+          }
+        }
+      }
+    },
+    "On the ЯШЕРТЫ phonetic layout, privet types привет." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 ЯШЕРТЫ 语音对应布局时，键入 privet 会得到 привет。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В фонетической раскладке ЯШЕРТЫ наберите privet, чтобы получить «привет»."
+          }
+        }
+      }
+    },
+    "On Транслит, letters work together. Watch sh become ш and shch become щ." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“Транслит”布局上，字母可以组合。先输入 sh 得到 ш，再输入 ch 就会变为 щ。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В «Транслите» буквы объединяются. Наберите sh, чтобы получить «ш», затем допишите ch, и получится «щ»."
+          }
+        }
+      }
+    },
+    "Open Keyboards and turn on ZvuKey. Full Access is optional for typing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“键盘”并启用 ZvuKey。打字无需允许完全访问。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Клавиатуры» и включите ZvuKey. Для набора текста полный доступ не нужен."
+          }
+        }
+      }
+    },
+    "Open Keyboards and turn on ZvuKey. You can leave Full Access off for typing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“键盘”并启用 ZvuKey。打字无需允许完全访问。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Клавиатуры» и включите ZvuKey. Для набора текста полный доступ не нужен."
+          }
+        }
+      }
+    },
+    "Open email draft" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开邮件草稿"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть черновик"
+          }
+        }
+      }
+    },
+    "Open iOS Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 iOS 设置"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки iOS"
+          }
+        }
+      }
+    },
+    "Optional microphone and speech setup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风和语音设置（可选）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон и речевая модель по желанию"
+          }
+        }
+      }
+    },
+    "Optional. Dictation uses the microphone and may download a speech model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写为可选功能，需要使用麦克风，并可能需要下载语音模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По желанию. Для диктовки нужен микрофон. Может потребоваться загрузка речевой модели."
+          }
+        }
+      }
+    },
+    "Phonetic layout" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音对应布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фонетическая раскладка"
+          }
+        }
+      }
+    },
+    "Phonetic typing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按发音对应键位输入"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фонетический ввод"
+          }
+        }
+      }
+    },
+    "Pick ЯШЕРТЫ or ЯВЕРТЫ. The small Cyrillic letter on each key shows what you’ll type." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 ЯШЕРТЫ 或 ЯВЕРТЫ。按键角落的小号西里尔字母就是你将输入的字符。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите ЯШЕРТЫ или ЯВЕРТЫ. Маленькая буква в углу клавиши показывает, что вы напечатаете."
+          }
+        }
+      }
+    },
+    "Practice Russian typing, swipes and dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习俄语打字、滑行输入和听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уроки набора текста, свайпов и диктовки"
+          }
+        }
+      }
+    },
+    "Practice stays here. Choose Use in apps to add these layouts to your keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习文本不会保存。选择“在 App 中使用”即可将这些布局添加到键盘。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст урока не сохраняется. Нажмите «Включить», чтобы добавить раскладки в клавиатуру."
+          }
+        }
+      }
+    },
+    "Problem description" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "问题描述"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Описание проблемы"
+          }
+        }
+      }
+    },
+    "Report a problem" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщить о проблеме"
+          }
+        }
+      }
+    },
+    "Report copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝报告"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт скопирован"
+          }
+        }
+      }
+    },
+    "Review the draft in your email app and send it when you’re ready." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在邮件 App 中查看草稿，确认后再发送。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте черновик в почтовом приложении и отправьте его, когда будете готовы."
+          }
+        }
+      }
+    },
+    "Russian on Latin keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用拉丁字母键输入俄语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский на латинице"
+          }
+        }
+      }
+    },
+    "Set up dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить диктовку"
+          }
+        }
+      }
+    },
+    "Set up speech models" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置语音模型"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить речевые модели"
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换挡键"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смена регистра"
+          }
+        }
+      }
+    },
+    "Slide left or right across the space bar to switch to English. A long press moves the cursor." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在空格键上左右滑动即可切换到英语。按住空格键可移动光标。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведите по пробелу влево или вправо, чтобы перейти на английский. Для перемещения курсора удерживайте пробел."
+          }
+        }
+      }
+    },
+    "Slide through a word on any Russian layout, even offline. Try shkola for школа on Транслит." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有俄语布局都支持离线滑行输入。在“Транслит”上滑过 shkola 即可输入 школа。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Водите пальцем по буквам в любой русской раскладке даже без интернета. Попробуйте набрать shkola в «Транслите»."
+          }
+        }
+      }
+    },
+    "Space" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空格"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробел"
+          }
+        }
+      }
+    },
+    "Start on s and slide through h, k, o, l and a without lifting your finger." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 s 开始，依次滑过 h、k、o、l 和 a，途中不要抬起手指。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь s и проведите через h, k, o, l и a, не отрывая палец."
+          }
+        }
+      }
+    },
+    "Start typing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始打字"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать печатать"
+          }
+        }
+      }
+    },
+    "Start with typing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先试试打字"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала клавиатура"
+          }
+        }
+      }
+    },
+    "Stay on Транслит. Use ya for я and lyu for лю. Include both spaces." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续使用“Транслит”。输入 ya 得到 я，输入 lyu 得到 лю。别忘了两个空格。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставайтесь в «Транслите». Наберите ya для «я» и lyu для «лю». Не забудьте оба пробела."
+          }
+        }
+      }
+    },
+    "Swipe a word" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑行输入单词"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите слово свайпом"
+          }
+        }
+      }
+    },
+    "Swipe in Russian" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语滑行输入"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свайпы по-русски"
+          }
+        }
+      }
+    },
+    "Swipe typing is off. Turn it on in Keyboard to use it in other apps." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑行输入已关闭。请在“键盘”中开启，以便在其他 App 中使用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод свайпом выключен. Включите его в разделе «Клавиатура», чтобы пользоваться им в других приложениях."
+          }
+        }
+      }
+    },
+    "Switch language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换语言"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить язык"
+          }
+        }
+      }
+    },
+    "Switch languages" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换输入语言"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смена языка"
+          }
+        }
+      }
+    },
+    "Tap or swipe on Latin keys to write in Cyrillic. Slide across the space bar to switch languages." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在拉丁字母键上轻点或滑动即可输入西里尔字母。在空格键上滑动可切换语言。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Печатайте по-русски на латинице касаниями или свайпом. Для смены языка проведите по пробелу."
+          }
+        }
+      }
+    },
+    "Tap the Latin keys below. The small letter in each corner shows what you’ll type." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点下方的拉丁字母键。按键角落的小字母就是你将输入的字符。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимайте латинские клавиши. Маленькая буква в углу показывает, что вы напечатаете."
+          }
+        }
+      }
+    },
+    "Tap the field, choose ZvuKey with the globe key, then tap the ZvuKey symbol to start. Tap again to stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点输入框，用地球键选择 ZvuKey，然后轻点 ZvuKey 图标开始听写。再次轻点即可停止。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь поля и выберите ZvuKey с помощью клавиши с глобусом. Нажмите значок ZvuKey для начала диктовки и ещё раз для остановки."
+          }
+        }
+      }
+    },
+    "The Russian swipe dictionary is missing. Skip this lesson and report the problem from Home." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少俄语滑行词典。请跳过本课并从主屏幕报告问题。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Словарь для ввода свайпом не найден. Пропустите урок и сообщите о проблеме с главного экрана."
+          }
+        }
+      }
+    },
+    "The dictation bar is on. To type in other apps, choose Full in Keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前启用了听写栏。要在其他 App 中打字，请在“键盘”中选择“全键盘”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас включена панель диктовки. Чтобы печатать в других приложениях, откройте «Клавиатура» и выберите «Полная»."
+          }
+        }
+      }
+    },
+    "Transliteration" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音译输入"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транслитерация"
+          }
+        }
+      }
+    },
+    "Try ZvuKey" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用 ZvuKey"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уроки ZvuKey"
+          }
+        }
+      }
+    },
+    "Try a short sentence with ZvuKey’s on-device speech recognition." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 ZvuKey 的设备端语音识别功能听写一个短句。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продиктуйте короткую фразу. ZvuKey распознает её на устройстве."
+          }
+        }
+      }
+    },
+    "Try it here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此尝试"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте здесь"
+          }
+        }
+      }
+    },
+    "Try the keyboard first. You can set up dictation and download a speech model later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先试试键盘。你可以稍后再设置听写并下载语音模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните с клавиатуры. Настроить диктовку и загрузить речевую модель можно позже."
+          }
+        }
+      }
+    },
+    "Turn off remote dictation in Labs before trying the on-device lesson." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用设备端听写前，请在实验室中关闭远程听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы попробовать распознавание на устройстве, отключите удалённое распознавание в разделе «Эксперименты»."
+          }
+        }
+      }
+    },
+    "Type Russian on QWERTY" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 QWERTY 键盘输入俄语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По-русски на QWERTY"
+          }
+        }
+      }
+    },
+    "Under Keyboards, turn on ZvuKey. You can leave Full Access off for typing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“键盘”中启用 ZvuKey。打字无需允许完全访问。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите ZvuKey в разделе «Клавиатуры». Для печати полный доступ не нужен."
+          }
+        }
+      }
+    },
+    "Use an example without private information. ZvuKey doesn’t attach typing history, audio, logs or screenshots." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请举一个不含隐私信息的例子。ZvuKey 不会附上输入历史、音频、日志或截屏。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приведите пример без личных данных. ZvuKey не прикрепляет историю ввода, аудио, журналы или снимки экрана."
+          }
+        }
+      }
+    },
+    "Use in apps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 中使用"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить"
+          }
+        }
+      }
+    },
+    "What happened? What did you expect?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发生了什么？你期望的结果是什么？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что произошло и чего вы ожидали?"
+          }
+        }
+      }
+    },
+    "What’s new in ZvuKey" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey 新功能"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что нового в ZvuKey"
+          }
+        }
+      }
+    },
+    "Write a phrase" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入短句"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наберите фразу"
+          }
+        }
+      }
+    },
+    "You can change these later in Keyboard → Languages." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后可以在“键盘”→“语言”中更改布局。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладки можно изменить в разделе «Клавиатура» → «Языки»."
+          }
+        }
+      }
+    },
+    "ZvuKey problem report" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey 问题报告"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проблема с ZvuKey"
           }
         }
       }

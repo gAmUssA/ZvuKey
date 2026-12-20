@@ -8,20 +8,32 @@ opens ZvuKey, and the cold-start handoff. The keyboard itself is in
 
 ## First run (`HEXMobile/Onboarding.swift`)
 
-**Setting up ZvuKey** downloads the speech model chosen by
-`transcriberFactory`. The five bars beside the percentage fill from left
-to right as the download progresses. If Parakeet stopped mid-load on
-the previous launch, tap **Try again** to restart it.
-**With ZvuKey** shows the five bars on the dictation key. The demo
-advances automatically. The key is available in text fields that allow
-the ZvuKey keyboard.
-**Let ZvuKey hear you** has two rows, the
-microphone (its pill and the page's Continue say Continue before iOS's
-prompt, never Allow, per App Review 5.1.1(iv)) and the ZvuKey keyboard with
-Full Access (Open Settings, ZvuKey's page); a done row shows only its check,
-and the page moves on once both are done. Continue never needs the
-microphone. **Almost ready** shows only while the model downloads, with
-Continue without a model after a failure or 30 s without progress.
+On a new install, **Start typing** opens [Try ZvuKey](#try-zvukey). **Skip**
+goes straight to Home. Neither needs a model, microphone permission, a
+network connection or an installed keyboard. To use ZvuKey in other apps,
+open **iOS Settings → ZvuKey → Keyboards** and enable it. In the other
+app, touch and hold the globe key and select **ZvuKey**. Full Access is
+optional for typing.
+
+The app records the typing-only choice in `onboarding.typingOnly`. It pauses
+speech preparation for the app and keyboard across launches, returns from
+Settings and space-bar language changes. An explicit request for speech,
+including a dictation handoff, clears the choice. People who had already
+finished setup keep their previous dictation behavior. A saved setup page
+resumes in place.
+
+**Set up dictation** starts the optional voice flow. **Setting up ZvuKey**
+prepares the selected speech model. The five bars fill from left to right.
+If Parakeet stopped mid-load on the previous launch, tap **Try again**.
+**With ZvuKey** shows the five bars on the dictation key. The demo moves
+on automatically.
+
+**Let ZvuKey hear you** explains microphone permission and Full Access.
+The iOS microphone prompt follows a tap on **Continue**. Open Settings
+takes you to ZvuKey’s keyboard controls. You can continue without granting
+microphone access. **Almost ready** shows while the model downloads. You
+can continue without a model after a failure or 30 seconds without progress.
+
 **Your turn** keeps the keyboard up (in a wide window its field spans the
 keyboard's width) and counts once a dictation arrives or
 three words are typed with Full Access; an empty dictation says ZvuKey heard
@@ -43,16 +55,46 @@ When [GigaAM](dictation.md#russian-and-english-on-device) is active, setup
 follows the app’s model readiness. The keyboard needs Full Access for the
 handoff. The app asks for microphone access, and the speech weights
 stay in its private storage.
-The model's progress pill sits in the top bar until it's ready. Skip shows on
-the demo and the practice only. It shows once: `onboarding.completed` in
-the app's UserDefaults records Start using ZvuKey or Continue without a
-model, `onboarding.page` resumes a quit part-way on the same page, and a
-launch that finds the keyboard ready and the microphone allowed (an
-existing user) records completion without showing it. **Run setup again**
-replays it from page 1. Its `--snap-state` scenes are `onboarding-setup`,
-`-demo`, `-permissions`, `-permissions-done`, `-waiting`, `-failed`,
-`-try`, `-try-done`, `-try-empty`, `-try-off`, `-ready`, and
-`onboarding-tour`, which walks every page by itself for a recording.
+The app saves progress in `onboarding.page` and completion in
+`onboarding.completed`. A working keyboard with microphone permission
+also qualifies as an existing setup. **Run setup again** returns to the
+keyboard welcome screen while speech is deferred. Otherwise it reruns
+the voice setup.
+
+Use `--snap-state onboarding-setup`, `-demo`, `-permissions`,
+`-permissions-done`, `-waiting`, `-failed`, `-try`, `-try-done`, `-try-empty`,
+`-try-off`, `-ready` and `onboarding-tour` for the voice pages.
+
+## Try ZvuKey
+
+Open **Try ZvuKey** from Home or **What’s new**. The lesson menu lets you
+skip or revisit any step. A checkmark means the lesson succeeded during
+this visit. **Try again** clears the current input.
+
+| Lesson | Try | Result |
+| --- | --- | --- |
+| Phonetic | `privet` on ЯШЕРТЫ or `priwet` on ЯВЕРТЫ | привет |
+| Combinations | `shchuka` on Транслит | щука |
+| Phrase | `ya lyublyu tebya` | я люблю тебя |
+| Swipe | Slide through `shkola` in one gesture | школа |
+| Languages | Swipe across the space bar | Русский → English |
+| Optional dictation | Use ZvuKey in the lesson’s text field | A new dictation is inserted |
+
+The first five lessons run the regular keyboard engine and touch handling in
+the app. The swipe lesson uses the keyboard’s bundled Russian dictionary.
+Practice has its own temporary text target with no shared learned words,
+journal or typing log. Leaving a lesson discards the text. Closing practice
+clears the checkmarks. Dictation uses the installed keyboard with its usual
+permissions and speech settings. A new insertion ID and text in the field
+confirm that ZvuKey supplied the dictation.
+
+**Use in apps → Add layouts** saves English, ЙЦУКЕН, the selected phonetic
+map and Транслит. Existing languages stay in order, including the language
+that Automatic resolved to. Trying a different map alone changes nothing
+outside practice. If you use the dictation bar, the last step points to
+**Keyboard → Full** to show letter keys in other apps. Adding layouts keeps
+your keyboard mode and swipe preference. To choose individual layouts,
+open **Keyboard → Languages** with **Full** selected.
 
 ## Without Full Access (App Review 4.4.1)
 
