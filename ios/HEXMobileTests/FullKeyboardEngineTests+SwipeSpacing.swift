@@ -336,8 +336,7 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(field.text, "one  ")
     }
 
-    /// Swipe typing follows the language the space bar switches to: on for English and
-    /// Spanish (each with its own model), off for any other.
+    /// Swipe typing follows the language the space bar switches to.
     func testSwipeTypingFollowsALiveLanguageSwitch() {
         let settings = LanguageSettings(defaults: defaults)
         settings.keyboardLanguages = [.english, .german, .spanish]
@@ -354,9 +353,7 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(view.plane.swipe?.model.language, "es")
     }
 
-    /// Settings › Labs › Swipe typing in more languages (off by default): on, a swipe
-    /// works in every language with a typing model, not only English and Spanish; off, French
-    /// keeps a drag as a slide to another key, as before.
+    /// Turning off Swipe typing in more languages restores slide-to-key in French.
     func testSwipeTypingInMoreLanguagesFollowsTheLanguageSwitch() {
         let settings = FullKeyboardSettings()
         let wasMore = settings.swipeMoreLanguages
@@ -458,7 +455,7 @@ extension FullKeyboardEngineTests {
         XCTAssertTrue(InputModeListTouch.passes(phase: .cancelled, onKey: true, leftKey: false, appleKeyboardSplits: true))
     }
 
-    func testOnlyTheEnglishAndSpanishLayoutsSwipeWhenMoreLanguagesIsOff() {
+    func testEnglishSpanishAndRussianSwipeWithoutTheMoreLanguagesExperiment() {
         let settings = FullKeyboardSettings()
         let wasMore = KeyboardBridge.sharedDefaults?.object(forKey: "experiments.swipeMoreLanguages")
         defer {
@@ -472,24 +469,24 @@ extension FullKeyboardEngineTests {
 
         let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
         view.swipeOverride = true
-        // Explicitly enabled: every layout with an active typing model swipes.
+        let standard: Set<KeyboardLanguage> = [.english, .spanish, .russian, .russianPhonetic, .russianTranslit]
         settings.swipeMoreLanguages = true
         for language in KeyboardLanguage.allCases {
             view.languageOverride = language
-            XCTAssertEqual(view.plane.swipe != nil, settings.typingModel(for: language) != nil, "default \(language.rawValue)")
+            let hasModel = standard.contains(language) || settings.typingModel(for: language) != nil
+            XCTAssertEqual(view.plane.swipe != nil, hasModel, "extended \(language.rawValue)")
             if let swipe = view.plane.swipe {
-                XCTAssertEqual(swipe.model.language, language.rawValue)
+                XCTAssertEqual(swipe.model.language, language.dictionaryLanguage.rawValue)
             }
         }
 
-        // Explicit false: narrows back to English and Spanish only.
         settings.swipeMoreLanguages = false
         for language in KeyboardLanguage.allCases {
             view.languageOverride = language
             view.syncSettings()
-            XCTAssertEqual(view.plane.swipe != nil, language == .english || language == .spanish, "off \(language.rawValue)")
+            XCTAssertEqual(view.plane.swipe != nil, standard.contains(language), "off \(language.rawValue)")
             if let swipe = view.plane.swipe {
-                XCTAssertEqual(swipe.model.language, language.rawValue)
+                XCTAssertEqual(swipe.model.language, language.dictionaryLanguage.rawValue)
             }
         }
         view.languageOverride = .english

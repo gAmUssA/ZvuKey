@@ -1,7 +1,7 @@
 import Foundation
 
 /// Words the keyboard never suggests or corrects to (`never-suggest.tsv`, beside this file:
-/// LDNOOBW, curated by Hex, the same list as Hex for Android's): slurs always, swear words
+/// LDNOOBW, curated by Hex, with Russian additions for ZvuKey): slurs always, swear words
 /// unless Settings › Keyboard › Suggest swear words is on, as Apple's keyboard never offers
 /// them. Checked when a suggestion is looked up, not removed from the word models, so
 /// spatial autocorrect still knows they're words and a word typed in full stays as typed.
@@ -79,7 +79,7 @@ nonisolated struct OffensiveWords: Equatable, Sendable {
         entries.compactMap { word, kind in kind == .slur || !allowSwearing ? word : nil }
     }
 
-    /// The list for a keyboard layout's language (en, es, de, nb, fr, it, pt; the shared `*` lines
+    /// The list for a keyboard layout's language (en, es, de, nb, fr, it, pt, ru; the shared `*` lines
     /// for the others), read once per process from the bundle (the keyboard's, or the app's
     /// for its keyboard preview).
     @MainActor static func bundled(_ language: String) -> OffensiveWords {

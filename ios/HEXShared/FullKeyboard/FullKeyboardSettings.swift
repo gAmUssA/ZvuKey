@@ -244,12 +244,20 @@ struct FullKeyboardSettings {
         return TypingDecoderModel.bundled(language.rawValue)
     }
 
-    /// Whether a swipe reads `language`'s layout: English and Spanish as ever, and with
-    /// Settings › Labs › Swipe typing in more languages on every language
-    /// `typingModel(for:)` has a model for (French (France), Polish, and German while its model
-    /// is chosen). Elsewhere a drag stays a slide to another key.
+    /// A single Russian word list covers different arrangements of the same letters.
+    /// The decoder gets the active key centres for each gesture.
+    func swipeModel(for language: KeyboardLanguage) -> TypingDecoderModel? {
+        guard language.supportsSwipeTyping || swipeMoreLanguages else { return nil }
+        // Keep the gesture vocabulary out of tap correction, adaptive touch and dictation hints.
+        if language.dictionaryLanguage == .russian {
+            return TypingDecoderModel.bundled("ru-swipe")
+        }
+        return typingModel(for: language)
+    }
+
+    /// Without a matching word list a drag stays a slide to another key.
     func swipesIn(_ language: KeyboardLanguage) -> Bool {
-        swipeMoreLanguages ? typingModel(for: language) != nil : language.supportsSwipeTyping
+        swipeModel(for: language) != nil
     }
 
     /// Suggestions and autocorrect may offer swear words (`OffensiveWords`); slurs never.
@@ -438,7 +446,7 @@ struct FullKeyboardSettings {
     }
 
     /// Settings › Keyboard › Swipe typing: slide through a word's letters to type it, on the
-    /// English and Spanish layouts (`SwipeTyping`), and with Swipe typing in more languages on
+    /// English, Spanish and Russian layouts, and with Swipe typing in more languages on
     /// also every layout with a typing model (`swipesIn(_:)`). On by default. Stored as
     /// `experiments.swipeTyping`, from when it was an experiment (off by default): unset or
     /// true is on and false off, so testers who turned it off keep it off.
@@ -447,9 +455,8 @@ struct FullKeyboardSettings {
         nonmutating set { defaults?.set(newValue, forKey: Key.swipeTyping) }
     }
 
-    /// Settings › Labs › Swipe typing in more languages: a swipe reads the layout
-    /// language's own word list wherever one is bundled, not only on English and Spanish (see
-    /// `swipesIn(_:)`). Off by default; that keeps swipes on English and Spanish only.
+    /// Settings › Labs › Swipe typing in more languages adds eligible layouts beyond
+    /// English, Spanish and Russian. Off by default.
     /// Stored as `experiments.swipeMoreLanguages`.
     var swipeMoreLanguages: Bool {
         get { defaults?.object(forKey: Key.swipeMoreLanguages) as? Bool ?? false }

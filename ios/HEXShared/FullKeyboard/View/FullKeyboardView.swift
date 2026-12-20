@@ -215,6 +215,10 @@ final class FullKeyboardView: UIView {
         plane = KeyboardKeyPlaneView(engine: engine)
         super.init(frame: .zero)
         backgroundColor = .clear
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(voiceOverChanged(_:)),
+            name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil
+        )
 
         addSubview(stripView)
         addSubview(plane)
@@ -593,6 +597,8 @@ final class FullKeyboardView: UIView {
             hostController?.primaryLanguage = identifier
         }
         guard list != languages || engine.language != list.current || engine.letterLayout != letters else { return }
+        // Russian layouts can share the same decoder. A stroke belongs to its original keys.
+        plane.swipe?.cancelAll()
         languages = list
         engine.switchesLanguage = list.switches
         engine.layoutLanguage = list.layout == list.current ? nil : list.layout
@@ -924,7 +930,11 @@ final class FullKeyboardView: UIView {
         // Without Full Access the strip suggests and corrects like any keyboard's; what
         // dictation needs shows only once the Hex key is tapped (`showFullAccessHint`).
         let status = model.failureMessage
-        let fieldIsEmpty = !engine.target.hasText && (engine.typingContext ?? "").isEmpty
+        // A cancelled swipe can redraw before the new field is configured. Let
+        // Passwords and Codes use the host's hasText flag without reading text.
+        let hidesContext = engine.needsLiteralText || engine.didSwitchField
+        let context = hidesContext ? nil : engine.typingContext
+        let fieldIsEmpty = !engine.target.hasText && (context ?? "").isEmpty
         var clipboardOffer = clipboard.offer(
             textContentType: engine.target.textContentType,
             keyboardType: engine.target.keyboardType,
@@ -951,7 +961,7 @@ final class FullKeyboardView: UIView {
         }
         stripOffer = clipboardOffer
         let quiet = lastDictation != nil || status != nil || clipboardOffer != nil
-        let contextTail = String((engine.typingContext ?? engine.textBefore ?? "").suffix(48))
+        let contextTail = hidesContext ? "" : String((context ?? engine.textBefore ?? "").suffix(48))
         let stripEmojiKey = StripEmojiCacheKey(
             raw: engine.suggestions,
             contextTail: contextTail,
@@ -960,7 +970,10 @@ final class FullKeyboardView: UIView {
             shortcodes: emojiShortcodesEnabled
         )
         var suggestions: [KeyboardSuggestion]
-        if let cached = lastStripEmoji, cached.key == stripEmojiKey {
+        if hidesContext {
+            lastStripEmoji = nil
+            suggestions = []
+        } else if let cached = lastStripEmoji, cached.key == stripEmojiKey {
             suggestions = cached.result
         } else {
             let computed = withStripEmoji(engine.suggestions, quiet: quiet)

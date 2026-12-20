@@ -149,7 +149,9 @@ final class FullKeyboardEngineTests: XCTestCase {
         keys.language = language
         keys.configureForField()
         let plane = KeyboardKeyPlaneView(engine: keys)
-        plane.swipe = SwipeTyping(engine: keys, model: try XCTUnwrap(TypingDecoderModel.bundled(language.rawValue)))
+        let settings = FullKeyboardSettings(defaults: defaults)
+        let model = try XCTUnwrap(settings.swipeModel(for: language) ?? TypingDecoderModel.bundled(language.rawValue))
+        plane.swipe = SwipeTyping(engine: keys, model: model)
         return (field, plane)
     }
 

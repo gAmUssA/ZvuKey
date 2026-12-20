@@ -92,7 +92,8 @@ NAME_LETTERS = 4
 LETTERS = {"en": "abcdefghijklmnopqrstuvwxyz'", "es": "abcdefghijklmnopqrstuvwxyzñáéíóúü",
            "pl": "abcdefghijklmnopqrstuvwxyząćęłńóśźż"}
 # Base letters NFD doesn't give: ł has no decomposition.
-BASES = {"ł": "l"}
+# Й has its own key. Ё follows Е by NFD and Ъ follows Ь on Russian swipe paths.
+BASES = {"ł": "l", "й": "й", "ъ": "ь"}
 CONTRACTIONS = {"en": {
     "don't": "do not", "doesn't": "does not", "didn't": "did not", "can't": "can not", "won't": "will not",
     "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "haven't": "have not",

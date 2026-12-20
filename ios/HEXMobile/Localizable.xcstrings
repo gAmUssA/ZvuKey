@@ -4568,12 +4568,12 @@
         }
       }
     },
-    "English and Spanish only" : {
+    "Slide through letters in English, Spanish or Russian" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仅限英语和西班牙语"
+            "value" : "滑过字母，输入英语、西班牙语或俄语"
           }
         }
       }

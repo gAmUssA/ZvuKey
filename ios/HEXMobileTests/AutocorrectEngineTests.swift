@@ -1900,14 +1900,18 @@ final class AutocorrectEngineTests: XCTestCase {
         XCTAssertEqual(settings.typingModel(for: .spanish)?.language, "es")
     }
 
-    /// Settings › Labs › Swipe typing in more languages (on by default): every language with
-    /// a bundled typing model swipes until turned off; German still waits on its own model
-    /// (Spatial autocorrect and the German experiment), and explicit false narrows back to
-    /// English and Spanish only.
+    /// Labs adds languages with active typing models. German still needs both
+    /// spatial autocorrect and the German experiment.
     func testSwipeTypingInMoreLanguagesWidensTheLayoutsThatSwipe() {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertFalse(settings.swipeMoreLanguages, "off by default for new/unset users")
         XCTAssertFalse(FullKeyboardSettings(defaults: nil).swipeMoreLanguages)
+        for language in KeyboardLanguage.allCases where language.dictionaryLanguage == .russian {
+            XCTAssertNil(settings.typingModel(for: language), "gestures do not enable spatial correction")
+        }
+        XCTAssertTrue(settings.swipesIn(.russian))
+        XCTAssertTrue(settings.swipesIn(.russianPhonetic))
+        XCTAssertTrue(settings.swipesIn(.russianTranslit))
         settings.swipeMoreLanguages = true
         XCTAssertTrue(settings.swipesIn(.english))
         XCTAssertTrue(settings.swipesIn(.spanish))

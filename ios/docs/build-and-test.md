@@ -74,6 +74,12 @@ this in Airplane Mode.
    and `priwet` (ЯВЕРТЫ) both type `привет`. On Транслит, try `sh zh ya`
    and check for `ш ж я`. Press Backspace once to return `я` to `ы`.
    Move the cursor to an existing `с` and type `h`. Expect `сх`.
+   With **Swipe typing** on, repeat the two phonetic words in one gesture
+   each. Swipe `привет` on ЙЦУКЕН and `shkola` then `zhuk` on Транслит.
+   Verify the preview, the space between words, one-tap replacement,
+   whole-word deletion and a path across the landscape gap. Turn off Swipe
+   typing and check that a drag picks one key. Check a password or email
+   field with synthetic input and confirm there is no gesture preview.
 2. With warming off, tap Dictate, open ZvuKey and return to Notes. Check
    Cancel, then repeat and finish with ✓. Expect one insertion, no audio
    retained by the app and no lingering microphone indicator.
@@ -124,11 +130,12 @@ if [ -f .jex-personal/project.json ]; then
 else
   xcodegen generate
 fi
-TEST_RUNNER_JEX_PERFORMANCE=1 TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1 \
+SWIFT_DETERMINISTIC_HASHING=1 TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING=1 TEST_RUNNER_JEX_PERFORMANCE=1 \
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=<SIM_UDID>" -parallel-testing-enabled NO SWIFT_OPTIMIZATION_LEVEL=-O \
   -only-testing:HEXMobileTests/AutocorrectBenchmarkTests \
   -only-testing:HEXMobileTests/SwipeBenchmarkTests \
+  -only-testing:HEXMobileTests/RussianSwipeBenchmarkTests \
   -only-testing:HEXMobileTests/KeyboardPerformanceTests
 ```
 
@@ -139,6 +146,8 @@ checksums before interpreting the timings.
 
 - `HEX-BENCH-TAP` times the space tap that commits a word.
 - `HEX-PR2-SWIPE` times one decoded gesture.
+- `ZVUKEY-RU-SWIPE` tracks the first and first three choices and decode time
+  for 400 synthetic gestures per [Russian layout](keyboard.md#swiping-in-russian).
 - `JEX-PERF context` prepares the growing sentence at each word boundary in a batch.
 - `JEX-PERF completions` filters a batch of prefixes of one to six letters.
 - `JEX-PERF next-word` predicts three words at one boundary. It skips when the

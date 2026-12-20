@@ -207,6 +207,11 @@ final class FullKeyboardEngine {
             guard language != oldValue else { return }
             commitComposition()
             cancelAllTouches()
+            // Keep the committed word for spacing and delete. Its other paths
+            // and retry history belonged to the previous keyboard.
+            swipedWord?.alternatives = []
+            swipedWord?.repairCandidates = []
+            swipeRetries.forget()
             retroactiveRepair.resetForLanguage()
             autocorrect.setLanguage(language)
             rebuildLayout(cause: "language")
@@ -1412,6 +1417,18 @@ final class FullKeyboardEngine {
     var isSwiping = false
     /// What the swipe under way reads as so far, for the strip.
     var swipePreview: String?
+
+    /// The host can change fields before UIKit delivers the configuration callback.
+    /// Drop the old strip without consulting the new field for a replacement.
+    func discardSwipeForFieldChange() {
+        commitComposition()
+        swipedWord = nil
+        swipeRetries.forget()
+        suggestionWorker.invalidate()
+        syncTypingLM(before: nil)
+        publishSuggestions([])
+        onChange?()
+    }
 
     // MARK: - Layout
 
