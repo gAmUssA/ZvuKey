@@ -8,7 +8,7 @@ final class SettingsHierarchyTests: XCTestCase {
     private var defaults: UserDefaults!
 
     override func setUp() async throws {
-        suiteName = "hex.tests.settings.(UUID().uuidString)"
+        suiteName = "hex.tests.settings.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
     }
 
@@ -87,10 +87,14 @@ final class SettingsHierarchyTests: XCTestCase {
         func line(_ state: TypingLMDownload.State, installed: Int64? = nil, eligible: Bool = true) -> String {
             SmartContextStatus.line(eligible: eligible, state: state, installedBytes: installed)
         }
-        XCTAssertEqual(line(.idle), "Not downloaded · 69.5\u{00A0}MB")
+        let units = ByteCountFormatter()
+        units.allowedUnits = .useMB
+        units.includesCount = false
+        let megabytes = units.string(fromByteCount: 1_000_000)
+        XCTAssertEqual(line(.idle), "Not downloaded · \(69.5.formatted())\u{00A0}\(megabytes)")
         XCTAssertEqual(
             SmartContextStatus.line(eligible: true, state: .idle, installedBytes: nil, downloadBytes: 35_000_000),
-            "Not downloaded · 35\u{00A0}MB"
+            "Not downloaded · 35\u{00A0}\(megabytes)"
         )
         XCTAssertEqual(line(.downloading(0.4)), "Downloading…")
         XCTAssertEqual(line(.preparing), "Preparing model…")
@@ -249,6 +253,12 @@ final class SettingsHierarchyTests: XCTestCase {
         let quickFix = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 5))
         XCTAssertEqual(quickFix.id, "1.0.0+5")
         XCTAssertEqual(WhatsNew.decideAtLaunch(quickFix, defaults: defaults, firstRun: false), quickFix)
+        WhatsNew.markSeen(quickFix, defaults: defaults)
+        let russian = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 6))
+        XCTAssertEqual(russian.id, "1.0.0+6")
+        XCTAssertEqual(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false), russian)
+        WhatsNew.markSeen(russian, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false))
     }
 
     @MainActor

@@ -40,6 +40,24 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 6, items: [
+            WhatsNewItem(
+                symbol: "text.badge.checkmark",
+                title: "Russian spelling",
+                detail: """
+                    Select малако and tap Quick Fix. Choose молоко, then tap Apply. \
+                    Spelling works offline without a download.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "keyboard",
+                title: "Russian grammar",
+                detail: """
+                    Download the optional pack in Keyboard → Quick Fix. Try “Дети играет в парке.” \
+                    Look for “Дети играют в парке.” Your text stays on your iPhone.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 5, items: [
             WhatsNewItem(
                 symbol: "text.badge.checkmark",

@@ -8,6 +8,7 @@ struct AcknowledgementsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    NavigationLink("ONNX Runtime") { RuntimeNotices() }
                     ForEach(Self.shown, id: \.title) { entry in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(entry.title)
@@ -35,6 +36,9 @@ struct AcknowledgementsView: View {
         }
     }
 
+}
+
+extension AcknowledgementsView {
     struct Entry {
         let title: String
         let body: String
@@ -45,6 +49,7 @@ struct AcknowledgementsView: View {
     /// and Parakeet Ultra for Settings › Dictation › Model: Multilingual), and what Labs › Smart
     /// context autocorrect's typing model was trained on; keep in step with ios/README.md.
     static let entries: [Entry] = [
+        russianNotice,
         Entry(
             title: "GigaAM · transcribe.cpp",
             body: Bundle.main.url(forResource: "GigaAMNotices", withExtension: "txt")
@@ -292,6 +297,9 @@ struct AcknowledgementsView: View {
         ),
     ]
 
+}
+
+extension AcknowledgementsView {
     /// The entries the app shows: Polish's once the keyboard bundles its model (`pl.hextm`).
     static var shown: [Entry] {
         entries + (keyboardBundles("pl.hextm") ? polishEntries : [])

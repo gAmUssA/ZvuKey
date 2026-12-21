@@ -75,6 +75,12 @@ to the app. The cache lives in `ios/build/grammar-runtime/`. For a damaged
 cache, move that directory aside and regenerate. No pack or speech weights
 are required for an app build.
 
+The Release app installs data and presents the practice field. That field
+uses the keyboard extension for inference, just like a field in Notes. Both
+keyboards compile the native tagger. The Debug app also compiles it for
+hosted tests. The Release app excludes `RussianInference.cpp` and
+`RussianTagger.swift` so it does not carry a duplicate copy of the runtime.
+
 ## Building a pack
 
 Run from `ios/` with Python 3.12 and uv. This is a maintainer step.

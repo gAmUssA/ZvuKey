@@ -5,7 +5,9 @@ options:
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "2660"
-  preGenCommand: uv run --no-python-downloads --locked scripts/keyboard-decoder.py
+  preGenCommand: >-
+    uv run --no-python-downloads --locked scripts/keyboard-decoder.py &&
+    uv run --no-project --no-python-downloads --python ">=3.12" python -I scripts/grammar-runtime.py
   # XcodeGen keeps the old workspace between builds. Seed SwiftPM with the
   # committed pin so resolution doesn't apply new traits to an old checkout.
   postGenCommand: >-
@@ -38,13 +40,22 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 settingGroups:
+  RussianGrammar:
+    SWIFT_OBJC_BRIDGING_HEADER: HEXShared/QuickFix/RussianInference.h
+    SYSTEM_HEADER_SEARCH_PATHS: '$(inherited) "$(BUILT_PRODUCTS_DIR)/onnxruntime.framework/Headers"'
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+  # Only the keyboard runs inference. The Debug app also hosts the unit tests.
+  GrammarTestHost:
+    configs:
+      Release:
+        EXCLUDED_SOURCE_FILE_NAMES: $(inherited) RussianInference.cpp RussianTagger.swift
   # Both keyboards compile HEXShared. The app's prebuilt CTranscribe
   # framework enables Metal on device, so keyboards use this CPU build.
   KeyboardDecoder:
     SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard"'
     LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard/$(PLATFORM_NAME)"'
     OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate -weak_framework FoundationModels
-    OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
+    OTHER_SWIFT_FLAGS: $(inherited) -D ZVUKEY_KEYBOARD -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
 targets:
   HEXMobile:
     type: application
@@ -53,6 +64,8 @@ targets:
       - path: HEXMobile
         excludes: [Info.plist]
       - HEXShared
+      - path: build/grammar-runtime/ONNXRuntimeNotices.txt
+        buildPhase: resources
       - HEXActivity
       - path: AppIcon.icon
         buildPhase: resources
@@ -61,6 +74,8 @@ targets:
         includes: ["jex-lm.bin"]
         buildPhase: resources
     dependencies:
+      - framework: build/grammar-runtime/onnxruntime.xcframework
+        embed: false
       - package: FluidAudio
       - package: TranscribeCpp
         product: CTranscribe
@@ -122,6 +137,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     settings:
+      groups: [RussianGrammar, GrammarTestHost]
       base:
         ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME: AccentColor
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -174,6 +190,8 @@ targets:
         buildPhase: resources
     dependencies:
       # Dictation › Speech model in keyboard: Parakeet in the keyboard (KeyboardParakeet).
+      - framework: build/grammar-runtime/onnxruntime.xcframework
+        embed: false
       - package: FluidAudio
     info:
       path: HEXKeyboard/Info.plist
@@ -192,7 +210,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
-      groups: [KeyboardDecoder]
+      groups: [KeyboardDecoder, RussianGrammar]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: $(HEX_KEYBOARD_ENTITLEMENTS)
@@ -271,10 +289,14 @@ targets:
       - path: HEXResearch
         excludes: [Info.plist]
       - HEXShared
+      - path: build/grammar-runtime/ONNXRuntimeNotices.txt
+        buildPhase: resources
       - HEXActivity
       - path: AppIcon.icon
         buildPhase: resources
     dependencies:
+      - framework: build/grammar-runtime/onnxruntime.xcframework
+        embed: false
       - package: FluidAudio
       - package: TranscribeCpp
         product: CTranscribe
@@ -334,6 +356,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     settings:
+      groups: [RussianGrammar, GrammarTestHost]
       base:
         ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME: AccentColor
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -366,6 +389,8 @@ targets:
       - HEXMobile/Localizable.xcstrings
     dependencies:
       # Dictation › Speech model in keyboard: Parakeet in the keyboard (KeyboardParakeet).
+      - framework: build/grammar-runtime/onnxruntime.xcframework
+        embed: false
       - package: FluidAudio
     info:
       path: HEXResearchKeyboard/Info.plist
@@ -384,7 +409,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
-      groups: [KeyboardDecoder]
+      groups: [KeyboardDecoder, RussianGrammar]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: HEXKeyboard/HEXKeyboard.entitlements

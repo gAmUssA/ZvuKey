@@ -1,6 +1,518 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Russian spelling" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语拼写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русская орфография"
+          }
+        }
+      }
+    },
+    "Russian word forms" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语词形"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формы слов"
+          }
+        }
+      }
+    },
+    "Russian grammar · Proofbird" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语语法 · Proofbird"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грамматика · Proofbird"
+          }
+        }
+      }
+    },
+    "For more sentence checks, open ZvuKey → Keyboard → Quick Fix and download Russian grammar." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需检查更多句子，请打开 ZvuKey → 键盘 → 快速校对，下载俄语语法包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы проверять больше предложений, откройте ZvuKey → Клавиатура → Проверить и загрузите русскую грамматику."
+          }
+        }
+      }
+    },
+    "Try one Russian word or a complete sentence like “Дети играет в парке.”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择一个俄语单词或完整的句子，例如“Дети играет в парке.”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите одно слово или целое предложение, например «Дети играет в парке»."
+          }
+        }
+      }
+    },
+    "Russian grammar is temporarily unavailable. Basic checks still work." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语语法暂时不可用，仍可进行基本检查。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грамматика временно недоступна. Базовая проверка работает."
+          }
+        }
+      }
+    },
+    "ZvuKey couldn’t read the grammar pack. Remove it in Keyboard settings and download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey 无法读取语法包。请在键盘设置中将其移除后重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть пакет грамматики. Удалите его в разделе «Клавиатура» и загрузите заново."
+          }
+        }
+      }
+    },
+    "Previews this spelling. Tap Apply to replace the word." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览这个拼法。轻点“应用”替换单词。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает этот вариант. Чтобы заменить слово, нажмите «Применить»."
+          }
+        }
+      }
+    },
+    "Russian grammar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语语法"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русская грамматика"
+          }
+        }
+      }
+    },
+    "Russian grammar installed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装俄语语法包"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русская грамматика установлена"
+          }
+        }
+      }
+    },
+    "Russian spelling and optional grammar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语拼写和可选的语法包"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русская орфография и пакет грамматики"
+          }
+        }
+      }
+    },
+    "Select a word or put the cursor at the end of a sentence. Tap Quick Fix to review the suggestion. Only Apply changes your text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个单词或将光标移到句末。轻点“快速校对”查看建议，轻点“应用”才会修改文字。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите слово или поставьте курсор в конце предложения. Нажмите «Проверить». Текст изменится, только когда вы нажмёте «Применить»."
+          }
+        }
+      }
+    },
+    "Proofbird checks agreement and word endings in complete sentences on your iPhone. Russian spelling and basic checks work without a download." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proofbird 在 iPhone 本机检查完整句子的语法一致性和词尾。俄语拼写和基本检查无需下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proofbird проверяет согласование слов и окончания в полных предложениях прямо на iPhone. Орфография и базовые правила работают без загрузки."
+          }
+        }
+      }
+    },
+    "The app downloads the pack from GitHub. Your text stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 从 GitHub 下载语法包。文字保留在这部 iPhone 上。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение загружает пакет с GitHub. Ваш текст остаётся на iPhone."
+          }
+        }
+      }
+    },
+    "Try Quick Fix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用快速校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте проверку"
+          }
+        }
+      }
+    },
+    "Choose an example. Switch to the ZvuKey keyboard and tap Quick Fix." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择示例，切换到 ZvuKey 键盘，然后轻点“快速校对”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите пример, переключитесь на клавиатуру ZvuKey и нажмите «Проверить»."
+          }
+        }
+      }
+    },
+    "Download Russian grammar?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载俄语语法包？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить русскую грамматику?"
+          }
+        }
+      }
+    },
+    "102 MB download from GitHub. The installed pack uses 160 MB." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 GitHub 下载 102 MB。安装后占用 160 MB。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка с GitHub — 102 МБ. После установки пакет займёт 160 МБ."
+          }
+        }
+      }
+    },
+    "Remove Russian grammar?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除俄语语法包？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить русскую грамматику?"
+          }
+        }
+      }
+    },
+    "Spelling and basic checks will still work." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍可检查拼写和使用基本检查。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Орфография и базовая проверка продолжат работать."
+          }
+        }
+      }
+    },
+    "This installation can’t share a grammar pack with the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本无法与键盘共享语法包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия приложения не может передать пакет грамматики клавиатуре."
+          }
+        }
+      }
+    },
+    "Verifying grammar pack…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证语法包…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка пакета…"
+          }
+        }
+      }
+    },
+    "Installed · 160 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · 160 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · 160 МБ"
+          }
+        }
+      }
+    },
+    "This pack is incomplete. Remove it and download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语法包不完整。请移除后重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет установлен не полностью. Удалите его и загрузите заново."
+          }
+        }
+      }
+    },
+    "Download · 102 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 · 102 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить · 102 МБ"
+          }
+        }
+      }
+    },
+    "Puts this example in the practice field." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此示例放入练习框。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставляет пример в поле для проверки."
+          }
+        }
+      }
+    },
+    "Free up 300 MB to install Russian grammar." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请腾出 300 MB 空间来安装俄语语法包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободите 300 МБ для установки русской грамматики."
+          }
+        }
+      }
+    },
+    "The grammar pack failed verification. Try downloading it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语法包验证失败，请重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет грамматики не прошёл проверку. Загрузите его заново."
+          }
+        }
+      }
+    },
+    "Couldn’t install Russian grammar. Check your connection and free space." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安装俄语语法包。请检查网络连接和可用空间。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось установить русскую грамматику. Проверьте подключение и свободное место."
+          }
+        }
+      }
+    },
+    "Couldn’t remove Russian grammar. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除俄语语法包。请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить русскую грамматику. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Select малако and tap Quick Fix. Choose молоко, then tap Apply. Spelling works offline without a download." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选中 малако 并轻点“快速校对”。选择 молоко，然后轻点“应用”。拼写检查无需下载，离线即可使用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите «малако» и нажмите «Проверить». Выберите «молоко» и нажмите «Применить». Орфография работает без интернета и загрузок."
+          }
+        }
+      }
+    },
+    "Download the optional pack in Keyboard → Quick Fix. Try “Дети играет в парке.” Look for “Дети играют в парке.” Your text stays on your iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“键盘”→“快速校对”中下载可选语法包。试试“Дети играет в парке.”，查看是否建议改为“Дети играют в парке.”。文字保留在 iPhone 上。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузите пакет в разделе «Клавиатура» → «Проверить». Введите «Дети играет в парке.» и проверьте, предложит ли ZvuKey «Дети играют в парке.» Текст остаётся на iPhone."
+          }
+        }
+      }
+    },
     "Quick Fix" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5143,6 +5655,12 @@
     },
     "Test keyboard…" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить клавиатуру…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

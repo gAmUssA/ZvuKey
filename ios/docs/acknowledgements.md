@@ -4,6 +4,11 @@ Part of [ZvuKey for iPhone](../README.md).
 
 The app shows these under Settings › Acknowledgements (`HEXMobile/AcknowledgementsView.swift`).
 
+- **Russian Quick Fix** uses [ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/v1.30.0)
+  with the optional [Proofbird and OpenCorpora pack](russian-grammar.md).
+  Generation copies Microsoft’s license and third-party notices into the app.
+  The [pack notice](https://github.com/gAmUssA/ZvuKey/releases/download/ru-grammar-v1/NOTICE.txt)
+  credits the model and dictionaries and describes the modifications.
 - **GigaAM and transcribe.cpp**. The iPhone app uses the
   [transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
   decoder with optional downloads of

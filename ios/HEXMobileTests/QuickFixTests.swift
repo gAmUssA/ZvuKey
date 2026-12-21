@@ -86,6 +86,40 @@ final class QuickFixTests: XCTestCase {
         XCTAssertEqual(field.after, "После")
     }
 
+    func testWordChoicesArePreviewsUntilAppliedAndUndoRestoresTheSelection() async throws {
+        let field = Editor("Он ", selected: "чесный", after: " человек.")
+        let session = QuickFixSession(target: field, checker: offline)
+        let result = try await review(session)
+        XCTAssertTrue(result.choices.contains("честный"))
+        let alternative = try XCTUnwrap(result.choices.first { $0 != result.correction })
+        session.preview(alternative)
+        guard case .result(let changed) = session.phase else { return XCTFail("Review closed") }
+        XCTAssertEqual(changed.correction, alternative)
+        XCTAssertEqual(changed.choices, result.choices)
+        session.preview("честный")
+        session.preview("подмена")
+        XCTAssertEqual(field.writes, 0)
+        XCTAssertEqual(field.selection, "чесный")
+        session.apply()
+        XCTAssertEqual(field.writes, 1)
+        XCTAssertEqual(field.before, "Он честный")
+        session.tap()
+        XCTAssertEqual(field.before, "Он чесный")
+        XCTAssertEqual(field.after, " человек.")
+    }
+
+    func testSelectingASpellingAfterDocumentChangeCannotApply() async throws {
+        let field = Editor("карова")
+        let session = QuickFixSession(target: field, checker: offline)
+        let result = try await review(session)
+        let word = try XCTUnwrap(result.choices.first)
+        field.documentIdentifier = UUID()
+        session.preview(word)
+        session.apply()
+        XCTAssertEqual(session.phase, .idle)
+        XCTAssertEqual(field.writes, 0)
+    }
+
     func testDismissalAndUnchangedResultNeverWrite() async throws {
         let field = Editor("They is late.")
         let session = QuickFixSession(target: field, checker: offline)

@@ -13,8 +13,13 @@ struct QuickFixPanel: View {
     private var subtitle: String {
         switch session.phase {
         case .result(let result):
-            if result.source == .onDeviceModel { return String(localized: "On-device model") }
-            return String(localized: "Basic check on this device")
+            switch result.source {
+            case .onDeviceModel: return String(localized: "On-device model")
+            case .basic: return String(localized: "Basic check on this device")
+            case .russianSpelling: return String(localized: "Russian spelling")
+            case .russianForms: return String(localized: "Russian word forms")
+            case .russianGrammar: return String(localized: "Russian grammar · Proofbird")
+            }
         default:
             return String(localized: "On this device")
         }
@@ -90,12 +95,19 @@ struct QuickFixPanel: View {
             }
         case .result(let result):
             if let edit = session.edit {
-                if let correction = result.correction {
+                if result.choices.count > 1 {
+                    choices(result)
+                } else if let correction = result.correction {
                     block(String(localized: "Suggestion"), text: Self.highlight(correction, comparedTo: edit.text))
                         .accessibilityIdentifier("quickFix.suggestion")
                 } else {
                     Label("No suggested changes", systemImage: "checkmark.circle")
                         .font(.headline)
+                    if let note = result.note {
+                        explanation(note)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 original(edit)
             }
@@ -104,10 +116,66 @@ struct QuickFixPanel: View {
         }
     }
 
-    private func original(_ edit: QuickFixEdit) -> some View {
+    @ViewBuilder private func explanation(_ note: QuickFixChecker.Note) -> some View {
+        switch note {
+        case .noPack:
+            Text("For more sentence checks, open ZvuKey → Keyboard → Quick Fix and download Russian grammar.")
+        case .sentence:
+            Text("Try one Russian word or a complete sentence like “Дети играет в парке.”")
+        case .limited:
+            Text("Russian grammar is temporarily unavailable. Basic checks still work.")
+        case .repair:
+            Text("ZvuKey couldn’t read the grammar pack. Remove it in Keyboard settings and download it again.")
+        }
+    }
+
+    private func choices(_ result: QuickFixChecker.Result) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: compact ? 5 : 8) { choiceButtons(result) }.fixedSize(horizontal: true, vertical: false)
+            if compact {
+                ScrollView(.horizontal) { HStack(spacing: 5) { choiceButtons(result) } }
+            } else {
+                VStack(alignment: .leading, spacing: 4) { choiceButtons(result) }
+            }
+        }
+        .accessibilityIdentifier("quickFix.choices")
+    }
+
+    private func choiceButtons(_ result: QuickFixChecker.Result) -> some View {
+        ForEach(result.choices, id: \.self) { word in
+            let selected = word == result.correction
+            Button {
+                session.preview(word)
+            } label: {
+                HStack(spacing: 4) {
+                    if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+                    Text(verbatim: word)
+                }
+                .font((compact ? Font.subheadline : .body).weight(.medium))
+                .padding(.horizontal, compact ? 8 : 12)
+                .frame(minHeight: 44)
+                .foregroundStyle(selected ? .white : Color.primary)
+                .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemBackground),
+                            in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .accessibilityHint("Previews this spelling. Tap Apply to replace the word.")
+        }
+    }
+
+    @ViewBuilder private func original(_ edit: QuickFixEdit) -> some View {
         let title = edit.selected ? String(localized: "Selected text") : String(localized: "Sentence before the cursor")
         let text = correction.map { Self.highlight(edit.text, comparedTo: $0, removed: true) }
-        return block(title, text: text ?? AttributedString(edit.text))
+        if compact, case .result(let result) = session.phase, result.choices.count > 1 {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Text(text ?? AttributedString(edit.text)).font(.callout)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            block(title, text: text ?? AttributedString(edit.text))
+        }
     }
 
     private func block(_ title: String, text: AttributedString) -> some View {

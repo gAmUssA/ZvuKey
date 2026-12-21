@@ -1,0 +1,71 @@
+import Foundation
+
+/// Serialize the keyboard's Russian requests, including teardown after dismissal.
+actor RussianGrammar {
+    static let shared = RussianGrammar(pack: .shared)
+    // The mixed model added about 26 MiB in the simulator. Leave room for the host UI
+    // and fail back to word forms before allocating the inference workspace.
+    static let loadBudget = 40 << 20
+    static let inferenceBudget = 20 << 20
+
+    private let pack: RussianGrammarPack?
+    private let available: @Sendable () -> Int
+    private var generation: UUID?
+
+    init(pack: RussianGrammarPack?, available: @escaping @Sendable () -> Int = KeyboardDevBudget.available) {
+        self.pack = pack
+        self.available = available
+    }
+
+    func knownWord(_ word: String) -> Bool {
+        guard let pack, pack.installedID != nil,
+              let forms = try? RussianTable(file: pack.verify("morphology.dat")) else { return false }
+        return forms[word] != nil
+    }
+
+    func check(_ sentence: RussianSentence, spelling: RussianSpelling?) -> QuickFixChecker.Result {
+        typealias Result = QuickFixChecker.Result
+        guard let pack, let id = pack.installedID else {
+            return Result(correction: nil, source: .basic, note: .noPack)
+        }
+        let state = ParakeetLoadGuard(model: "quickFixRussian", build: Self.build + "/" + id.uuidString)
+        if generation != id {
+            state.noteLaunch()
+            generation = id
+        }
+        let limited = Result(correction: nil, source: .basic, note: .limited)
+        do {
+            try Task.checkCancellation()
+            let forms = try RussianTable(file: pack.verify("morphology.dat"))
+            let policy = RussianGrammarPolicy(forms: forms)
+            if let corrected = policy.directObject(sentence) {
+                return Result(correction: corrected, source: .russianForms)
+            }
+            let typo = spelling.flatMap { policy.spelling(sentence, using: $0) }
+            if let typo { return Result(correction: typo, source: .russianSpelling) }
+            #if ZVUKEY_KEYBOARD || DEBUG
+            guard available() >= Self.loadBudget, !state.lastLoadWasInterrupted else { return limited }
+            try Task.checkCancellation()
+            state.begin()
+            var completed = false
+            defer { state.end(loaded: completed) }
+            let tagger = try RussianTagger(pack: pack, available: available)
+            let proposal = try tagger.correction(for: sentence, policy: policy, available: available)
+            completed = true
+            guard pack.installedID == id, !Task.isCancelled else { return limited }
+            return Result(correction: proposal, source: .russianGrammar)
+            #else
+            // The Release app only installs data. The practice field uses the actual extension.
+            return limited
+            #endif
+        } catch is CancellationError {
+            return limited
+        } catch RussianGrammarPack.Failure.memory {
+            return limited
+        } catch {
+            return Result(correction: nil, source: .basic, note: .repair)
+        }
+    }
+
+    private static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+}
