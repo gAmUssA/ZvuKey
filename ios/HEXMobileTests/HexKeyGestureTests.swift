@@ -554,7 +554,24 @@ final class TranslationPasteSwitchTests: XCTestCase {
     /// word keeps its own touch area.
     @MainActor
     func testPasteTakesTheWholeBar() throws {
+        let original = HexKeyPlacement.current
+        defer { HexKeyPlacement.current = original }
+        try checkPasteBar(placement: .stripLeading)
+        try checkPasteBar(placement: .stripTrailing)
+    }
+
+    @MainActor
+    private func pastePoints(in view: FullKeyboardView) -> [CGPoint] {
+        let frame = view.stripView.frame
+        return stride(from: frame.minX + 0.5, to: frame.maxX, by: 6).flatMap { sampleX in
+            stride(from: 0.5, to: frame.maxY, by: 4).map { CGPoint(x: sampleX, y: $0) }
+        }.filter { !view.plane.point(inside: view.convert($0, to: view.plane), with: nil) }
+    }
+
+    @MainActor
+    private func checkPasteBar(placement: HexKeyPlacement) throws {
         let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget(text: ""))
+        view.hexPlacementOverride = placement
         view.frame = CGRect(x: 0, y: 0, width: 402, height: 262)
         view.layoutIfNeeded()
         let strip = view.stripView
@@ -568,20 +585,23 @@ final class TranslationPasteSwitchTests: XCTestCase {
             try XCTUnwrap(visibleControls(in: strip).first { $0.configuration?.title == title }, title)
         }
         // Every point of the bar up to the strip's edge (leaving the 4 pt dead buffer before Hex).
-        let barPoints = stride(from: 0.5, to: strip.frame.maxX, by: 6).flatMap { x in
-            stride(from: 0.5, to: strip.frame.maxY, by: 4).map { CGPoint(x: x, y: $0) }
-        }.filter { !view.plane.point(inside: view.convert($0, to: view.plane), with: nil) }
+        let leading = placement == .stripLeading
+        let stripEdge = leading ? strip.frame.minX : strip.frame.maxX
+        let hexEdge = leading ? hex.maxX : hex.minX
+        let towardKey: CGFloat = leading ? -1 : 1
+        let barPoints = pastePoints(in: view)
         XCTAssertGreaterThan(barPoints.count, 200)
-        XCTAssertEqual(hex.minX - strip.frame.maxX, 4, accuracy: 0.001, "4 pt dead buffer between strip and Hex")
+        XCTAssertEqual((hexEdge - stripEdge) * towardKey, 4, accuracy: 0.001, "4 pt dead buffer between strip and Hex")
 
         show(.paste)
         let paste = try chip("Paste")
         for point in barPoints { XCTAssertTrue(view.hitTest(point, with: nil) === paste, "\(point)") }
-        XCTAssertTrue(view.hitTest(CGPoint(x: strip.frame.maxX - 0.5, y: strip.frame.midY), with: nil) === paste)
-        let deadZone = CGPoint(x: (strip.frame.maxX + hex.minX) / 2, y: strip.frame.midY)
+        XCTAssertTrue(view.hitTest(CGPoint(x: stripEdge - towardKey * 0.5, y: strip.frame.midY), with: nil) === paste)
+        let deadZone = CGPoint(x: (stripEdge + hexEdge) / 2, y: strip.frame.midY)
         XCTAssertFalse(view.hitTest(deadZone, with: nil) === paste, "dead zone near Hex never pastes")
         XCTAssertFalse(view.hitTest(deadZone, with: nil) === view.hexKey, "dead zone near words never dictates")
-        XCTAssertTrue(view.hitTest(CGPoint(x: hex.minX + 0.5, y: strip.frame.midY), with: nil) === view.hexKey)
+        let onKey = CGPoint(x: hexEdge + towardKey * 0.5, y: strip.frame.midY)
+        XCTAssertTrue(view.hitTest(onKey, with: nil) === view.hexKey)
         XCTAssertTrue(view.hitTest(CGPoint(x: hex.midX, y: strip.frame.midY), with: nil) === view.hexKey)
         XCTAssertEqual(visibleControls(in: strip).map(\.configuration?.title), ["Paste"], "one Paste for VoiceOver, at the chip")
 
@@ -600,7 +620,8 @@ final class TranslationPasteSwitchTests: XCTestCase {
 
         show(.code(canPaste: false))
         let codeAlone = try chip("Code from Messages")
-        XCTAssertFalse(view.hitTest(CGPoint(x: 2, y: strip.frame.midY), with: nil) === codeAlone, "Code alone keeps its chip's own area")
+        let opposite = CGPoint(x: leading ? view.bounds.width - 2 : 2, y: strip.frame.midY)
+        XCTAssertFalse(view.hitTest(opposite, with: nil) === codeAlone, "Code alone keeps its chip's own area")
 
         show(.paste, ["one", "two", "three"].map { KeyboardSuggestion(displayText: $0, replacement: $0, kind: .secondary) })
         for point in barPoints { XCTAssertFalse(view.hitTest(point, with: nil) is UIButton, "words, not Paste: \(point)") }
