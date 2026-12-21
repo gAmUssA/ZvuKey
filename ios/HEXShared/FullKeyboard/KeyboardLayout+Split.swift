@@ -3,13 +3,13 @@ import CoreGraphics
 /// The split keyboard: each half laid out and tiled with its own touch targets.
 extension KeyboardLayout {
     /// A chosen hand keeps all three words together over its keys, independent of the dictation key.
-    func suggestionFrame(for placement: WordSuggestionPlacement) -> CGRect {
+    func suggestionFrame(for placement: WordSuggestionPlacement, reserving controlWidth: CGFloat = 0) -> CGRect {
         guard placement != .automatic, let split else { return stripFrame }
         let available = stripHintBand
         let left = placement == .left
         let half = (left ? split.leftEdge : width - split.rightEdge) - horizontalInset
         // Allow at least 88 points per word even on a compact landscape keyboard.
-        let span = min(available.width, max(3 * 88, half + SplitGeometry.stripLead))
+        let span = min(available.width, max(3 * 88, half + SplitGeometry.stripLead) + controlWidth)
         let start = left ? available.minX : available.maxX - span
         return CGRect(x: start, y: available.minY, width: span, height: available.height)
     }

@@ -34,6 +34,47 @@ upgrade), `settings.keyboardKeyHintsLeft` and
 `settings.keyboardWordSuggestionPlacement`. If iOS denies shared access,
 the keyboard uses the defaults above.
 
+## Quick Fix
+
+1. Select up to 240 characters in a text field, or place the cursor at
+   the end of a sentence. A selection takes precedence. With no selection,
+   ZvuKey checks the last sentence that the app makes available before the
+   cursor. To check part of a longer passage, select just that part.
+2. Tap **Quick Fix** in the suggestion strip. When words fill the strip,
+   look for the lines with a checkmark on the side chosen for the waveform.
+   In the compact bar, tap **Quick Fix** beside **Dictate**.
+3. Compare the underlined suggestion with the original. Tap **Apply** to
+   accept it or **×** to dismiss it. Scroll to read longer selections.
+4. Tap **Undo** or the curved arrow in the same spot to put the text back.
+   Undo lasts up to 20 seconds. Moving the cursor, changing the text or
+   field, starting a recording or closing the keyboard ends the review
+   and discards the undo record.
+
+Try `She go to work.` → `She goes to work.` or
+`Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
+
+### Where the check runs
+
+Checks start only on a tap. On iOS 26 and later, ZvuKey checks whether
+Apple’s on-device model is ready and
+[supports the language](https://developer.apple.com/documentation/foundationmodels/supporting-languages-and-locales-with-foundation-models).
+**On-device model** identifies that path. **Basic check on this device**
+uses a small set of English and Russian rules. It covers common agreement,
+spelling and punctuation errors and can miss others. Mixed Russian and
+English text uses the rules. The same fallback works on iOS 18, when the
+model takes too long or when a generated edit looks like a rewrite.
+
+Quick Fix works without Full Access on the full keyboard. It uses neither
+the microphone nor the dictation relay, even when remote dictation is on.
+It skips secure, credential, contact, payment, numeric and search fields.
+Select around links, code and account handles to keep them out of a check.
+
+Only the requested words go to the checker. The keyboard holds a short
+context on either side in memory to verify Apply and Undo. It leaves the
+cursor in place while checking and discards stale suggestions. Quick Fix
+has no history, clipboard access or logging of its own. Once applied, the
+edit is part of the host document like any other keyboard edit.
+
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 
 The ZvuKey key shows five bars without a border when the mic session is

@@ -42,6 +42,17 @@ your iPhone. Either space bar changes languages with a swipe. During
 dictation the dots rise with your voice and settle when you pause. Tap
 **✓** to finish or **×** to discard the recording.
 
+## Check grammar with Quick Fix
+
+Select text or put the cursor at the end of a sentence. Tap **Quick Fix**
+in the keyboard, compare the suggestion with the original, then tap
+**Apply** or **×**. Tap the undo arrow to restore your words.
+
+[Quick Fix](ios/docs/keyboard.md#quick-fix) runs on your iPhone. It uses
+Apple’s on-device model when available for the language, with basic offline
+checks for common English and Russian mistakes. Try `She go to work.` or
+`Я незнаю как это сделать.` in Notes.
+
 ## Choose where dictation runs
 
 **On-device is the default.** To keep it that way, follow the

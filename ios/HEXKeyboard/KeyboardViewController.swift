@@ -52,6 +52,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Learn how I type: what becomes of each dictation Hex inserts.
     private let dictationEdits = DictationEditTracker()
     private lazy var documentTarget = DocumentProxyTextTarget { [weak self] in self?.textDocumentProxy }
+    private lazy var quickFix = QuickFixSession(target: documentTarget)
+    private var quickFixPanel: UIHostingController<QuickFixPanel>?
     /// Type as I speak: the live words in the field while recording.
     private lazy var liveTyping = KeyboardLiveTyping(target: documentTarget)
     /// Record typing logs: the process's logger while the experiment is on.
@@ -155,6 +157,8 @@ final class KeyboardViewController: UIInputViewController {
         RetiredLabs.applyOnce()
         KeyboardLocalDictation.allowHapticsWhileRecording()
         _ = Self.hostLeaveObserver
+        quickFix.onChange = { [weak self] in self?.updateQuickFixPanel() }
+        quickFix.onEdit = { [weak self] in self?.fullKeyboard?.didQuickFix() }
         configureView()
         lastSettingsSyncAt = 0
         syncFromBridge(animated: false)
@@ -171,6 +175,7 @@ final class KeyboardViewController: UIInputViewController {
         // The keyboard may come back for another field: settle on where the dictation was last seen.
         dictationEdits.finish(nil)
         mountSurface()
+        quickFix.refresh()
         fullKeyboard?.prepareForField()
         isShown = true
         Self.onScreen.appeared(keyboardID, in: currentDocument)
@@ -283,6 +288,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        quickFix.dismiss()
         bridge.recordKeyboardHidden(at: Date().timeIntervalSince1970)
         astraWarmJob = nil
         switchGuess.keyboardHid(in: currentDocument, at: Date().timeIntervalSince1970)
@@ -320,6 +326,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
+        quickFix.dismiss()
         memoryWarned = true
         // First: it is the cheapest of the keyboard's models to load again.
         KeyboardNeuralLM.shared.handleMemoryWarning()
@@ -393,6 +400,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        quickFix.refresh()
         if let route = astraWarmJob?.route, route.permitted || route.context.keyboardHints == true {
             route.validate(astraField)
         }
@@ -410,6 +418,7 @@ final class KeyboardViewController: UIInputViewController {
     /// the cursor commits, as its text is already in the field.
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
+        quickFix.refresh()
         fullKeyboard?.engine.commitCompositionIfHostMoved()
         // The host following the space bar's cursor (`SpaceCursor`), if it says so here first.
         _ = fullKeyboard?.engine.spaceCursorHostChanged()
@@ -662,6 +671,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func tearDownSurface() {
+        quickFix.dismiss()
         closeBarEmojiPanel()
         barEmojiLibrary = nil
         children.forEach { child in
@@ -892,13 +902,47 @@ final class KeyboardViewController: UIInputViewController {
         mountSurface()
     }
 
-    /// The full keyboard, or the dictation bar once it was chosen, on an iPhone and an iPad alike.
-    /// Without Full Access always the full keyboard: the bar types nothing but spaces and line
-    /// breaks, and its Dictate needs Full Access. Only switches while idle.
+    /// Keep the keyboard's height and underlying controls stable while reviewing.
+    private func updateQuickFixPanel() {
+        fullKeyboard?.refreshStrip()
+        guard quickFix.phase.showsPanel else {
+            guard let panel = quickFixPanel else { return }
+            panel.willMove(toParent: nil)
+            panel.view.removeFromSuperview()
+            panel.removeFromParent()
+            quickFixPanel = nil
+            surface?.accessibilityElementsHidden = false
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+            return
+        }
+        guard quickFixPanel == nil, let surface else { return }
+        let panel = UIHostingController(rootView: QuickFixPanel(session: quickFix, compact: fullKeyboard == nil))
+        panel.safeAreaRegions = []
+        guard let review = panel.view else { return }
+        addChild(panel)
+        review.accessibilityViewIsModal = true
+        review.translatesAutoresizingMaskIntoConstraints = false
+        (view as? KeyboardInputView)?.noteHexSubview(review)
+        view.addSubview(review)
+        NSLayoutConstraint.activate([
+            review.topAnchor.constraint(equalTo: surface.topAnchor),
+            review.bottomAnchor.constraint(equalTo: surface.bottomAnchor),
+            review.leadingAnchor.constraint(equalTo: surface.leadingAnchor),
+            review.trailingAnchor.constraint(equalTo: surface.trailingAnchor)
+        ])
+        panel.didMove(toParent: self)
+        quickFixPanel = panel
+        surface.accessibilityElementsHidden = true
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
+
+    /// Without Full Access always show the full keyboard. Only switch surfaces while idle.
     private func mountSurface() {
         let wantsFull = FullKeyboardSettings().isEnabled || !hasFullAccess
         guard surface == nil || wantsFull != (fullKeyboard != nil) else { return }
         guard surface == nil || viewModel.stagePhase == .idle || viewModel.stagePhase == .failed else { return }
+        quickFix.dismiss()
+        quickFix.refresh()
         closeBarEmojiPanel()
 
         // Hex's own views only (UIKit may keep views of its own here): the surface, and any
@@ -916,10 +960,9 @@ final class KeyboardViewController: UIInputViewController {
         let mounted: UIView
         var topInset: CGFloat = 0
         if wantsFull {
-            let keyboard = FullKeyboardView(
-                model: viewModel,
-                target: DocumentProxyTextTarget { [weak self] in self?.textDocumentProxy }
-            )
+            let keyboard = FullKeyboardView(model: viewModel, target: documentTarget)
+            keyboard.quickFix = quickFix
+            quickFix.engine = keyboard.engine
             keyboard.hostController = self
             keyboard.onPreferredHeightChange = { [weak self, weak keyboard] in
                 guard let self, let keyboard else { return }
@@ -939,7 +982,7 @@ final class KeyboardViewController: UIInputViewController {
             applyHeight(keyboard.preferredHeight)
         } else {
             let hosting = UIHostingController(
-                rootView: KeyboardSurfaceView(model: viewModel, defersDotScopeUntilActive: true)
+                rootView: KeyboardSurfaceView(model: viewModel, defersDotScopeUntilActive: true, quickFix: quickFix)
             )
             hosting.view.backgroundColor = .clear
             addChild(hosting)
@@ -1107,6 +1150,7 @@ final class KeyboardViewController: UIInputViewController {
         )
 
         if viewModel.stagePhase == .starting || viewModel.stagePhase == .recording || viewModel.stagePhase == .transcribing {
+            quickFix.dismiss()
             closeBarEmojiPanel()
         }
         refreshColdStartURL(now: now, force: false)

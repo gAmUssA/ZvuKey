@@ -64,6 +64,7 @@ final class KeyboardStripView: UIView {
     /// Labs › Don't suggest words on, a suggested word offers Don't suggest.
     var onHoldSuggestion: ((KeyboardSuggestion) -> Void)?
     var onUndoDictation: (() -> Void)?
+    var onQuickFix: (() -> Void)?
     var onPaste: (() -> Void)?
     /// Paste chip was held (~0.35 s) while Clipboard history Lab is enabled.
     var onHoldPaste: (() -> Void)?
@@ -85,6 +86,10 @@ final class KeyboardStripView: UIView {
 
     private let statusLabel = UILabel()
     private let undoChip = UIButton(type: .custom)
+    enum QuickFixAction { case check, undo }
+    private let quickFixButton = UIButton(type: .system)
+    private var quickFixAction: QuickFixAction?
+    private(set) var quickFixWidth: CGFloat = 0
     private let routeButton = AstraBadgeButton(type: .system)
     private let slotButtons: [SlotButton] = [SlotButton(), SlotButton(), SlotButton()]
     private var currentSuggestions: [KeyboardSuggestion] = []
@@ -116,6 +121,7 @@ final class KeyboardStripView: UIView {
             guard hexOnLeading != oldValue else { return }
             fullAccessHintView?.chipLeads = hexOnLeading
             noticeView?.chipLeads = hexOnLeading
+            quickFixButton.configuration?.imagePlacement = hexOnLeading ? .leading : .trailing
             setNeedsLayout()
         }
     }
@@ -243,6 +249,9 @@ final class KeyboardStripView: UIView {
             button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(handleSlotHold(_:))))
             addSubview(button)
         }
+        quickFixButton.isHidden = true
+        quickFixButton.addAction(UIAction { [weak self] _ in self?.onQuickFix?() }, for: .touchUpInside)
+        addSubview(quickFixButton)
         addGestureRecognizer(pullUndoGesture)
         applyPalette()
     }
@@ -275,8 +284,12 @@ final class KeyboardStripView: UIView {
         fullAccessHint: Bool = false,
         notice: KeyboardStripNotice? = nil,
         showsClipboardHistory: Bool = false,
-        astraResult: AstraStatus? = nil
+        astraResult: AstraStatus? = nil,
+        quickFix: QuickFixAction? = nil
     ) {
+        let action = fullAccessHint || notice != nil || clipboard != nil || statusText != nil ? nil : quickFix
+        let titled = action != nil && suggestions.isEmpty && !showsUndo
+        if quickFixAction != action || (quickFixWidth > 44) != titled { configureQuickFix(action, titled: titled) }
         let changed = suggestions != currentSuggestions || showsUndo != self.showsUndo
             || statusText != self.statusText || clipboard != self.clipboard
             || fullAccessHint != showsFullAccessHint || notice != self.notice
@@ -486,7 +499,44 @@ final class KeyboardStripView: UIView {
         return view
     }
 
+    private func configureQuickFix(_ action: QuickFixAction?, titled: Bool) {
+        quickFixAction = action
+        quickFixButton.isHidden = action == nil
+        quickFixWidth = action == nil ? 0 : 44
+        setNeedsLayout()
+        guard let action else { return }
+        let undo = action == .undo
+        let title = undo ? String(localized: "Undo") : String(localized: "Quick Fix")
+        let symbol = undo ? "arrow.uturn.backward.circle.fill" : "text.badge.checkmark"
+        var config = UIButton.Configuration.plain()
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
+        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 19, weight: .medium)
+        config.image = UIImage(systemName: symbol, withConfiguration: symbolConfig)
+        config.imagePlacement = hexOnLeading ? .leading : .trailing
+        if titled {
+            config.imagePadding = 7
+            let font = UIFont.systemFont(ofSize: 15, weight: .medium)
+            var label = AttributedString(title)
+            label.font = font
+            config.attributedTitle = label
+            // Reserve a normal touch target beside the label, even for longer translations.
+            quickFixWidth += ceil((title as NSString).size(withAttributes: [.font: font]).width) + config.imagePadding
+        }
+        UIView.performWithoutAnimation {
+            quickFixButton.configuration = config
+            quickFixButton.titleLabel?.numberOfLines = 1
+            quickFixButton.titleLabel?.adjustsFontSizeToFitWidth = true
+            quickFixButton.titleLabel?.minimumScaleFactor = 0.8
+            quickFixButton.tintColor = undo ? .systemBlue : palette.stripPillText
+        }
+        quickFixButton.accessibilityIdentifier = undo ? "quickFix.undo" : "quickFix.check"
+        quickFixButton.accessibilityLabel = undo ? String(localized: "Undo Quick Fix") : title
+        quickFixButton.accessibilityHint = undo ? nil
+            : String(localized: "Checks selected text or the sentence before the cursor on this device.")
+    }
+
     private func applyPalette() {
+        quickFixButton.tintColor = quickFixAction == .undo ? .systemBlue : palette.stripPillText
         statusLabel.textColor = palette.textMuted
         routeButton.tintColor = palette.stripText
         var paste = pasteControl.configuration
@@ -519,18 +569,25 @@ final class KeyboardStripView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let midY = contentCenterY
+        let words = wordsFrame
+        quickFixButton.frame = CGRect(
+            x: hexOnLeading ? 0 : words.maxX, y: 0,
+            width: bounds.width - words.width, height: bounds.height
+        )
+        quickFixButton.imageView?.transform = CGAffineTransform(translationX: 0, y: midY - bounds.midY)
+        quickFixButton.titleLabel?.transform = CGAffineTransform(translationX: 0, y: midY - bounds.midY)
         place(statusLabel, CGRect(x: 16, y: max(0, midY - 12), width: max(0, bounds.width - 32), height: 24))
         let chipH = min(34, max(18, min(bounds.height - 2 * pillInset, chipHeight ?? .infinity)))
         // On the keyboard's middle, as Paste and Next keyboard, kept inside the strip.
         let midX = barMidX ?? bounds.width / 2
         var chipSize = undoChip.sizeThatFits(CGSize(width: bounds.width, height: chipH))
         let iconWidth = astraResult == nil ? 0 : min(bounds.width * 0.25, 44)
-        chipSize.width = min(bounds.width - iconWidth, chipSize.width)
+        chipSize.width = min(max(0, words.width - iconWidth), chipSize.width)
         let groupWidth = iconWidth + chipSize.width
-        let x = max(0, min(bounds.width - groupWidth, midX - groupWidth / 2))
-        place(routeButton, CGRect(x: x, y: 0, width: iconWidth, height: bounds.height))
+        let groupX = max(words.minX, min(words.maxX - groupWidth, midX - groupWidth / 2))
+        place(routeButton, CGRect(x: groupX, y: 0, width: iconWidth, height: bounds.height))
         place(undoChip, CGRect(
-            x: x + iconWidth,
+            x: groupX + iconWidth,
             y: max(0, midY - chipH / 2),
             width: chipSize.width,
             height: chipH
@@ -608,10 +665,17 @@ final class KeyboardStripView: UIView {
         return super.point(inside: point, with: event)
     }
 
+    private var wordsFrame: CGRect {
+        let width = min(quickFixWidth, bounds.width)
+        return CGRect(x: hexOnLeading ? width : 0, y: 0, width: bounds.width - width, height: bounds.height)
+    }
+
     private var currentSlotFrames: [CGRect] {
-        if let slotFrames, slotFrames.count == 3 { return slotFrames }
-        let slotW = bounds.width / 3
-        return (0..<3).map { CGRect(x: CGFloat($0) * slotW, y: 0, width: slotW, height: bounds.height) }
+        if quickFixAction == nil, let slotFrames, slotFrames.count == 3 { return slotFrames }
+        let words = wordsFrame
+        let slotW = words.width / 3
+        let edges = [words.minX, (words.minX + slotW).rounded(), (words.maxX - slotW).rounded(), words.maxX]
+        return (0..<3).map { CGRect(x: edges[$0], y: 0, width: edges[$0 + 1] - edges[$0], height: bounds.height) }
     }
 
     /// Apple's dividers: 1 pt wide, ending on the slot boundary, centred on the words' line, no
@@ -635,7 +699,7 @@ final class KeyboardStripView: UIView {
         }
         let besideHex = hexOnLeading ? 0 : 2
         if dividerBesideHex, needsDivider(besideHex) {
-            frames[2] = CGRect(x: hexOnLeading ? 0 : bounds.width - 1, y: y, width: 1, height: lineH)
+            frames[2] = CGRect(x: hexOnLeading ? wordsFrame.minX : wordsFrame.maxX - 1, y: y, width: 1, height: lineH)
         }
         return frames
     }

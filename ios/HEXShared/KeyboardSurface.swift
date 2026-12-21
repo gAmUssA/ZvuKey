@@ -504,6 +504,7 @@ struct KeyboardSurfaceView: View {
     /// scope before a stage needs it. The app's docked keyboard preview keeps
     /// the live scope mounted at rest.
     var defersDotScopeUntilActive = false
+    var quickFix: QuickFixSession?
 
     /// Push to talk on the well: the press, on the Hex key's state machine.
     @State private var hold = HexKeyGesture()
@@ -1181,7 +1182,7 @@ struct KeyboardSurfaceView: View {
 
         let leadInset: Float = showCancelControl
             ? Float(Self.wellInset + Self.cancelWidth + 6)
-            : 0.0
+            : (showIdleTrigger && quickFix?.offered == true ? 122 : 0)
         let trailInset: Float = if showCancelControl {
             Float(Self.wellInset + Self.doneWidth + 6)
         } else if showIdleTrigger {
@@ -1323,6 +1324,12 @@ struct KeyboardSurfaceView: View {
         .clipShape(Capsule())
         // On the well, not the Dictate button: the button stops taking touches once recording shows.
         .simultaneousGesture(pushToTalk)
+        .overlay(alignment: .leading) {
+            if showIdleTrigger, let quickFix {
+                QuickFixBarButton(session: quickFix, fill: p.idleTriggerFill, foreground: p.textBase)
+                    .padding(.leading, Self.wellInset)
+            }
+        }
         .onChange(of: isPressingWell) { _, pressing in
             guard !pressing else { return }
             // A cancelled press never reaches onEnded; an ended one already reset.

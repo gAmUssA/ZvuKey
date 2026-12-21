@@ -246,6 +246,9 @@ final class SettingsHierarchyTests: XCTestCase {
         let selected = WhatsNew.release(forAppVersion: "1.0.0", build: 5, in: [later, actual])
         XCTAssertEqual(selected, later)
         XCTAssertNil(WhatsNew.decideAtLaunch(selected, defaults: defaults, firstRun: false))
+        let quickFix = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 5))
+        XCTAssertEqual(quickFix.id, "1.0.0+5")
+        XCTAssertEqual(WhatsNew.decideAtLaunch(quickFix, defaults: defaults, firstRun: false), quickFix)
     }
 
     @MainActor
