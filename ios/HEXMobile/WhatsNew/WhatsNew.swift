@@ -40,6 +40,24 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 5, items: [
+            WhatsNewItem(
+                symbol: "text.badge.checkmark",
+                title: "Quick Fix",
+                detail: """
+                    Select text or put the cursor at the end of a sentence. Tap Quick Fix in the keyboard to check \
+                    grammar. Compare the suggestion with your words before you tap Apply.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "iphone",
+                title: "Checked on your iPhone",
+                detail: """
+                    Quick Fix uses Apple’s on-device model when it supports your text. Basic checks work offline \
+                    for common English and Russian mistakes.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 4, items: [
             WhatsNewItem(
                 symbol: "keyboard",

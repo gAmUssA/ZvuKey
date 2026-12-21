@@ -1,6 +1,294 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Quick Fix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
+          }
+        }
+      }
+    },
+    "Undo Quick Fix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销快速校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить исправление"
+          }
+        }
+      }
+    },
+    "On this device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本机上"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве"
+          }
+        }
+      }
+    },
+    "On-device model" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机模型"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель на устройстве"
+          }
+        }
+      }
+    },
+    "Basic check on this device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机基础检查"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Базовая проверка на устройстве"
+          }
+        }
+      }
+    },
+    "Checking grammar…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查语法…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем грамматику…"
+          }
+        }
+      }
+    },
+    "Suggestion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагаемое исправление"
+          }
+        }
+      }
+    },
+    "Selected text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选文本"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделенный текст"
+          }
+        }
+      }
+    },
+    "Sentence before the cursor" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光标前的句子"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложение перед курсором"
+          }
+        }
+      }
+    },
+    "No suggested changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有修改建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет предложений по исправлению"
+          }
+        }
+      }
+    },
+    "Checks selected text or the sentence before the cursor on this device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本机上检查所选文本或光标前的句子。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяет выделенный текст или предложение перед курсором на этом устройстве."
+          }
+        }
+      }
+    },
+    "Select some text or put the cursor at the end of a sentence." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择文本或将光标放在句末。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите текст или поставьте курсор в конец предложения."
+          }
+        }
+      }
+    },
+    "Select up to %lld characters to check at a time." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次最多可选择 %lld 个字符进行检查。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите не более %lld символов за раз."
+          }
+        }
+      }
+    },
+    "Select just the words you want to check. Leave out links, code and contact details." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择要检查的文字，避开链接、代码和联系方式。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите только текст для проверки, без ссылок, кода и контактных данных."
+          }
+        }
+      }
+    },
+    "Checked on your iPhone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上检查"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка на iPhone"
+          }
+        }
+      }
+    },
+    "Select text or put the cursor at the end of a sentence. Tap Quick Fix in the keyboard to check grammar. Compare the suggestion with your words before you tap Apply." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文本或将光标放在句末，轻点键盘上的“快速校对”检查语法。对照原文查看修改建议，确认后轻点“应用”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите текст или поставьте курсор в конец предложения. Нажмите «Проверить» на клавиатуре. Сравните исправленный текст с исходным и нажмите «Применить», если вам подходит правка."
+          }
+        }
+      }
+    },
+    "Quick Fix uses Apple’s on-device model when it supports your text. Basic checks work offline for common English and Russian mistakes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果本机的 Apple 模型支持文本所用的语言，快速校对就会使用该模型。基础检查可离线查找英语和俄语中的常见错误。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если модель Apple на iPhone поддерживает язык текста, она проверит грамматику. Базовая проверка находит частые ошибки в русском и английском без интернета."
+          }
+        }
+      }
+    },
     "Couldn’t prepare GigaAM Dev for the keyboard. Check free space and try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3918,6 +4206,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
         }
       }
     },
@@ -7129,6 +7423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤销"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
           }
         }
       }

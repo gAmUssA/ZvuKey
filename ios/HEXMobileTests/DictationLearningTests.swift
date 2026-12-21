@@ -690,9 +690,18 @@ final class LiveDictationTests: XCTestCase {
     /// and the panel's height is the keys'.
     @MainActor
     func testTheLiveWordsKeepTheSplitKeyboardsColumn() throws {
+        let original = HexKeyPlacement.current
+        defer { HexKeyPlacement.current = original }
+        try checkLiveColumn(placement: .stripLeading)
+        try checkLiveColumn(placement: .stripTrailing)
+    }
+
+    @MainActor
+    private func checkLiveColumn(placement: HexKeyPlacement) throws {
         let t0 = 10_000.0
         let model = KeyboardViewModel()
         let view = FullKeyboardView(model: model, target: FixtureTextTarget(text: ""))
+        view.hexPlacementOverride = placement
         view.engine.posture = .unfoldedWide
         view.engine.windowInset = 75
         view.frame = CGRect(x: 0, y: 0, width: 801, height: KeyboardLayout.height(for: .portrait, posture: .unfoldedWide))
@@ -712,7 +721,8 @@ final class LiveDictationTests: XCTestCase {
         let panel = try XCTUnwrap(view.recordingPanel)
         panel.layoutIfNeeded()
         let done = try XCTUnwrap(panel.subviews.first { $0.accessibilityLabel == "Done" })
-        XCTAssertEqual(done.frame.maxX, 700.5, accuracy: 0.5, "the column's end, not the keyboard's")
+        let inset = placement == .stripLeading ? done.frame.minX : view.bounds.width - done.frame.maxX
+        XCTAssertEqual(inset, 100.5, accuracy: 0.5, "the Done button stays on the preferred edge of the column")
         XCTAssertEqual(words.frame.maxX, 801, accuracy: 0.5, "the panel still spans the keys")
     }
 

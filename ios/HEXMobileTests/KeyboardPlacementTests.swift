@@ -149,6 +149,55 @@ final class KeyboardPlacementTests: XCTestCase {
     }
 }
 
+extension KeyboardPlacementTests {
+    func testQuickFixSharesACompactStripWithAllThreeWordsAndYieldsToNotices() throws {
+        for left in [false, true] {
+            let strip = KeyboardStripView(frame: CGRect(x: 0, y: 0, width: 264, height: 42))
+            strip.hexOnLeading = left
+            strip.placement = left ? .left : .right
+            var taps = 0
+            strip.onQuickFix = { taps += 1 }
+            strip.update(suggestions: correction, showsUndo: false, statusText: nil, quickFix: .check)
+            strip.layoutIfNeeded()
+            let point = CGPoint(x: left ? 22 : 242, y: 21)
+            let button = try XCTUnwrap(strip.hitTest(point, with: nil) as? UIButton)
+            XCTAssertEqual(button.accessibilityIdentifier, "quickFix.check")
+            XCTAssertNotNil(button.configuration?.image)
+            XCTAssertEqual(button.frame.width, 44)
+            button.sendActions(for: .touchUpInside)
+            XCTAssertEqual(taps, 1)
+            for suggestion in correction {
+                let word = try XCTUnwrap(strip.subviews.first { $0.accessibilityLabel == suggestion.displayText })
+                XCTAssertFalse(word.frame.intersects(button.frame), "\(word.frame) and \(button.frame)")
+                XCTAssertTrue(strip.hitTest(word.center, with: nil) === word)
+            }
+            strip.update(suggestions: [], showsUndo: false, statusText: nil, quickFix: .undo)
+            strip.layoutIfNeeded()
+            XCTAssertEqual(button.accessibilityIdentifier, "quickFix.undo")
+            XCTAssertNotNil(button.configuration?.attributedTitle)
+            strip.update(suggestions: [], showsUndo: false, statusText: nil, fullAccessHint: true, quickFix: .check)
+            XCTAssertTrue(button.isHidden)
+            strip.update(suggestions: [], showsUndo: false, statusText: nil, clipboard: .paste, quickFix: .check)
+            XCTAssertTrue(button.isHidden)
+        }
+    }
+
+    func testQuickFixUsesTheSplitGapWithoutNarrowingTheThreeSuggestions() throws {
+        for key in [HexKeyPlacement.stripLeading, .stripTrailing] {
+            let layout = KeyboardLayout(width: 667, orientation: .landscape, horizontalInset: 44,
+                                        language: .russianPhonetic, hexPlacement: key, splitInLandscape: true)
+            let mic = try XCTUnwrap(layout.key(.hex))
+            for placement in [WordSuggestionPlacement.left, .right] {
+                let old = layout.suggestionFrame(for: placement)
+                let frame = layout.suggestionFrame(for: placement, reserving: 44)
+                XCTAssertEqual(frame.width - 44, old.width, accuracy: 0.1)
+                XCTAssertFalse(frame.intersects(mic.hitFrame))
+                XCTAssertTrue(layout.stripHintBand.insetBy(dx: -0.1, dy: 0).contains(frame))
+            }
+        }
+    }
+}
+
 extension FullKeyboardEngineTests {
     func testSplitSwipeOffersTheBestAlternativeUnderEitherThumb() throws {
         let oldPlacement = HexKeyPlacement.current
