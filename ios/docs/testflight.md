@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 4 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 5 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -123,17 +123,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 4 have shipped
-   to both TestFlight groups. The examples use build 5. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 5 have shipped
+   to both TestFlight groups. The examples use build 6. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:5
+   bundle exec fastlane ios build_beta version:1.0.0 build:6
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-5.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-6.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -150,7 +150,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:5
+bundle exec fastlane ios upload_beta version:1.0.0 build:6
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -164,7 +164,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-5
+release=build/testflight/signed/ZvuKey-1.0.0-6
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -203,7 +203,7 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. When upgrading from build 3 to build 4, check
+Install the processed build. When upgrading from build 4 to build 5, check
 that **What’s new** appears once and the previous settings are intact.
 On a fresh install, open **Try ZvuKey** before granting any permissions.
 On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
@@ -211,6 +211,15 @@ the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Трансл�
 `shchuka` for `щука` and swipe across
 `s-h-k-o-l-a` for `школа`. Add the layouts and repeat in Notes with
 Full Access off.
+
+Try [Quick Fix](build-and-test.md#check-quick-fix-in-a-text-editor) in Notes.
+Select `Они идет домой.` in a longer message and tap **Quick Fix** or the
+checkmark beside the waveform. The preview should suggest `Они идут домой.`
+Apply the correction, then tap **Undo** within 20 seconds. Verify that the
+surrounding words stay intact and the microphone stays off. Repeat with
+`My old phone have a scratched screen.` where the English model is available.
+Record whether the preview says **On-device model** or **Basic check on
+this device**. Use only made-up examples in feedback.
 
 In **Keyboard**, select **Full**. Under **Placement**, set **Dictation key**
 to **Left**. Try opposite sides for **Corner hints** and **Word suggestions**.
