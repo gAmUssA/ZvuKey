@@ -21,6 +21,10 @@ layouts. It uses the same switch as English and Spanish.
 Under [Placement](docs/keyboard.md#placement) choose where to put the waveform,
 corner hints and word suggestions on the full keyboard.
 
+Tap [Quick Fix](docs/keyboard.md#quick-fix) in the keyboard or dictation bar
+to check selected text or the sentence before the cursor. Review the change
+before applying it. Grammar checks run on the iPhone.
+
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
 The containing app loads the selected model locally and returns completed

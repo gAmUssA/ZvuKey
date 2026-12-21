@@ -34,6 +34,7 @@ final class FullKeyboardView: UIView {
     var onReturnKey: (() -> Void)?
 
     let stripView = KeyboardStripView()
+    weak var quickFix: QuickFixSession?
     /// The strip's two-thumb selection: the range, then its actions (Settings › Labs).
     let selectionStrip = TrackpadSelectionStripView()
     /// The keys' touch surface; tests feed it touch samples.
@@ -244,6 +245,7 @@ final class FullKeyboardView: UIView {
             self.keyFeedback()
         }
         stripView.onUndoDictation = { [weak self] in self?.undoDictation() }
+        stripView.onQuickFix = { [weak self] in self?.tapQuickFix() }
         stripView.onPaste = { [weak self] in self?.pasteFromClipboard() }
         stripView.onHoldPaste = { [weak self] in self?.openClipboardPanelFromHold() }
         stripView.onOpenClipboardHistory = { [weak self] in
@@ -327,6 +329,8 @@ final class FullKeyboardView: UIView {
                 self.refreshEmojiSearch()
                 return
             }
+            self.quickFix?.dismiss()
+            self.quickFix?.refresh()
             self.hideUndo()
             self.vocabularyOffer = nil
             self.suggestionBlockOffer = nil
@@ -774,7 +778,7 @@ final class FullKeyboardView: UIView {
         callout.frame = content
         accentCallout.frame = content
         let placement = stripView.activePlacement
-        let strip = layout.suggestionFrame(for: placement)
+        let strip = layout.suggestionFrame(for: placement, reserving: stripView.quickFixWidth)
         plane.suggestionFrame = placement == .automatic ? nil : strip
         stripView.frame = strip.offsetBy(dx: 0, dy: lift)
         selectionStrip.frame = layout.stripFrame.offsetBy(dx: 0, dy: lift)
@@ -917,6 +921,26 @@ final class FullKeyboardView: UIView {
         menu.translationTargets = model.translationTargetChoices
     }
 
+    private func tapQuickFix() {
+        guard !showsRecording, QuickFixEdit.offered(in: engine.target),
+              !engine.needsLiteralText, !engine.didSwitchField, !engine.hostIsBehind else { return }
+        keyFeedback()
+        engine.commitComposition()
+        quickFix?.tap()
+    }
+
+    func didQuickFix() {
+        hideUndo()
+        engine.forgetTextAroundKeys()
+        engine.autocorrect.forgetCorrection()
+        textDidChange()
+    }
+
+    private var quickFixAction: KeyboardStripView.QuickFixAction? {
+        guard let quickFix, quickFix.offered, !routedTarget.isSearching, !showsRecording else { return nil }
+        return quickFix.phase == .applied ? .undo : .check
+    }
+
     func refreshStrip() {
         // A two-thumb selection takes the strip: the range while both thumbs are down, then
         // its actions. The keyboard's own strip (suggestions, Undo, chips) waits behind it.
@@ -995,6 +1019,7 @@ final class FullKeyboardView: UIView {
             suggestions = suggestions.filter { $0.kind == .revert }
         }
         let priorPlacement = stripView.activePlacement
+        let priorWidth = stripView.quickFixWidth
         stripView.update(
             suggestions: suggestions,
             showsUndo: lastDictation != nil,
@@ -1003,9 +1028,10 @@ final class FullKeyboardView: UIView {
             fullAccessHint: showsFullAccessHint && !model.hasFullAccess,
             notice: dictationBlockNotice ?? allowPasteNotice ?? vocabularyNotice ?? stoppedNotice ?? translationNotice ?? modelNotice,
             showsClipboardHistory: showsClipboardHistoryInStrip,
-            astraResult: model.astraResult
+            astraResult: model.astraResult,
+            quickFix: hidesContext ? nil : quickFixAction
         )
-        if priorPlacement != stripView.activePlacement { setNeedsLayout() }
+        if priorPlacement != stripView.activePlacement || priorWidth != stripView.quickFixWidth { setNeedsLayout() }
     }
 
     private struct StripEmojiCacheKey: Equatable {

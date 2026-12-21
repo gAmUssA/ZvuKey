@@ -43,7 +43,8 @@ settingGroups:
   KeyboardDecoder:
     SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard"'
     LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard/$(PLATFORM_NAME)"'
-    OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate
+    OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate -weak_framework FoundationModels
+    OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
 targets:
   HEXMobile:
     type: application

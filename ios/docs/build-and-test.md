@@ -54,6 +54,25 @@ xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=
 The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `ProblemReportTests`,
 `SettingsHierarchyTests` and `DictationControllerTests`.
 
+## Check Quick Fix in a text editor
+
+Use synthetic text and leave the microphone off. Run `QuickFixTests`,
+`QuickFixCheckerTests` and `KeyboardPlacementTests` for deterministic coverage.
+
+1. With Full Access off, type `We are home. They is late.` in Notes. Tap
+   **Quick Fix**. Verify that the preview contains only the second sentence
+   and that the text stays put until **Apply**. Tap **Undo** and compare
+   the whole message with the original.
+2. Select `Они идет домой.` between two other sentences. Check that
+   **×** dismisses without changes. Apply the correction and undo it.
+   Repeat in landscape with split keys and the waveform on the left.
+3. Move the cursor or change fields while reviewing. The old suggestion
+   must never replace other text. A username field should show no Quick Fix.
+4. With the on-device model available for English, try `My old phone have
+   a scratched screen.` Look for **On-device model** and review the verb.
+   For `Я думаю что Swift работает.`, expect a basic check and a suggested
+   comma. Repeat in the compact bar and check that no recording begins.
+
 ## Check GigaAM with synthetic speech
 
 Xcode resolves the [app package](../TranscribeCpp/Package.swift) to the
