@@ -91,3 +91,4 @@ opens the model per recording. The app decoders can reuse loaded state.
 Ultra uses the local FluidAudio loader and one chunk at a time. The
 simulator has no real keyboard memory limit or iPhone Neural Engine.
 Recheck on hardware before adjusting memory gates or changing defaults.
+See [device checks](../../docs/russian-dictation-review.md#verification).

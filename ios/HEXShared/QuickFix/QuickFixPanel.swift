@@ -19,6 +19,7 @@ struct QuickFixPanel: View {
             case .russianSpelling: return String(localized: "Russian spelling")
             case .russianForms: return String(localized: "Russian word forms")
             case .russianGrammar: return String(localized: "Russian grammar · Proofbird")
+            case .russianDictation: return String(localized: "Russian dictation")
             }
         default:
             return String(localized: "On this device")
@@ -111,7 +112,7 @@ struct QuickFixPanel: View {
                 }
                 original(edit)
             }
-        case .idle, .applied:
+        case .idle, .suggested, .applied:
             EmptyView()
         }
     }
@@ -130,7 +131,7 @@ struct QuickFixPanel: View {
     }
 
     @ViewBuilder private func original(_ edit: QuickFixEdit) -> some View {
-        let title = edit.selected ? String(localized: "Selected text") : String(localized: "Sentence before the cursor")
+        let title = originalTitle(edit)
         let text = correction.map { Self.highlight(edit.text, comparedTo: $0, removed: true) }
         if compact, case .result(let result) = session.phase, result.choices.count > 1 {
             HStack {
@@ -143,6 +144,13 @@ struct QuickFixPanel: View {
         }
     }
 
+    private func originalTitle(_ edit: QuickFixEdit) -> String {
+        if case .result(let result) = session.phase, result.source == .russianDictation {
+            return String(localized: "Dictated text")
+        }
+        return edit.selected ? String(localized: "Selected text") : String(localized: "Sentence before the cursor")
+    }
+
     private func block(_ title: String, text: AttributedString) -> some View {
         VStack(alignment: .leading, spacing: compact ? 1 : 4) {
             Text(title).font((compact ? Font.caption : .subheadline).weight(.medium)).foregroundStyle(.secondary)
@@ -151,28 +159,38 @@ struct QuickFixPanel: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Emphasize whole changed words so inserted spaces and small edits are easy to spot.
-    /// Walk the original slices to keep punctuation, whitespace and line breaks intact.
-    private static func highlight(
+    /// Show an inserted comma without crossing out the word beside it. If only
+    /// spacing changed, compare intact words so «Привет !» still shows an edit.
+    static func highlight(
         _ text: String, comparedTo original: String, removed: Bool = false
     ) -> AttributedString {
         let words = text.split(whereSeparator: \.isWhitespace)
-        let differences = words.difference(from: original.split(whereSeparator: \.isWhitespace))
+        let prior = original.split(whereSeparator: \.isWhitespace)
+        let pieces = words.flatMap(separateMark)
+        let before = prior.flatMap(separateMark)
+        let spacing = pieces == before
+        let tokens = spacing ? words : pieces
+        let differences = tokens.difference(from: spacing ? prior : before)
         let added = Set(differences.insertions.compactMap { change -> Int? in
             guard case .insert(let index, _, _) = change else { return nil }
             return index
         })
         var result = AttributedString()
         var cursor = text.startIndex
-        for (index, word) in words.enumerated() {
+        for (index, word) in tokens.enumerated() {
             result += AttributedString(String(text[cursor..<word.startIndex]))
             var span = AttributedString(String(word))
             if added.contains(index) {
+                // An underline below a comma can look like an extra period.
+                let mark = word.count == 1 && word.first?.isPunctuation == true
+                if mark {
+                    span.backgroundColor = Color.yellow.opacity(0.25)
+                }
                 if removed {
                     span.strikethroughStyle = .single
                 } else {
                     span.inlinePresentationIntent = .stronglyEmphasized
-                    span.underlineStyle = .single
+                    if !mark { span.underlineStyle = .single }
                 }
             }
             result += span
@@ -180,6 +198,12 @@ struct QuickFixPanel: View {
         }
         result += AttributedString(String(text[cursor...]))
         return result
+    }
+
+    private static func separateMark(_ word: Substring) -> [Substring] {
+        guard word.count > 1, let mark = word.last, ",.!?".contains(mark),
+              word.dropLast().last?.isLetter == true else { return [word] }
+        return [word.dropLast(), word.suffix(1)]
     }
 }
 
@@ -191,14 +215,14 @@ struct QuickFixBarButton: View {
 
     var body: some View {
         if session.offered {
-            let undo = session.phase == .applied
+            let action = session.action
             Button(action: session.tap) {
                 Label {
-                    Text(undo ? "Undo" : "Quick Fix")
+                    Text(action.title)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } icon: {
-                    Image(systemName: undo ? "arrow.uturn.backward" : "text.badge.checkmark")
+                    Image(systemName: action == .undo ? "arrow.uturn.backward" : action.symbol)
                 }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(foreground)
@@ -208,9 +232,9 @@ struct QuickFixBarButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(undo ? "Undo Quick Fix" : "Quick Fix")
-            .accessibilityHint(undo ? "" : "Checks selected text or the sentence before the cursor on this device.")
-            .accessibilityIdentifier(undo ? "quickFix.undo" : "quickFix.check")
+            .accessibilityLabel(action.label)
+            .accessibilityHint(action.hint ?? "")
+            .accessibilityIdentifier(action.identifier)
         }
     }
 }

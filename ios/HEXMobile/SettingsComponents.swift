@@ -154,11 +154,17 @@ struct SettingsToggleRow: View {
     let title: String
     var detail: String?
     @Binding var isOn: Bool
+    var allowsLabelTap = false
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 54
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            SettingsRowLabel(title: title, detail: detail)
+            let label = SettingsRowLabel(title: title, detail: detail)
+            if allowsLabelTap {
+                label.contentShape(Rectangle()).onTapGesture { isOn.toggle() }
+            } else {
+                label
+            }
         }
         .tint(HexTheme.success)
         .padding(.horizontal, 16)

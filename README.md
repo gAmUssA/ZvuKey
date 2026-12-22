@@ -59,6 +59,19 @@ Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
 the example `Дети играет в парке.` Switch to ZvuKey and tap **Quick Fix**
 to review `Дети играют в парке.` You can remove the pack from the same screen.
 
+## Review Russian dictation
+
+Turn on **Dictation → Russian dictation review → Review after dictation**.
+Enable **Developer terms** if you want suggestions such as
+`Я думаю что пора обновить докер.` → `Я думаю, что пора обновить Docker.`
+Dictate from the keyboard and tap **Review** if a suggestion appears.
+Your original text stays in the field until you tap **Apply**.
+
+The built-in checks work offline. The optional 30 MB
+[punctuation model](ios/docs/russian-dictation-review.md) can suggest
+additional commas and question marks. You can remove it independently
+of the grammar pack.
+
 ## Choose where dictation runs
 
 **On-device is the default.** To keep it that way, follow the

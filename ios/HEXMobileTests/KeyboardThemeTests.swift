@@ -239,6 +239,18 @@ final class KeyboardThemeTests: XCTestCase {
         XCTAssertEqual(view.palette.theme, .automatic, "off again: back on the system look")
     }
 
+    func testReviewButtonStaysLegibleAsTheHostSwitchesAppearance() throws {
+        let strip = KeyboardStripView(frame: CGRect(x: 0, y: 0, width: 380, height: 44))
+        strip.update(suggestions: [], showsUndo: true, statusText: nil, quickFix: .review)
+        let review = try XCTUnwrap(strip.subviews.first { $0.accessibilityIdentifier == "quickFix.review" })
+        for dark in [false, true, false] {
+            strip.palette = FullKeyboardPalette(isDark: dark)
+            let background = dark ? color(0x555555) : color(0xD4D6DB)
+            let foreground = try XCTUnwrap(review.tintColor)
+            XCTAssertGreaterThanOrEqual(contrast(foreground, background), 4.5)
+        }
+    }
+
     private func color(_ hex: UInt32) -> UIColor {
         UIColor(
             red: CGFloat((hex >> 16) & 0xFF) / 255,

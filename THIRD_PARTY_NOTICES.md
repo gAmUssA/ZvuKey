@@ -29,6 +29,16 @@ under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 The [pack notice](https://github.com/gAmUssA/ZvuKey/releases/download/ru-grammar-v1/NOTICE.txt)
 also covers the Leipzig and Tatoeba vocabulary and identifies each modification.
 
+## Russian dictation review
+
+The optional [punctuation pack](ios/docs/russian-dictation-review.md)
+uses the [RUPunct Small vocabulary](https://huggingface.co/RUPunct/RUPunct_small)
+and the [INT8 ONNX export by ekhodzitsky](https://huggingface.co/ekhodzitsky/rupunct-small-onnx).
+Both model cards list the MIT license. The app builds a vocabulary index
+and moves the embedding into an external ONNX data file on the device.
+The [in-app notice](ios/HEXMobile/RussianGrammarNotices.swift) includes
+the license terms. No punctuation weights ship with ZvuKey.
+
 ## Cleanup tagger
 
 Hex's `CleanupTaggerV3.1` is fine-tuned from Answer.AI's

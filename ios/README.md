@@ -27,6 +27,11 @@ before applying it. Russian spelling offers up to three choices. Open
 **Keyboard → Quick Fix** to try examples or download the optional
 [Russian grammar pack](docs/russian-grammar.md). All checks run on the iPhone.
 
+**Dictation → [Russian dictation review](docs/russian-dictation-review.md)**
+can offer punctuation, capitalization and optional developer spellings
+after a local recording. It starts off. The separate 30 MB RUPunct download
+adds punctuation suggestions. Tap **Review**, then **Apply** to change text.
+
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
 The containing app loads the selected model locally and returns completed
@@ -35,6 +40,9 @@ On iOS 26+, select Dev and turn on **GigaAM Dev in keyboard (experimental)**
 to use the keyboard's own recording path when memory allows.
 With both downloads absent, the regular speech
 settings apply.
+For Parakeet Ultra on supported devices, use **Standard speech models**
+and choose **Dictation → Model → Multilingual**. The
+[speech comparison](benchmark/dictation/README.md) uses synthetic clips.
 
 Dictation runs on the iPhone: Apple Speech on iOS 26+
 (`SpeechTranscriber`, or `DictationTranscriber` for the languages it lacks),

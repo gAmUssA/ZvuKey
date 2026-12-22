@@ -18,12 +18,20 @@ keeps working during a download. Downloading alone never switches engines.
 | GigaAM Multilingual v2 | 828 MB | Everyday Russian and English, including switches within a sentence |
 | GigaAM Dev | 255 MB | Russian with English programming terms, or a phone with less free memory |
 
-Start with Multilingual v2 for mixed speech. In a synthetic iPhone simulator
-test, both recognized “Открой GitHub” and “на сервере”. Multilingual kept
-“Docker” and “логи”, while Dev wrote “докер” and “логин”. This checks one
-phrase with a synthesized voice. Try your own names and terms before deciding.
-The two models share the same language settings. Dictation language selects
+Start with Multilingual v2 if you switch languages for several words at a
+time. For development work, try Dev. For other supported languages, choose
+**Standard speech models**, then **Dictation → Model → Multilingual**
+to try Parakeet Ultra on an eligible iPhone. See the
+[synthetic speech comparison](../benchmark/dictation/README.md).
+Check your own names and terms before deciding.
+Both GigaAM models share the same language settings. Dictation language selects
 the formatting language. Recognition accepts both languages without a hint.
+
+Under **Formatting**, [Russian dictation review](russian-dictation-review.md)
+can suggest punctuation, capitals and developer spellings after a local
+recording. The keyboard inserts the normal transcript first. **Review**
+opens the proposal and **Apply** accepts it. This works independently of
+the selected local speech model.
 
 **From the keyboard**
 

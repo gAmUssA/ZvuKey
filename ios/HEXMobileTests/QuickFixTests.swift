@@ -287,3 +287,108 @@ private final class Editor: KeyboardTextTarget {
         if !before.isEmpty { before.removeLast() }
     }
 }
+
+extension QuickFixTests {
+    private var polished: RussianReviewOptions {
+        .init(capitalize: true, endsWithPeriod: true, developerTerms: false, mayReplacePeriod: true)
+    }
+
+    func testDictationCanBeReviewedWithoutCoveringTheKeyboardAndUndone() async {
+        let field = Editor("Текст до.", after: "\nТекст после.")
+        let session = QuickFixSession(target: field, checker: offline, reviewMode: { .punctuation })
+        let expected = expectation(description: "Dictation review offered")
+        session.onChange = { [weak session] in
+            if case .suggested = session?.phase { expected.fulfill() }
+        }
+        let insertion = " привет как дела.  "
+        let context = DictationEditTracker.Context(before: field.before, after: field.after, hasText: true)
+        session.willInsertDictation(insertion, context: context, options: polished)
+        XCTAssertEqual(field.contentReads, 0)
+        field.insertText(insertion)
+        await fulfillment(of: [expected], timeout: 5)
+        XCTAssertFalse(session.phase.showsPanel)
+        XCTAssertTrue(session.offered)
+        XCTAssertEqual(session.action, .review)
+        XCTAssertEqual(field.writes, 1)
+        XCTAssertEqual(session.edit?.text, "привет как дела.")
+        session.tap()
+        guard case .result(let result) = session.phase else { return XCTFail("No preview") }
+        XCTAssertEqual(result.source, .russianDictation)
+        XCTAssertEqual(result.correction, "Привет, как дела?")
+        XCTAssertEqual(field.writes, 1)
+        session.apply()
+        XCTAssertEqual(field.before, "Текст до. Привет, как дела?  ")
+        XCTAssertEqual(field.after, "\nТекст после.")
+        XCTAssertEqual(session.action, .undo)
+        session.tap()
+        XCTAssertEqual(field.before, "Текст до." + insertion)
+        XCTAssertEqual(field.after, "\nТекст после.")
+        XCTAssertEqual(session.phase, .idle)
+    }
+
+    func testDictationCapturesOnlyItsOwnSpanAndRevalidatesOnApply() async {
+        let field = Editor("Пишу что")
+        let session = QuickFixSession(target: field, checker: offline, reviewMode: { .punctuation })
+        let expected = expectation(description: "Ready")
+        session.onChange = { [weak session] in
+            if case .suggested = session?.phase { expected.fulfill() }
+        }
+        let context = DictationEditTracker.Context(before: field.before, after: "", hasText: true)
+        session.willInsertDictation(" я знаю где мы.", context: context, options: polished)
+        field.insertText(" я знаю где мы.")
+        await fulfillment(of: [expected], timeout: 5)
+        session.tap()
+        guard case .result(let result) = session.phase else { return XCTFail("No preview") }
+        XCTAssertEqual(result.correction, "я знаю, где мы.")
+        field.before = "Скажу что я знаю где мы."
+        session.apply()
+        XCTAssertEqual(field.writes, 1)
+        XCTAssertEqual(session.phase, .idle)
+    }
+
+    func testReviewNeverReadsProtectedFieldsAndCannotSurviveNewCapture() async {
+        let field = Editor("")
+        let session = QuickFixSession(target: field, checker: offline, reviewMode: { .punctuation })
+        let context = DictationEditTracker.Context(before: nil, after: nil, hasText: false)
+        for type: UITextContentType in [.password, .oneTimeCode, .emailAddress, .creditCardNumber] {
+            field.textContentType = type
+            XCTAssertThrowsError(try QuickFixEdit(inserting: "привет как дела", into: field, context: context))
+            session.willInsertDictation("привет как дела", context: context, options: polished)
+        }
+        field.textContentType = nil
+        session.willInsertDictation("привет как дела", context: context, options: polished)
+        field.before = "привет как дела"
+        session.dismiss()
+        session.willInsertDictation("не трогай это", context: context, options: nil)
+        await Task.yield()
+        XCTAssertEqual(session.phase, .idle)
+        XCTAssertNil(session.edit)
+        XCTAssertEqual(field.writes, 0)
+        XCTAssertEqual(field.contentReads, 0)
+    }
+
+    func testReviewDisappearsWhenConsentOrFieldChanges() async {
+        for move in [true, false] {
+            let field = Editor()
+            var enabled = true
+            let session = QuickFixSession(target: field, checker: offline, reviewMode: { enabled ? .punctuation : nil })
+            let expected = expectation(description: "Ready")
+            session.onChange = { [weak session] in
+                if case .suggested = session?.phase { expected.fulfill() }
+            }
+            let context = DictationEditTracker.Context(before: nil, after: nil, hasText: false)
+            session.willInsertDictation("я думаю что успею", context: context, options: polished)
+            field.insertText("я думаю что успею")
+            await fulfillment(of: [expected], timeout: 5)
+            if move {
+                field.documentIdentifier = UUID()
+            } else {
+                enabled = false
+            }
+            session.tap()
+            XCTAssertEqual(field.writes, 1)
+            XCTAssertEqual(session.phase, .idle)
+            XCTAssertNil(session.edit)
+        }
+    }
+}

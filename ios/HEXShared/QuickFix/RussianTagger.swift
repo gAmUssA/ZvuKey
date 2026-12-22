@@ -1,5 +1,40 @@
 import Foundation
 
+/// The mapped graph lives only for a single completed Russian dictation.
+nonisolated enum RussianPunctuation {
+    static let loadBudget = 28 << 20
+    static let inferenceBudget = 16 << 20
+
+    static func predict(
+        _ words: [String], pack: RussianPunctuationPack, available: () -> Int
+    ) throws -> [Int32] {
+        guard (1...40).contains(words.count) else { throw RussianPackError.inference }
+        let pieces = try RussianTable(file: pack.verify("pieces.dat"))
+        var tokens: [Int64] = [2]
+        var positions: [Int32] = []
+        for word in words {
+            try Task.checkCancellation()
+            guard (1...40).contains(word.count) else { throw RussianPackError.inference }
+            positions.append(Int32(tokens.count))
+            tokens.append(contentsOf: pieces.tokenize(word, unknown: 1))
+        }
+        tokens.append(3)
+        guard tokens.count <= 242 else { throw RussianPackError.inference }
+        _ = try pack.verify("vectors")
+        let model = try pack.verify("labels.onnx")
+        try Task.checkCancellation()
+        guard available() >= loadBudget else { throw RussianPackError.memory }
+        guard let session = ZVKTaggerOpen(model.path) else { throw RussianPackError.inference }
+        defer { ZVKTaggerClose(session) }
+        try Task.checkCancellation()
+        guard available() >= inferenceBudget else { throw RussianPackError.memory }
+        var marks = [Int32](repeating: 10, count: words.count)
+        guard ZVKPunctuationRun(session, tokens, tokens.count, positions, positions.count, &marks)
+        else { throw RussianPackError.inference }
+        return marks
+    }
+}
+
 /// One CPU session per explicit check. The extension relinquishes the mapped model,
 /// worker threads and input tensors as soon as the preview is ready.
 nonisolated final class RussianTagger {
@@ -29,32 +64,12 @@ nonisolated final class RussianTagger {
 
     deinit { ZVKTaggerClose(session) }
 
-    /// Longest-match WordPiece, preserving case. Input has already passed RussianSentence.
-    private func tokenize(_ word: String) -> [Int64] {
-        var tokens: [Int64] = []
-        var remaining = word[...]
-        while !remaining.isEmpty {
-            var prefix = remaining
-            while !prefix.isEmpty {
-                let piece = (tokens.isEmpty ? "" : "##") + prefix
-                if let value = pieces[piece], let token = Int64(value) {
-                    tokens.append(token)
-                    break
-                }
-                prefix = prefix.dropLast()
-            }
-            if prefix.isEmpty { return [100] }
-            remaining = remaining.dropFirst(prefix.count)
-        }
-        return tokens
-    }
-
     private func predict(_ sentence: RussianSentence) throws -> [Int32] {
         var tokens: [Int64] = [101]
         var positions: [Int32] = [0]
         for word in sentence.tokens {
             positions.append(Int32(tokens.count))
-            tokens.append(contentsOf: tokenize(word))
+            tokens.append(contentsOf: pieces.tokenize(word, unknown: 100))
         }
         tokens.append(102)
         try Task.checkCancellation()

@@ -27,6 +27,11 @@ free space for installation. The pack occupies about 160 MB afterwards.
 You can cancel the download or remove the installed pack on the same page.
 Spelling and basic checks continue to work without it.
 
+For suggestions immediately after speaking, see
+[Russian dictation review](russian-dictation-review.md). That option has
+its own switch and punctuation model. The grammar pack is for manual
+Quick Fix requests.
+
 For the extra grammar checks, use one Russian sentence up to 240 characters,
 from the initial capital to the final `.`, `?` or `!`. Names in the middle of
 a sentence, mixed scripts, digits, emoji, unusual punctuation or spacing can
@@ -55,6 +60,13 @@ Check a single misspelled word by selecting just that word.
 when available. Up to three choices can appear. Word and basic rules run
 before the optional tagger. The installed indexes can also protect known
 words and check a simple adjective and noun pair.
+
+`RussianLocalGrammar` handles a fixed set of count forms, verb and
+pronoun agreement, prepositions, spelling and clause boundaries. Only
+the comma rules also run during dictation review. Mixed Russian and
+English can use these punctuation rules. The word-form rules require
+Russian text. [The comparison with SAGE](russian-dictation-review.md#grammar-comparison)
+tracks accepted corrections and changes to already correct text separately.
 
 `RussianGrammar` runs one request at a time. It checks for at least 40 MiB
 of headroom before loading and 20 MiB before each inference. It opens a

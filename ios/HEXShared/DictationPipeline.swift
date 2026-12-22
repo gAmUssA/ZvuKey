@@ -177,6 +177,7 @@ nonisolated struct DictationPipeline: Sendable {
         var hinglish = false
         var greeklish = false
         var endsWithPeriod = true
+        var russianReview: RussianReviewSettings.Mode?
 
         /// Custom vocabulary plus the learned fixes' meant words, for speech recognition hints.
         var recognitionHints: [String] {
@@ -195,7 +196,8 @@ nonisolated struct DictationPipeline: Sendable {
             cleanupTagger: CleanupTaggerSettings = CleanupTaggerSettings(),
             hinglish: HinglishSettings = HinglishSettings(),
             greeklish: GreeklishSettings = GreeklishSettings(),
-            period: DictationPeriodSettings = DictationPeriodSettings()
+            period: DictationPeriodSettings = DictationPeriodSettings(),
+            review: RussianReviewSettings = RussianReviewSettings()
         ) -> Preferences {
             Preferences(
                 style: style,
@@ -209,7 +211,8 @@ nonisolated struct DictationPipeline: Sendable {
                 cleanupTagger: cleanupTagger.isEnabled,
                 hinglish: hinglish.isEnabled,
                 greeklish: greeklish.isEnabled,
-                endsWithPeriod: period.isEnabled
+                endsWithPeriod: period.isEnabled,
+                russianReview: review.mode
             )
         }
     }

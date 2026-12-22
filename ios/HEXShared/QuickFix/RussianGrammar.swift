@@ -2,19 +2,56 @@ import Foundation
 
 /// Serialize the keyboard's Russian requests, including teardown after dismissal.
 actor RussianGrammar {
-    static let shared = RussianGrammar(pack: .shared)
+    static let shared = RussianGrammar(pack: .shared, punctuation: .shared)
     // The mixed model added about 26 MiB in the simulator. Leave room for the host UI
     // and fail back to word forms before allocating the inference workspace.
     static let loadBudget = 40 << 20
     static let inferenceBudget = 20 << 20
 
     private let pack: RussianGrammarPack?
+    private let punctuation: RussianPunctuationPack?
     private let available: @Sendable () -> Int
     private var generation: UUID?
+    private var punctuationGeneration: UUID?
 
-    init(pack: RussianGrammarPack?, available: @escaping @Sendable () -> Int = KeyboardDevBudget.available) {
+    init(
+        pack: RussianGrammarPack?, punctuation: RussianPunctuationPack? = nil,
+        available: @escaping @Sendable () -> Int = KeyboardDevBudget.available
+    ) {
         self.pack = pack
+        self.punctuation = punctuation
         self.available = available
+    }
+
+    /// Sharing this actor with Proofbird prevents two inference workspaces from
+    /// overlapping if the writer taps Quick Fix as a dictation finishes.
+    func review(_ text: String, options: RussianReviewOptions) -> String? {
+        guard !Task.isCancelled, let review = RussianDictationReview(text, options: options) else { return nil }
+        let marks = punctuationMarks(for: review.modelInput)
+        guard !Task.isCancelled else { return nil }
+        return review.suggestion(marks: marks)
+    }
+
+    private func punctuationMarks(for words: [String]) -> [Int32] {
+        #if ZVUKEY_KEYBOARD || DEBUG
+        guard !words.isEmpty, let punctuation, let id = punctuation.installedID,
+              available() >= RussianPunctuation.loadBudget, !Task.isCancelled else { return [] }
+        let state = ParakeetLoadGuard(model: "russianPunctuation", build: Self.build + "/" + id.uuidString)
+        if punctuationGeneration != id {
+            state.noteLaunch()
+            punctuationGeneration = id
+        }
+        guard !state.lastLoadWasInterrupted else { return [] }
+        state.begin()
+        var completed = false
+        defer { state.end(loaded: completed) }
+        guard let marks = try? RussianPunctuation.predict(words, pack: punctuation, available: available),
+              punctuation.installedID == id, !Task.isCancelled else { return [] }
+        completed = true
+        return marks
+        #else
+        return []
+        #endif
     }
 
     func knownWord(_ word: String) -> Bool {
