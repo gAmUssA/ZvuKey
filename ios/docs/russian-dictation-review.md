@@ -123,7 +123,7 @@ if only casing or punctuation changed.
 | Path | Exact fixes | Other edits on errors | Changes to controls |
 | --- | ---: | ---: | ---: |
 | Previous built-in checks | 74 | 5 | 0 |
-| Updated built-in checks | 135 | 4 | 0 |
+| Updated built-in checks | 138 | 4 | 0 |
 | Previous checks with Proofbird | 155 | 9 | 0 |
 | Updated checks with Proofbird | 205 | 6 | 0 |
 | [SAGE 95M INT8](https://huggingface.co/krut42/voice-sage95m-int8/tree/d1081d00b11c11f57fa9853ce914f2d6d4086d50) | 143 | 53 | 135 |
@@ -143,6 +143,13 @@ changed 8 clean sentences. SAGE 95M matched 137 and changed 4. A few
 extra matches on examples used during development give little evidence
 of a difference on new text. The clean changes are a reason to keep the
 existing Proofbird pack and preview each edit.
+
+For a chat replay, we took the 376 plain sentences ending in a period,
+lowercased each one and removed the period. Before the change, the pack
+path lost 63 suggestions. With the update, both paths matched their own
+sentence results on all 376 pairs, including cases with no suggestion.
+This measures consistency across writing styles. The table above measures
+how often a suggestion matched a reference.
 
 ## Verification
 

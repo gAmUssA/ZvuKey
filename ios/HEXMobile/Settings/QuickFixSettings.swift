@@ -31,15 +31,16 @@ struct QuickFixSettings: View {
     var body: some View {
         SettingsPageScaffold(title: "Quick Fix") {
             note("""
-                Select a word or put the cursor at the end of a sentence. Tap Quick Fix to review the suggestion. \
+                Select text or put the cursor at the end of your message. Tap Quick Fix to review it. \
                 Only Apply changes your text.
                 """)
             SettingsCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Russian grammar", systemImage: "text.badge.checkmark").font(.headline)
                     note("""
-                        Proofbird checks agreement and word endings in complete sentences on your iPhone. \
-                        Russian spelling and basic checks work without a download.
+                        Proofbird checks agreement and word endings on your iPhone. \
+                        You can start in lowercase and leave off the final period. \
+                        Spelling and basic checks work without a download.
                         """)
                     RussianPackControls(downloads: downloads)
                 }
@@ -59,9 +60,11 @@ struct QuickFixSettings: View {
                 example("Мне нужно три билет.")
                 SettingsDivider()
                 example("Я надеюсь что мы успеем.")
+                SettingsDivider()
+                example("Дети играет в парк")
                 if downloads.installed {
                     SettingsDivider()
-                    example("Дети играет в парке.")
+                    example("мама купил хлеб")
                     SettingsDivider()
                     example("Я купил красивая машина.")
                 }

@@ -47,8 +47,20 @@ struct RussianComparisonTests {
         var sentences = 0
         var other = 0
         var changed = 0
+        var messages = 0
+        var mismatches = 0
         for sample in items {
-            guard let proposal = await checker.check(sample.text).correction, proposal != sample.text else { continue }
+            let correction = await checker.check(sample.text).correction
+            if sample.text.last == ".", RussianSentence(sample.text) != nil {
+                // Keep the reference set fixed. Compare each period-ended sentence with
+                // its lowercase chat version, including cases where no edit is best.
+                messages += 1
+                let message = String(sample.text.dropLast()).lowercased()
+                let expected = correction.map { ($0.last == "." ? String($0.dropLast()) : $0).lowercased() }
+                let actual = await checker.check(message).correction
+                if actual != expected { mismatches += 1 }
+            }
+            guard let proposal = correction, proposal != sample.text else { continue }
             if let accepted = sample.accepted {
                 if accepted.contains(proposal) {
                     exact += 1
@@ -63,8 +75,11 @@ struct RussianComparisonTests {
         let path = pack == nil ? "basic" : "Proofbird"
         print("Quick Fix \(path) exact=\(exact)/257 other=\(other) changed=\(changed)/384")
         print("Quick Fix \(path) complete sentence matches=\(sentences)/202")
-        #expect(exact >= (pack == nil ? 135 : 205))
-        #expect(sentences >= (pack == nil ? 82 : 152))
+        print("Quick Fix \(path) chat matches=\(messages - mismatches)/\(messages)")
+        #expect(messages == 376)
+        #expect(mismatches == 0)
+        #expect(exact >= (pack == nil ? 138 : 205))
+        #expect(sentences >= (pack == nil ? 85 : 152))
         #expect(other <= (pack == nil ? 4 : 6))
         #expect(changed == 0)
     }

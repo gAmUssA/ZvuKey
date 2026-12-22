@@ -625,18 +625,18 @@
         }
       }
     },
-    "Try one Russian word or a complete sentence like “Дети играет в парке.”" : {
+    "Select one short Russian phrase without names, numbers or emoji." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请选择一个俄语单词或完整的句子，例如“Дети играет в парке.”"
+            "value" : "请选择一个不含人名、数字或表情符号的俄语短句。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите одно слово или целое предложение, например «Дети играет в парке»."
+            "value" : "Выделите короткую фразу на русском без имён, чисел и эмодзи."
           }
         }
       }
@@ -737,34 +737,34 @@
         }
       }
     },
-    "Select a word or put the cursor at the end of a sentence. Tap Quick Fix to review the suggestion. Only Apply changes your text." : {
+    "Select text or put the cursor at the end of your message. Tap Quick Fix to review it. Only Apply changes your text." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择一个单词或将光标移到句末。轻点“快速校对”查看建议，轻点“应用”才会修改文字。"
+            "value" : "选择文字或将光标移到消息末尾。轻点“快速校对”查看建议，轻点“应用”才会修改文字。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделите слово или поставьте курсор в конце предложения. Нажмите «Проверить». Текст изменится, только когда вы нажмёте «Применить»."
+            "value" : "Выделите текст или поставьте курсор в конце сообщения. Нажмите «Проверить». Текст изменится, только когда вы нажмёте «Применить»."
           }
         }
       }
     },
-    "Proofbird checks agreement and word endings in complete sentences on your iPhone. Russian spelling and basic checks work without a download." : {
+    "Proofbird checks agreement and word endings on your iPhone. You can start in lowercase and leave off the final period. Spelling and basic checks work without a download." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proofbird 在 iPhone 本机检查完整句子的语法一致性和词尾。俄语拼写和基本检查无需下载。"
+            "value" : "Proofbird 在 iPhone 上检查语法一致性和词尾。消息可以用小写字母开头，结尾也可以不加句号。拼写和基础检查无需下载。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proofbird проверяет согласование слов и окончания в полных предложениях прямо на iPhone. Орфография и базовые правила работают без загрузки."
+            "value" : "Proofbird проверяет согласование слов и окончания на iPhone. Можно писать со строчной буквы и без точки в конце. Орфография и базовые правила работают без загрузки."
           }
         }
       }
@@ -1229,6 +1229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предложение перед курсором"
+          }
+        }
+      }
+    },
+    "Basic checks only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅完成基础检查"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только базовая проверка"
           }
         }
       }

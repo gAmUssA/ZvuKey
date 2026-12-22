@@ -37,7 +37,7 @@ the keyboard uses the defaults above.
 ## Quick Fix
 
 1. Select up to 240 characters in a text field, or place the cursor at
-   the end of a sentence. A selection takes precedence. With no selection,
+   the end of your message. A selection takes precedence. With no selection,
    ZvuKey checks the last sentence that the app makes available before the
    cursor. To check part of a longer passage, select just that part.
 2. Tap **Quick Fix** in the suggestion strip. When words fill the strip,
@@ -67,16 +67,23 @@ Open **ZvuKey → Keyboard → Quick Fix** to practice. Tap a sample, switch
 to the ZvuKey keyboard and run **Quick Fix**. Try `Она пришел домой.`
 or `Мне нужно три билет.` before downloading anything. The built-in
 rules also suggest the comma in `Я надеюсь, что мы успеем.`
+In a chat, try `Дети играет в парк` → `Дети играют в парке`. The place
+ending depends on the verb. `Дети идут в парк` stays as written.
+
 To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
 Wi-Fi only, cancel the download or remove the pack later.
 
-For the pack, start with a capital and end with a period, question mark or
-exclamation point. **Russian grammar · Proofbird** checks word endings and
-agreement, as in `Дети играет в парке.` → `Дети играют в парке.`
+You can start a Russian message in lowercase and leave off the final
+period. **Russian grammar · Proofbird** checks word endings and agreement,
+as in `мама купил хлеб` → `мама купила хлеб`.
 **Russian word forms** can change both the adjective and noun in
 `Я купил красивая машина.` → `Я купил красивую машину.` A check may catch
 only one of several errors. Review the whole sentence before applying.
+
+**Basic checks only** means the extra grammar check couldn't run. The
+message below it explains what to try. For example, if you have a time,
+link or emoji in your draft, select just the Russian phrase.
 
 ### Where the check runs
 
