@@ -8,12 +8,13 @@ final class QuickFixSession: ObservableObject {
         case idle
         case checking
         case unavailable(QuickFixEdit.Unavailable)
+        case suggested(QuickFixChecker.Result)
         case result(QuickFixChecker.Result)
         case applied
 
         var showsPanel: Bool {
             switch self {
-            case .idle, .applied: false
+            case .idle, .suggested, .applied: false
             case .checking, .unavailable, .result: true
             }
         }
@@ -21,9 +22,19 @@ final class QuickFixSession: ObservableObject {
 
     @Published private(set) var phase = Phase.idle
     @Published private(set) var offered = false
+    var action: QuickFixAction {
+        switch phase {
+        case .suggested: .review
+        case .applied: .undo
+        default: .check
+        }
+    }
     private(set) var edit: QuickFixEdit?
     private let target: KeyboardTextTarget
     private let checker: QuickFixChecker
+    private let reviewMode: () -> RussianReviewSettings.Mode?
+    private var reviewOptions: RussianReviewOptions?
+    private var pendingReview: QuickFixChecker.Result?
     private var task: Task<Void, Never>?
     private var applied: String?
     private var writing = false
@@ -31,9 +42,13 @@ final class QuickFixSession: ObservableObject {
     var onChange: (() -> Void)?
     var onEdit: (() -> Void)?
 
-    init(target: KeyboardTextTarget, checker: QuickFixChecker = QuickFixChecker()) {
+    init(
+        target: KeyboardTextTarget, checker: QuickFixChecker = QuickFixChecker(),
+        reviewMode: @escaping () -> RussianReviewSettings.Mode? = { RussianReviewSettings().mode }
+    ) {
         self.target = target
         self.checker = checker
+        self.reviewMode = reviewMode
     }
 
     deinit { task?.cancel() }
@@ -44,17 +59,65 @@ final class QuickFixSession: ObservableObject {
         guard !writing else { return }
         let available = QuickFixEdit.offered(in: target)
         if offered != available { offered = available }
-        if !available || edit?.matches(target, applied: applied) == false {
+        // A fast local check can finish before the host echoes insertText.
+        // Give the normal UIKit text and selection callbacks one second to
+        // confirm the exact insertion. Never poll or move the cursor for it.
+        if phase == .idle, reviewOptions != nil {
+            guard reviewAllowed, let edit, edit.belongs(to: target) else { return dismiss() }
+            if let pendingReview, edit.matches(target) {
+                self.pendingReview = nil
+                expire()
+                transition(to: .suggested(pendingReview))
+            }
+            return
+        }
+        if !available || !reviewAllowed || edit?.matches(target, applied: applied) == false {
             dismiss()
         }
     }
 
+    private var reviewAllowed: Bool {
+        guard let reviewOptions else { return true }
+        guard let mode = reviewMode(), engine?.needsLiteralText != true else { return false }
+        return !reviewOptions.developerTerms || mode == .developer
+    }
+
+    /// Stay out of the way while the host commits the dictation. Only surface a
+    /// suggestion in the existing strip. A new capture, tap or field cancels it.
+    func willInsertDictation(
+        _ insertion: String, context: DictationEditTracker.Context, options: RussianReviewOptions?
+    ) {
+        dismiss()
+        guard var options, let mode = reviewMode(), engine?.needsLiteralText != true,
+              !options.developerTerms || mode == .developer,
+              let captured = try? QuickFixEdit(inserting: insertion, into: target, context: context) else { return }
+        if !TranscriptFormatter.startsSentence(after: context.before) { options.capitalize = false }
+        reviewOptions = options
+        edit = captured
+        task = Task { [weak self, checker, text = captured.text, options] in
+            let suggestion = await checker.reviewDictation(text, options: options)
+            guard !Task.isCancelled, let self else { return }
+            guard let suggestion else { return self.dismiss() }
+            self.pendingReview = suggestion
+            self.refresh()
+            if self.pendingReview != nil { self.expire(after: .seconds(1)) }
+        }
+    }
+
     func tap() {
+        if case .suggested(let result) = phase {
+            guard reviewAllowed, edit?.matches(target) == true else { return dismiss() }
+            task?.cancel()
+            task = nil
+            transition(to: .result(result))
+            return
+        }
         if phase == .applied {
             if let applied { write(applied, undo: true) }
             return
         }
         guard phase == .idle, QuickFixEdit.offered(in: target) else { return }
+        dismiss()
         do {
             let captured = try QuickFixEdit(capturing: target)
             edit = captured
@@ -78,6 +141,7 @@ final class QuickFixSession: ObservableObject {
 
     func apply() {
         guard case .result(let result) = phase, let correction = result.correction else { return }
+        guard reviewAllowed else { return dismiss() }
         write(correction, undo: false)
     }
 
@@ -93,28 +157,74 @@ final class QuickFixSession: ObservableObject {
         writing = false
         if wrote && !undo {
             applied = correction
+            reviewOptions = nil
+            expire()
             transition(to: .applied)
-            task = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(20))
-                if !Task.isCancelled { self?.dismiss() }
-            }
         } else {
             dismiss()
         }
         if wrote { onEdit?() }
     }
 
+    private func expire(after delay: Duration = .seconds(20)) {
+        task?.cancel()
+        task = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            if !Task.isCancelled { self?.dismiss() }
+        }
+    }
+
     func dismiss() {
-        guard phase != .idle else { return }
         task?.cancel()
         task = nil
         edit = nil
         applied = nil
-        transition(to: .idle)
+        pendingReview = nil
+        reviewOptions = nil
+        if phase != .idle { transition(to: .idle) }
     }
 
     private func transition(to next: Phase) {
         phase = next
         onChange?()
     }
+}
+
+/// Both the typing strip and the dictation bar use the same labels and actions.
+enum QuickFixAction: String {
+    case check, review, undo
+
+    var title: String {
+        switch self {
+        case .check: String(localized: "Quick Fix")
+        case .review: String(localized: "Review")
+        case .undo: String(localized: "Undo")
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .check: title
+        case .review: String(localized: "Review dictation")
+        case .undo: String(localized: "Undo Quick Fix")
+        }
+    }
+
+    var hint: String? {
+        switch self {
+        case .check: String(localized: "Checks selected text or the sentence before the cursor on this device.")
+        case .review: String(localized: "Shows suggested changes to the words you just dictated.")
+        case .undo: nil
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .check: "text.badge.checkmark"
+        case .review: "checkmark.circle.fill"
+        case .undo: "arrow.uturn.backward.circle.fill"
+        }
+    }
+
+    var identifier: String { "quickFix." + rawValue }
 }

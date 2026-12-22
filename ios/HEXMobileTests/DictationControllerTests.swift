@@ -579,6 +579,46 @@ final class DictationControllerTests: XCTestCase {
         }
     }
 
+    func testRussianReviewIsCapturedOnceAndLeavesTheDeliveredTranscriptAlone() async throws {
+        let settings = RussianReviewSettings(defaults: defaults)
+        let bridge = KeyboardBridge(defaults: defaults)
+        let languages = LanguageSettings(defaults: defaults)
+        languages.chooseDictationLanguage("ru-RU")
+        let transcriber = ControlledTranscriber()
+        await transcriber.setCannedOutput("открой гитхаб и запусти докер")
+        var now = 7_100.0
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+            transcriber: transcriber, transcriberFactory: { transcriber },
+            now: { now }, autoPrepareOnInit: false,
+            lowercaseSettings: DictationLowercaseSettings(defaults: defaults),
+            periodSettings: DictationPeriodSettings(defaults: defaults),
+            reviewSettings: settings, languageSettings: languages
+        )
+        controller.prepareModel()
+        try await waitUntil { controller.phase == .ready }
+        controller.setWarmDuration(.fifteenMinutes)
+        defer { controller.endWarmSession() }
+        for enabled in [false, true] {
+            settings.isEnabled = enabled
+            settings.developerTerms = true
+            let job = "review-\(enabled)"
+            controller.handleKeyboardLaunch(.startRecording(jobID: job, requestedAt: now, style: .polished))
+            try await waitUntil { controller.isRecording }
+            settings.isEnabled = !enabled
+            settings.developerTerms = false
+            now += 2
+            bridge.send(.stop, jobID: job, sentAt: now)
+            try await waitUntil { controller.phase == .ready && bridge.snapshot().hasDeliverableResult(at: now) }
+            let snapshot = bridge.snapshot()
+            XCTAssertEqual(snapshot.transcript, "Открой гитхаб и запусти докер.")
+            XCTAssertEqual(snapshot.russianReview?.developerTerms, enabled ? true : nil)
+            XCTAssertNil(snapshot.stages)
+            now += 10
+            controller.processPendingKeyboardCommandForTesting()
+        }
+    }
+
     /// A keyboard's Cancel in One shot ends the handed-off recording, as in a warm session.
     func testAOneShotHandoffCancelledFromTheKeyboardStops() async throws {
         let now = 7_500.0

@@ -174,6 +174,8 @@ struct DictationSettingsPage: View {
             SettingsSectionHeader(title: "Formatting")
 
             SettingsCard {
+                RussianReviewRow(style: dictation.style)
+                SettingsDivider()
                 // After the style, on every path (`DictationPipeline`). Casual lowercases sentence
                 // starts by itself, which read as this switch not working (TestFlight build 149).
                 SettingsToggleRow(

@@ -65,6 +65,7 @@ final class DictationController {
     private let punctuationSettings: DictationPunctuationSettings
     private let numberSettings: DictationNumberSettings
     private let periodSettings: DictationPeriodSettings
+    private let reviewSettings: RussianReviewSettings
     private let hinglishSettings: HinglishSettings
     private let greeklishSettings: GreeklishSettings
     private let typingJournalSettings: TypingJournalSettings
@@ -225,6 +226,7 @@ final class DictationController {
         punctuationSettings: DictationPunctuationSettings = DictationPunctuationSettings(),
         numberSettings: DictationNumberSettings = DictationNumberSettings(),
         periodSettings: DictationPeriodSettings = DictationPeriodSettings(),
+        reviewSettings: RussianReviewSettings = RussianReviewSettings(),
         hinglishSettings: HinglishSettings = HinglishSettings(),
         greeklishSettings: GreeklishSettings = GreeklishSettings(),
         typingJournalSettings: TypingJournalSettings = TypingJournalSettings(),
@@ -261,6 +263,7 @@ final class DictationController {
         self.punctuationSettings = punctuationSettings
         self.numberSettings = numberSettings
         self.periodSettings = periodSettings
+        self.reviewSettings = reviewSettings
         self.hinglishSettings = hinglishSettings
         self.greeklishSettings = greeklishSettings
         self.typingJournalSettings = typingJournalSettings
@@ -719,7 +722,8 @@ final class DictationController {
             cleanupTagger: cleanupTaggerSettings,
             hinglish: hinglishSettings,
             greeklish: greeklishSettings,
-            period: periodSettings
+            period: periodSettings,
+            review: reviewSettings
         )
         if preferences.cleanupTagger && effectiveStyle != .verbatim && SpeechLanguagePicker.isEnglish(language) {
             cleanupTagger.prepare()
@@ -991,7 +995,10 @@ final class DictationController {
                         stages: dictationStages,
                         translationFailure: stages.translationFailure,
                         expiresAt: self.now() + Self.resultDeliveryTTL,
-                        astraStatus: self.astraStatus
+                        astraStatus: self.astraStatus,
+                        russianReview: session.preferences.reviewOptions(
+                            for: stages, language: session.language, local: remote == nil && session.attempt == nil
+                        )
                     )
                     self.setKeyboardMessage(nil)
                 }
@@ -1290,6 +1297,7 @@ final class DictationController {
                 messageAt: displayedMessage?.at,
                 activeAstraStatus: astraStatus,
                 resultAstraStatus: keyboardResult?.astraStatus,
+                russianReview: keyboardResult?.russianReview,
                 appDucksOtherAudio: audio.appDucksOtherAudio
             )
         )

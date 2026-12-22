@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct QuickFixSettingsRow: View {
-    @State private var downloads = RussianGrammarDownload.shared
+    @State private var downloads = RussianDownloads.grammar
     @State private var isOpen = SettingsSnapshotFixture.scene == "settings-keyboard-quickfix"
 
     var body: some View {
@@ -25,8 +25,6 @@ struct QuickFixSettingsRow: View {
 struct QuickFixSettings: View {
     let downloads: RussianGrammarDownload
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var confirmDownload = false
-    @State private var confirmRemoval = false
     @State private var practice = ""
     @FocusState private var editing: Bool
 
@@ -43,12 +41,7 @@ struct QuickFixSettings: View {
                         Proofbird checks agreement and word endings in complete sentences on your iPhone. \
                         Russian spelling and basic checks work without a download.
                         """)
-                    controls
-                    if let message = downloads.message {
-                        Text(message)
-                            .font(.subheadline)
-                            .accessibilityIdentifier("grammar.error")
-                    }
+                    RussianPackControls(downloads: downloads)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,6 +55,10 @@ struct QuickFixSettings: View {
                 example("малако")
                 SettingsDivider()
                 example("Она пришел домой.")
+                SettingsDivider()
+                example("Мне нужно три билет.")
+                SettingsDivider()
+                example("Я надеюсь что мы успеем.")
                 if downloads.installed {
                     SettingsDivider()
                     example("Дети играет в парке.")
@@ -74,20 +71,6 @@ struct QuickFixSettings: View {
             practiceBar
         }
         .foregroundStyle(HexTheme.textBase)
-        .onAppear { downloads.refresh() }
-        .confirmationDialog("Download Russian grammar?", isPresented: $confirmDownload, titleVisibility: .visible) {
-            Button("Wi-Fi only") { downloads.start(cellular: false) }
-            Button("Allow mobile data") { downloads.start(cellular: true) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("102 MB download from GitHub. The installed pack uses 160 MB.")
-        }
-        .confirmationDialog("Remove Russian grammar?", isPresented: $confirmRemoval, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) { downloads.remove() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Spelling and basic checks will still work.")
-        }
     }
 
     // Installing the pack inserts more examples. Keep the editor independent of their scroll position.
@@ -119,47 +102,6 @@ struct QuickFixSettings: View {
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
         .background(HexTheme.bgDeep)
-    }
-
-    @ViewBuilder private var controls: some View {
-        if !downloads.available {
-            note("This installation can’t share a grammar pack with the keyboard.")
-        } else if let progress = downloads.progress {
-            ProgressView(value: progress)
-                .accessibilityLabel("Russian grammar")
-            HStack {
-                if progress == 1 {
-                    Text("Verifying grammar pack…")
-                } else {
-                    Text(progress, format: .percent.precision(.fractionLength(0)))
-                }
-                Spacer(minLength: 8)
-                Button("Cancel", action: downloads.cancel).frame(minHeight: 44)
-            }
-        } else if downloads.hasFiles {
-            if downloads.installed {
-                Label("Installed · 160 MB", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(HexTheme.success)
-            } else {
-                note("This pack is incomplete. Remove it and download it again.")
-            }
-            Button(role: .destructive) {
-                confirmRemoval = true
-            } label: {
-                Text("Remove").foregroundStyle(HexTheme.danger).frame(minHeight: 44)
-            }
-            .accessibilityIdentifier("grammar.remove")
-        } else {
-            Button {
-                confirmDownload = true
-            } label: {
-                Text("Download · 102 MB").foregroundStyle(HexTheme.textContrast)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(HexTheme.bgContrast)
-            .controlSize(.large)
-            .accessibilityIdentifier("grammar.download")
-        }
     }
 
     private func example(_ text: String) -> some View {

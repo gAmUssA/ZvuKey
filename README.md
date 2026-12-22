@@ -51,12 +51,26 @@ in the keyboard, compare the suggestion with the original, then tap
 [Quick Fix](ios/docs/keyboard.md#quick-fix) runs on your iPhone. Select a
 Russian word such as `малако` to see spelling choices, including `молоко`.
 Spelling and basic English and Russian checks work without a download.
-Try `She go to work.` or `Она пришел домой.` in Notes.
+Try `She go to work.` or `Она пришел домой.` in Notes. For a number and a
+noun, try `Мне нужно три билет.` and look for `Мне нужно три билета.`
 
 For more Russian sentence checks, open **ZvuKey → Keyboard → Quick Fix**.
 Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
 the example `Дети играет в парке.` Switch to ZvuKey and tap **Quick Fix**
 to review `Дети играют в парке.` You can remove the pack from the same screen.
+
+## Review Russian dictation
+
+Turn on **Dictation → Russian dictation review → Review after dictation**.
+Enable **Developer terms** if you want suggestions such as
+`Я думаю что пора обновить докер.` → `Я думаю, что пора обновить Docker.`
+Dictate from the keyboard and tap **Review** if a suggestion appears.
+Your original text stays in the field until you tap **Apply**.
+
+The built-in checks work offline. The optional 30 MB
+[punctuation model](ios/docs/russian-dictation-review.md) can suggest
+additional commas and question marks. You can remove it independently
+of the grammar pack.
 
 ## Choose where dictation runs
 
@@ -68,6 +82,11 @@ For mixed Russian and English, go to **ZvuKey → Dictation → Russian and Engl
 Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 (about 255 MB), then tap **Use**. Both run offline once installed. Keep
 **Remote dictation** off for local-only recognition.
+
+For longer switches between languages, try Multilingual v2. For programming
+terms, try Dev. To use Parakeet Ultra on a supported iPhone, choose **Standard
+speech models**, then **Dictation → Model → Multilingual**.
+See the [synthetic speech comparison](ios/benchmark/dictation/README.md).
 
 Tap the dictation key, open ZvuKey when prompted, and return to your text
 field. Tap **✓** when you finish speaking. **Keep mic warm** lets you

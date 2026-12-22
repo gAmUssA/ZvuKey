@@ -6,7 +6,9 @@ import FoundationModels
 
 /// Receives only the requested text. No host proxy, keyboard history or dictation provider.
 nonisolated struct QuickFixChecker: Sendable {
-    enum Source: Sendable { case onDeviceModel, basic, russianSpelling, russianForms, russianGrammar }
+    enum Source: Sendable {
+        case onDeviceModel, basic, russianSpelling, russianForms, russianGrammar, russianDictation
+    }
     enum Note: Sendable { case noPack, sentence, limited, repair }
 
     struct Result: Equatable, Sendable {
@@ -54,6 +56,13 @@ nonisolated struct QuickFixChecker: Sendable {
             fallback = local
         }
         return await checkSystem(text, language: language, basic: basic, fallback: fallback)
+    }
+
+    func reviewDictation(_ text: String, options: RussianReviewOptions) async -> Result? {
+        guard !Task.isCancelled, let suggestion = await request({ [russian] in
+            await russian.review(text, options: options)
+        }), !Task.isCancelled else { return nil }
+        return Result(correction: suggestion, source: .russianDictation)
     }
 
     private func checkRussian(_ text: String, basic: String) async -> Result {

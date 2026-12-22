@@ -10,6 +10,11 @@ another app. See [word choices and Undo](keyboard.md#quick-fix).
 | `малако` | `молоко` | Built-in spelling |
 | `чесный` | `честный` among the choices | Built-in spelling |
 | `Она пришел домой.` | `Она пришла домой.` | Basic rules |
+| `Мне нужно три билет.` | `Мне нужно три билета.` | Basic rules |
+| `Встреча через две дней.` | `Встреча через два дня.` | Basic rules |
+| `У нас сабака и три кот.` | `У нас собака и три кота.` | Basic rules |
+| `Я надеюсь что мы успеем.` | `Я надеюсь, что мы успеем.` | Basic rules |
+| `Кто нибудь это видел?` | `Кто-нибудь это видел?` | Basic rules |
 | `Дети играет в парке.` | `Дети играют в парке.` | Proofbird |
 | `Мама купил хлеб.` | `Мама купила хлеб.` | Proofbird |
 | `Я купил красивая машина.` | `Я купил красивую машину.` | Pack word forms |
@@ -21,6 +26,11 @@ or allow mobile data. Keep the app open for the download. Allow 300 MB of
 free space for installation. The pack occupies about 160 MB afterwards.
 You can cancel the download or remove the installed pack on the same page.
 Spelling and basic checks continue to work without it.
+
+For suggestions immediately after speaking, see
+[Russian dictation review](russian-dictation-review.md). That option has
+its own switch and punctuation model. The grammar pack is for manual
+Quick Fix requests.
 
 For the extra grammar checks, use one Russian sentence up to 240 characters,
 from the initial capital to the final `.`, `?` or `!`. Names in the middle of
@@ -50,6 +60,13 @@ Check a single misspelled word by selecting just that word.
 when available. Up to three choices can appear. Word and basic rules run
 before the optional tagger. The installed indexes can also protect known
 words and check a simple adjective and noun pair.
+
+`RussianLocalGrammar` handles a fixed set of count forms, verb and
+pronoun agreement, prepositions, spelling and clause boundaries. Only
+the comma rules also run during dictation review. Mixed Russian and
+English can use these punctuation rules. The word-form rules require
+Russian text. [The comparison with SAGE](russian-dictation-review.md#grammar-comparison)
+tracks accepted corrections and changes to already correct text separately.
 
 `RussianGrammar` runs one request at a time. It checks for at least 40 MiB
 of headroom before loading and 20 MiB before each inference. It opens a

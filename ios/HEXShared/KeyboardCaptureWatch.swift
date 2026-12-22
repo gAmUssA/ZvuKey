@@ -70,6 +70,7 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
     let translationFailure: TranslationFailure?
     let expiresAt: TimeInterval?
     let astraStatus: AstraStatus?
+    let russianReview: RussianReviewOptions?
 
     init(
         id: String,
@@ -78,7 +79,8 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
         stages: DictationStages? = nil,
         translationFailure: TranslationFailure? = nil,
         expiresAt: TimeInterval? = nil,
-        astraStatus: AstraStatus? = nil
+        astraStatus: AstraStatus? = nil,
+        russianReview: RussianReviewOptions? = nil
     ) {
         self.id = id
         self.transcript = transcript
@@ -87,6 +89,7 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
         self.translationFailure = translationFailure
         self.expiresAt = expiresAt
         self.astraStatus = astraStatus
+        self.russianReview = russianReview
     }
 
     func isOfferExpired(at now: TimeInterval) -> Bool {
@@ -185,7 +188,8 @@ nonisolated enum KeyboardLocalCapturePhase: Equatable, Sendable {
                 heard: result.heard,
                 stages: result.stages,
                 translationFailure: result.translationFailure,
-                resultAstraStatus: result.astraStatus
+                resultAstraStatus: result.astraStatus,
+                russianReview: result.russianReview
             )
         case .failed(let message, let until):
             guard until > now else { return nil }

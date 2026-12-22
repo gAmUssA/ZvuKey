@@ -18,6 +18,10 @@ void ZVKTaggerClose(ZVKTagger *tagger);
 bool ZVKTaggerRun(ZVKTagger *tagger, const int64_t *tokens, size_t count,
                   const int32_t *positions, size_t words, int32_t *labels);
 
+/// Produces one punctuation class per word. No word or case replacements.
+bool ZVKPunctuationRun(ZVKTagger *tagger, const int64_t *tokens, size_t count,
+                       const int32_t *positions, size_t words, int32_t *marks);
+
 #ifdef __cplusplus
 }
 #endif

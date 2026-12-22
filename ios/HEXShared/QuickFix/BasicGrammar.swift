@@ -8,7 +8,10 @@ nonisolated enum BasicGrammar {
         for (pattern, replacement) in rules {
             result = result.replacingOccurrences(of: pattern, with: replacement, options: .regularExpression)
         }
-        return result
+        guard result.contains(" "), result.range(of: #"[А-Яа-яЁё]"#, options: .regularExpression) != nil else {
+            return result
+        }
+        return RussianLocalGrammar.correct(result)
     }
 
     private static let start = #"(?m)(?:^|(?<=[.!?] ))"#
@@ -71,11 +74,6 @@ nonisolated enum BasicGrammar {
         (#"\bСдесь\b"#, "Здесь"),
         (#"\bсдесь\b"#, "здесь"),
         (#"\b([Пп])ревет\b"#, "$1ривет"),
-        (#"\b([Кк]ак) дила\b"#, "$1 дела"),
-        (#"\b([Дд]умаю|[Зз]наю|[Сс]казал[иа]?|[Кк]ажется|[Уу]верен[аы]?) (что|чтобы|когда|почему|где|как)\b(?!-)"#,
-         "$1, $2"),
-        (#"\b([Хх]очу) чтобы\b"#, "$1, чтобы"),
-        (#"\b([Пп]ривет|[Зз]дравствуй(?:те)?) (как дела|как ты|как вы)\b"#, "$1, $2"),
-        (#"\b([Сс]кажи(?:те)?|[Пп]ришли(?:те)?|[Пп]окажи(?:те)?) пожалуйста (\p{L})"#, "$1, пожалуйста, $2")
+        (#"\b([Кк]ак) дила\b"#, "$1 дела")
     ]
 }

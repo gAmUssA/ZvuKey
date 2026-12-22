@@ -1312,7 +1312,10 @@ final class KeyboardLocalDictation {
                         heard: learnable,
                         stages: stages,
                         translationFailure: steps.translationFailure,
-                        astraStatus: job.astraStatus
+                        astraStatus: job.astraStatus,
+                        russianReview: preferences.reviewOptions(
+                            for: steps, language: locale, local: remote == nil && job.attempt == nil
+                        )
                     )
                 ))
             } catch {

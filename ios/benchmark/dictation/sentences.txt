@@ -1,0 +1,48 @@
+ru|Привет, как у тебя дела?
+ru|Я думаю, что завтра будет тепло.
+ru|Позвони мне, когда закончишь работу.
+ru|Спасибо, всё получилось.
+ru|Если будет дождь, мы останемся дома.
+ru|Можно ли перенести встречу на пятницу?
+ru|Сегодня мы проверяем новую клавиатуру.
+ru|Не забудь выключить свет перед уходом.
+ru|Я хотела узнать, когда откроется магазин.
+ru|Скажи, пожалуйста, сколько сейчас времени?
+ru|Отправь письмо, но не удаляй черновик.
+ru|У меня есть две минуты.
+en|Can you check the build before the meeting?
+en|Please send me the notes when you finish.
+en|Open GitHub and check the latest release.
+en|Do not delete the backup.
+en|Tomorrow we will test the new keyboard.
+en|Could you send me the link?
+en|Please build a Docker image.
+en|Open the browser and refresh the page.
+en|The new version is ready to test.
+en|Add support for Russian and English.
+en|I need a few more minutes.
+en|How much time do we have?
+mixed|Открой GitHub и запусти Docker.
+mixed|Проверь, пожалуйста, версию Python.
+mixed|Обнови приложение в TestFlight.
+mixed|Перезапусти сервер и открой Slack.
+mixed|Я думаю, что Swift работает быстро.
+mixed|Запусти проект в Xcode.
+mixed|Добавь эту задачу в Jira.
+mixed|Проверь настройки GitHub в браузере.
+mixed|Не удаляй контейнер Docker.
+mixed|Напиши тесты для нового API.
+mixed|Установи обновление на iPhone.
+mixed|Давай созвонимся в Zoom после обеда.
+ru-en|Скажи команде|please check the new build
+ru-en|Открой письмо и ответь|see you tomorrow
+ru-en|Я написал|the test is ready|и закрыл задачу
+ru-en|В новой версии есть|a few small changes
+ru-en|Добавь в список|buy milk and bread|на завтра
+ru-en|Мне пришло сообщение|the server is down
+en-ru|Please tell him|я уже в пути
+en-ru|She said|увидимся в пятницу|after lunch
+en-ru|Open the file|и сохрани копию
+en-ru|My answer is|давай попробуем ещё раз
+en-ru|Add a note|проверить почту|before the meeting
+en-ru|Can you write|с днём рождения|in Russian

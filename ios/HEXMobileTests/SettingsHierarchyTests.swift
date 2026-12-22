@@ -259,6 +259,11 @@ final class SettingsHierarchyTests: XCTestCase {
         XCTAssertEqual(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false), russian)
         WhatsNew.markSeen(russian, defaults: defaults)
         XCTAssertNil(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false))
+        let review = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 7))
+        XCTAssertEqual(review.id, "1.0.0+7")
+        XCTAssertEqual(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false), review)
+        WhatsNew.markSeen(review, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false))
     }
 
     @MainActor

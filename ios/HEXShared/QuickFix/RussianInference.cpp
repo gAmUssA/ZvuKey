@@ -25,6 +25,37 @@ bool shapeMatches(const Ort::Value &output, size_t tokens, size_t width) {
     return info.GetElementType() == ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT &&
         info.GetShape() == std::vector<int64_t>{1, int64_t(tokens), int64_t(width)};
 }
+
+bool validInput(const int64_t *tokens, size_t count, const int32_t *positions,
+                size_t words, int64_t vocabulary) {
+    if (!tokens || !positions || count < 3 || count > 242 || words == 0 || words >= count) return false;
+    for (size_t i = 0; i < count; ++i) {
+        if (tokens[i] < 0 || tokens[i] >= vocabulary) return false;
+    }
+    for (size_t i = 0; i < words; ++i) {
+        if (positions[i] < 0 || size_t(positions[i]) >= count - 1 ||
+            (i > 0 && positions[i] <= positions[i - 1])) return false;
+    }
+    return true;
+}
+
+constexpr size_t punctuationWidth = 33;
+
+// Each RUPunct mark has three case variants. Sum their probabilities so an
+// uncertain capital letter cannot decide whether a comma is present.
+int32_t punctuation(const float *scores) {
+    const auto peak = *std::max_element(scores, scores + punctuationWidth);
+    double mass[punctuationWidth / 3] = {};
+    double total = 0;
+    for (size_t i = 0; i < punctuationWidth; ++i) {
+        const double weight = std::exp(double(scores[i] - peak));
+        mass[i / 3] += weight;
+        total += weight;
+    }
+    constexpr int32_t noMark = 10;
+    const auto best = std::max_element(mass, mass + punctuationWidth / 3);
+    return *best >= threshold * total ? int32_t(best - mass) : noMark;
+}
 }  // namespace
 
 struct ZVKTagger {
@@ -51,6 +82,23 @@ struct ZVKTagger {
     Ort::Value input(std::vector<int64_t> &values) {
         int64_t shape[] = {1, int64_t(values.size())};
         return Ort::Value::CreateTensor<int64_t>(memory, values.data(), values.size(), shape, 2);
+    }
+
+    bool punctuate(const int64_t *tokens, size_t count, const int32_t *positions,
+                   size_t words, int32_t *marks) {
+        std::vector<int64_t> ids(tokens, tokens + count);
+        std::vector<int64_t> mask(count, 1);
+        std::vector<int64_t> types(count, 0);
+        const char *keys[] = {"input_ids", "attention_mask", "token_type_ids"};
+        const char *outputs[] = {"logits"};
+        Ort::Value inputs[] = {input(ids), input(mask), input(types)};
+        const auto result = session.Run(Ort::RunOptions{nullptr}, keys, inputs, 3, outputs, 1);
+        if (result.size() != 1 || !shapeMatches(result[0], count, punctuationWidth)) return false;
+        const auto logits = result[0].GetTensorData<float>();
+        for (size_t i = 0; i < words; ++i) {
+            marks[i] = punctuation(logits + positions[i] * punctuationWidth);
+        }
+        return true;
     }
 
     bool predict(const int64_t *tokens, size_t count, const int32_t *positions, size_t words,
@@ -98,16 +146,20 @@ void ZVKTaggerClose(ZVKTagger *tagger) {
 
 bool ZVKTaggerRun(ZVKTagger *tagger, const int64_t *tokens, size_t count,
                   const int32_t *positions, size_t words, int32_t *labels) {
-    if (!tagger || !tokens || !positions || !labels || count < 3 || count > 242 ||
-        words == 0 || words >= count) return false;
-    for (size_t i = 0; i < count; ++i) {
-        if (tokens[i] < 0 || tokens[i] >= vocabularySize) return false;
-    }
-    for (size_t i = 0; i < words; ++i) {
-        if (positions[i] < 0 || size_t(positions[i]) >= count) return false;
-    }
+    if (!tagger || !labels || !validInput(tokens, count, positions, words, vocabularySize)) return false;
     try {
         return tagger->predict(tokens, count, positions, words, labels);
+    } catch (...) {
+        return false;
+    }
+}
+
+bool ZVKPunctuationRun(ZVKTagger *tagger, const int64_t *tokens, size_t count,
+                       const int32_t *positions, size_t words, int32_t *marks) {
+    if (!tagger || !marks || !validInput(tokens, count, positions, words, 83828) ||
+        tokens[0] != 2 || tokens[count - 1] != 3 || positions[0] != 1) return false;
+    try {
+        return tagger->punctuate(tokens, count, positions, words, marks);
     } catch (...) {
         return false;
     }
