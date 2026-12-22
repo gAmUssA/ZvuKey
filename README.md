@@ -70,6 +70,11 @@ Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 (about 255 MB), then tap **Use**. Both run offline once installed. Keep
 **Remote dictation** off for local-only recognition.
 
+For longer switches between languages, try Multilingual v2. For programming
+terms, try Dev. To use Parakeet Ultra on a supported iPhone, choose **Standard
+speech models**, then **Dictation → Model → Multilingual**.
+See the [synthetic speech comparison](ios/benchmark/dictation/README.md).
+
 Tap the dictation key, open ZvuKey when prompted, and return to your text
 field. Tap **✓** when you finish speaking. **Keep mic warm** lets you
 start subsequent recordings from the keyboard during the selected time.
