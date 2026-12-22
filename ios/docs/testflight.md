@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 5 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 6 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -16,7 +16,11 @@ For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
 Run from the repository root, then stay in `ios/` for the rest of this guide.
 Use a clean checkout with no personal settings for the simplest rehearsal.
 The simulator and archive need network access on the first run for the pinned
-Swift dependencies and the [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech).
+Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech)
+and [ONNX Runtime](russian-grammar.md#building-the-app). The optional
+[Russian grammar pack](russian-grammar.md#verification) has a separate
+GitHub release. Verify the exact published ZIP before uploading a build
+that references it. Keep the ZIP and the unpacked weights out of the IPA.
 The following steps need no Apple account.
 
 ```sh
@@ -123,17 +127,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 5 have shipped
-   to both TestFlight groups. The examples use build 6. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 6 have shipped
+   to both TestFlight groups. The examples use build 7. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:6
+   bundle exec fastlane ios build_beta version:1.0.0 build:7
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-6.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-7.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -144,13 +148,20 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
+For build 6, Xcode created an `AWAITING_UPLOAD` record during the local
+export. The record had no uploaded date or files. Fastlane's upload then
+filled the same record. If you see this state, compare the upload ID with
+Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
+and the uploaded date. If delivery has started, check its status and the
+processed builds before sending anything again.
+
 ### Fastlane with an API key
 
 Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.tools/actions/upload_to_testflight/).
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:6
+bundle exec fastlane ios upload_beta version:1.0.0 build:7
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -164,7 +175,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-6
+release=build/testflight/signed/ZvuKey-1.0.0-7
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -203,7 +214,7 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. When upgrading from build 4 to build 5, check
+Install the processed build. When upgrading from build 5 to build 6, check
 that **What’s new** appears once and the previous settings are intact.
 On a fresh install, open **Try ZvuKey** before granting any permissions.
 On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
@@ -211,6 +222,24 @@ the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Трансл�
 `shchuka` for `щука` and swipe across
 `s-h-k-o-l-a` for `школа`. Add the layouts and repeat in Notes with
 Full Access off.
+
+In **Keyboard → Quick Fix**, tap `малако` and check it on the ZvuKey
+keyboard. Choose `молоко`, apply and undo. Select `чесный` inside a
+sentence in Notes. Look for `честный` and check that the original and all
+the alternatives fit on a narrow screen. Move the cursor before applying
+and check that the stale preview cannot overwrite the new selection.
+
+Download [Russian grammar](russian-grammar.md) in the app. Turn off the
+network and try the two extra examples.
+
+| Example | Expected suggestion | Label |
+| --- | --- | --- |
+| `Дети играет в парке.` | `Дети играют в парке.` | Russian grammar · Proofbird |
+| `Я купил красивая машина.` | `Я купил красивую машину.` | Russian word forms |
+
+Report the device model, iOS version and exact fallback label if the
+keyboard is short on memory. Remove the pack, confirm that spelling still
+works and check that the download button returns.
 
 Try [Quick Fix](build-and-test.md#check-quick-fix-in-a-text-editor) in Notes.
 Select `Они идет домой.` in a longer message and tap **Quick Fix** or the
