@@ -96,7 +96,7 @@ struct QuickFixPanel: View {
         case .result(let result):
             if let edit = session.edit {
                 if result.choices.count > 1 {
-                    choices(result)
+                    QuickFixChoices(result: result, compact: compact, preview: session.preview)
                 } else if let correction = result.correction {
                     block(String(localized: "Suggestion"), text: Self.highlight(correction, comparedTo: edit.text))
                         .accessibilityIdentifier("quickFix.suggestion")
@@ -126,41 +126,6 @@ struct QuickFixPanel: View {
             Text("Russian grammar is temporarily unavailable. Basic checks still work.")
         case .repair:
             Text("ZvuKey couldn’t read the grammar pack. Remove it in Keyboard settings and download it again.")
-        }
-    }
-
-    private func choices(_ result: QuickFixChecker.Result) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: compact ? 5 : 8) { choiceButtons(result) }.fixedSize(horizontal: true, vertical: false)
-            if compact {
-                ScrollView(.horizontal) { HStack(spacing: 5) { choiceButtons(result) } }
-            } else {
-                VStack(alignment: .leading, spacing: 4) { choiceButtons(result) }
-            }
-        }
-        .accessibilityIdentifier("quickFix.choices")
-    }
-
-    private func choiceButtons(_ result: QuickFixChecker.Result) -> some View {
-        ForEach(result.choices, id: \.self) { word in
-            let selected = word == result.correction
-            Button {
-                session.preview(word)
-            } label: {
-                HStack(spacing: 4) {
-                    if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
-                    Text(verbatim: word)
-                }
-                .font((compact ? Font.subheadline : .body).weight(.medium))
-                .padding(.horizontal, compact ? 8 : 12)
-                .frame(minHeight: 44)
-                .foregroundStyle(selected ? .white : Color.primary)
-                .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemBackground),
-                            in: RoundedRectangle(cornerRadius: 12))
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selected ? .isSelected : [])
-            .accessibilityHint("Previews this spelling. Tap Apply to replace the word.")
         }
     }
 
@@ -247,5 +212,49 @@ struct QuickFixBarButton: View {
             .accessibilityHint(undo ? "" : "Checks selected text or the sentence before the cursor on this device.")
             .accessibilityIdentifier(undo ? "quickFix.undo" : "quickFix.check")
         }
+    }
+}
+
+/// Reserve one row for alternatives so a writer can always compare the original below it.
+struct QuickFixChoices: View {
+    let result: QuickFixChecker.Result
+    let compact: Bool
+    let preview: (String) -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            if !compact { row(tight: false) }
+            row(tight: true)
+            ScrollView(.horizontal) { row(tight: true) }
+                .scrollBounceBehavior(.basedOnSize)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("quickFix.choices")
+    }
+
+    private func row(tight: Bool) -> some View {
+        HStack(spacing: tight ? 5 : 8) {
+            ForEach(result.choices, id: \.self) { word in
+                let selected = word == result.correction
+                Button {
+                    preview(word)
+                } label: {
+                    HStack(spacing: 4) {
+                        if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+                        Text(verbatim: word)
+                    }
+                    .font((tight ? Font.subheadline : .body).weight(.medium))
+                    .padding(.horizontal, tight ? 8 : 12)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .foregroundStyle(selected ? .white : Color.primary)
+                    .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemBackground),
+                                in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityHint("Previews this spelling. Tap Apply to replace the word.")
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
     }
 }

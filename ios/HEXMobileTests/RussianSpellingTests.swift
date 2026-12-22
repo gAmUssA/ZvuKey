@@ -1,7 +1,26 @@
+import SwiftUI
 import Testing
 @testable import HEX
 
 struct RussianSpellingTests {
+    @Test @MainActor func choiceRowsLeaveSpaceForTheOriginalOnSmallPhones() {
+        for words in [
+            ["корова", "Карпова", "какова"],
+            ["пожалуйста", "пожаловать", "пожаловаться"]
+        ] {
+            let result = QuickFixChecker.Result(correction: words[0], source: .russianSpelling, choices: words)
+            for compact in [false, true] {
+                let row = QuickFixChoices(result: result, compact: compact, preview: { _ in })
+                    .dynamicTypeSize(.large)
+                let host = UIHostingController(rootView: row)
+                // A 320 pt keyboard with 16 pt padding on both sides.
+                let size = host.sizeThatFits(in: CGSize(width: 288, height: 200))
+                #expect(size.width <= 288)
+                #expect((44...54).contains(size.height))
+            }
+        }
+    }
+
     @Test(arguments: [
         ("малако", "молоко"), ("сабака", "собака"), ("превет", "привет"),
         ("пожалуста", "пожалуйста"), ("карова", "корова"), ("чесный", "честный"),
