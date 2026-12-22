@@ -19,6 +19,7 @@ class PrivacyGateTests(unittest.TestCase):
             for name in (
                 "model.gguf", "model.GGUF", "model.gguf.partial", "model.ORT", "model.onnx", "model.ort.partial",
                 "ZvuKey-Russian-v1.zip", "pieces.dat", "verbs.dat", "morphology.dat", "edits.json", "ort.nupkg",
+                "vectors", "vectors.partial", "labels.onnx", "rupunct_small_int8.onnx",
             ):
                 with self.subTest(name=name, extension=in_extension), self.assertRaises(AssertionError):
                     audit.audit_model_resource(pathlib.Path(name), in_extension=in_extension)

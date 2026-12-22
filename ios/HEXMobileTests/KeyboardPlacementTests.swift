@@ -171,6 +171,12 @@ extension KeyboardPlacementTests {
                 XCTAssertFalse(word.frame.intersects(button.frame), "\(word.frame) and \(button.frame)")
                 XCTAssertTrue(strip.hitTest(word.center, with: nil) === word)
             }
+            strip.update(suggestions: correction, showsUndo: false, statusText: nil, quickFix: .review)
+            strip.layoutIfNeeded()
+            XCTAssertEqual(button.accessibilityIdentifier, "quickFix.review")
+            XCTAssertNotNil(button.configuration?.image)
+            XCTAssertEqual(button.frame.width, 44)
+            XCTAssertTrue(strip.hitTest(point, with: nil) === button)
             strip.update(suggestions: [], showsUndo: false, statusText: nil, quickFix: .undo)
             strip.layoutIfNeeded()
             XCTAssertEqual(button.accessibilityIdentifier, "quickFix.undo")

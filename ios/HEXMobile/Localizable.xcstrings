@@ -1,6 +1,566 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Dictated text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写原文"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надиктованный текст"
+          }
+        }
+      }
+    },
+    "Russian dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка на русском"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правки"
+          }
+        }
+      }
+    },
+    "Review dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看听写修改"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть правки диктовки"
+          }
+        }
+      }
+    },
+    "Shows suggested changes to the words you just dictated." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示刚才听写内容的修改建议。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает предлагаемые правки к последней диктовке."
+          }
+        }
+      }
+    },
+    "Russian dictation review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语听写校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка русской речи"
+          }
+        }
+      }
+    },
+    "Review after dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写后校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверять после диктовки"
+          }
+        }
+      }
+    },
+    "Suggest punctuation and capitals for short Russian phrases." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为简短的俄语句子建议标点和大写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказывать знаки препинания и регистр в коротких русских фразах."
+          }
+        }
+      }
+    },
+    "Developer terms" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开发术语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IT-термины"
+          }
+        }
+      }
+    },
+    "Suggest spellings like GitHub, Docker and TestFlight." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议使用 GitHub、Docker 和 TestFlight 等标准拼写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Писать названия в оригинале, например GitHub, Docker и TestFlight."
+          }
+        }
+      }
+    },
+    "Choose a style other than Verbatim to see suggestions." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到“逐字”以外的风格即可查看建议。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы увидеть правки, выберите другой стиль вместо «Дословно»."
+          }
+        }
+      }
+    },
+    "Review is paused in Incognito." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私模式下暂停校对。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме инкогнито проверка приостановлена."
+          }
+        }
+      }
+    },
+    "Lowercase keeps capitals and developer terms off." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启“小写”后不会建议大写和开发术语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме «Строчные буквы» заглавные буквы и термины не предлагаются."
+          }
+        }
+      }
+    },
+    "Dictate on this device. If a suggestion is ready, tap Review above the keys. Only Apply changes your text. Tap Undo to restore the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本机听写。如有修改建议，轻点键盘上方的“查看”。只有轻点“应用”才会更改文本。轻点“撤销”可还原原文。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надиктуйте текст. Если над клавишами появятся «Правки», нажмите, чтобы их посмотреть. «Применить» изменит текст, «Отменить» вернёт исходный вариант."
+          }
+        }
+      }
+    },
+    "Example" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример"
+          }
+        }
+      }
+    },
+    "More punctuation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多标点建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пунктуация с RUPunct"
+          }
+        }
+      }
+    },
+    "The optional RUPunct model finds more commas and question marks. ZvuKey downloads it from Hugging Face. Your text stays on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选的 RUPunct 模型可以识别更多需要逗号和问号的位置。ZvuKey 从 Hugging Face 下载模型。文本只留在此 iPhone 上。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель находит больше пропущенных запятых и вопросительных знаков. ZvuKey загружает её с Hugging Face. Текст остаётся на iPhone."
+          }
+        }
+      }
+    },
+    "Russian punctuation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语标点"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русская пунктуация"
+          }
+        }
+      }
+    },
+    "Download Russian punctuation?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载俄语标点包？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить русскую пунктуацию?"
+          }
+        }
+      }
+    },
+    "Remove Russian punctuation?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除俄语标点包？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить русскую пунктуацию?"
+          }
+        }
+      }
+    },
+    "30 MB download from Hugging Face. The installed pack uses 31 MB." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Hugging Face 下载 30 MB，安装后占用 31 MB。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С Hugging Face загрузится 30 МБ. После установки понадобится 31 МБ."
+          }
+        }
+      }
+    },
+    "Built-in punctuation checks and developer terms will still work." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置标点检查和开发术语仍可使用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенная проверка пунктуации и IT-термины продолжат работать."
+          }
+        }
+      }
+    },
+    "This installation can’t share settings or models with the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本无法与键盘共享设置或模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сборке нельзя передать настройки и модели клавиатуре."
+          }
+        }
+      }
+    },
+    "Verifying punctuation pack…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证标点包…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка пакета пунктуации…"
+          }
+        }
+      }
+    },
+    "Installed · 31 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · 31 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · 31 МБ"
+          }
+        }
+      }
+    },
+    "Download · 30 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 · 30 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить · 30 МБ"
+          }
+        }
+      }
+    },
+    "Free up 80 MB to install Russian punctuation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请腾出 80 MB 空间安装俄语标点包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для установки русской пунктуации освободите 80 МБ."
+          }
+        }
+      }
+    },
+    "The punctuation pack failed verification. Try downloading it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标点包验证失败，请重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет пунктуации не прошёл проверку. Загрузите его ещё раз."
+          }
+        }
+      }
+    },
+    "Couldn’t install Russian punctuation. Check your connection and free space." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安装俄语标点包。请检查网络连接和剩余空间。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось установить русскую пунктуацию. Проверьте подключение и свободное место."
+          }
+        }
+      }
+    },
+    "Couldn’t remove Russian punctuation. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除俄语标点包，请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить русскую пунктуацию. Повторите попытку."
+          }
+        }
+      }
+    },
+    "Turn on Russian dictation review in Dictation. Tap Review above the keys to check punctuation and optional spellings like GitHub. Tap Apply to accept." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“听写”中打开“俄语听写校对”。轻点键盘上方的“查看”，检查标点和 GitHub 等术语的可选拼写。轻点“应用”接受建议。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Диктовка» → «Проверка русской речи». Включите проверку. Нажмите «Правки» над клавишами, чтобы проверить пунктуацию и написание названий вроде GitHub. Подтвердите кнопкой «Применить»."
+          }
+        }
+      }
+    },
+    "More Russian grammar checks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多俄语语法检查"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые правила русской грамматики"
+          }
+        }
+      }
+    },
+    "Try “Мне нужно три билет.” Quick Fix suggests “Мне нужно три билета.” These checks work without a download." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入“Мне нужно три билет.”，快速校对会建议改成“Мне нужно три билета.”。这些检查无需下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите «Мне нужно три билет.» и нажмите «Проверить». Клавиатура предложит «Мне нужно три билета.» Загружать модель для этого не нужно."
+          }
+        }
+      }
+    },
+    "For programming terms, try GigaAM Dev. For more languages, choose Standard speech models, then Multilingual in Dictation on a supported iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写编程术语时可试用 GigaAM Dev。如需更多语言，在支持的 iPhone 上选择“标准语音模型”，然后在“听写”中选择“多语言”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для терминов программирования попробуйте GigaAM Dev. Для других языков выберите «Стандартные модели речи», затем «Несколько языков» в разделе «Диктовка» на совместимом iPhone."
+          }
+        }
+      }
+    },
+    "To try Parakeet Ultra, select this option and choose Multilingual in Dictation → Model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需试用 Parakeet Ultra，请先选择此项，再前往“听写”→“模型”选择“多语言”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы попробовать Parakeet Ultra, выберите этот вариант, затем «Диктовка» → «Модель» → «Несколько языков»."
+          }
+        }
+      }
+    },
     "Russian spelling" : {
       "localizations" : {
         "zh-Hans" : {
@@ -65,18 +625,18 @@
         }
       }
     },
-    "Try one Russian word or a complete sentence like “Дети играет в парке.”" : {
+    "Select one short Russian phrase without names, numbers or emoji." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请选择一个俄语单词或完整的句子，例如“Дети играет в парке.”"
+            "value" : "请选择一个不含人名、数字或表情符号的俄语短句。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите одно слово или целое предложение, например «Дети играет в парке»."
+            "value" : "Выделите короткую фразу на русском без имён, чисел и эмодзи."
           }
         }
       }
@@ -177,34 +737,34 @@
         }
       }
     },
-    "Select a word or put the cursor at the end of a sentence. Tap Quick Fix to review the suggestion. Only Apply changes your text." : {
+    "Select text or put the cursor at the end of your message. Tap Quick Fix to review it. Only Apply changes your text." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择一个单词或将光标移到句末。轻点“快速校对”查看建议，轻点“应用”才会修改文字。"
+            "value" : "选择文字或将光标移到消息末尾。轻点“快速校对”查看建议，轻点“应用”才会修改文字。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделите слово или поставьте курсор в конце предложения. Нажмите «Проверить». Текст изменится, только когда вы нажмёте «Применить»."
+            "value" : "Выделите текст или поставьте курсор в конце сообщения. Нажмите «Проверить». Текст изменится, только когда вы нажмёте «Применить»."
           }
         }
       }
     },
-    "Proofbird checks agreement and word endings in complete sentences on your iPhone. Russian spelling and basic checks work without a download." : {
+    "Proofbird checks agreement and word endings on your iPhone. You can start in lowercase and leave off the final period. Spelling and basic checks work without a download." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proofbird 在 iPhone 本机检查完整句子的语法一致性和词尾。俄语拼写和基本检查无需下载。"
+            "value" : "Proofbird 在 iPhone 上检查语法一致性和词尾。消息可以用小写字母开头，结尾也可以不加句号。拼写和基础检查无需下载。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proofbird проверяет согласование слов и окончания в полных предложениях прямо на iPhone. Орфография и базовые правила работают без загрузки."
+            "value" : "Proofbird проверяет согласование слов и окончания на iPhone. Можно писать со строчной буквы и без точки в конце. Орфография и базовые правила работают без загрузки."
           }
         }
       }
@@ -669,6 +1229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предложение перед курсором"
+          }
+        }
+      }
+    },
+    "Basic checks only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅完成基础检查"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только базовая проверка"
           }
         }
       }
@@ -1211,18 +1787,18 @@
         }
       }
     },
-    "Everyday conversations with English words and names." : {
+    "Try this when you switch between Russian and English for a whole phrase." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于夹杂英语单词和名称的日常对话。"
+            "value" : "如果经常在俄语和英语之间切换整段短语，可以试试这个模型。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для повседневных разговоров с английскими словами и именами."
+            "value" : "Для разговоров, в которых вы чередуете фразы на русском и английском."
           }
         }
       }
@@ -2167,6 +2743,12 @@
             "state" : "translated",
             "value" : "正在检查语音模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка модели речи"
+          }
         }
       }
     },
@@ -3091,6 +3673,12 @@
             "state" : "translated",
             "value" : "自动"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически"
+          }
         }
       }
     },
@@ -3173,6 +3761,12 @@
             "state" : "translated",
             "value" : "CarPlay 中用车载麦克风，其他情况用 iPhone"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В CarPlay используется микрофон автомобиля, в остальных случаях — iPhone"
+          }
         }
       }
     },
@@ -3183,6 +3777,12 @@
             "state" : "translated",
             "value" : "随意"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разговорный"
+          }
         }
       }
     },
@@ -3192,6 +3792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整理我说的话"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирать лишние слова"
           }
         }
       }
@@ -3272,6 +3878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定词汇"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой словарь"
           }
         }
       }
@@ -3469,6 +4081,12 @@
             "state" : "translated",
             "value" : "听写语言"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык диктовки"
+          }
         }
       }
     },
@@ -3550,6 +4168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "去掉“嗯”、重复和改口的词"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропускать слова-паразиты, повторы и оговорки"
           }
         }
       }
@@ -3670,6 +4294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型识别出的原话"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точная расшифровка модели"
           }
         }
       }
@@ -3842,6 +4472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完整句子，去掉口头禅"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полные предложения без слов-паразитов"
           }
         }
       }
@@ -4052,6 +4688,12 @@
             "state" : "translated",
             "value" : "麦克风待命"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выключать микрофон"
+          }
         }
       }
     },
@@ -4061,6 +4703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择时长后，打开 ZvuKey 时麦克风便会保持就绪，让键盘听写即刻开始，音乐继续播放。启用期间，iOS 会显示橙色麦克风指示灯。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При открытии ZvuKey микрофон включится на выбранное время. Диктовка начнётся сразу, музыка продолжит играть. Пока микрофон активен, iOS показывает оранжевый индикатор."
           }
         }
       }
@@ -4250,6 +4898,12 @@
             "state" : "translated",
             "value" : "小写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строчные буквы"
+          }
         }
       }
     },
@@ -4259,6 +4913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“随意”本来就让句首小写。要大写请选“精修”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разговорном стиле фразы начинаются со строчной буквы. Для заглавных выберите «Литературный»."
           }
         }
       }
@@ -4280,6 +4940,12 @@
             "state" : "translated",
             "value" : "句末加句号"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точка в конце фразы"
+          }
         }
       }
     },
@@ -4289,6 +4955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整理列表"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформлять списки"
           }
         }
       }
@@ -4309,6 +4981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭时仍保留问号和感叹号"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знаки ? и ! сохраняются всегда"
           }
         }
       }
@@ -4346,6 +5024,12 @@
             "state" : "translated",
             "value" : "说“first, second”或“bullet”即可分行列出"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для списка скажите «first, second» или «bullet»"
+          }
         }
       }
     },
@@ -4355,6 +5039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "口述标点"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знаки препинания голосом"
           }
         }
       }
@@ -4366,6 +5056,12 @@
             "state" : "translated",
             "value" : "说“comma”或“question mark”"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажите «comma» или «question mark»"
+          }
         }
       }
     },
@@ -4376,6 +5072,12 @@
             "state" : "translated",
             "value" : "数字用阿拉伯数字"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывать числа цифрами"
+          }
         }
       }
     },
@@ -4385,6 +5087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“five point five”会写成 5.5"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Five point five» превратится в 5.5"
           }
         }
       }
@@ -4398,6 +5106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон"
           }
         }
       }
@@ -4538,6 +5252,12 @@
             "state" : "translated",
             "value" : "笔记"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки"
+          }
         }
       }
     },
@@ -4547,6 +5267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выкл."
           }
         }
       }
@@ -4567,6 +5293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл."
           }
         }
       }
@@ -4794,6 +5526,12 @@
             "state" : "translated",
             "value" : "格式"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформление"
+          }
         }
       }
     },
@@ -4804,6 +5542,12 @@
             "state" : "translated",
             "value" : "顶栏"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Над клавишами"
+          }
         }
       }
     },
@@ -4813,6 +5557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入框"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В поле"
           }
         }
       }
@@ -4930,6 +5680,12 @@
             "state" : "translated",
             "value" : "下载"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить"
+          }
         }
       }
     },
@@ -4969,6 +5725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "实时文字"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст во время диктовки"
           }
         }
       }
@@ -5015,6 +5777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英文听写，直接在键盘里完成。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка на английском прямо с клавиатуры."
           }
         }
       }
@@ -5096,6 +5864,12 @@
             "state" : "translated",
             "value" : "精修"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Литературный"
+          }
         }
       }
     },
@@ -5141,6 +5915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "就绪"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
           }
         }
       }
@@ -5372,6 +6152,12 @@
             "state" : "translated",
             "value" : "简短分行，多项内容列成清单"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткие строки, перечисления в виде списка"
+          }
         }
       }
     },
@@ -5478,6 +6264,12 @@
             "state" : "translated",
             "value" : "说一种语言，插入另一种语言"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говорите на одном языке, а текст появится на другом"
+          }
         }
       }
     },
@@ -5497,6 +6289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按你的方式拼写名字和术语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите, как писать имена и термины"
           }
         }
       }
@@ -5547,6 +6345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "风格"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль"
           }
         }
       }
@@ -5679,6 +6483,12 @@
             "state" : "translated",
             "value" : "聊天风格：句首小写，句末不加句号"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для чатов, со строчной буквы и без точки в конце"
+          }
         }
       }
     },
@@ -5758,6 +6568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "翻译我说的话"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переводить речь"
           }
         }
       }
@@ -5896,6 +6712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逐字"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дословно"
           }
         }
       }
@@ -6604,6 +7426,12 @@
             "state" : "translated",
             "value" : "需要内存为 6 GB 或以上的 iPhone"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен iPhone с 6 ГБ оперативной памяти или больше"
+          }
         }
       }
     },
@@ -7046,6 +7874,12 @@
             "state" : "translated",
             "value" : "撤销听写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить диктовку"
+          }
         }
       }
     },
@@ -7262,6 +8096,12 @@
             "state" : "translated",
             "value" : "键盘内语音模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи в клавиатуре"
+          }
         }
       }
     },
@@ -7272,6 +8112,12 @@
             "state" : "translated",
             "value" : "仅用于英语听写。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для диктовки на английском."
+          }
         }
       }
     },
@@ -7281,6 +8127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "首次使用 ZvuKey 键盘后开始下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка начнётся после первого использования клавиатуры ZvuKey."
           }
         }
       }
@@ -7312,6 +8164,12 @@
             "state" : "translated",
             "value" : "已可在键盘中使用"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово к работе в клавиатуре"
+          }
         }
       }
     },
@@ -7341,6 +8199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已下载。键盘下次打开时会准备好它。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель загружена. Клавиатура подготовит её при следующем открытии."
           }
         }
       }
@@ -7391,6 +8255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停下前文字可能会变"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст может измениться до конца записи"
           }
         }
       }
@@ -7802,6 +8672,12 @@
             "state" : "translated",
             "value" : "英语"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английский"
+          }
         }
       }
     },
@@ -7811,6 +8687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多语言"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Несколько языков"
           }
         }
       }
@@ -7822,6 +8704,12 @@
             "state" : "translated",
             "value" : "模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель"
+          }
         }
       }
     },
@@ -7831,6 +8719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "改用英语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать английский"
           }
         }
       }
@@ -7862,6 +8756,12 @@
             "state" : "translated",
             "value" : "准备好之前，键盘使用 Apple 的语音识别"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока модель загружается, клавиатура распознаёт речь с помощью Apple"
+          }
         }
       }
     },
@@ -7871,6 +8771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不适用于当前听写语言，因此键盘使用 Apple 的语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не поддерживает этот язык. Для диктовки используется распознавание речи Apple."
           }
         }
       }
@@ -7882,6 +8788,12 @@
             "state" : "translated",
             "value" : "其他语言使用 Apple 的语音识别。切换模型会下载新模型并删除旧模型。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остальные языки распознаёт Apple. При смене модели ZvuKey скачает новую и удалит старую."
+          }
         }
       }
     },
@@ -7892,15 +8804,27 @@
             "state" : "translated",
             "value" : "通过 Wi-Fi 下载 %@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По Wi-Fi загрузится %@"
+          }
         }
       }
     },
-    "25 European languages, even mixed in one sentence. A %@ download on Wi-Fi." : {
+    "Parakeet Ultra covers 25 European languages. You can mix Russian and English in one sentence. Download size over Wi-Fi is %@." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支持 25 种欧洲语言，一句话里混着说也行。通过 Wi-Fi 下载 %@。"
+            "value" : "Parakeet Ultra 支持 25 种欧洲语言，一句话里可以混用俄语和英语。通过 Wi-Fi 下载 %@。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra поддерживает 25 европейских языков. Можно говорить по-русски и по-английски в одной фразе. Загрузка по Wi-Fi займёт %@."
           }
         }
       }
@@ -8788,6 +9712,12 @@
             "state" : "translated",
             "value" : "正在键盘中准备。下载或更新后，这一步会久一点。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура готовит модель. После загрузки или обновления это займёт чуть больше времени."
+          }
         }
       }
     },
@@ -8797,6 +9727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键盘上次打开时可用内存不足，因此使用了 Apple 的语音识别。下次打开时会再试一次。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуре не хватило памяти, поэтому речь распознала Apple. Клавиатура повторит попытку при следующем открытии."
           }
         }
       }
@@ -8808,6 +9744,12 @@
             "state" : "translated",
             "value" : "键盘上次打开时只有 %1$lld MB 可用内存，载入模型需要 %2$lld MB，因此使用了 Apple 的语音识别。下次打开时会再试一次。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуре было доступно %lld МБ из необходимых %lld МБ, поэтому речь распознала Apple. Клавиатура повторит попытку при следующем открытии."
+          }
         }
       }
     },
@@ -8817,6 +9759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 iPhone 无法在键盘中运行它，因此键盘使用 Apple 的语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом iPhone модель недоступна в клавиатуре. Используется распознавание речи Apple."
           }
         }
       }
@@ -8828,6 +9776,12 @@
             "state" : "translated",
             "value" : "键盘未能载入它，因此使用 Apple 的语音识别。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуре не удалось загрузить модель. Используется распознавание речи Apple."
+          }
         }
       }
     },
@@ -8838,6 +9792,12 @@
             "state" : "translated",
             "value" : "这台 iPhone 的键盘内存不够运行它，因此使用 Apple 的语音识别。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для запуска модели в клавиатуре недостаточно памяти. Используется распознавание речи Apple."
+          }
         }
       }
     },
@@ -8847,6 +9807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 iPhone 的键盘有 %1$lld MB 内存，模型需要 %2$lld MB，因此使用 Apple 的语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуре доступно %lld МБ, а модели нужно %lld МБ. Используется распознавание речи Apple."
           }
         }
       }
@@ -9294,6 +10260,12 @@
             "state" : "translated",
             "value" : "等待连接 Wi-Fi"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание Wi-Fi"
+          }
         }
       }
     },
@@ -9303,6 +10275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在准备…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка…"
           }
         }
       }
@@ -9314,6 +10292,12 @@
             "state" : "translated",
             "value" : "已可在 App 和键盘中使用"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель готова в приложении и клавиатуре"
+          }
         }
       }
     },
@@ -9324,6 +10308,12 @@
             "state" : "translated",
             "value" : "正在键盘中准备…"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка в клавиатуре…"
+          }
         }
       }
     },
@@ -9333,6 +10323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已可在 App 中使用"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель готова в приложении"
           }
         }
       }

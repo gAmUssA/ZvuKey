@@ -40,6 +40,32 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 7, items: [
+            WhatsNewItem(
+                symbol: "waveform",
+                title: "Russian dictation review",
+                detail: """
+                    Turn on Russian dictation review in Dictation. Tap Review above the keys to check \
+                    punctuation and optional spellings like GitHub. Tap Apply to accept.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "text.badge.checkmark",
+                title: "More Russian grammar checks",
+                detail: """
+                    Try “Мне нужно три билет.” Quick Fix suggests “Мне нужно три билета.” \
+                    These checks work without a download.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "globe",
+                title: "Russian and English",
+                detail: """
+                    For programming terms, try GigaAM Dev. For more languages, choose Standard speech models, \
+                    then Multilingual in Dictation on a supported iPhone.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 6, items: [
             WhatsNewItem(
                 symbol: "text.badge.checkmark",

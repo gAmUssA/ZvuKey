@@ -6,7 +6,9 @@ import FoundationModels
 
 /// Receives only the requested text. No host proxy, keyboard history or dictation provider.
 nonisolated struct QuickFixChecker: Sendable {
-    enum Source: Sendable { case onDeviceModel, basic, russianSpelling, russianForms, russianGrammar }
+    enum Source: Sendable {
+        case onDeviceModel, basic, russianSpelling, russianForms, russianGrammar, russianDictation
+    }
     enum Note: Sendable { case noPack, sentence, limited, repair }
 
     struct Result: Equatable, Sendable {
@@ -56,6 +58,13 @@ nonisolated struct QuickFixChecker: Sendable {
         return await checkSystem(text, language: language, basic: basic, fallback: fallback)
     }
 
+    func reviewDictation(_ text: String, options: RussianReviewOptions) async -> Result? {
+        guard !Task.isCancelled, let suggestion = await request({ [russian] in
+            await russian.review(text, options: options)
+        }), !Task.isCancelled else { return nil }
+        return Result(correction: suggestion, source: .russianDictation)
+    }
+
     private func checkRussian(_ text: String, basic: String) async -> Result {
         // A short misspelling can be classified as another Cyrillic language. Offer
         // explicitly labelled choices without asking a generator to complete the word.
@@ -63,12 +72,14 @@ nonisolated struct QuickFixChecker: Sendable {
             return await checkWord(word, in: text, basic: basic)
         }
         if basic != text, Self.fits(basic) { return Result(correction: basic, source: .basic) }
-        guard let sentence = RussianSentence(text) else {
+        guard let message = RussianMessage(text) else {
             return Result(correction: nil, source: .basic, note: text.contains(" ") ? .sentence : nil)
         }
-        return await request { [russian] in
-            await russian.check(sentence, spelling: RussianSpelling.bundled())
+        let result = await request { [russian] in
+            await russian.check(message.sentence, spelling: RussianSpelling.bundled())
         } ?? Result(correction: nil, source: .basic, note: .limited)
+        guard let correction = result.correction else { return result }
+        return Result(correction: message.restoringStyle(in: correction), source: result.source)
     }
 
     private func checkWord(_ word: String, in text: String, basic: String) async -> Result {

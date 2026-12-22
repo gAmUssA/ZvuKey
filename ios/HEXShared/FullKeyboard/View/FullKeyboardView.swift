@@ -936,9 +936,9 @@ final class FullKeyboardView: UIView {
         textDidChange()
     }
 
-    private var quickFixAction: KeyboardStripView.QuickFixAction? {
+    private var quickFixAction: QuickFixAction? {
         guard let quickFix, quickFix.offered, !routedTarget.isSearching, !showsRecording else { return nil }
-        return quickFix.phase == .applied ? .undo : .check
+        return quickFix.action
     }
 
     func refreshStrip() {
@@ -1438,6 +1438,7 @@ final class FullKeyboardView: UIView {
     private func undoDictation() {
         engine.commitComposition()
         guard let undo = lastDictation else { return }
+        quickFix?.dismiss()
         let text = undo.text
         let before = engine.target.documentContextBeforeInput ?? ""
         if let plan = undoPlan(undo) {
@@ -1455,6 +1456,7 @@ final class FullKeyboardView: UIView {
         } else {
             typingLog?.ui("undo_dictation", [TypingLogField("applied", .bool(false))])
         }
+        quickFix?.refresh()
         hideUndo()
         engine.forgetTextAroundKeys()
         engine.textDidChange()

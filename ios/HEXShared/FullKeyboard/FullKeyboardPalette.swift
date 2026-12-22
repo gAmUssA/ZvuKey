@@ -113,6 +113,8 @@ struct FullKeyboardPalette: Equatable {
     /// A pressed word gets the same capsule (measured the same on Apple's bar).
     var stripPillPressedFill: UIColor { stripPillFill }
     var stripPillText: UIColor { isDark ? .white : UIColor(white: 0, alpha: 0.81) }
+    /// Review and Undo use blue ink directly on the keyboard glass.
+    var stripActionText: UIColor { isDark ? Self.rgb(0xA8D9FF) : Self.rgb(0x00498D) }
 
     /// Apple system keyboard action blue (`#007AFF`).
     var actionFill: UIColor { colors?.actionFill ?? Self.rgb(0x007AFF) }

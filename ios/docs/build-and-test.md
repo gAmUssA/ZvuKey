@@ -60,9 +60,12 @@ The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `Pro
 ## Check Quick Fix in a text editor
 
 Use synthetic text and leave the microphone off. Run `QuickFixTests`,
-`QuickFixCheckerTests`, `RussianSpellingTests`, `RussianPackTests` and
-`KeyboardPlacementTests`. See the [pack checks](russian-grammar.md#verification)
-for the opt-in archive and download tests.
+`QuickFixCheckerTests`, `RussianLocalGrammarTests`, `RussianSpellingTests`,
+`RussianPackTests`, `RussianReviewKeyboardTests` and `KeyboardPlacementTests`.
+See the [pack checks](russian-grammar.md#verification)
+for the opt-in archive and download tests. The
+[Russian replay](russian-dictation-review.md#verification) checks both
+Quick Fix and post-dictation suggestions with and without the packs.
 
 1. With Full Access off, type `We are home. They is late.` in Notes. Tap
    **Quick Fix**. Verify that the preview contains only the second sentence
@@ -81,11 +84,25 @@ for the opt-in archive and download tests.
    **Quick Fix**, select `молоко`, apply and undo. Try `Она пришел домой.`
    without the pack. Both examples should work offline. Check that the field
    stays visible while switching keyboards and after applying a suggestion.
-6. Start and cancel a download. Install the pack, then turn on Airplane
-   Mode. Check `Дети играет в парке.` and `Я купил красивая машина.`
-   in both the practice field and Notes. Look for `играют` and `красивую
-   машину`. Remove the pack. Confirm that step 5 still works. Record device
-   and iOS version if the keyboard reports limited memory or restarts.
+6. In a messaging app, leave `Дети играет в парк` unsent with the cursor
+   at the end. Check for `Дети играют в парке` without a final period.
+   Apply and undo. Repeat with just the lowercase phrase selected between
+   two sentences. Keep `Дети идут в парк` and `дети играют в футбол` intact.
+7. Start and cancel a download. Install the pack, then turn on Airplane
+   Mode. Check `мама купил хлеб` and `Я купил красивая машина.` in both
+   the practice field and another app. Look for `мама купила хлеб` under
+   **Russian grammar · Proofbird** and `Я купил красивую машину.` under
+   **Russian word forms**. Remove the pack. Confirm steps 5 and 6 still
+   work. Record device and iOS version if the keyboard reports limited
+   memory or restarts.
+
+## Check Russian dictation review
+
+Run `RussianDictationReviewTests`, `RussianReviewKeyboardTests` and
+`RussianPunctuationPackTests` with the app tests. The keyboard fixtures
+exercise delayed text delivery, Apply and both undo buttons. See
+[optional pack tests and device checks](russian-dictation-review.md#verification)
+for the RUPunct files, opt-in download and Airplane Mode checks.
 
 ## Check GigaAM with synthetic speech
 
@@ -147,6 +164,10 @@ keyboard's Stop command. The separate network test stays skipped unless
 you set `TEST_RUNNER_ZVUKEY_TEST_DOWNLOAD=1`. It downloads Dev again, verifies
 backup exclusion and removes the test file. Never point this setup at
 personal recordings or the app's installed model directory.
+
+Use the [speech comparison](../benchmark/dictation/README.md) to compare
+both GigaAM recognizers with Parakeet Ultra. It reports word errors and
+process memory in separate simulator runs.
 
 For a physical phone, use the [personal build](../Signing/README.md).
 Enable Full Access, leave remote dictation off, install a model and try

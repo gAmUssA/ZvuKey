@@ -574,6 +574,28 @@ final class DictationSSOTTests: XCTestCase {
         XCTAssertEqual(MultilingualParakeetSettings.languages, european)
     }
 
+    func testMultilingualRussianFallsBackToAppleUntilUltraFitsAndIsReady() {
+        let required = KeyboardParakeetBudget.requiredLimit
+        for language in ["ru-RU", "en-US"] {
+            XCTAssertTrue(MultilingualParakeetSettings.supports(language))
+            for ready in [false, true] {
+                for limit in [required - 1, required] {
+                    let choice = KeyboardParakeetPlan.resolve(
+                        isEnabled: true, fitsDevice: true, twoLanguageEnabled: false,
+                        multilingualLanguage: language, wantedLanguage: language,
+                        keyboardLimit: limit, v2Downloaded: false, ultraDownloaded: ready
+                    ).modelChoice
+                    if ready && limit >= required {
+                        XCTAssertEqual(choice?.model, .parakeetUltra)
+                        XCTAssertEqual(choice?.language, language)
+                    } else {
+                        XCTAssertNil(choice)
+                    }
+                }
+            }
+        }
+    }
+
     /// Settings › Dictation's speech model line once the keyboard couldn't use the model: it used
     /// to say "The keyboard can't use it right now" for six causes, and kept saying it after the
     /// cause had passed (a post on X, 2026-11-25). Each cause now says why and what happens

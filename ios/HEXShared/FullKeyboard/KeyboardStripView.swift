@@ -86,7 +86,8 @@ final class KeyboardStripView: UIView {
 
     private let statusLabel = UILabel()
     private let undoChip = UIButton(type: .custom)
-    enum QuickFixAction { case check, undo }
+    private let undoTitle = String(localized: "Undo dictation")
+    private lazy var fullUndoWidth = undoChip.intrinsicContentSize.width
     private let quickFixButton = UIButton(type: .system)
     private var quickFixAction: QuickFixAction?
     private(set) var quickFixWidth: CGFloat = 0
@@ -185,11 +186,13 @@ final class KeyboardStripView: UIView {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 12.5, weight: .medium)
         )
         chip.imagePadding = 6
-        chip.title = String(localized: "Undo dictation")
+        chip.title = undoTitle
         chip.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 13, bottom: 0, trailing: 13)
         chip.background.cornerRadius = 15
         undoChip.configuration = chip
         undoChip.isHidden = true
+        undoChip.accessibilityIdentifier = "dictation.undo"
+        undoChip.accessibilityLabel = undoTitle
         undoChip.addTarget(self, action: #selector(handleUndo), for: .touchUpInside)
         // Apple's bar words: SF 17 pt regular in the bar's ink, no chip.
         var paste = UIButton.Configuration.plain()
@@ -288,7 +291,9 @@ final class KeyboardStripView: UIView {
         quickFix: QuickFixAction? = nil
     ) {
         let action = fullAccessHint || notice != nil || clipboard != nil || statusText != nil ? nil : quickFix
-        let titled = action != nil && suggestions.isEmpty && !showsUndo
+        // Undo already replaces the words. Keep the new Review action discoverable
+        // alongside it, even when the engine has predictions waiting underneath.
+        let titled = showsUndo ? action == .review && astraResult == nil : action != nil && suggestions.isEmpty
         if quickFixAction != action || (quickFixWidth > 44) != titled { configureQuickFix(action, titled: titled) }
         let changed = suggestions != currentSuggestions || showsUndo != self.showsUndo
             || statusText != self.statusText || clipboard != self.clipboard
@@ -505,13 +510,11 @@ final class KeyboardStripView: UIView {
         quickFixWidth = action == nil ? 0 : 44
         setNeedsLayout()
         guard let action else { return }
-        let undo = action == .undo
-        let title = undo ? String(localized: "Undo") : String(localized: "Quick Fix")
-        let symbol = undo ? "arrow.uturn.backward.circle.fill" : "text.badge.checkmark"
+        let title = action.title
         var config = UIButton.Configuration.plain()
         config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 19, weight: .medium)
-        config.image = UIImage(systemName: symbol, withConfiguration: symbolConfig)
+        config.image = UIImage(systemName: action.symbol, withConfiguration: symbolConfig)
         config.imagePlacement = hexOnLeading ? .leading : .trailing
         if titled {
             config.imagePadding = 7
@@ -527,16 +530,15 @@ final class KeyboardStripView: UIView {
             quickFixButton.titleLabel?.numberOfLines = 1
             quickFixButton.titleLabel?.adjustsFontSizeToFitWidth = true
             quickFixButton.titleLabel?.minimumScaleFactor = 0.8
-            quickFixButton.tintColor = undo ? .systemBlue : palette.stripPillText
+            quickFixButton.tintColor = action == .check ? palette.stripPillText : palette.stripActionText
         }
-        quickFixButton.accessibilityIdentifier = undo ? "quickFix.undo" : "quickFix.check"
-        quickFixButton.accessibilityLabel = undo ? String(localized: "Undo Quick Fix") : title
-        quickFixButton.accessibilityHint = undo ? nil
-            : String(localized: "Checks selected text or the sentence before the cursor on this device.")
+        quickFixButton.accessibilityIdentifier = action.identifier
+        quickFixButton.accessibilityLabel = action.label
+        quickFixButton.accessibilityHint = action.hint
     }
 
     private func applyPalette() {
-        quickFixButton.tintColor = quickFixAction == .undo ? .systemBlue : palette.stripPillText
+        quickFixButton.tintColor = quickFixAction == .check ? palette.stripPillText : palette.stripActionText
         statusLabel.textColor = palette.textMuted
         routeButton.tintColor = palette.stripText
         var paste = pasteControl.configuration
@@ -580,8 +582,13 @@ final class KeyboardStripView: UIView {
         let chipH = min(34, max(18, min(bounds.height - 2 * pillInset, chipHeight ?? .infinity)))
         // On the keyboard's middle, as Paste and Next keyboard, kept inside the strip.
         let midX = barMidX ?? bounds.width / 2
-        var chipSize = undoChip.sizeThatFits(CGSize(width: bounds.width, height: chipH))
         let iconWidth = astraResult == nil ? 0 : min(bounds.width * 0.25, 44)
+        if showsUndo {
+            let compact = quickFixAction == .review && words.width - iconWidth < fullUndoWidth
+            let title = compact ? QuickFixAction.undo.title : undoTitle
+            if undoChip.configuration?.title != title { undoChip.configuration?.title = title }
+        }
+        var chipSize = undoChip.sizeThatFits(CGSize(width: bounds.width, height: chipH))
         chipSize.width = min(max(0, words.width - iconWidth), chipSize.width)
         let groupWidth = iconWidth + chipSize.width
         let groupX = max(words.minX, min(words.maxX - groupWidth, midX - groupWidth / 2))

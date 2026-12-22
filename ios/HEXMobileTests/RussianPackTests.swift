@@ -125,11 +125,12 @@ struct RussianPackTests {
         try await installer.download(cellular: true, progress: { _ in })
         #expect(pack.installedID != nil)
         let checker = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
-        let result = await checker.check("Дети играет в парке.")
+        let result = await checker.check("мама купил хлеб")
         #expect(result.source == .russianGrammar)
-        #expect(result.correction == "Дети играют в парке.")
+        #expect(result.correction == "мама купила хлеб")
         try installer.remove()
-        #expect(await checker.check("Дети играет в парке.").note == .noPack)
+        #expect(await checker.check("мама купил хлеб").note == .noPack)
+        #expect(await checker.check("Дети играет в парке.").correction == "Дети играют в парке.")
         #expect(await checker.check("малако").correction == "молоко")
     }
 
@@ -140,8 +141,16 @@ struct RussianPackTests {
         try installer.install(URL(fileURLWithPath: try #require(Self.local)))
         let checker = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
         for (input, expected, source) in [
-            ("Дети играет в парке.", "Дети играют в парке.", QuickFixChecker.Source.russianGrammar),
+            ("Дети играет в парке.", "Дети играют в парке.", QuickFixChecker.Source.basic),
             ("Мама купил хлеб.", "Мама купила хлеб.", .russianGrammar),
+            ("Мама купил хлеб", "Мама купила хлеб", .russianGrammar),
+            ("мама купил хлеб", "мама купила хлеб", .russianGrammar),
+            ("мама купил хлеб.", "мама купила хлеб.", .russianGrammar),
+            ("он вернулся из школа", "он вернулся из школы", .russianGrammar),
+            ("я купил красивая машина", "я купил красивую машину", .russianForms),
+            ("я купил красивая машина?", "я купил красивую машину?", .russianForms),
+            ("я куплю малако", "я куплю молоко", .russianSpelling),
+            ("Дети играет в парк", "Дети играют в парке", .basic),
             ("Я купил красивая машина.", "Я купил красивую машину.", .russianForms),
             ("Она прочитала интересная книга.", "Она прочитала интересную книгу.", .russianForms),
             ("Он вернулся из школа.", "Он вернулся из школы.", .russianGrammar),
@@ -156,6 +165,8 @@ struct RussianPackTests {
             #expect(second.correction == nil)
         }
         for protected in [
+            "мы идём в парк", "дети играют в парке", "дети играют в футбол", "она уже дома",
+            "мы идём гулять в парк", "я в пути", "сегодня я дома!", "Привет, я в парке",
             "Я вчера ходить в магазин.", "Это мой новый дом.", "Анна не придёт сегодня.",
             "Доктор сказала правду.", "Не хочу.", "Дети играют в Zoom.", "Было −15 градусов.",
             "Она живёт в Москве.", "Мы встретимся в 10:30.", "Они уже дома! 😊"
@@ -174,6 +185,8 @@ struct RussianPackTests {
         let skipped = await low.check("Мама купил хлеб.")
         #expect(skipped.correction == nil)
         #expect(skipped.note == .limited)
+        #expect(await low.check("мама купил хлеб").note == .limited)
+        #expect(await low.check("Дети играет в парк").correction == "Дети играют в парке")
         #expect(await low.check("малако").correction == "молоко")
         #expect(await low.check("Она пришел домой.").correction == "Она пришла домой.")
         #expect(throws: RussianGrammarPack.Failure.memory) {
@@ -219,15 +232,34 @@ struct RussianPackTests {
         }
     }
 
-    @Test func acceptsOnlyOneCompleteRussianSentenceForTheTagger() {
+    @Test func draftFormattingIsPrivateToThePack() throws {
+        for (message, canonical) in [
+            ("мама купил хлеб", "Мама купил хлеб."),
+            ("Мама купил хлеб", "Мама купил хлеб."),
+            ("мама купил хлеб!", "Мама купил хлеб!"),
+            ("ёжик уже дома?", "Ёжик уже дома?"),
+            ("Знаю, когда ты будешь!", "Знаю, когда ты будешь!")
+        ] {
+            let input = try #require(RussianMessage(message))
+            #expect(input.sentence.text == canonical)
+            #expect(input.restoringStyle(in: canonical) == message)
+        }
+    }
+
+    @Test func onlyOnePlainSentenceReachesTheTagger() {
         #expect(RussianSentence("Дети играет в парке.")?.text == "Дети играет в парке.")
         #expect(RussianSentence("Знаю, когда ты будешь!")?.text == "Знаю, когда ты будешь!")
+        // The tagger contract still requires both. Only its input adapter may supply them.
+        #expect(RussianSentence("Дети играет в парке") == nil)
+        #expect(RussianSentence("без заглавной буквы.") == nil)
         for text in [
-            "Дети", "Дети играет в парке", "без заглавной буквы.", "Рядом  два пробела.",
+            "Дети", "Рядом  два пробела.", "мама купил хлеб,", "это черновик…", "это я!!",
+            "дети играют в Zoom", "проверь 20 слов", "было так\nстало иначе", "она уже в Москве",
             "Имя Иван.", "На улице −10.", "Здесь код.\nВот он.", "Слово. Второе слово.",
             "У неё iPhone.", "Это я 👋!", "Это ооочень важно!", "Домик на example.org."
         ] {
             #expect(RussianSentence(text) == nil)
+            #expect(RussianMessage(text) == nil)
         }
     }
 }

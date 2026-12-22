@@ -1177,6 +1177,7 @@ final class KeyboardViewController: UIInputViewController {
             heard: snap.heard,
             stages: snap.stages,
             translationFailure: snap.translationFailure,
+            russianReview: snap.resultAstraStatus == nil ? snap.russianReview : nil,
             source: source
         )
         if source == "keyboard" {
@@ -1247,6 +1248,7 @@ final class KeyboardViewController: UIInputViewController {
         heard: String?,
         stages: DictationStages?,
         translationFailure: TranslationFailure? = nil,
+        russianReview: RussianReviewOptions? = nil,
         source: String
     ) {
         // A two-thumb Dictate's words replace the range it picked, if the field still shows
@@ -1273,6 +1275,10 @@ final class KeyboardViewController: UIInputViewController {
         } else if logDictationEdits.isTracking {
             logDictationEdits.finish(context)
         }
+        quickFix.willInsertDictation(
+            insertion, context: context,
+            options: translationFailure == nil && stages?.translated == nil ? russianReview : nil
+        )
         textDocumentProxy.insertText(insertion)
         fullKeyboard?.didInsertDictation(insertion, before: context.before ?? "", after: context.after ?? "")
         typingLog?.dictation(

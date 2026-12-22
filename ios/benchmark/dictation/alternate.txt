@@ -1,0 +1,24 @@
+mixed|Присылай ссылку на GitHub.
+mixed|Давай соберём образ в Docker.
+mixed|Мы выложили сборку в TestFlight.
+mixed|Открой документацию по Python.
+mixed|Мне не нравится новый Xcode.
+mixed|Ты уже используешь Swift?
+mixed|Позови их в Slack.
+mixed|Мы проверили доступ к API.
+mixed|Он положил iPhone на стол.
+mixed|Я обновил драйвер для Kubernetes.
+mixed|Когда ты установишь Zoom?
+mixed|Мы закончили миграцию в Jira.
+ru-en|Не забудь сказать|we will be late
+ru-en|В конце я написал|thank you very much
+ru-en|Ты уже видел письмо|your order is ready
+ru-en|В отчёте написано|we have a problem
+ru-en|Я ответила|can we meet next week
+ru-en|Добавь в календарь|lunch with friends
+en-ru|We will be late|не забудь сказать
+en-ru|Thank you very much|в конце я написал
+en-ru|Your order is ready|ты уже видел письмо
+en-ru|We have a problem|в отчёте написано
+en-ru|Can we meet next week|я ответила
+en-ru|Lunch with friends|добавь в календарь

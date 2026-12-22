@@ -9,6 +9,11 @@ The app shows these under Settings › Acknowledgements (`HEXMobile/Acknowledgem
   Generation copies Microsoft’s license and third-party notices into the app.
   The [pack notice](https://github.com/gAmUssA/ZvuKey/releases/download/ru-grammar-v1/NOTICE.txt)
   credits the model and dictionaries and describes the modifications.
+- **RUPunct Small** adds optional punctuation suggestions after dictation.
+  The app downloads the [vocabulary](https://huggingface.co/RUPunct/RUPunct_small)
+  and [INT8 model](https://huggingface.co/ekhodzitsky/rupunct-small-onnx)
+  separately. See [the pack notes](russian-dictation-review.md) and
+  [MIT terms](../HEXMobile/RussianGrammarNotices.swift).
 - **GigaAM and transcribe.cpp**. The iPhone app uses the
   [transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
   decoder with optional downloads of

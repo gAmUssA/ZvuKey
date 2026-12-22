@@ -43,9 +43,12 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   and Translate what I say. The Russian and English page (`settings-dictation-gigaam`)
   offers two independent downloads. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
-  Under **Formatting**,
-  Lowercase, Format lists, and Spoken punctuation, Numbers as digits and End with a period,
-  those three hidden while Style is Verbatim, which ignores them (their values are kept);
+  Under **Formatting**, [Russian dictation review](russian-dictation-review.md)
+  (`settings-dictation-review`) has separate switches for review and developer
+  terms, an example, and controls for the optional RUPunct download.
+  Formatting also includes Lowercase and Format lists. Verbatim hides
+  Spoken punctuation, Numbers as digits and End with a period. Switching
+  back to Polished or Casual restores those choices.
   **Live words** (iOS 26 and later): **Off**, **In bar** or **Into field**, one choice
   stored in Show what I say's and Type as I speak's two App Group keys (`LiveDictationMode`:
   Into field when Type as I speak's is on, In bar when only Show what I say's is, Off when

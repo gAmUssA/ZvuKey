@@ -19,20 +19,37 @@ struct QuickFixEdit {
     private let leading: String
     private let trailing: String
 
-    static func offered(in target: KeyboardTextTarget) -> Bool {
+    private static func eligible(_ target: KeyboardTextTarget) -> Bool {
         guard target.isSecureTextEntry != true, target.returnKeyType != .search,
               target.keyboardType == .default || target.keyboardType == .twitter,
               target.textContentType?.rawValue.isEmpty != false else { return false }
-        return target.hasText && target.documentIdentifier != nil
+        return target.documentIdentifier != nil
+    }
+
+    static func offered(in target: KeyboardTextTarget) -> Bool {
+        eligible(target) && target.hasText
+    }
+
+    /// Capture the expected span before insertion, including for an empty field.
+    /// Only the transcript enters the checker. The host must echo the exact span
+    /// and anchors before the keyboard can offer, apply or undo the edit.
+    init(
+        inserting text: String, into target: KeyboardTextTarget, context: DictationEditTracker.Context
+    ) throws(Unavailable) {
+        guard Self.eligible(target), let document = target.documentIdentifier,
+              context.after?.first?.isWhitespace != false else { throw .selectText }
+        try self.init(
+            document: document, selected: false, span: text,
+            prefix: context.before ?? "", suffix: context.after ?? ""
+        )
     }
 
     init(capturing target: KeyboardTextTarget) throws(Unavailable) {
         guard Self.offered(in: target), let document = target.documentIdentifier else { throw .selectText }
-        self.document = document
         let selection = target.selectedText ?? ""
         let prefix = target.documentContextBeforeInput ?? ""
         let suffix = target.documentContextAfterInput ?? ""
-        selected = !selection.isEmpty
+        let selected = !selection.isEmpty
         let span: String
         if selected {
             span = selection
@@ -41,13 +58,22 @@ struct QuickFixEdit {
                     (suffix.first?.isWhitespace == true && Self.endsSentence(prefix)) else { throw .selectText }
             span = try Self.lastSentence(in: prefix)
         }
+        try self.init(
+            document: document, selected: selected, span: span,
+            prefix: String(prefix.dropLast(selected ? 0 : span.count)), suffix: suffix
+        )
+    }
+
+    private init(document: UUID, selected: Bool, span: String, prefix: String, suffix: String) throws(Unavailable) {
+        self.document = document
+        self.selected = selected
         guard QuickFixChecker.fits(span) else { throw .tooLong }
         text = span.trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.contains(where: \.isLetter) else { throw .selectText }
         guard !QuickFixChecker.containsLiteral(text) else { throw .literal }
         leading = String(span.prefix(while: \.isWhitespace))
         trailing = String(span.suffix(span.count - text.count - leading.count))
-        before = String(prefix.dropLast(selected ? 0 : span.count).suffix(32))
+        before = String(prefix.suffix(32))
         after = String(suffix.prefix(32))
     }
 
@@ -68,9 +94,13 @@ struct QuickFixEdit {
         return String(window[start...])
     }
 
+    func belongs(to target: KeyboardTextTarget) -> Bool {
+        Self.eligible(target) && target.documentIdentifier == document
+    }
+
     func matches(_ target: KeyboardTextTarget, applied: String? = nil) -> Bool {
         // Check the field *before* reading a selection or either side of the cursor.
-        guard Self.offered(in: target), target.documentIdentifier == document else { return false }
+        guard belongs(to: target), target.hasText else { return false }
         let selection = target.selectedText ?? ""
         let prefix = target.documentContextBeforeInput ?? ""
         let suffix = target.documentContextAfterInput ?? ""

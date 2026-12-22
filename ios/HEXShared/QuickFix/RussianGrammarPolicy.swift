@@ -1,5 +1,30 @@
 import Foundation
 
+/// Give the pack the same sentence shape for a chat draft and for printed text.
+/// Keep the inferred capital and period out of the preview and the host field.
+nonisolated struct RussianMessage {
+    let sentence: RussianSentence
+    private let lowercaseStart: Bool
+    private let omittedPeriod: Bool
+
+    init?(_ text: String) {
+        guard let first = text.first, let last = text.last else { return nil }
+        lowercaseStart = first.isLowercase
+        omittedPeriod = last.isLetter
+        var line = first.uppercased() + text.dropFirst()
+        if omittedPeriod { line.append(".") }
+        guard let sentence = RussianSentence(line) else { return nil }
+        self.sentence = sentence
+    }
+
+    func restoringStyle(in correction: String) -> String {
+        var text = correction
+        if omittedPeriod, text.last == "." { text.removeLast() }
+        if lowercaseStart { text = text.prefix(1).lowercased() + text.dropFirst() }
+        return text
+    }
+}
+
 /// The tagger receives one plain sentence. Keeping punctuation as separate tokens lets
 /// us reject edits to it without normalizing the writer's text.
 nonisolated struct RussianSentence: Equatable {

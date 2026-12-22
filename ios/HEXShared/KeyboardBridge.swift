@@ -216,6 +216,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     /// Active capture and completed result can coexist on a warm snapshot.
     var activeAstraStatus: AstraStatus?
     let resultAstraStatus: AstraStatus?
+    let russianReview: RussianReviewOptions?
     /// The raw transcript behind `transcript`, before cleanup and formatting, sent only while
     /// Learn how I type is on so the keyboard can tell misheard words from formatting.
     /// Nil when it can't be learned from (translated) or the experiment is off.
@@ -236,7 +237,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case state, heartbeat, expiresAt, recordingStartedAt, audioLevel, loudnessDB, jobID
         case resultID, resultExpiresAt, transcript, message, heard, stages, translationFailure, messageAt
-        case activeAstraStatus, resultAstraStatus
+        case activeAstraStatus, resultAstraStatus, russianReview
         case appDucking = "appDucksOtherAudio"
     }
 
@@ -258,6 +259,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         messageAt: TimeInterval? = nil,
         activeAstraStatus: AstraStatus? = nil,
         resultAstraStatus: AstraStatus? = nil,
+        russianReview: RussianReviewOptions? = nil,
         appDucksOtherAudio: Bool = false
     ) {
         self.state = state
@@ -277,6 +279,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         self.messageAt = messageAt
         self.activeAstraStatus = activeAstraStatus
         self.resultAstraStatus = resultAstraStatus
+        self.russianReview = russianReview
         self.appDucking = appDucksOtherAudio
     }
 
@@ -352,7 +355,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
             stages: stages,
             translationFailure: translationFailure,
             messageAt: messageAt,
-            resultAstraStatus: resultAstraStatus
+            resultAstraStatus: resultAstraStatus,
+            russianReview: russianReview
         )
     }
 
@@ -391,6 +395,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
             translationFailure: translationFailure,
             activeAstraStatus: activeAstraStatus,
             resultAstraStatus: resultAstraStatus,
+            russianReview: russianReview,
             appDucksOtherAudio: appDucksOtherAudio
         )
     }

@@ -18,15 +18,16 @@ enum SpeechModelChoice: String, CaseIterable, Hashable {
         }
     }
 
-    /// What the choice means, before anything downloads: its download, and Multilingual's
-    /// languages (all 25 of `MultilingualParakeetSettings.languages` are European).
     @MainActor
     var detail: String {
         switch self {
         case .english:
             String(localized: "A \(KeyboardParakeetDownload.format(KeyboardParakeetDownload.bytes)) download on Wi-Fi")
         case .multilingual:
-            String(localized: "25 European languages, even mixed in one sentence. A \(ParakeetUltraTranscriber.downloadSize) download on Wi-Fi.")
+            String(localized: """
+                Parakeet Ultra covers 25 European languages. You can mix Russian and English \
+                in one sentence. Download size over Wi-Fi is \(ParakeetUltraTranscriber.downloadSize).
+                """)
         }
     }
 

@@ -37,14 +37,15 @@ the keyboard uses the defaults above.
 ## Quick Fix
 
 1. Select up to 240 characters in a text field, or place the cursor at
-   the end of a sentence. A selection takes precedence. With no selection,
+   the end of your message. A selection takes precedence. With no selection,
    ZvuKey checks the last sentence that the app makes available before the
    cursor. To check part of a longer passage, select just that part.
 2. Tap **Quick Fix** in the suggestion strip. When words fill the strip,
    look for the lines with a checkmark on the side chosen for the waveform.
    In the compact bar, tap **Quick Fix** beside **Dictate**.
-3. Compare the underlined suggestion with the original. Tap **Apply** to
-   accept it or **×** to dismiss it. Scroll to read longer selections.
+3. Compare the underlined suggestion with the original. An added comma
+   is highlighted on its own. Tap **Apply** to accept the changes or
+   **×** to dismiss them. Scroll to read longer selections.
 4. Tap **Undo** or the curved arrow in the same spot to put the text back.
    Undo lasts up to 20 seconds. Moving the cursor, changing the text or
    field, starting a recording or closing the keyboard ends the review
@@ -64,20 +65,29 @@ suggestions.
 
 Open **ZvuKey → Keyboard → Quick Fix** to practice. Tap a sample, switch
 to the ZvuKey keyboard and run **Quick Fix**. Try `Она пришел домой.`
-before downloading anything. To check more sentences, download the
+or `Мне нужно три билет.` before downloading anything. The built-in
+rules also suggest the comma in `Я надеюсь, что мы успеем.`
+In a chat, try `Дети играет в парк` → `Дети играют в парке`. The place
+ending depends on the verb. `Дети идут в парк` stays as written.
+
+To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
 Wi-Fi only, cancel the download or remove the pack later.
 
-For the pack, start with a capital and end with a period, question mark or
-exclamation point. **Russian grammar · Proofbird** checks word endings and
-agreement, as in `Дети играет в парке.` → `Дети играют в парке.`
+You can start a Russian message in lowercase and leave off the final
+period. **Russian grammar · Proofbird** checks word endings and agreement,
+as in `мама купил хлеб` → `мама купила хлеб`.
 **Russian word forms** can change both the adjective and noun in
 `Я купил красивая машина.` → `Я купил красивую машину.` A check may catch
 only one of several errors. Review the whole sentence before applying.
 
+**Basic checks only** means the extra grammar check couldn't run. The
+message below it explains what to try. For example, if you have a time,
+link or emoji in your draft, select just the Russian phrase.
+
 ### Where the check runs
 
-Checks start only on a tap. The optional Russian pack works on iOS 18
+Typing never starts a grammar check. The optional Russian pack works on iOS 18
 and later. If the keyboard is low on memory it can still offer spelling
 and basic corrections. For other eligible text on iOS 26 and later, ZvuKey checks whether
 Apple’s on-device model is ready and
@@ -98,6 +108,16 @@ context on either side in memory to verify Apply and Undo. It leaves the
 cursor in place while checking and discards stale suggestions. Quick Fix
 has no history, clipboard access or logging of its own. Once applied, the
 edit is part of the host document like any other keyboard edit.
+
+### Reviewing a recording
+
+With [Russian dictation review](russian-dictation-review.md) enabled,
+**Review** can temporarily take the place of **Quick Fix** after you
+dictate. It checks the inserted words, even when the cursor follows
+other text. **Undo dictation** removes the recording. **Review** opens
+a preview. If you apply it, **Undo** restores the original dictated words.
+Keep typing to dismiss the offer. When the app returns incomplete or
+changed text, the keyboard skips the offer.
 
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 

@@ -51,7 +51,14 @@ def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
     name = path.name.lower().removesuffix(".partial")
     assert not name.endswith((".gguf", ".onnx", ".ort", ".nupkg")), "Optional model files in bundle"
     assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), "Optional grammar download in bundle"
-    assert name not in ("morphology.dat", "pieces.dat", "verbs.dat", "edits.json"), "Grammar data in bundle"
+    russian_resources = (
+        "morphology.dat",
+        "pieces.dat",
+        "verbs.dat",
+        "edits.json",
+        "vectors",
+    )
+    assert name not in russian_resources, "Russian model data in bundle"
     if in_extension:
         host_resources = ("CTranscribe.framework", "GigaAMNotices.txt", "ONNXRuntimeNotices.txt")
         assert path.name not in host_resources, "App-only model resources in extension"

@@ -53,11 +53,17 @@ private struct GigaAMSettingsPage: View {
             SettingsCard {
                 Button { dictation.selectGigaAM(nil) } label: {
                     HStack {
-                        SettingsRowLabel(title: String(localized: "Standard speech models"))
+                        SettingsRowLabel(
+                            title: String(localized: "Standard speech models"),
+                            detail: KeyboardParakeetSettings.fits() ? String(localized: """
+                                To try Parakeet Ultra, select this option and choose Multilingual in Dictation → Model.
+                                """) : nil
+                        )
                         Spacer()
                         if dictation.selectedGigaAM == nil { selectionMark }
                     }
                     .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
                     .frame(minHeight: 52)
                     .contentShape(Rectangle())
                 }
@@ -168,7 +174,7 @@ private struct GigaAMSettingsPage: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 Text(model == .multilingual
-                    ? String(localized: "Everyday conversations with English words and names.")
+                    ? String(localized: "Try this when you switch between Russian and English for a whole phrase.")
                     : String(localized: "A smaller model for Russian speech with English programming terms."))
                     .font(.subheadline)
                     .foregroundStyle(HexTheme.textMuted)
