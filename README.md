@@ -51,7 +51,8 @@ in the keyboard, compare the suggestion with the original, then tap
 [Quick Fix](ios/docs/keyboard.md#quick-fix) runs on your iPhone. Select a
 Russian word such as `малако` to see spelling choices, including `молоко`.
 Spelling and basic English and Russian checks work without a download.
-Try `She go to work.` or `Она пришел домой.` in Notes.
+Try `She go to work.` or `Она пришел домой.` in Notes. For a number and a
+noun, try `Мне нужно три билет.` and look for `Мне нужно три билета.`
 
 For more Russian sentence checks, open **ZvuKey → Keyboard → Quick Fix**.
 Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
