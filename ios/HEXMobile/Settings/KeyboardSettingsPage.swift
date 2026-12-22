@@ -218,6 +218,8 @@ struct KeyboardSettingsPage: View {
                 }
             }
 
+            SettingsCard { QuickFixSettingsRow() }
+
             if fullKeyboard {
                 KeyboardPlacementSection(
                     dictationOnLeft: binding(\.hexKeyOnLeft),

@@ -5,6 +5,13 @@
 /TranscribeCpp/.swiftpm/
 *.gguf
 *.gguf.partial
+*.ort
+*.onnx
+*.nupkg
+ZvuKey-Russian-*.zip
+__pycache__/
+.ruff_cache/
+.pytest_cache/
 /HEXMobile.xcodeproj/
 /.jex-personal/
 /scripts/.build-german-capitals/

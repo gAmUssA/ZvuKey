@@ -53,9 +53,33 @@ the keyboard uses the defaults above.
 Try `She go to work.` → `She goes to work.` or
 `Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
 
+### Russian words and sentences
+
+Select a single Russian word to review its spelling. For `малако`, tap
+`молоко`. The checkmark shows which of up to three options **Apply** will
+use. You can keep typing without accepting anything. The keyboard looks up
+words in its Russian swipe vocabulary even if swipe typing is off. It can
+also use iOS spelling suggestions. A short fragment or a name may have no
+suggestions.
+
+Open **ZvuKey → Keyboard → Quick Fix** to practice. Tap a sample, switch
+to the ZvuKey keyboard and run **Quick Fix**. Try `Она пришел домой.`
+before downloading anything. To check more sentences, download the
+[Russian grammar pack](russian-grammar.md) on this screen. You can choose
+Wi-Fi only, cancel the download or remove the pack later.
+
+For the pack, start with a capital and end with a period, question mark or
+exclamation point. **Russian grammar · Proofbird** checks word endings and
+agreement, as in `Дети играет в парке.` → `Дети играют в парке.`
+**Russian word forms** can change both the adjective and noun in
+`Я купил красивая машина.` → `Я купил красивую машину.` A check may catch
+only one of several errors. Review the whole sentence before applying.
+
 ### Where the check runs
 
-Checks start only on a tap. On iOS 26 and later, ZvuKey checks whether
+Checks start only on a tap. The optional Russian pack works on iOS 18
+and later. If the keyboard is low on memory it can still offer spelling
+and basic corrections. For other eligible text on iOS 26 and later, ZvuKey checks whether
 Apple’s on-device model is ready and
 [supports the language](https://developer.apple.com/documentation/foundationmodels/supporting-languages-and-locales-with-foundation-models).
 **On-device model** identifies that path. **Basic check on this device**
