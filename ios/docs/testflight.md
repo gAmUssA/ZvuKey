@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 6 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 7 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -19,8 +19,11 @@ The simulator and archive need network access on the first run for the pinned
 Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech)
 and [ONNX Runtime](russian-grammar.md#building-the-app). The optional
 [Russian grammar pack](russian-grammar.md#verification) has a separate
-GitHub release. Verify the exact published ZIP before uploading a build
-that references it. Keep the ZIP and the unpacked weights out of the IPA.
+GitHub release. For [Russian dictation review](russian-dictation-review.md#verification),
+check the two pinned RUPunct files as well. Run the live installer tests
+with `TEST_RUNNER_ZVUKEY_TEST_RUSSIAN_DOWNLOAD=1` and
+`TEST_RUNNER_ZVUKEY_TEST_PUNCTUATION_DOWNLOAD=1`. Keep downloads and
+unpacked weights out of the IPA.
 The following steps need no Apple account.
 
 ```sh
@@ -127,17 +130,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 6 have shipped
-   to both TestFlight groups. The examples use build 7. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 7 have shipped
+   to both TestFlight groups. The examples use build 8. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:7
+   bundle exec fastlane ios build_beta version:1.0.0 build:8
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-7.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-8.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -148,9 +151,9 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
-For build 6, Xcode created an `AWAITING_UPLOAD` record during the local
-export. The record had no uploaded date or files. Fastlane's upload then
-filled the same record. If you see this state, compare the upload ID with
+For builds 6 and 7, Xcode created an `AWAITING_UPLOAD` record during
+each local export. The record had no upload date or files. Fastlane
+then filled that same record. If you see this state, compare the upload ID with
 Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
 processed builds before sending anything again.
@@ -161,7 +164,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:7
+bundle exec fastlane ios upload_beta version:1.0.0 build:8
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -175,7 +178,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-7
+release=build/testflight/signed/ZvuKey-1.0.0-8
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -214,8 +217,9 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. When upgrading from build 5 to build 6, check
-that **What’s new** appears once and the previous settings are intact.
+Install the processed build. When upgrading from build 6 to build 7, check
+that **What’s new** shows Russian dictation review once. Confirm the
+previous keyboard settings and any installed grammar pack survive the update.
 On a fresh install, open **Try ZvuKey** before granting any permissions.
 On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
 the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Транслит, type
@@ -229,12 +233,18 @@ sentence in Notes. Look for `честный` and check that the original and all
 the alternatives fit on a narrow screen. Move the cursor before applying
 and check that the stale preview cannot overwrite the new selection.
 
+In an unsent draft outside ZvuKey, try `Дети играет в парк` with no
+period. The built-in check should offer `Дети играют в парке` without a
+download or Full Access. Apply and undo it. Check that `Дети идут в парк`
+stays unchanged. Try `Мне нужно три билет.` for `Мне нужно три билета.`
+
 Download [Russian grammar](russian-grammar.md) in the app. Turn off the
-network and try the two extra examples.
+network and check that the suggestion preserves the original case and
+final punctuation. Try both a chat draft and a selection in Notes.
 
 | Example | Expected suggestion | Label |
 | --- | --- | --- |
-| `Дети играет в парке.` | `Дети играют в парке.` | Russian grammar · Proofbird |
+| `мама купил хлеб` | `мама купила хлеб` | Russian grammar · Proofbird |
 | `Я купил красивая машина.` | `Я купил красивую машину.` | Russian word forms |
 
 Report the device model, iOS version and exact fallback label if the
@@ -263,6 +273,14 @@ check for a responsive meter and one insertion on Stop. Cancel a second
 recording and confirm nothing is inserted. Repeat after opening the host
 app from a cold keyboard and returning to Notes. Check that the microphone
 stops when the session ends. Repeat with Multilingual if comparing accuracy.
+
+[Russian dictation review](russian-dictation-review.md) starts off.
+Enable **Review after dictation** and **Developer terms**. Dictate
+`Я думаю что пора обновить докер` from the keyboard. If the transcript
+needs a comma or the English spelling of Docker, tap **Review** within
+20 seconds. Check that dismissal leaves the transcript unchanged.
+Try **Apply**, then **Undo**. Disable review and confirm that manual
+Quick Fix still works.
 
 On iOS 26 or later, turn on **GigaAM Dev in keyboard (experimental)**.
 The shared copy can use another 255 MB. End the mic session and return to
