@@ -79,7 +79,8 @@ for the opt-in archive and download tests.
    comma. Repeat in the compact bar and check that no recording begins.
 5. In **Keyboard → Quick Fix**, choose `малако`. Switch to ZvuKey, tap
    **Quick Fix**, select `молоко`, apply and undo. Try `Она пришел домой.`
-   without the pack. Both examples should work offline.
+   without the pack. Both examples should work offline. Check that the field
+   stays visible while switching keyboards and after applying a suggestion.
 6. Start and cancel a download. Install the pack, then turn on Airplane
    Mode. Check `Дети играет в парке.` and `Я купил красивая машина.`
    in both the practice field and Notes. Look for `играют` and `красивую

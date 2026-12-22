@@ -24,6 +24,7 @@ struct QuickFixSettingsRow: View {
 
 struct QuickFixSettings: View {
     let downloads: RussianGrammarDownload
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var confirmDownload = false
     @State private var confirmRemoval = false
     @State private var practice = ""
@@ -68,14 +69,9 @@ struct QuickFixSettings: View {
                     example("Я купил красивая машина.")
                 }
             }
-            TextField("Test keyboard…", text: $practice, axis: .vertical)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .focused($editing)
-                .lineLimit(1...4)
-                .padding(16)
-                .background(HexTheme.layer02, in: RoundedRectangle(cornerRadius: HexTheme.cardRadius))
-                .accessibilityIdentifier("grammar.practice")
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            practiceBar
         }
         .foregroundStyle(HexTheme.textBase)
         .onAppear { downloads.refresh() }
@@ -92,6 +88,37 @@ struct QuickFixSettings: View {
         } message: {
             Text("Spelling and basic checks will still work.")
         }
+    }
+
+    // Installing the pack inserts more examples. Keep the editor independent of their scroll position.
+    private var practiceBar: some View {
+        HStack(spacing: 8) {
+            TextField("Test keyboard…", text: $practice, axis: .vertical)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .focused($editing)
+                .lineLimit(1...4)
+                .padding(16)
+                .background(HexTheme.layer02, in: RoundedRectangle(cornerRadius: HexTheme.cardRadius))
+                .accessibilityIdentifier("grammar.practice")
+            if editing {
+                Button {
+                    editing = false
+                } label: {
+                    Label("Done", systemImage: "keyboard.chevron.compact.down")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("grammar.done")
+            }
+        }
+        .frame(maxWidth: HexLayout.column(for: sizeClass))
+        .padding(.horizontal, HexTheme.pageMargin)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(HexTheme.bgDeep)
     }
 
     @ViewBuilder private var controls: some View {
