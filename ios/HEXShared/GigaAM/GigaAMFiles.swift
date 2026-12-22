@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 nonisolated enum GigaAMError: HexDescribedError, NoSpeechError {
@@ -35,30 +34,14 @@ nonisolated struct GigaAMArtifact: Sendable {
     let sha256: String
     let variant: String
 
+    private var pin: ModelFilePin { ModelFilePin(bytes: bytes, sha256: sha256) }
+
     func hasExpectedSize(_ file: URL) -> Bool {
-        guard let info = try? file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
-        else { return false }
-        return info.isRegularFile == true && info.isSymbolicLink != true && info.fileSize == Int(bytes)
+        pin.hasExpectedSize(file)
     }
 
     func verify(_ file: URL) throws {
-        try Task.checkCancellation()
-        guard hasExpectedSize(file) else { throw GigaAMError.integrity }
-        let stream = try FileHandle(forReadingFrom: file)
-        defer { try? stream.close() }
-        var digest = SHA256()
-        // A worker task can otherwise retain a file's worth of autoreleased buffers.
-        var reachedEnd = false
-        repeat {
-            try Task.checkCancellation()
-            reachedEnd = try autoreleasepool {
-                guard let block = try stream.read(upToCount: 1 << 20), !block.isEmpty else { return true }
-                digest.update(data: block)
-                return false
-            }
-        } while !reachedEnd
-        let actual = digest.finalize().map { String(format: "%02x", $0) }.joined()
-        guard actual == sha256 else { throw GigaAMError.integrity }
+        guard try pin.matches(file) else { throw GigaAMError.integrity }
     }
 }
 

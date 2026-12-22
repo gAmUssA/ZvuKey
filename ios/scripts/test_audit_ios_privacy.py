@@ -14,19 +14,44 @@ spec.loader.exec_module(audit)
 
 
 class PrivacyGateTests(unittest.TestCase):
-    def test_speech_weights_are_never_in_the_bundle(self):
+    def test_model_downloads_are_never_in_the_bundle(self):
         for in_extension in (True, False):
-            for name in ("model.gguf", "model.GGUF", "model.gguf.partial"):
+            for name in (
+                "model.gguf", "model.GGUF", "model.gguf.partial", "model.ORT", "model.onnx", "model.ort.partial",
+                "ZvuKey-Russian-v1.zip", "pieces.dat", "verbs.dat", "morphology.dat", "edits.json", "ort.nupkg",
+            ):
                 with self.subTest(name=name, extension=in_extension), self.assertRaises(AssertionError):
-                    audit.audit_speech_resource(pathlib.Path(name), in_extension=in_extension)
+                    audit.audit_model_resource(pathlib.Path(name), in_extension=in_extension)
+            audit.audit_model_resource(pathlib.Path("ru-swipe.hextm"), in_extension=in_extension)
 
     def test_dynamic_speech_decoder_is_host_only(self):
-        for name in ("CTranscribe.framework", "GigaAMNotices.txt"):
+        for name in ("CTranscribe.framework", "GigaAMNotices.txt", "ONNXRuntimeNotices.txt"):
             path = pathlib.Path(name)
-            audit.audit_speech_resource(path, in_extension=False)
+            audit.audit_model_resource(path, in_extension=False)
             with self.subTest(name=name), self.assertRaises(AssertionError):
-                audit.audit_speech_resource(path, in_extension=True)
-        audit.audit_speech_resource(pathlib.Path("Localizable.strings"), in_extension=True)
+                audit.audit_model_resource(path, in_extension=True)
+        audit.audit_model_resource(pathlib.Path("Localizable.strings"), in_extension=True)
+
+    def test_keyboard_runs_grammar_and_release_host_excludes_the_duplicate(self):
+        flags = {"OTHER_SWIFT_FLAGS": "$(inherited) -D ZVUKEY_KEYBOARD"}
+        excluded = {"EXCLUDED_SOURCE_FILE_NAMES": "$(inherited) RussianInference.cpp RussianTagger.swift"}
+        for suffix in ("", "Research"):
+            app = "HEXMobile" + suffix
+            keyboard = "HEXKeyboard" + suffix
+            audit.audit_grammar_link(app, "Release", excluded)
+            audit.audit_grammar_link(app, "Debug", {})
+            for configuration in ("Debug", "Release"):
+                audit.audit_grammar_link(keyboard, configuration, flags)
+                with self.assertRaises(AssertionError):
+                    audit.audit_grammar_link(keyboard, configuration, {})
+                with self.assertRaises(AssertionError):
+                    audit.audit_grammar_link(keyboard, configuration, {**flags, **excluded})
+            with self.assertRaises(AssertionError):
+                audit.audit_grammar_link(app, "Release", {})
+            with self.assertRaises(AssertionError):
+                audit.audit_grammar_link(app, "Debug", excluded)
+        with self.assertRaises(AssertionError):
+            audit.audit_grammar_link("HEXWidgets", "Release", flags)
 
     def test_only_keyboard_links_extension_safe_cpu_decoder(self):
         cpu = {"OTHER_LDFLAGS": "$(inherited) -ltranscribe -lggml-cpu -lc++", "APPLICATION_EXTENSION_API_ONLY": "YES"}

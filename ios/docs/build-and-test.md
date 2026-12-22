@@ -60,7 +60,9 @@ The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `Pro
 ## Check Quick Fix in a text editor
 
 Use synthetic text and leave the microphone off. Run `QuickFixTests`,
-`QuickFixCheckerTests` and `KeyboardPlacementTests` for deterministic coverage.
+`QuickFixCheckerTests`, `RussianSpellingTests`, `RussianPackTests` and
+`KeyboardPlacementTests`. See the [pack checks](russian-grammar.md#verification)
+for the opt-in archive and download tests.
 
 1. With Full Access off, type `We are home. They is late.` in Notes. Tap
    **Quick Fix**. Verify that the preview contains only the second sentence
@@ -75,6 +77,14 @@ Use synthetic text and leave the microphone off. Run `QuickFixTests`,
    a scratched screen.` Look for **On-device model** and review the verb.
    For `Я думаю что Swift работает.`, expect a basic check and a suggested
    comma. Repeat in the compact bar and check that no recording begins.
+5. In **Keyboard → Quick Fix**, choose `малако`. Switch to ZvuKey, tap
+   **Quick Fix**, select `молоко`, apply and undo. Try `Она пришел домой.`
+   without the pack. Both examples should work offline.
+6. Start and cancel a download. Install the pack, then turn on Airplane
+   Mode. Check `Дети играет в парке.` and `Я купил красивая машина.`
+   in both the practice field and Notes. Look for `играют` and `красивую
+   машину`. Remove the pack. Confirm that step 5 still works. Record device
+   and iOS version if the keyboard reports limited memory or restarts.
 
 ## Check GigaAM with synthetic speech
 

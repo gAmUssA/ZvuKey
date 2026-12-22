@@ -48,10 +48,15 @@ Select text or put the cursor at the end of a sentence. Tap **Quick Fix**
 in the keyboard, compare the suggestion with the original, then tap
 **Apply** or **×**. Tap the undo arrow to restore your words.
 
-[Quick Fix](ios/docs/keyboard.md#quick-fix) runs on your iPhone. It uses
-Apple’s on-device model when available for the language, with basic offline
-checks for common English and Russian mistakes. Try `She go to work.` or
-`Я незнаю как это сделать.` in Notes.
+[Quick Fix](ios/docs/keyboard.md#quick-fix) runs on your iPhone. Select a
+Russian word such as `малако` to see spelling choices, including `молоко`.
+Spelling and basic English and Russian checks work without a download.
+Try `She go to work.` or `Она пришел домой.` in Notes.
+
+For more Russian sentence checks, open **ZvuKey → Keyboard → Quick Fix**.
+Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
+the example `Дети играет в парке.` Switch to ZvuKey and tap **Quick Fix**
+to review `Дети играют в парке.` You can remove the pack from the same screen.
 
 ## Choose where dictation runs
 
@@ -156,7 +161,7 @@ on iPhone, so the exporter leaves them out unless you pass `--include-sounds-lik
 - macOS with **Xcode 26+** and iOS 18+ SDK (iOS 26+ recommended for in-keyboard Apple Speech dictation)
 - **[XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+** (`brew install xcodegen`)
 - An **Apple Developer account** (a paid membership is required for App Group sharing between the host app and keyboard extension; a free account can build in no-App-Group mode using `ios/Signing/none.entitlements`)
-- **Python 3.12+** and **[uv](https://docs.astral.sh/uv/)** for the [pinned keyboard decoder build](ios/docs/build-and-test.md#check-gigaam-with-synthetic-speech).
+- **Python 3.12+** and **[uv](https://docs.astral.sh/uv/)** for the [keyboard decoder](ios/docs/build-and-test.md#check-gigaam-with-synthetic-speech) and [grammar runtime](ios/docs/russian-grammar.md#building-the-app).
 - Optional, for converting `jex-lm.bin`: `xz` and [`apkeep`](https://github.com/EFForg/apkeep) (or any verified Gboard Android APK)
 
 ### 1. Clone the repo

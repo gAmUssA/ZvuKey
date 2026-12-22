@@ -70,6 +70,12 @@ final class QuickFixSession: ObservableObject {
         }
     }
 
+    func preview(_ choice: String) {
+        guard case .result(let result) = phase, result.choices.contains(choice) else { return }
+        guard edit?.matches(target) == true else { return dismiss() }
+        phase = .result(.init(correction: choice, source: result.source, choices: result.choices))
+    }
+
     func apply() {
         guard case .result(let result) = phase, let correction = result.correction else { return }
         write(correction, undo: false)

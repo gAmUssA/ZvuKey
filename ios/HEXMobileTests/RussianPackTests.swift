@@ -1,0 +1,233 @@
+import Foundation
+import Testing
+@testable import HEX
+
+struct RussianPackTests {
+    private static let local = ProcessInfo.processInfo.environment["ZVUKEY_RUSSIAN_PACK"]
+    private static let download = ProcessInfo.processInfo.environment["ZVUKEY_TEST_RUSSIAN_DOWNLOAD"] == "1"
+    private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+
+    @Test @MainActor func runtimeNoticesAreLocalAndWeightsAreOptional() throws {
+        let url = try #require(Bundle.main.url(forResource: "ONNXRuntimeNotices", withExtension: "txt"))
+        let notice = try String(contentsOf: url, encoding: .utf8)
+        #expect(notice.contains("Copyright (c) Microsoft Corporation"))
+        #expect(AcknowledgementsView.shown.contains { $0.body.contains("OpenCorpora 0.92") })
+        let plugins = try #require(Bundle.main.builtInPlugInsURL)
+        let keyboard = plugins.appending(path: "HEXKeyboard.appex")
+        let resources = try #require(Bundle(url: keyboard))
+        for bundle in [Bundle.main, resources] {
+            #expect(bundle.url(forResource: "model", withExtension: "ort") == nil)
+            #expect(bundle.url(forResource: "ZvuKey-Russian-v1", withExtension: "zip") == nil)
+        }
+    }
+
+    @Test func digestChecksSizeAndContentsAndRefusesLinks() throws {
+        let manager = FileManager.default
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: directory) }
+        let file = directory.appending(path: "fixture")
+        let pin = ModelFilePin(
+            bytes: 3, sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        )
+        #expect(try !pin.matches(file))
+        try Data("abc".utf8).write(to: file)
+        #expect(try pin.matches(file))
+        let alias = directory.appending(path: "alias")
+        try manager.createSymbolicLink(at: alias, withDestinationURL: file)
+        #expect(try !pin.matches(alias))
+        try Data("abd".utf8).write(to: file)
+        #expect(try !pin.matches(file))
+        try Data("abcd".utf8).write(to: file)
+        #expect(try !pin.matches(file))
+    }
+
+    @Test func lookupRejectsCorruptIndexEntries() throws {
+        let file = directory
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data([1, 2, 3]).write(to: file)
+        #expect(throws: RussianGrammarPack.Failure.integrity) { try RussianTable(file: file) }
+        var data = Data([2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 6, 0, 0, 0])
+        data.append(contentsOf: "a\0xb\0y".utf8)
+        try data.write(to: file)
+        let table = try RussianTable(file: file)
+        #expect(table["a"] == "x")
+        #expect(table["b"] == "y")
+        #expect(table["c"] == nil)
+        data[8] = 200
+        try data.write(to: file, options: .atomic)
+        let broken = try RussianTable(file: file)
+        #expect(broken["a"] == nil)
+        #expect(broken["b"] == nil)
+    }
+
+    @Test func incompleteOrInvalidPackIsNotInstalled() throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try UUID().uuidString.write(to: pack.receipt, atomically: true, encoding: .utf8)
+        #expect(pack.installedID == nil)
+        #expect(throws: RussianGrammarPack.Failure.integrity) { try installer.install(pack.receipt) }
+        #expect(pack.installedID == nil)
+        #expect(throws: RussianGrammarPack.Failure.integrity) { try pack.verify("../unlisted") }
+        try installer.remove()
+        try installer.remove()
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @Test func downloadRejectsInsecureTransport() async {
+        await #expect(throws: URLError.self) {
+            try await ModelDownload.fetch(
+                source: URL(string: "http://example.invalid/")!, size: 1, cellular: false,
+                progress: { _ in Issue.record("Unexpected progress") },
+                install: { _ in Issue.record("Unexpected file") }
+            )
+        }
+    }
+
+    @Test(.enabled(if: local != nil)) func verifiedArchiveAndReplacement() throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        let archive = URL(fileURLWithPath: try #require(Self.local))
+        defer { try? installer.remove() }
+        try installer.install(archive)
+        let first = try #require(pack.installedID)
+        #expect(try directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        let pieces = try RussianTable(file: pack.verify("pieces.dat"))
+        #expect(pieces["[CLS]"] == "101")
+        let forms = try RussianTable(file: pack.verify("morphology.dat"))
+        #expect(forms["играют"]?.contains("pres-indc:играть") == true)
+        #expect(throws: RussianGrammarPack.Failure.integrity) { try installer.install(pack.receipt) }
+        #expect(pack.installedID == first)
+        try installer.install(archive)
+        let second = try #require(pack.installedID)
+        #expect(first != second)
+        try installer.remove()
+        #expect(pack.installedID == nil)
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @Test func cancelledRequestDoesNotStartATransfer() async {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        let request = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            try await installer.download(cellular: false) { _ in Issue.record("Unexpected download progress") }
+        }
+        await #expect(throws: CancellationError.self) { try await request.value }
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @Test(.enabled(if: download)) func actualPublishedDownload() async throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        defer { try? installer.remove() }
+        try await installer.download(cellular: true, progress: { _ in })
+        #expect(pack.installedID != nil)
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
+        let result = await checker.check("Дети играет в парке.")
+        #expect(result.source == .russianGrammar)
+        #expect(result.correction == "Дети играют в парке.")
+        try installer.remove()
+        #expect(await checker.check("Дети играет в парке.").note == .noPack)
+        #expect(await checker.check("малако").correction == "молоко")
+    }
+
+    @Test(.enabled(if: local != nil)) func sentenceChecksUseTheRealPack() async throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        defer { try? installer.remove() }
+        try installer.install(URL(fileURLWithPath: try #require(Self.local)))
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
+        for (input, expected, source) in [
+            ("Дети играет в парке.", "Дети играют в парке.", QuickFixChecker.Source.russianGrammar),
+            ("Мама купил хлеб.", "Мама купила хлеб.", .russianGrammar),
+            ("Я купил красивая машина.", "Я купил красивую машину.", .russianForms),
+            ("Она прочитала интересная книга.", "Она прочитала интересную книгу.", .russianForms),
+            ("Он вернулся из школа.", "Он вернулся из школы.", .russianGrammar),
+            ("Я куплю малако.", "Я куплю молоко.", .russianSpelling),
+            ("Она пришел домой.", "Она пришла домой.", .basic)
+        ] {
+            let result = await checker.check(input)
+            #expect(result.correction == expected)
+            #expect(result.source == source)
+            #expect(result.note == nil)
+            let second = await checker.check(expected)
+            #expect(second.correction == nil)
+        }
+        for protected in [
+            "Я вчера ходить в магазин.", "Это мой новый дом.", "Анна не придёт сегодня.",
+            "Доктор сказала правду.", "Не хочу.", "Дети играют в Zoom.", "Было −15 градусов.",
+            "Она живёт в Москве.", "Мы встретимся в 10:30.", "Они уже дома! 😊"
+        ] {
+            let result = await checker.check(protected)
+            #expect(result.correction == nil)
+        }
+    }
+
+    @Test(.enabled(if: local != nil)) func restrictedMemoryAndDamageLeaveFallbacksWorking() async throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        defer { try? installer.remove() }
+        try installer.install(URL(fileURLWithPath: try #require(Self.local)))
+        let low = QuickFixChecker(russian: RussianGrammar(pack: pack, available: { 0 })) { _, _ in nil }
+        let skipped = await low.check("Мама купил хлеб.")
+        #expect(skipped.correction == nil)
+        #expect(skipped.note == .limited)
+        #expect(await low.check("малако").correction == "молоко")
+        #expect(await low.check("Она пришел домой.").correction == "Она пришла домой.")
+        #expect(throws: RussianGrammarPack.Failure.memory) {
+            _ = try RussianTagger(pack: pack, available: { RussianGrammar.loadBudget - 1 })
+        }
+        let stream = try FileHandle(forWritingTo: pack.model)
+        try stream.write(contentsOf: Data("damaged".utf8))
+        try stream.close()
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
+        let corrupt = await checker.check("Мама купил хлеб.")
+        #expect(corrupt.correction == nil)
+        #expect(corrupt.note == .repair)
+        try installer.remove()
+        let absent = await checker.check("Мама купил хлеб.")
+        #expect(absent.note == .noPack)
+        #expect(absent.correction == nil)
+    }
+
+    @Test(.enabled(if: local != nil)) func inflectionsMustPreserveMeaning() throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        defer { try? installer.remove() }
+        try installer.install(URL(fileURLWithPath: try #require(Self.local)))
+        let policy = try RussianGrammarPolicy(forms: RussianTable(file: pack.verify("morphology.dat")))
+        for (before, after, accepted) in [
+            ("Сестра написал письмо.", "Сестра написала письмо.", true),
+            ("Дети играет в парке.", "Дети играют в парке.", true),
+            ("Он вернулся из школа.", "Он вернулся из школы.", true),
+            ("Мама купил хлеб.", "Папа купил хлеб.", false),
+            ("Она не пришла.", "Она пришла.", false),
+            ("Он видит кошку.", "Он видит собаку.", false),
+            ("Она ушла.", "Она уходит.", false),
+            ("Хочу прочитал книгу.", "Хочу прочитать книгу.", true),
+            ("Хочу прочитал книгу.", "Хочу читать книгу.", false),
+            ("Мы будем учится вместе.", "Мы будем учиться вместе.", true),
+            ("Ты ходил домой.", "Ты ходила домой.", false),
+            ("Я читаю книги.", "Я читаю книгу.", false),
+            ("Она гуляла.", "Она гуляла?", false)
+        ] {
+            let original = try #require(RussianSentence(before))
+            let candidate = try #require(RussianSentence(after))
+            #expect(policy.accepts(candidate, for: original) == accepted, "\(before) → \(after)")
+        }
+    }
+
+    @Test func acceptsOnlyOneCompleteRussianSentenceForTheTagger() {
+        #expect(RussianSentence("Дети играет в парке.")?.text == "Дети играет в парке.")
+        #expect(RussianSentence("Знаю, когда ты будешь!")?.text == "Знаю, когда ты будешь!")
+        for text in [
+            "Дети", "Дети играет в парке", "без заглавной буквы.", "Рядом  два пробела.",
+            "Имя Иван.", "На улице −10.", "Здесь код.\nВот он.", "Слово. Второе слово.",
+            "У неё iPhone.", "Это я 👋!", "Это ооочень важно!", "Домик на example.org."
+        ] {
+            #expect(RussianSentence(text) == nil)
+        }
+    }
+}

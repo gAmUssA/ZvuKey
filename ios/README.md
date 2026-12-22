@@ -23,7 +23,9 @@ corner hints and word suggestions on the full keyboard.
 
 Tap [Quick Fix](docs/keyboard.md#quick-fix) in the keyboard or dictation bar
 to check selected text or the sentence before the cursor. Review the change
-before applying it. Grammar checks run on the iPhone.
+before applying it. Russian spelling offers up to three choices. Open
+**Keyboard → Quick Fix** to try examples or download the optional
+[Russian grammar pack](docs/russian-grammar.md). All checks run on the iPhone.
 
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
@@ -96,7 +98,10 @@ For an iPhone build, [configure a personal project](Signing/README.md)
 once. The commands below reuse it when present, otherwise they generate
 a simulator project with the default `io.gamov.zvukey` prefix and no team.
 
-Prerequisites: Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+.
+Install Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0+,
+Python 3.12+ and [uv](https://docs.astral.sh/uv/). The first generation
+fetches the pinned keyboard decoder and grammar runtime. No grammar weights
+are needed to build the app.
 
 ```sh
 cd ios

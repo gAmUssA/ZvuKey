@@ -6,11 +6,21 @@ import FoundationModels
 
 /// Receives only the requested text. No host proxy, keyboard history or dictation provider.
 nonisolated struct QuickFixChecker: Sendable {
-    enum Source: Sendable { case onDeviceModel, basic }
+    enum Source: Sendable { case onDeviceModel, basic, russianSpelling, russianForms, russianGrammar }
+    enum Note: Sendable { case noPack, sentence, limited, repair }
 
     struct Result: Equatable, Sendable {
         let correction: String?
         let source: Source
+        let choices: [String]
+        let note: Note?
+
+        init(correction: String?, source: Source, choices: [String] = [], note: Note? = nil) {
+            self.correction = correction
+            self.source = source
+            self.choices = choices
+            self.note = note
+        }
     }
 
     typealias Model = @Sendable (_ text: String, _ language: String) async -> String?
@@ -18,19 +28,68 @@ nonisolated struct QuickFixChecker: Sendable {
     static let limit = 240
     let model: Model
     let budget: Duration
+    let russian: RussianGrammar
 
-    init(budget: Duration = .seconds(8), model: @escaping Model = systemCorrection) {
+    init(
+        budget: Duration = .seconds(8), russian: RussianGrammar = .shared, model: @escaping Model = systemCorrection
+    ) {
         self.model = model
         self.budget = budget
+        self.russian = russian
     }
 
     func check(_ text: String) async -> Result {
         let unchanged = Result(correction: nil, source: .basic)
         guard !Task.isCancelled, Self.fits(text), !text.isEmpty,
               !Self.containsLiteral(text) else { return unchanged }
+        let language = Self.language(of: text)
+        let basic = BasicGrammar.correct(text)
+        var fallback = unchanged
+        if language == "ru" {
+            let local = await checkRussian(text, basic: basic)
+            guard !Task.isCancelled else { return unchanged }
+            if local.correction != nil || local.source != .basic || local.note == .limited || local.note == .repair {
+                return local
+            }
+            fallback = local
+        }
+        return await checkSystem(text, language: language, basic: basic, fallback: fallback)
+    }
+
+    private func checkRussian(_ text: String, basic: String) async -> Result {
+        // A short misspelling can be classified as another Cyrillic language. Offer
+        // explicitly labelled choices without asking a generator to complete the word.
+        if let word = RussianSpelling.word(in: text) {
+            return await checkWord(word, in: text, basic: basic)
+        }
+        if basic != text, Self.fits(basic) { return Result(correction: basic, source: .basic) }
+        guard let sentence = RussianSentence(text) else {
+            return Result(correction: nil, source: .basic, note: text.contains(" ") ? .sentence : nil)
+        }
+        return await request { [russian] in
+            await russian.check(sentence, spelling: RussianSpelling.bundled())
+        } ?? Result(correction: nil, source: .basic, note: .limited)
+    }
+
+    private func checkWord(_ word: String, in text: String, basic: String) async -> Result {
+        if basic.contains(" ") { return Result(correction: basic, source: .basic) }
+        let spelling = await RussianSpelling.bundled()
+        if basic == text, spelling?.contains(word) != true, await russian.knownWord(word) {
+            return Result(correction: nil, source: .russianSpelling)
+        }
+        var choices = await spelling?.suggestions(for: word, in: text) ?? []
+        if basic != text {
+            choices = [basic] + choices.filter { $0 != basic }.prefix(2)
+        }
+        guard !Task.isCancelled else { return Result(correction: nil, source: .basic) }
+        return Result(correction: choices.first, source: .russianSpelling, choices: choices)
+    }
+
+    private func checkSystem(_ text: String, language: String?, basic: String, fallback: Result) async -> Result {
+        let unchanged = Result(correction: nil, source: .basic)
         let detected = NLLanguageRecognizer.dominantLanguage(for: text)
-        if let language = Self.language(of: text), detected?.rawValue == language,
-           let response = await request(text, language: language), !Task.isCancelled {
+        if let language, detected?.rawValue == language,
+           let response = await request({ await model(text, language) }), !Task.isCancelled {
             let candidate = Self.plainText(response, original: text)
             if candidate == text { return Result(correction: nil, source: .onDeviceModel) }
             if QuickFixGuard.accepts(candidate, for: text) {
@@ -38,8 +97,7 @@ nonisolated struct QuickFixChecker: Sendable {
             }
         }
         guard !Task.isCancelled else { return unchanged }
-        let basic = BasicGrammar.correct(text)
-        guard basic != text, Self.fits(basic) else { return unchanged }
+        guard basic != text, Self.fits(basic) else { return fallback }
         // A misspelled short phrase can fool language detection. A known local correction
         // can clarify the language without asking a model to guess or translate.
         if detected != .english && detected != .russian {
@@ -82,14 +140,14 @@ nonisolated struct QuickFixChecker: Sendable {
         return russian ? "ru" : "en"
     }
 
-    /// A cancelled or wedged system session must never hold the keyboard panel open.
-    private func request(_ text: String, language: String) async -> String? {
+    /// Both the system model and the optional Russian model share the review deadline.
+    private func request<Value: Sendable>(_ perform: @escaping @Sendable () async -> Value?) async -> Value? {
         let gate = OnceGate()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 let work = Task {
                     guard !Task.isCancelled else { return }
-                    let response = await model(text, language)
+                    let response = await perform()
                     if gate.claim() { continuation.resume(returning: response) }
                 }
                 let timeout = Task {

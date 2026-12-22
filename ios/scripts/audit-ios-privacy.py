@@ -47,10 +47,25 @@ def audit_resource(path):
     assert not re.search(FORBIDDEN + "|" + RESEARCH_COPY, text), ("Research resource content", path.name)
 
 
-def audit_speech_resource(path: pathlib.Path, *, in_extension: bool):
-    assert not path.name.lower().endswith((".gguf", ".gguf.partial")), "Optional speech weights must be downloaded separately"
+def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
+    name = path.name.lower().removesuffix(".partial")
+    assert not name.endswith((".gguf", ".onnx", ".ort", ".nupkg")), "Optional model files in bundle"
+    assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), "Optional grammar download in bundle"
+    assert name not in ("morphology.dat", "pieces.dat", "verbs.dat", "edits.json"), "Grammar data in bundle"
     if in_extension:
-        assert path.name not in ("CTranscribe.framework", "GigaAMNotices.txt"), "App-only speech resources in extension"
+        host_resources = ("CTranscribe.framework", "GigaAMNotices.txt", "ONNXRuntimeNotices.txt")
+        assert path.name not in host_resources, "App-only model resources in extension"
+
+
+def audit_grammar_link(name, configuration, settings):
+    """Keep the native tagger in both keyboards and in the Debug test host."""
+    keyboard = name in ("HEXKeyboard", "HEXKeyboardResearch")
+    host = name in ("HEXMobile", "HEXMobileResearch")
+    enabled = "ZVUKEY_KEYBOARD" in settings.get("OTHER_SWIFT_FLAGS", "").split()
+    assert enabled == keyboard, f"Unexpected grammar target flag in {name}"
+    excluded = set(settings.get("EXCLUDED_SOURCE_FILE_NAMES", "").split())
+    for source in ("RussianInference.cpp", "RussianTagger.swift"):
+        assert (source in excluded) == (host and configuration == "Release"), (name, configuration, source)
 
 
 def audit_decoder_link(name, products, settings):
@@ -88,6 +103,7 @@ def main():
         products = {objects[key].get("productName") for key in target.get("packageProductDependencies", [])}
         for config in configurations(target):
             audit_decoder_link(name, products, config.get("buildSettings", {}))
+            audit_grammar_link(name, config["name"], config.get("buildSettings", {}))
 
     for obj in objects.values():
         if obj.get("isa") == "PBXProject":
@@ -160,6 +176,7 @@ def main():
     extensions = list((app / "PlugIns").glob("*.appex"))
     assert any(plistlib.loads((x / "Info.plist").read_bytes())["CFBundleIdentifier"] == keyboard_bundle_id for x in extensions), "Public keyboard missing"
     assert (app / "GigaAMNotices.txt").is_file(), "Speech decoder notices missing"
+    assert (app / "ONNXRuntimeNotices.txt").is_file(), "Grammar runtime notices missing"
     for bundle in [app] + extensions:
         plist = plistlib.loads((bundle / "Info.plist").read_bytes())
         executable = bundle / plist["CFBundleExecutable"]
@@ -172,7 +189,7 @@ def main():
         strings = subprocess.check_output(["strings", "-a", str(executable)])
         assert not re.search(FORBIDDEN.encode(), symbols + strings), f"Research binary leakage in {bundle.name}"
         for path in bundle.rglob("*"):
-            audit_speech_resource(path, in_extension=bundle != app)
+            audit_model_resource(path, in_extension=bundle != app)
             assert not re.search(r"Research[A-Za-z0-9_]*|PromptDrill|vocabulary(?:-(?:train|holdout))?\.json", path.name), "Research resource leakage"
             if path.name in ("Info.plist", "PrivacyInfo.xcprivacy") or path.suffix in (".strings", ".loctable"):
                 audit_resource(path)
