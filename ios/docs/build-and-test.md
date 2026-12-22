@@ -57,8 +57,9 @@ The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `Pro
 ## Check Quick Fix in a text editor
 
 Use synthetic text and leave the microphone off. Run `QuickFixTests`,
-`QuickFixCheckerTests`, `RussianLocalGrammarTests`, `RussianSpellingTests`, `RussianPackTests` and
-`KeyboardPlacementTests`. See the [pack checks](russian-grammar.md#verification)
+`QuickFixCheckerTests`, `RussianLocalGrammarTests`, `RussianSpellingTests`,
+`RussianPackTests`, `RussianReviewKeyboardTests` and `KeyboardPlacementTests`.
+See the [pack checks](russian-grammar.md#verification)
 for the opt-in archive and download tests. The
 [Russian replay](russian-dictation-review.md#verification) checks both
 Quick Fix and post-dictation suggestions with and without the packs.
@@ -80,11 +81,17 @@ Quick Fix and post-dictation suggestions with and without the packs.
    **Quick Fix**, select `молоко`, apply and undo. Try `Она пришел домой.`
    without the pack. Both examples should work offline. Check that the field
    stays visible while switching keyboards and after applying a suggestion.
-6. Start and cancel a download. Install the pack, then turn on Airplane
-   Mode. Check `Дети играет в парке.` and `Я купил красивая машина.`
-   in both the practice field and Notes. Look for `играют` and `красивую
-   машину`. Remove the pack. Confirm that step 5 still works. Record device
-   and iOS version if the keyboard reports limited memory or restarts.
+6. In a messaging app, leave `Дети играет в парк` unsent with the cursor
+   at the end. Check for `Дети играют в парке` without a final period.
+   Apply and undo. Repeat with just the lowercase phrase selected between
+   two sentences. Keep `Дети идут в парк` and `дети играют в футбол` intact.
+7. Start and cancel a download. Install the pack, then turn on Airplane
+   Mode. Check `мама купил хлеб` and `Я купил красивая машина.` in both
+   the practice field and another app. Look for `мама купила хлеб` under
+   **Russian grammar · Proofbird** and `Я купил красивую машину.` under
+   **Russian word forms**. Remove the pack. Confirm steps 5 and 6 still
+   work. Record device and iOS version if the keyboard reports limited
+   memory or restarts.
 
 ## Check Russian dictation review
 

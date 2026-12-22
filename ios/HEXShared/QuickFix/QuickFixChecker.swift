@@ -72,12 +72,14 @@ nonisolated struct QuickFixChecker: Sendable {
             return await checkWord(word, in: text, basic: basic)
         }
         if basic != text, Self.fits(basic) { return Result(correction: basic, source: .basic) }
-        guard let sentence = RussianSentence(text) else {
+        guard let message = RussianMessage(text) else {
             return Result(correction: nil, source: .basic, note: text.contains(" ") ? .sentence : nil)
         }
-        return await request { [russian] in
-            await russian.check(sentence, spelling: RussianSpelling.bundled())
+        let result = await request { [russian] in
+            await russian.check(message.sentence, spelling: RussianSpelling.bundled())
         } ?? Result(correction: nil, source: .basic, note: .limited)
+        guard let correction = result.correction else { return result }
+        return Result(correction: message.restoringStyle(in: correction), source: result.source)
     }
 
     private func checkWord(_ word: String, in text: String, basic: String) async -> Result {

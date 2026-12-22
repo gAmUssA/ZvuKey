@@ -15,8 +15,8 @@ another app. See [word choices and Undo](keyboard.md#quick-fix).
 | `У нас сабака и три кот.` | `У нас собака и три кота.` | Basic rules |
 | `Я надеюсь что мы успеем.` | `Я надеюсь, что мы успеем.` | Basic rules |
 | `Кто нибудь это видел?` | `Кто-нибудь это видел?` | Basic rules |
-| `Дети играет в парке.` | `Дети играют в парке.` | Proofbird |
-| `Мама купил хлеб.` | `Мама купила хлеб.` | Proofbird |
+| `Дети играет в парк` | `Дети играют в парке` | Basic rules |
+| `мама купил хлеб` | `мама купила хлеб` | Proofbird |
 | `Я купил красивая машина.` | `Я купил красивую машину.` | Pack word forms |
 
 ### On the phone
@@ -32,10 +32,12 @@ For suggestions immediately after speaking, see
 its own switch and punctuation model. The grammar pack is for manual
 Quick Fix requests.
 
-For the extra grammar checks, use one Russian sentence up to 240 characters,
-from the initial capital to the final `.`, `?` or `!`. Names in the middle of
-a sentence, mixed scripts, digits, emoji, unusual punctuation or spacing can
-keep a sentence out of the tagger. A suggestion may address just one error.
+For the extra grammar checks, use one short Russian sentence. You can start
+in lowercase and skip the final period. Quick Fix keeps the initial case
+and any final `.`, `?` or `!` in its suggestion. Names in the middle,
+mixed scripts, digits, emoji, unusual punctuation or spacing can keep a
+sentence out of the tagger. If you see **Basic checks only**, follow the
+hint or select a shorter phrase. A suggestion may address just one error.
 For example, the keyboard may leave `Я вчера ходить в магазин.` unchanged.
 Check a single misspelled word by selecting just that word.
 
@@ -74,7 +76,13 @@ memory-mapped CPU session per request and releases it after checking.
 Repeated interrupted loads pause the tagger. A timeout, cancellation,
 a document change or a failed guard discards the pending result.
 
-`RussianTagger` tokenizes the original case with WordPiece. The tagger
+`RussianMessage` supplies an initial capital and final period when needed,
+only in the copy passed to the pack. The same strict `RussianSentence`
+parser and 240-character limit apply to that copy. The keyboard restores
+the writer's style before previewing a suggestion. Apply and Undo still
+compare against the original field.
+
+`RussianTagger` tokenizes the sentence with WordPiece. The tagger
 predicts edit labels for at most five passes. Only supported suffix and
 verb-form edits can enter the preview. The policy checks the first word,
 punctuation, number, tense, negation, protected words and matching lemmas.

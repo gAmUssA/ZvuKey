@@ -44,7 +44,7 @@ dictation the dots rise with your voice and settle when you pause. Tap
 
 ## Check grammar with Quick Fix
 
-Select text or put the cursor at the end of a sentence. Tap **Quick Fix**
+Select text or put the cursor at the end of your message. Tap **Quick Fix**
 in the keyboard, compare the suggestion with the original, then tap
 **Apply** or **×**. Tap the undo arrow to restore your words.
 
@@ -53,11 +53,13 @@ Russian word such as `малако` to see spelling choices, including `моло
 Spelling and basic English and Russian checks work without a download.
 Try `She go to work.` or `Она пришел домой.` in Notes. For a number and a
 noun, try `Мне нужно три билет.` and look for `Мне нужно три билета.`
+In a chat, try `Дети играет в парк`. Quick Fix suggests `Дети играют в парке`
+and leaves off the final period.
 
 For more Russian sentence checks, open **ZvuKey → Keyboard → Quick Fix**.
 Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
-the example `Дети играет в парке.` Switch to ZvuKey and tap **Quick Fix**
-to review `Дети играют в парке.` You can remove the pack from the same screen.
+the example `мама купил хлеб`. Switch to ZvuKey and tap **Quick Fix**
+to review `мама купила хлеб`. You can remove the pack from the same screen.
 
 ## Review Russian dictation
 

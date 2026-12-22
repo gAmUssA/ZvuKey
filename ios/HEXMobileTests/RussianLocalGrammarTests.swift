@@ -3,6 +3,48 @@ import Testing
 @testable import HEX
 
 struct RussianLocalGrammarTests {
+    @Test func chatHintsDistinguishAMissingPackFromUnsupportedText() async {
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: nil)) { _, _ in nil }
+        let eligible = await checker.check("мама купил хлеб")
+        #expect(eligible == QuickFixChecker.Result(correction: nil, source: .basic, note: .noPack))
+        let unsupported = await checker.check("мы в кафе в 12:00")
+        #expect(unsupported == QuickFixChecker.Result(correction: nil, source: .basic, note: .sentence))
+    }
+
+    @Test func pluralSubjectsAndPlacesInShortMessages() {
+        check([
+            "Дети играет в парк": "Дети играют в парке",
+            "дети играет в парке": "дети играют в парке",
+            "Дети играет в парк.": "Дети играют в парке.",
+            "Дети играют в парк": "Дети играют в парке",
+            "Ребята играет в футбол?": "Ребята играют в футбол?",
+            "девочки гуляет в сквер!": "девочки гуляют в сквере!",
+            "Студенты отдыхает в лес": "Студенты отдыхают в лесу",
+            "Они часто сидит дома": "Они часто сидят дома",
+            "Школьники рисует мелом": "Школьники рисуют мелом",
+            "Ребята живет рядом": "Ребята живут рядом",
+            "Дети уже спит": "Дети уже спят",
+            "Родители гуляли в сад": "Родители гуляли в саду",
+            "Мальчики сейчас играет во дворе": "Мальчики сейчас играют во дворе",
+            "Друзья ждёт меня у входа.": "Друзья ждут меня у входа.",
+            "Дети идет в парк": "Дети идут в парк",
+            "Он гуляет в парк": "Он гуляет в парке",
+            "мы играем в парк": "мы играем в парке"
+        ])
+    }
+
+    @Test func preserveDestinationsGamesAndUnrelatedNouns() {
+        for message in [
+            "Дети идут в парк", "Дети играют в парке", "Ребёнок играет в парке",
+            "Они идут гулять в парк", "Мы поехали играть в парк", "Они играют в футбол",
+            "дети играют в школу", "Он играет в шахматы", "Они играют в парк аттракционов",
+            "Они играют в парк-музей", "Эти дети играют в хоккей", "Они играют в Парке",
+            "В парк играет музыка", "Кто играет в мяч?", "Дети, играет музыка"
+        ] {
+            #expect(BasicGrammar.correct(message) == message)
+        }
+    }
+
     @Test func countedNounAndNumeralAgree() {
         check([
             "Я купил три билет.": "Я купил три билета.",

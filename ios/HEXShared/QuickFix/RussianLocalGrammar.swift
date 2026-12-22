@@ -20,7 +20,18 @@ nonisolated enum RussianLocalGrammar {
     }
 
     private static let start = #"(?m)(?:^|(?<=[.!?] ))"#
+    private static let pluralSubject = start +
+        #"((?:[Дд]ети|[Рр]ебята|[Дд]евочки|[Мм]альчики|[Дд]рузья|[Рр]одители|[Шш]кольники|[Сс]туденты|[Оо]ни) "# +
+        #"(?:(?:сейчас|часто|обычно|уже) )?)"#
+    private static let activity = #"\b((?:[Ии]гра|[Гг]уля|[Оо]тдыха)(?:ю|ешь|ет|ем|ете|ют|л[аои]?)) в "#
     private static let agreement: [(String, String)] = [
+        (pluralSubject + #"(игра|гуля|чита|работа|отдыха|дума|бега|рису)ет\b"#, "$1$2ют"),
+        (pluralSubject + #"(ид|жд|жив)[её]т\b"#, "$1$2ут"),
+        (pluralSubject + #"(сид|сп|говор|ход|смотр|люб|вид)ит\b"#, "$1$2ят"),
+        // Keep destinations («идут гулять в парк»), games («играют в мяч»)
+        // and longer names intact. Match a conjugated verb and a final place name.
+        (activity + #"(парк|сквер)(?=[.!?]?\z)"#, "$1 в $2е"),
+        (activity + #"(лес|сад)(?=[.!?]?\z)"#, "$1 в $2у"),
         (start + #"([Мм]ы) хочет\b"#, "$1 хотим"),
         (start + #"([Мм]ы) будет\b"#, "$1 будем"),
         (start + #"([Мм]ы|[Оо]ни|[Вв]ы) (вчера )?(приш|уш|пош|ш)[её]л\b"#, "$1 $2$3ли"),

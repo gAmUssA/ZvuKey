@@ -15,7 +15,10 @@ struct QuickFixPanel: View {
         case .result(let result):
             switch result.source {
             case .onDeviceModel: return String(localized: "On-device model")
-            case .basic: return String(localized: "Basic check on this device")
+            case .basic:
+                return result.note == nil
+                    ? String(localized: "Basic check on this device")
+                    : String(localized: "On this device")
             case .russianSpelling: return String(localized: "Russian spelling")
             case .russianForms: return String(localized: "Russian word forms")
             case .russianGrammar: return String(localized: "Russian grammar · Proofbird")
@@ -101,14 +104,15 @@ struct QuickFixPanel: View {
                 } else if let correction = result.correction {
                     block(String(localized: "Suggestion"), text: Self.highlight(correction, comparedTo: edit.text))
                         .accessibilityIdentifier("quickFix.suggestion")
+                } else if let note = result.note {
+                    Label("Basic checks only", systemImage: "info.circle")
+                        .font(.headline)
+                    explanation(note)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 } else {
                     Label("No suggested changes", systemImage: "checkmark.circle")
                         .font(.headline)
-                    if let note = result.note {
-                        explanation(note)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
                 }
                 original(edit)
             }
@@ -122,7 +126,7 @@ struct QuickFixPanel: View {
         case .noPack:
             Text("For more sentence checks, open ZvuKey → Keyboard → Quick Fix and download Russian grammar.")
         case .sentence:
-            Text("Try one Russian word or a complete sentence like “Дети играет в парке.”")
+            Text("Select one short Russian phrase without names, numbers or emoji.")
         case .limited:
             Text("Russian grammar is temporarily unavailable. Basic checks still work.")
         case .repair:

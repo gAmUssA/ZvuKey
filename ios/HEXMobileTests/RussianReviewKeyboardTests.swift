@@ -12,6 +12,33 @@ final class RussianReviewKeyboardTests: XCTestCase {
     )
     private let checker = QuickFixChecker(russian: RussianGrammar(pack: nil)) { _, _ in nil }
 
+    func testQuickFixInAMessageBeforeSendWithoutDownloads() async throws {
+        let field = FixtureTextTarget(text: "До встречи! Дети играет в парк  ")
+        field.returnKeyType = .send
+        field.hidesAfterText = true
+        let (keyboard, session) = prepareKeyboard(for: field, placement: .stripTrailing)
+        let ready = expectation(description: "Message checked")
+        session.onChange = { [weak session, weak keyboard] in
+            keyboard?.refreshStrip()
+            if case .result = session?.phase { ready.fulfill() }
+        }
+        session.refresh()
+        keyboard.refreshStrip()
+        keyboard.layoutIfNeeded()
+        let check = try button("quickFix.check", in: keyboard.stripView)
+        check.sendActions(for: .touchUpInside)
+        await fulfillment(of: [ready], timeout: 3)
+        guard case .result(let result) = session.phase else { return XCTFail("No preview") }
+        XCTAssertEqual(session.edit?.text, "Дети играет в парк")
+        XCTAssertEqual(field.text, "До встречи! Дети играет в парк  ")
+        XCTAssertEqual(result.correction, "Дети играют в парке")
+        session.apply()
+        XCTAssertEqual(field.text, "До встречи! Дети играют в парке  ")
+        keyboard.layoutIfNeeded()
+        try button("quickFix.undo", in: keyboard.stripView).sendActions(for: .touchUpInside)
+        XCTAssertEqual(field.text, "До встречи! Дети играет в парк  ")
+    }
+
     func testReviewMarksOnlyTheCommaAndTheChangedName() {
         let heard = "Я думаю что пора обновить докер."
         let replacement = "Я думаю, что пора обновить Docker."
@@ -86,9 +113,9 @@ final class RussianReviewKeyboardTests: XCTestCase {
         }
     }
 
-    private func dictate(
-        into field: FixtureTextTarget, placement: HexKeyPlacement
-    ) async throws -> (FullKeyboardView, QuickFixSession) {
+    private func prepareKeyboard(
+        for field: FixtureTextTarget, placement: HexKeyPlacement
+    ) -> (FullKeyboardView, QuickFixSession) {
         field.documentIdentifier = UUID()
         let model = KeyboardViewModel()
         let keyboard = FullKeyboardView(model: model, target: field)
@@ -98,12 +125,19 @@ final class RussianReviewKeyboardTests: XCTestCase {
         let session = QuickFixSession(target: field, checker: checker, reviewMode: { .punctuation })
         session.engine = keyboard.engine
         keyboard.quickFix = session
+        session.onEdit = { [weak keyboard] in keyboard?.didQuickFix() }
+        return (keyboard, session)
+    }
+
+    private func dictate(
+        into field: FixtureTextTarget, placement: HexKeyPlacement
+    ) async throws -> (FullKeyboardView, QuickFixSession) {
+        let (keyboard, session) = prepareKeyboard(for: field, placement: placement)
         let ready = expectation(description: "Review available")
         session.onChange = { [weak session, weak keyboard] in
             keyboard?.refreshStrip()
             if case .suggested = session?.phase { ready.fulfill() }
         }
-        session.onEdit = { [weak keyboard] in keyboard?.didQuickFix() }
         let result = KeyboardResult(id: "r", transcript: insertion, russianReview: options)
         let finished = KeyboardLocalCapturePhase.finished(jobID: "job", result: result)
         let snapshot = try XCTUnwrap(finished.snapshot(now: 100, loudnessDB: -60))
@@ -111,14 +145,14 @@ final class RussianReviewKeyboardTests: XCTestCase {
         session.willInsertDictation(insertion, context: context, options: snapshot.russianReview)
         field.insertText(insertion)
         keyboard.didInsertDictation(insertion)
-        model.applyBridgeState(
+        keyboard.model.applyBridgeState(
             hasFullAccess: true, snapshot: snapshot, isModelInstalled: true,
             style: .polished, now: 100, clearPending: true, animated: false
         )
         session.refresh()
         keyboard.textDidChange()
         await fulfillment(of: [ready], timeout: 3)
-        XCTAssertEqual(model.stagePhase, .idle)
+        XCTAssertEqual(keyboard.model.stagePhase, .idle)
         keyboard.layoutIfNeeded()
         return (keyboard, session)
     }
