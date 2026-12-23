@@ -27,10 +27,12 @@ before applying it. Russian spelling offers up to three choices. Open
 **Keyboard → Quick Fix** to try examples or download the optional
 [Russian grammar pack](docs/russian-grammar.md). All checks run on the iPhone.
 
-**Dictation → [Russian dictation review](docs/russian-dictation-review.md)**
-can offer punctuation, capitalization and optional developer spellings
-after a local recording. It starts off. The separate 30 MB RUPunct download
-adds punctuation suggestions. Tap **Review**, then **Apply** to change text.
+**Dictation → [Dictation review](docs/russian-dictation-review.md)**
+can offer Russian punctuation and capitalization after a local recording.
+Enable **English spelling** to review English sentences that came out
+partly or entirely in Cyrillic. **Developer terms** is a separate option.
+All three switches start off. Tap **Review**, then **Apply** to change
+text. The optional 30 MB RUPunct download adds punctuation suggestions.
 
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).

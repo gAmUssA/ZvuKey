@@ -30,6 +30,19 @@ struct RussianComparisonTests {
     }
 
     @Test(.enabled(if: Self.fixtures != nil))
+    func englishSpellingLeavesRussianCorpusAlone() async throws {
+        let items = try samples()
+        let options = RussianReviewOptions(
+            capitalize: true, endsWithPeriod: true, developerTerms: true, mayReplacePeriod: true,
+            englishSpelling: .standard
+        )
+        for item in items {
+            let review = EnglishDictationReview(item.text, options: options)
+            #expect(await review?.checkedSuggestion() == nil, "\(item.text)")
+        }
+    }
+
+    @Test(.enabled(if: Self.fixtures != nil))
     func compareQuickFix() async throws {
         let items = try samples()
         await check(items, pack: nil)

@@ -68,6 +68,9 @@ final class KeyboardViewController: UIInputViewController {
     /// How long the note that a dictation went in as spoken stays up.
     static let translationNoteDuration: TimeInterval = 8
     private var isShown = false
+    // On a cold start UIKit can accept the insertion, then send its initial empty field
+    // snapshot. Wait for viewDidAppear so Review and Undo can verify what reached the field.
+    private var fieldReady = false
     private var isSyncingFromBridge = false
     /// Retired while a newer Hex keyboard sits over this one in the same field (`KeyboardsOnScreen`):
     /// keeps listening and restores its surface if the newer one goes away.
@@ -166,6 +169,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        fieldReady = false
         reportFullAccess(force: true)
         isRetired = false
         appearance = UUID()
@@ -192,6 +196,8 @@ final class KeyboardViewController: UIInputViewController {
         // about 80 ms late (Record typing logs), so q, a, p, l, shift and delete lagged and
         // could land after the next key. Apple's own keyboard has no such delay.
         view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+        fieldReady = true
+        if isShown { syncFromBridge(animated: false) }
         fullKeyboard?.keyboardDidAppear()
         fullKeyboard?.offerModelNotice()
         // Onboarding's practice tells Hex's keyboard on screen from another one, or iOS's
@@ -288,6 +294,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        fieldReady = false
         quickFix.dismiss()
         bridge.recordKeyboardHidden(at: Date().timeIntervalSince1970)
         astraWarmJob = nil
@@ -1115,23 +1122,14 @@ final class KeyboardViewController: UIInputViewController {
         if let timeline = warmStartTimeline, timeline.observe(snap, now: now) { warmStartTimeline = nil }
         var insertedResult = false
 
-        // The keyboard's own dictation, and Hex's even while one of the keyboard's is on screen.
-        // Only while shown: a keyboard iOS starts afresh as you come back from Hex syncs in
-        // viewDidLoad, before its field is connected, and text inserted then never reaches the
-        // field though the proxy takes it (iPad, TestFlight build 115: nothing went in).
-        if isShown {
-            if let localSnapshot, insertResult(of: localSnapshot, source: "keyboard", now: now) {
-                insertedResult = true
-            }
-            if insertResult(of: appSnapshot, source: "app", now: now) {
-                insertedResult = true
-            }
-            if insertHeldDictation(now: now) {
-                insertedResult = true
-            }
-        }
-        if insertedResult {
-            coldStartJobID = UUID().uuidString
+        // The proxy isn't connected in viewDidLoad. Once ready, check every source
+        // even when a previous one inserted a result in this pass.
+        if isShown, fieldReady {
+            let local = localSnapshot.map { insertResult(of: $0, source: "keyboard", now: now) } ?? false
+            let app = insertResult(of: appSnapshot, source: "app", now: now)
+            let held = insertHeldDictation(now: now)
+            insertedResult = local || app || held
+            if insertedResult { coldStartJobID = UUID().uuidString }
         }
         refreshOfferedDictation(app: appSnapshot, now: now)
 
@@ -1280,6 +1278,7 @@ final class KeyboardViewController: UIInputViewController {
             options: translationFailure == nil && stages?.translated == nil ? russianReview : nil
         )
         textDocumentProxy.insertText(insertion)
+        quickFix.refresh()
         fullKeyboard?.didInsertDictation(insertion, before: context.before ?? "", after: context.after ?? "")
         typingLog?.dictation(
             source: source,

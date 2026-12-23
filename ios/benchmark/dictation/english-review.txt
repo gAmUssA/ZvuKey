@@ -1,0 +1,72 @@
+control|Открой слак
+control|Запусти зум
+control|Проверь джиру
+control|Пришли ссылку на гит хаб
+control|Я работаю в тест флайт
+control|Присылай мне в ватсап
+control|Я написал тебе в телеграм
+control|У нас встреча в тимс
+control|Он работает в гугл
+control|Мне нужен питон
+control|Посмотри документ в ноушен
+control|Зайди в линкедин
+control|гитхаб
+control|слак
+control|тест флайт
+control|икс код
+control|обнови эй пи ай
+control|открой визуал студио код
+control|проверь пул реквест
+control|покажи мне дашборд
+control|запусти пайплайн
+control|отправь мне фидбэк
+control|нужен новый дедлайн
+control|я создал ишью
+control|Фотограф меняет зум на камере
+control|Этот питон живёт в террариуме
+control|Сегодня у нас встреча
+control|Это моя первая работа
+control|Докер грузит мешки в порту
+control|Он посадил дерево в парке
+control|Здесь растёт мак
+control|Без карты далеко не уедешь
+control|Какой сегодня день
+control|Она пишет по-русски
+control|Спасибо за помощь
+control|Тест прошёл успешно
+paired|Please open the pull request|Плиз опен зе пул реквест
+paired|Everything is working now|Эврисинг из воркинг нау
+paired|My name is Victor|Май нэйм из Виктор
+paired|Let's make a quick call|Летс мейк э квик кол
+paired|Send me the link please|Сенд ми зе линк плиз
+paired|Can you check the logs|Кэн ю чэк зе логи
+paired|Please update the document|Плиз апдейт зе докьюмент
+paired|I need this by Friday|Ай нид зис бай фрайдей
+paired|How are you today|Хау ар ю тудэй
+paired|We need to fix this bug|Ви нид то фикс зис баг
+paired|Next week will be better|Некст уик уил би беттер
+paired|Thank you for your help|Тэнк ю фор ёр хелп
+request|Can we move the meeting to Friday
+request|Please check the pull request before lunch
+request|I will send the link after the meeting
+request|Can you open the browser please
+request|I need the latest version of the document
+request|Please call me when you have time
+request|I think we can do this today
+request|I will be there in five minutes
+request|Could you send the report by email
+request|Thank you for taking the time to help me
+request|Is everything working now
+request|Please check the deployment and let me know
+control|Привет это Виктор
+control|Май был очень тёплым
+control|Я говорю по-русски
+control|В пятницу будет митинг
+control|Дай мне линк плиз
+control|Пожалуйста открой документ
+control|Мы починили этот баг
+control|Проверь мой код
+control|Доктор работал до вечера
+control|Чек из магазина лежит на столе
+control|Мне нужен отчёт по проекту
+control|Включи зум на камере

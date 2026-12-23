@@ -79,7 +79,7 @@ final class QuickFixSession: ObservableObject {
     private var reviewAllowed: Bool {
         guard let reviewOptions else { return true }
         guard let mode = reviewMode(), engine?.needsLiteralText != true else { return false }
-        return !reviewOptions.developerTerms || mode == .developer
+        return mode.allows(reviewOptions)
     }
 
     /// Stay out of the way while the host commits the dictation. Only surface a
@@ -88,8 +88,7 @@ final class QuickFixSession: ObservableObject {
         _ insertion: String, context: DictationEditTracker.Context, options: RussianReviewOptions?
     ) {
         dismiss()
-        guard var options, let mode = reviewMode(), engine?.needsLiteralText != true,
-              !options.developerTerms || mode == .developer,
+        guard var options, reviewMode()?.allows(options) == true, engine?.needsLiteralText != true,
               let captured = try? QuickFixEdit(inserting: insertion, into: target, context: context) else { return }
         if !TranscriptFormatter.startsSentence(after: context.before) { options.capitalize = false }
         reviewOptions = options

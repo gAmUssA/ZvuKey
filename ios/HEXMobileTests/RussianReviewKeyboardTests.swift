@@ -114,7 +114,7 @@ final class RussianReviewKeyboardTests: XCTestCase {
     }
 
     private func prepareKeyboard(
-        for field: FixtureTextTarget, placement: HexKeyPlacement
+        for field: FixtureTextTarget, placement: HexKeyPlacement, english: Bool = false
     ) -> (FullKeyboardView, QuickFixSession) {
         field.documentIdentifier = UUID()
         let model = KeyboardViewModel()
@@ -122,7 +122,7 @@ final class RussianReviewKeyboardTests: XCTestCase {
         keyboard.frame = CGRect(x: 0, y: 0, width: 320, height: 262)
         keyboard.hexPlacementOverride = placement
         keyboard.prepareForField()
-        let session = QuickFixSession(target: field, checker: checker, reviewMode: { .punctuation })
+        let session = QuickFixSession(target: field, checker: checker, reviewMode: { .init(englishSpelling: english) })
         session.engine = keyboard.engine
         keyboard.quickFix = session
         session.onEdit = { [weak keyboard] in keyboard?.didQuickFix() }
@@ -130,9 +130,14 @@ final class RussianReviewKeyboardTests: XCTestCase {
     }
 
     private func dictate(
-        into field: FixtureTextTarget, placement: HexKeyPlacement
+        into field: FixtureTextTarget, placement: HexKeyPlacement,
+        text: String? = nil, permissions: RussianReviewOptions? = nil
     ) async throws -> (FullKeyboardView, QuickFixSession) {
-        let (keyboard, session) = prepareKeyboard(for: field, placement: placement)
+        let insertion = text ?? self.insertion
+        let options = permissions ?? self.options
+        let (keyboard, session) = prepareKeyboard(
+            for: field, placement: placement, english: options.englishSpelling != nil
+        )
         let ready = expectation(description: "Review available")
         session.onChange = { [weak session, weak keyboard] in
             keyboard?.refreshStrip()
@@ -189,5 +194,100 @@ private final class EchoTarget: FixtureTextTarget {
         onFirstRead?()
         onFirstRead = nil
         return super.documentContextBeforeInput
+    }
+}
+
+extension RussianReviewKeyboardTests {
+    private var spellings: RussianReviewOptions {
+        .init(capitalize: true, endsWithPeriod: true, developerTerms: false, mayReplacePeriod: true,
+              englishSpelling: .standard)
+    }
+
+    func testEnglishReviewRequiresCapturedAndCurrentPermissionBeforeReadingTheHost() {
+        let context = DictationEditTracker.Context(before: nil, after: nil, hasText: false)
+        let field = EchoTarget()
+        field.documentIdentifier = UUID(uuidString: "00000000-0000-0000-0000-000000000001")
+        field.onFirstRead = { XCTFail("Read protected context") }
+        field.onTextDidChange = { XCTFail("Changed the field") }
+        let revoked = QuickFixSession(target: field, checker: checker, reviewMode: { .punctuation })
+        revoked.willInsertDictation("Ай нид зис бай фрайдей.", context: context, options: spellings)
+        XCTAssertNil(revoked.edit)
+        let enabled = QuickFixSession(target: field, checker: checker, reviewMode: { .init(englishSpelling: true) })
+        for protected in [true, false] {
+            field.isSecureTextEntry = protected
+            if !protected { field.textContentType = .oneTimeCode }
+            enabled.willInsertDictation("Ай нид зис бай фрайдей.", context: context, options: spellings)
+            XCTAssertNil(enabled.edit)
+        }
+        XCTAssertTrue(field.text.isEmpty)
+    }
+
+    func testEnglishReviewCannotApplyAfterTheUserOptsOut() async {
+        let field = EchoTarget()
+        field.documentIdentifier = UUID(uuidString: "00000000-0000-0000-0000-000000000001")
+        var writes = 0
+        field.onTextDidChange = { writes += 1 }
+        var allowed = true
+        let session = QuickFixSession(
+            target: field, checker: checker, reviewMode: { .init(englishSpelling: allowed) }
+        )
+        let ready = expectation(description: "Spelling suggestion ready")
+        session.onChange = { [weak session] in
+            if case .suggested = session?.phase { ready.fulfill() }
+        }
+        let insertion = "Кэн ю хелп ми? "
+        let context = DictationEditTracker.Context(before: nil, after: nil, hasText: false)
+        session.willInsertDictation(insertion, context: context, options: spellings)
+        field.insertText(insertion)
+        await fulfillment(of: [ready], timeout: 3)
+        session.tap()
+        XCTAssertTrue(session.phase.showsPanel)
+        allowed = false
+        session.apply()
+        XCTAssertEqual(session.phase, .idle)
+        XCTAssertEqual(field.text, insertion)
+        XCTAssertEqual(writes, 1)
+    }
+
+    func testEnglishReviewWaitsForApplyAndCanBeDismissedOrUndone() async throws {
+        let input = "I need this by фрайдэй. "
+        for placement in [HexKeyPlacement.stripLeading, .stripTrailing] {
+            let field = FixtureTextTarget()
+            let (keyboard, session) = try await dictate(
+                into: field, placement: placement, text: input, permissions: spellings
+            )
+            XCTAssertEqual(field.text, input)
+            try button("quickFix.review", in: keyboard.stripView).sendActions(for: .touchUpInside)
+            guard case .result(let result) = session.phase else { return XCTFail("Missing English preview") }
+            XCTAssertEqual(result.source, .englishDictation)
+            XCTAssertEqual(result.correction, "I need this by Friday.")
+            XCTAssertEqual(field.text, input)
+            if placement == .stripLeading {
+                session.dismiss()
+                session.apply()
+            } else {
+                session.apply()
+                XCTAssertEqual(field.text, "I need this by Friday. ")
+                keyboard.layoutIfNeeded()
+                try button("quickFix.undo", in: keyboard.stripView).sendActions(for: .touchUpInside)
+            }
+            XCTAssertEqual(field.text, input)
+            XCTAssertEqual(session.phase, .idle)
+        }
+    }
+
+    func testEnglishReviewNeverReplacesTextAfterTheCursorMoves() async throws {
+        let field = FixtureTextTarget()
+        let input = "Ай нид зис бай фрайдей. "
+        let (keyboard, session) = try await dictate(
+            into: field, placement: .stripTrailing, text: input, permissions: spellings
+        )
+        try button("quickFix.review", in: keyboard.stripView).sendActions(for: .touchUpInside)
+        XCTAssertTrue(session.phase.showsPanel)
+        field.adjustTextPosition(byCharacterOffset: -1)
+        session.apply()
+        XCTAssertEqual(field.text, input)
+        XCTAssertEqual(field.cursorIndex, input.count - 1)
+        XCTAssertEqual(session.phase, .idle)
     }
 }

@@ -111,13 +111,17 @@ edit is part of the host document like any other keyboard edit.
 
 ### Reviewing a recording
 
-With [Russian dictation review](russian-dictation-review.md) enabled,
+With [Dictation review](russian-dictation-review.md) enabled,
 **Review** can temporarily take the place of **Quick Fix** after you
 dictate. It checks the inserted words, even when the cursor follows
 other text. **Undo dictation** removes the recording. **Review** opens
-a preview. If you apply it, **Undo** restores the original dictated words.
-Keep typing to dismiss the offer. When the app returns incomplete or
-changed text, the keyboard skips the offer.
+a preview. With **English spelling** on, you may see a suggestion such
+as `I need this by Friday.` for `I need this by фрайдей.` Tap **×** to
+keep the original. If you apply the change, **Undo** restores the original
+dictated words. Keep typing to dismiss the offer. The keyboard waits
+until it appears before inserting a finished recording. This lets it
+check the editor's copy of the text. Incomplete or changed text skips
+the offer.
 
 ## Full keyboard dictation key (Settings › Keyboard › Full, the default)
 

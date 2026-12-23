@@ -28,9 +28,9 @@ You can cancel the download or remove the installed pack on the same page.
 Spelling and basic checks continue to work without it.
 
 For suggestions immediately after speaking, see
-[Russian dictation review](russian-dictation-review.md). That option has
-its own switch and punctuation model. The grammar pack is for manual
-Quick Fix requests.
+[Dictation review](russian-dictation-review.md). It has its own switches
+for Russian punctuation, English spelling and developer terms. The
+grammar pack is for manual Quick Fix requests.
 
 For the extra grammar checks, use one short Russian sentence. You can start
 in lowercase and skip the final period. Quick Fix keeps the initial case
