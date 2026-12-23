@@ -61,13 +61,16 @@ Download the [grammar pack](ios/docs/russian-grammar.md) (102 MB) and tap
 the example `мама купил хлеб`. Switch to ZvuKey and tap **Quick Fix**
 to review `мама купила хлеб`. You can remove the pack from the same screen.
 
-## Review Russian dictation
+## Review dictation
 
-Turn on **Dictation → Russian dictation review → Review after dictation**.
-Enable **Developer terms** if you want suggestions such as
-`Я думаю что пора обновить докер.` → `Я думаю, что пора обновить Docker.`
-Dictate from the keyboard and tap **Review** if a suggestion appears.
-Your original text stays in the field until you tap **Apply**.
+Turn on **Dictation → Dictation review → Review after dictation** for
+Russian punctuation and capitalization. Enable **English spelling** if
+English dictation sometimes comes out in Cyrillic. For example, ZvuKey
+can suggest `I need this by Friday.` for `I need this by фрайдей.`
+Enable **Developer terms** separately for spellings such as GitHub.
+
+Dictate from the keyboard and tap **Review** if an offer appears.
+Tap **Apply** to use it or **×** to keep your original words.
 
 The built-in checks work offline. The optional 30 MB
 [punctuation model](ios/docs/russian-dictation-review.md) can suggest

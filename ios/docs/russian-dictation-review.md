@@ -1,10 +1,10 @@
-# Russian dictation review
+# Dictation review
 
-Open **ZvuKey → Dictation → Russian dictation review** and turn on
-**Review after dictation**. The switch starts off. Turn on **Developer
-terms** separately to suggest English spellings for familiar technical
-terms. Use **Russian** or **English** for the dictation language, or let
-**Automatic** follow one of those keyboards.
+Open **ZvuKey → Dictation → Dictation review** and turn on **Review after
+dictation** for Russian punctuation and capitalization. **English spelling**
+and **Developer terms** are separate options. All three switches start off.
+Use **Russian** or **English** for the dictation language, or let **Automatic**
+follow one of those keyboards.
 
 1. [Set up local dictation](dictation.md#russian-and-english-on-device)
    and speak from the ZvuKey keyboard. Finish the recording.
@@ -20,6 +20,8 @@ terms. Use **Russian** or **English** for the dictation language, or let
 | --- | --- | --- |
 | Я думаю что успею. | Я думаю, что успею. | Built-in checks |
 | Привет как дела | Привет, как дела? | Built-in checks |
+| I need this by фрайдей. | I need this by Friday. | English spelling |
+| Ай нид зис бай фрайдей. | I need this by Friday. | English spelling |
 | Открой гитхаб и запусти докер. | Открой GitHub и запусти Docker. | Developer terms |
 | Если будет дождь мы останемся дома. | Если будет дождь, мы останемся дома. | RUPunct |
 
@@ -27,14 +29,38 @@ If the recognizer already got it right, there may be no offer. A missing
 or misheard word usually needs a manual edit. For spelling and grammar,
 use [Quick Fix](russian-grammar.md). Both work without a model download.
 
+## English spelling
+
+If you spoke an English sentence and the recognizer wrote some or all
+of it in Cyrillic, **English spelling** can offer one reading of the
+sentence. Try the example on the settings page to see the result before
+you dictate. There is no audio replay, translation or second speech model.
+
+The check looks for at least two different English clues in one short
+sentence of 3–40 words. It preserves Latin words and punctuation. It
+matches familiar pronunciations first. For one remaining lowercase
+Cyrillic word it can consult the bundled typing dictionaries. That word
+must be absent from the Russian dictionary and have a single likely
+English spelling supported by a neighboring word. Names and loanwords
+alone are insufficient. Technical spellings like GitHub also require
+**Developer terms**. It recognizes both `гитхаб` and `гит хаб` in this
+mode. Existing Latin spellings stay as dictated.
+
+An uncertain match, several unknown words or a missing word can leave
+the text unchanged. Check the whole proposal before applying it. This
+feature cannot recover missing audio or fix an English word already
+written with the wrong Latin letters. Switching the option off also
+withdraws permission to apply a pending English proposal.
+
 ## Scope and privacy
 
 - Review runs once on a completed local keyboard dictation. It does not run
   during typing, on live partials, on an app-only recording or on a
   manually pasted result. It skips Verbatim, Incognito, remote attempts,
   translations and failed translations.
-- The input must have at least two Russian words and enough Cyrillic text
-  to distinguish it from an English sentence with a Russian name. Review
+- When there is no English proposal, the Russian checks still require
+  at least two Russian words and enough Cyrillic text to distinguish a
+  Russian sentence from an English sentence with a Russian name. Review
   accepts at most 240 characters and 40 words. Use simple words
   and punctuation. Numbers, links, identifiers, mixed alphabets within
   a word, multiline text and more complex punctuation skip this pass.
@@ -48,10 +74,11 @@ use [Quick Fix](russian-grammar.md). Both work without a model download.
   capitals and developer terms. **Casual** keeps lowercase starts.
   **End with a period** controls the generated period in Polished style.
   Only an automatic period can turn into a question mark.
-- The keyboard uses the existing recording result plus four optional
-  formatting flags. The review adds no history, clipboard entry, second
-  transcript file or network request. Missing settings or flags mean
-  no review. Switching it off does not remove a downloaded pack.
+- The keyboard uses the existing recording result and its formatting
+  permissions. Review adds no history, clipboard entry, second transcript
+  file or network request. Older results without English permission can
+  still use the existing Russian checks. Switching review off leaves
+  downloaded packs in place.
 
 ## Optional punctuation pack
 
@@ -99,6 +126,44 @@ are ignored. See [decision 0005](../../docs/adr/0005-russian-dictation-review.md
 These are synthetic regression checks. Some examples informed the
 rules. The counts describe this set and cannot predict accuracy for a
 particular speaker, device or app.
+
+### English spelling
+
+We ran 288 synthetic clips per GigaAM model on an iPhone simulator.
+For the English test, the macOS Milena voice read 180 English prompts
+at 155, 170 or 185 words per minute. These included 36 short requests
+and examples and 144 English sentences from the
+[typing benchmark](../benchmark/typing/README.md). Each decoder ran
+three times and gave the same transcripts on all three passes.
+
+The table counts whole sentences with the expected words, ignoring
+case and punctuation. **With review** assumes the tester tapped
+**Apply** on every English offer. We enabled **Review after dictation**,
+**English spelling** and **Developer terms**. Empty results count as misses.
+
+| Speech model and sample | Sentences | Original | Offers | With review |
+| --- | ---: | ---: | ---: | ---: |
+| Multilingual v2, short requests and examples | 36 | 20 | 9 | 29 |
+| Multilingual v2, varied sentences | 144 | 39 | 3 | 42 |
+| Dev, short requests and examples | 36 | 4 | 9 | 13 |
+| Dev, varied sentences | 144 | 5 | 2 | 6 |
+
+Multilingual returned no text on 19 of the 180 prompts and Dev on 55.
+One Dev offer corrected the Cyrillic words but left a misheard Latin
+word in place. The English and Russian formatting languages produced the
+same offers. In the 288-clip replay, the keyboard Dev decoder matched
+the app’s Dev counts in every group. These synthetic voices cannot
+stand in for real speakers with an accent.
+
+The remaining clips included 84 Russian or mixed-language examples
+and 12 English controls spoken by Samantha. Neither model triggered an
+English offer on those 96 controls. A separate stress test used 12
+phonetic respellings read by Milena. Exact matches went from 1 to 5
+with Multilingual and 2 to 3 with Dev. No English offer appeared on the
+641 [Russian text fixtures](../benchmark/dictation/russian.json).
+See [decision 0006](../../docs/adr/0006-english-dictation-spelling.md).
+
+### Russian punctuation and developer terms
 
 For 12 Russian references with case and punctuation stripped, the
 Polished formatter alone reproduced 3 references exactly. The built-in
@@ -151,6 +216,42 @@ sentence results on all 376 pairs, including cases with no suggestion.
 This measures consistency across writing styles. The table above measures
 how often a suggestion matched a reference.
 
+## Replay English speech
+
+From `ios/`, prepare the [two local GigaAM files](build-and-test.md#check-gigaam-with-synthetic-speech)
+and set `SIM_UDID` to a disposable simulator. The Mac needs the Milena
+and Samantha voices. The following command synthesizes WAV files without
+playing audio. It replaces only the generated review clips and manifest
+in the chosen directory. Use a dedicated folder under `build/`.
+
+```sh
+set -eu
+clips="$PWD/build/english-review"
+uv run --no-project --no-python-downloads --python 3.12 \
+  benchmark/dictation/english_review.py "$clips"
+TEST_RUNNER_ZVUKEY_ENGLISH_REVIEW_CLIPS="$clips" \
+TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$PWD/build/gigaam-fixtures" \
+  xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
+    -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+    -only-testing:HEXMobileTests/EnglishReviewReplayTests
+```
+
+The [prompt list](../benchmark/dictation/english-review.txt) supplies
+short requests, pronunciation pairs and controls. The generator also
+reads the [bilingual examples](../benchmark/dictation/README.md) and the
+first 144 distinct four-to-nine-word English samples made up of letters,
+apostrophes and spaces in the [typing corpus](../benchmark/typing/README.md).
+The manifest keeps the Tatoeba IDs and authors.
+
+The simulator runs both app decoders and the keyboard Dev decoder.
+For each group it prints the clip count, empty results, original matches,
+offers, matches after accepting every offer and lost matches. It compares
+offers across the two formatting languages. No transcript is written to
+disk by the test. Missing models, clips or unexpected decoder errors fail
+the run. To check the prompt selection without audio, run
+`uv run --no-project --python 3.12 --with pytest==9.2.0 python -m pytest tests/test_english_review.py`
+from `ios/benchmark/dictation/`.
+
 ## Verification
 
 From `ios/`, with a generated project and `SIM_UDID` set, run the checks
@@ -183,6 +284,7 @@ run the following tests.
 ```sh
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+  -only-testing:HEXMobileTests/EnglishDictationReviewTests \
   -only-testing:HEXMobileTests/RussianDictationReviewTests \
   -only-testing:HEXMobileTests/RussianReviewKeyboardTests \
   -only-testing:HEXMobileTests/RussianPunctuationPackTests \
@@ -191,8 +293,18 @@ xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -only-testing:HEXMobileTests/DictationControllerTests/testRussianReviewIsCapturedOnceAndLeavesTheDeliveredTranscriptAlone
 ```
 
-On an iPhone, use the examples above with remote dictation off. Try the
-keyboard's own capture and an app mic session. Repeat in Airplane Mode
+On an iPhone, use the examples above with remote dictation off. With
+**English spelling** enabled, say “I need this by Friday” in your normal
+voice. Compare both GigaAM models. If the result already reads correctly
+in English, expect no English offer. If it matches a Cyrillic example,
+try dismissing the preview, then repeat and try **Apply** and **Undo**.
+Check a genuine Russian sentence with the same settings. Repeat with
+**English spelling** off and verify Russian review still works.
+
+Try the keyboard's own capture and an app mic session. Return to a text
+editor with a completed result while the keyboard is opening. Check that
+the result appears once, that **Review** appears for a supported phrase
+and that the previous message stays intact. Repeat in Airplane Mode
 with and without the pack. Check the initial text, both undo actions,
 the compact bar, split keys, both waveform positions and a cursor move
 before Apply. Try Incognito and Verbatim. Switch speech models in the app

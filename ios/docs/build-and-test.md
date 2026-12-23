@@ -93,11 +93,15 @@ Quick Fix and post-dictation suggestions with and without the packs.
    work. Record device and iOS version if the keyboard reports limited
    memory or restarts.
 
-## Check Russian dictation review
+## Check dictation review
 
-Run `RussianDictationReviewTests`, `RussianReviewKeyboardTests` and
-`RussianPunctuationPackTests` with the app tests. The keyboard fixtures
-exercise delayed text delivery, Apply and both undo buttons. See
+Run `EnglishDictationReviewTests`, `RussianDictationReviewTests`,
+`RussianReviewKeyboardTests` and `RussianPunctuationPackTests` with the
+app tests. The fixtures cover Cyrillic spellings of English, opt-in and
+revocation, delayed text delivery, Apply and both undo buttons.
+[Replay English speech](russian-dictation-review.md#replay-english-speech)
+to compare the original text with the English suggestions across both
+app models and the keyboard Dev decoder. See the
 [optional pack tests and device checks](russian-dictation-review.md#verification)
 for the RUPunct files, opt-in download and Airplane Mode checks.
 

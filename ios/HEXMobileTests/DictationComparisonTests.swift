@@ -32,7 +32,7 @@ struct DictationComparisonTests {
 
         let baseline = try memoryPeak()
         let start = ContinuousClock.now
-        let decode = try await recognizer(selected, folder: folder, guardName: guardName)
+        let decode = try await Self.recognizer(selected, folder: folder, guardName: guardName)
         let startup = milliseconds(start.duration(to: .now))
         var scores: [String: Scores] = [:]
         var times: [Double] = []
@@ -54,7 +54,7 @@ struct DictationComparisonTests {
         try encoder.encode(report).write(to: root.appending(path: "\(selected).json"), options: .atomic)
     }
 
-    private func recognizer(
+    static func recognizer(
         _ name: String, folder: URL, guardName: String
     ) async throws -> (URL) async throws -> String {
         if name == "ultra" {

@@ -97,6 +97,150 @@
         }
       }
     },
+    "Dictation review" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка диктовки"
+          }
+        }
+      }
+    },
+    "Check Russian punctuation and capitalization. Choose extra checks below." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查俄语标点和大小写。可在下方选择其他检查。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверять пунктуацию и заглавные буквы в русском тексте. Ниже можно выбрать дополнительные проверки."
+          }
+        }
+      }
+    },
+    "English spelling" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语拼写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английское написание"
+          }
+        }
+      }
+    },
+    "Suggest “Friday” for “фрайдей” in an English sentence." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在英语句子中，建议将“фрайдей”改为“Friday”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагать «Friday» вместо «фрайдей» в английском предложении."
+          }
+        }
+      }
+    },
+    "After dictating on this iPhone, tap Review above the keys. Tap × to keep your words or Apply to change them. Undo restores the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本机听写后，轻点键盘上方的“查看”。轻点 × 保留原文，轻点“应用”接受修改。用“撤销”可恢复原文。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надиктуйте текст на iPhone и нажмите «Правки» над клавишами. Нажмите ×, чтобы оставить свой текст, или «Применить», чтобы его изменить. «Отменить» вернёт исходный вариант."
+          }
+        }
+      }
+    },
+    "English spelling after dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写后检查英语拼写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английские слова в диктовке"
+          }
+        }
+      }
+    },
+    "Tap Review to see a suggestion like “фрайдей” → “Friday” in an English sentence. Tap Apply to accept or × to keep the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点“查看”可预览英语句子中的拼写建议，例如将“фрайдей”改为“Friday”。轻点“应用”接受建议，或轻点 × 保留原文。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если в английской фразе появилось «фрайдей», нажмите «Правки». ZvuKey предложит «Friday». Нажмите «Применить» или закройте окно кнопкой ×, чтобы оставить исходный текст."
+          }
+        }
+      }
+    },
+    "Turn on suggestions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启拼写建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как включить подсказки"
+          }
+        }
+      }
+    },
+    "In Dictation → Dictation review, turn on Review after dictation and English spelling." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“听写”→“听写校对”中开启“听写后校对”和“英语拼写”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» → «Проверка диктовки» включите «Проверять после диктовки» и «Английское написание»."
+          }
+        }
+      }
+    },
     "Review after dictation" : {
       "localizations" : {
         "zh-Hans" : {
@@ -109,22 +253,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверять после диктовки"
-          }
-        }
-      }
-    },
-    "Suggest punctuation and capitals for short Russian phrases." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为简短的俄语句子建议标点和大写。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подсказывать знаки препинания и регистр в коротких русских фразах."
           }
         }
       }
@@ -205,22 +333,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В режиме «Строчные буквы» заглавные буквы и термины не предлагаются."
-          }
-        }
-      }
-    },
-    "Dictate on this device. If a suggestion is ready, tap Review above the keys. Only Apply changes your text. Tap Undo to restore the original." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在本机听写。如有修改建议，轻点键盘上方的“查看”。只有轻点“应用”才会更改文本。轻点“撤销”可还原原文。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Надиктуйте текст. Если над клавишами появятся «Правки», нажмите, чтобы их посмотреть. «Применить» изменит текст, «Отменить» вернёт исходный вариант."
           }
         }
       }
