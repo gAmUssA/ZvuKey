@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 7 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 8 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -19,7 +19,7 @@ The simulator and archive need network access on the first run for the pinned
 Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech)
 and [ONNX Runtime](russian-grammar.md#building-the-app). The optional
 [Russian grammar pack](russian-grammar.md#verification) has a separate
-GitHub release. For [Russian dictation review](russian-dictation-review.md#verification),
+GitHub release. For [dictation review](russian-dictation-review.md#verification),
 check the two pinned RUPunct files as well. Run the live installer tests
 with `TEST_RUNNER_ZVUKEY_TEST_RUSSIAN_DOWNLOAD=1` and
 `TEST_RUNNER_ZVUKEY_TEST_PUNCTUATION_DOWNLOAD=1`. Keep downloads and
@@ -130,17 +130,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 7 have shipped
-   to both TestFlight groups. The examples use build 8. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 8 have shipped
+   to both TestFlight groups. The examples use build 9. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:8
+   bundle exec fastlane ios build_beta version:1.0.0 build:9
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-8.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-9.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -151,7 +151,7 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
-For builds 6 and 7, Xcode created an `AWAITING_UPLOAD` record during
+For builds 6 through 8, Xcode created an `AWAITING_UPLOAD` record during
 each local export. The record had no upload date or files. Fastlane
 then filled that same record. If you see this state, compare the upload ID with
 Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
@@ -164,7 +164,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:8
+bundle exec fastlane ios upload_beta version:1.0.0 build:9
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -178,7 +178,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-8
+release=build/testflight/signed/ZvuKey-1.0.0-9
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -217,9 +217,9 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-Install the processed build. When upgrading from build 6 to build 7, check
-that **What’s new** shows Russian dictation review once. Confirm the
-previous keyboard settings and any installed grammar pack survive the update.
+When upgrading from build 7 to build 8, check that **What’s new** shows
+English spelling once. Confirm the new switch is off. Existing dictation
+review preferences, keyboard settings and installed packs should survive.
 On a fresh install, open **Try ZvuKey** before granting any permissions.
 On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
 the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Транслит, type
@@ -274,8 +274,19 @@ recording and confirm nothing is inserted. Repeat after opening the host
 app from a cold keyboard and returning to Notes. Check that the microphone
 stops when the session ends. Repeat with Multilingual if comparing accuracy.
 
-[Russian dictation review](russian-dictation-review.md) starts off.
-Enable **Review after dictation** and **Developer terms**. Dictate
+In **Dictation → [Dictation review](russian-dictation-review.md)**, turn
+on **Review after dictation** and **English spelling**. Check the example
+before trying the keyboard in Notes. Say “I need this by Friday” in
+your normal voice. If some or all words come out in Cyrillic, look for
+a blue checkmark. For `Ай нид зис бай фрайдей.`, expect a preview of
+`I need this by Friday.` Tap **Review** within 20 seconds. Try **×** to keep
+the original. Repeat with **Apply**, then **Undo**. An accurate English
+transcript needs no spelling suggestion. Uncertain spellings can stay
+unchanged. Try `В пятницу будет митинг.` and check that the Russian words
+stay in Cyrillic. Compare both GigaAM models and report the model and
+a made-up example if you see a problem.
+
+Switch **English spelling** off and **Developer terms** on. Dictate
 `Я думаю что пора обновить докер` from the keyboard. If the transcript
 needs a comma or the English spelling of Docker, tap **Review** within
 20 seconds. Check that dismissal leaves the transcript unchanged.
