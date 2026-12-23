@@ -148,8 +148,8 @@ enum WhatsNew {
                 symbol: "waveform",
                 title: "Start with typing",
                 detail: "Try the keyboard first. You can set up dictation and download a speech model later."
-            ),
-        ]),
+            )
+        ])
     ]
 
     static let seenKey = "whatsNew.seen"
@@ -181,7 +181,9 @@ enum WhatsNew {
         return decideAtLaunch(current, defaults: .standard, firstRun: OnboardingProgress.launchPage != nil)
     }()
 
-    static func decideAtLaunch(_ release: WhatsNewRelease?, defaults: UserDefaults, firstRun: Bool) -> WhatsNewRelease? {
+    static func decideAtLaunch(
+        _ release: WhatsNewRelease?, defaults: UserDefaults, firstRun: Bool
+    ) -> WhatsNewRelease? {
         guard let release else { return nil }
         if firstRun {
             markSeen(release, defaults: defaults)
