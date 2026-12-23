@@ -10,7 +10,7 @@ struct RussianReviewRow: View {
             isOpen = true
         } label: {
             SettingsLinkLabel(
-                title: String(localized: "Russian dictation review"),
+                title: String(localized: "Dictation review"),
                 detail: enabled ? String(localized: "On") : String(localized: "Off")
             )
         }
@@ -29,18 +29,30 @@ struct RussianReviewPage: View {
     var settings = RussianReviewSettings()
     @State private var enabled = false
     @State private var terms = false
+    @State private var english = false
     private var lowercase: Bool { DictationLowercaseSettings().isEnabled }
 
     var body: some View {
-        SettingsPageScaffold(title: "Russian dictation review") {
+        SettingsPageScaffold(title: "Dictation review") {
             SettingsCard {
                 SettingsToggleRow(
                     title: String(localized: "Review after dictation"),
-                    detail: String(localized: "Suggest punctuation and capitals for short Russian phrases."),
+                    detail: String(
+                        localized: "Check Russian punctuation and capitalization. Choose extra checks below."
+                    ),
                     isOn: Binding(get: { enabled }, set: { enabled = $0; settings.isEnabled = $0 }),
                     allowsLabelTap: true
                 )
                 .accessibilityIdentifier("review.enabled")
+                SettingsDivider()
+                SettingsToggleRow(
+                    title: String(localized: "English spelling"),
+                    detail: String(localized: "Suggest “Friday” for “фрайдей” in an English sentence."),
+                    isOn: Binding(get: { english }, set: { english = $0; settings.englishSpelling = $0 }),
+                    allowsLabelTap: true
+                )
+                .accessibilityIdentifier("review.englishSpelling")
+                .disabled(!enabled)
                 SettingsDivider()
                 SettingsToggleRow(
                     title: String(localized: "Developer terms"),
@@ -60,8 +72,8 @@ struct RussianReviewPage: View {
                 note("Lowercase keeps capitals and developer terms off.")
             }
             note("""
-                Dictate on this device. If a suggestion is ready, tap Review above the keys. \
-                Only Apply changes your text. Tap Undo to restore the original.
+                After dictating on this iPhone, tap Review above the keys. Tap × to keep your words \
+                or Apply to change them. Undo restores the original.
                 """)
             example
             SettingsCard {
@@ -82,16 +94,22 @@ struct RussianReviewPage: View {
         .onAppear {
             enabled = settings.isEnabled
             terms = settings.developerTerms
+            english = settings.englishSpelling
         }
     }
 
     private var example: some View {
-        let input = lowercase ? "я думаю что пора обновить докер." : "Я думаю что пора обновить докер."
+        let showEnglish = enabled && english
+        let sample = showEnglish ? "Ай нид зис бай фрайдей." : "Я думаю что пора обновить докер."
+        let input = lowercase ? sample.lowercased() : sample
         let options = RussianReviewOptions(
             capitalize: !lowercase, endsWithPeriod: true, developerTerms: enabled && terms && !lowercase,
-            mayReplacePeriod: false
+            mayReplacePeriod: false,
+            englishSpelling: showEnglish ? (lowercase ? .lowercase : .standard) : nil
         )
-        let proposed = RussianDictationReview(input, options: options)?.suggestion()
+        let proposed = showEnglish
+            ? EnglishDictationReview(input, options: options)?.suggestion()
+            : RussianDictationReview(input, options: options)?.suggestion()
         return SettingsCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Example").font(.headline)

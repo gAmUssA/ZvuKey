@@ -23,6 +23,7 @@ struct QuickFixPanel: View {
             case .russianForms: return String(localized: "Russian word forms")
             case .russianGrammar: return String(localized: "Russian grammar · Proofbird")
             case .russianDictation: return String(localized: "Russian dictation")
+            case .englishDictation: return String(localized: "English spelling")
             }
         default:
             return String(localized: "On this device")
@@ -149,7 +150,8 @@ struct QuickFixPanel: View {
     }
 
     private func originalTitle(_ edit: QuickFixEdit) -> String {
-        if case .result(let result) = session.phase, result.source == .russianDictation {
+        if case .result(let result) = session.phase,
+           result.source == .russianDictation || result.source == .englishDictation {
             return String(localized: "Dictated text")
         }
         return edit.selected ? String(localized: "Selected text") : String(localized: "Sentence before the cursor")

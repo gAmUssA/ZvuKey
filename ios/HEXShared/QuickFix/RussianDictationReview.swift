@@ -93,6 +93,8 @@ nonisolated struct RussianDictationReview: Sendable {
         "айфон": "iPhone", "iphone": "iPhone", "ios": "iOS", "macos": "macOS", "api": "API"
     ]
 
+    static func developerTerm(_ word: String) -> String? { terms[word] }
+
     private static func spellTerms(_ tokens: [Word]) -> [Word] {
         var output: [Word] = []
         for var word in tokens {

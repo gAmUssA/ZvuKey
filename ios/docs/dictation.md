@@ -27,11 +27,13 @@ Check your own names and terms before deciding.
 Both GigaAM models share the same language settings. Dictation language selects
 the formatting language. Recognition accepts both languages without a hint.
 
-Under **Formatting**, [Russian dictation review](russian-dictation-review.md)
-can suggest punctuation, capitals and developer spellings after a local
-recording. The keyboard inserts the normal transcript first. **Review**
-opens the proposal and **Apply** accepts it. This works independently of
-the selected local speech model.
+Under **Formatting**, [Dictation review](russian-dictation-review.md)
+can suggest Russian punctuation and capitals after a local recording.
+For an English sentence with Cyrillic spellings, turn on **Review after
+dictation** and **English spelling**. The keyboard inserts the original
+transcript first. Tap **Review** to compare the two versions, then **Apply**
+or **×**. This check works on text from either GigaAM model and other
+eligible local engines. It leaves the speech model and language unchanged.
 
 **From the keyboard**
 

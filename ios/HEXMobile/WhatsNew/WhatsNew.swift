@@ -40,6 +40,23 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 8, items: [
+            WhatsNewItem(
+                symbol: "textformat.abc",
+                title: "English spelling after dictation",
+                detail: """
+                    Tap Review to see a suggestion like “фрайдей” → “Friday” in an English sentence. \
+                    Tap Apply to accept or × to keep the original.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "switch.2",
+                title: "Turn on suggestions",
+                detail: """
+                    In Dictation → Dictation review, turn on Review after dictation and English spelling.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 7, items: [
             WhatsNewItem(
                 symbol: "waveform",
