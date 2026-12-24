@@ -72,28 +72,28 @@ final class WhileDictatingAudioTests: XCTestCase {
         )
     }
 
-    func testDelegatedLowerAudioLeavesTheEntireWarmSessionUntouched() throws {
+    func testDelegatedLowerAudioLeavesTheEntireWarmSessionUntouched() async throws {
         WhileDictatingAudioSettings(defaults: defaults).behavior = .lowerAudio
         VoiceIsolationSettings(defaults: defaults).isEnabled = true
         let session = RecordingAudioSession()
         let audio = manager(session)
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         audio.delegatesLowerAudioToKeyboard = true
         for microphone in MicrophoneChoice.allCases {
             session.calls.removeAll()
-            try audio.configureAudioSession(recordingFrom: microphone)
+            try await audio.configureAudioSession(recordingFrom: microphone)
             XCTAssertTrue(session.calls.isEmpty, "no background category or activation mutation")
             XCTAssertEqual(session.categoryOptions, mixing)
             XCTAssertFalse(audio.appDucksOtherAudio)
             XCTAssertFalse(audio.sessionNeedsDeactivationToRestoreOtherAudio)
         }
         audio.delegatesLowerAudioToKeyboard = false
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         XCTAssertTrue(audio.appDucksOtherAudio, "foreground and system-intent captures still duck")
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         audio.delegatesLowerAudioToKeyboard = true
         WhileDictatingAudioSettings(defaults: defaults).behavior = .pauseMedia
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         XCTAssertFalse(session.categoryOptions.contains(.mixWithOthers))
         XCTAssertTrue(audio.appDucksOtherAudio, "Pause media always stays in the app")
     }
@@ -125,17 +125,17 @@ final class WhileDictatingAudioTests: XCTestCase {
         }
     }
 
-    func testOnlyActiveCaptureUsesTheLabAndIdleAlwaysMixes() throws {
+    func testOnlyActiveCaptureUsesTheLabAndIdleAlwaysMixes() async throws {
         for behavior in WhileDictatingAudioBehavior.allCases {
             WhileDictatingAudioSettings(defaults: defaults).behavior = behavior
             for microphone in MicrophoneChoice.allCases {
                 let session = RecordingAudioSession()
                 let audio = manager(session)
-                try audio.configureAudioSession(recordingFrom: nil)
+                try await audio.configureAudioSession(recordingFrom: nil)
                 XCTAssertEqual(session.categoryOptions, mixing)
                 XCTAssertEqual(session.mode, .measurement)
 
-                try audio.configureAudioSession(recordingFrom: microphone)
+                try await audio.configureAudioSession(recordingFrom: microphone)
                 switch behavior {
                 case .doNothing:
                     XCTAssertTrue(session.categoryOptions.contains(.mixWithOthers))
@@ -148,7 +148,7 @@ final class WhileDictatingAudioTests: XCTestCase {
                     XCTAssertFalse(session.categoryOptions.contains(.duckOthers))
                 }
                 session.calls.removeAll()
-                try audio.configureAudioSession(recordingFrom: nil)
+                try await audio.configureAudioSession(recordingFrom: nil)
                 if behavior != .doNothing || microphone == .bluetooth {
                     XCTAssertEqual(session.calls.first, .active(false, .notifyOthersOnDeactivation))
                     XCTAssertTrue(session.calls.contains(.active(true, [])))
@@ -162,30 +162,30 @@ final class WhileDictatingAudioTests: XCTestCase {
         }
     }
 
-    func testChangingTheLabWhileIdleNeverDucksEvenWithVoiceIsolation() throws {
+    func testChangingTheLabWhileIdleNeverDucksEvenWithVoiceIsolation() async throws {
         VoiceIsolationSettings(defaults: defaults).isEnabled = true
         let session = RecordingAudioSession()
         let audio = manager(session)
         for value in WhileDictatingAudioBehavior.allCases {
             WhileDictatingAudioSettings(defaults: defaults).behavior = value
-            try audio.configureAudioSession(recordingFrom: nil)
+            try await audio.configureAudioSession(recordingFrom: nil)
             XCTAssertEqual(session.categoryOptions, mixing)
             XCTAssertEqual(session.mode, .measurement)
         }
         XCTAssertEqual(session.calls.filter { if case .category = $0 { true } else { false } }.count, 1)
     }
 
-    func testBothBackgroundCategoryAndActivationRefusalsFallBackToMixing() throws {
+    func testBothBackgroundCategoryAndActivationRefusalsFallBackToMixing() async throws {
         for value in [WhileDictatingAudioBehavior.lowerAudio, .pauseMedia] {
             WhileDictatingAudioSettings(defaults: defaults).behavior = value
             for refuseCategory in [true, false] {
                 let session = RecordingAudioSession()
                 let audio = manager(session)
-                try audio.configureAudioSession(recordingFrom: nil)
+                try await audio.configureAudioSession(recordingFrom: nil)
                 session.calls.removeAll()
                 session.refuseNextCategory = refuseCategory
                 session.refuseNextActivation = !refuseCategory
-                try audio.configureAudioSession(recordingFrom: .automatic)
+                try await audio.configureAudioSession(recordingFrom: .automatic)
                 XCTAssertEqual(session.categoryOptions, mixing)
                 XCTAssertEqual(session.calls.last, .active(true, []))
                 XCTAssertEqual(
@@ -198,28 +198,34 @@ final class WhileDictatingAudioTests: XCTestCase {
         }
     }
 
-    func testCapturePolicyIsReleasedEvenIfThePreferenceChangesBeforeStop() throws {
+    func testCapturePolicyIsReleasedEvenIfThePreferenceChangesBeforeStop() async throws {
         let settings = WhileDictatingAudioSettings(defaults: defaults)
         settings.behavior = .lowerAudio
         let session = RecordingAudioSession()
         let audio = manager(session)
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         settings.behavior = .doNothing
         XCTAssertTrue(audio.sessionNeedsDeactivationToRestoreOtherAudio)
         session.calls.removeAll()
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         XCTAssertEqual(session.calls.first, .active(false, .notifyOthersOnDeactivation))
         XCTAssertEqual(session.categoryOptions, mixing)
     }
 
-    func testFailedReleaseCannotBeHiddenByReactivatingKeepalive() throws {
+    func testFailedReleaseCannotBeHiddenByReactivatingKeepalive() async throws {
         WhileDictatingAudioSettings(defaults: defaults).behavior = .pauseMedia
         let session = RecordingAudioSession()
         let audio = manager(session)
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         session.calls.removeAll()
         session.refuseDeactivation = true
-        XCTAssertThrowsError(try audio.configureAudioSession(recordingFrom: nil))
+        do {
+            try await audio.configureAudioSession(recordingFrom: nil)
+            XCTFail("Expected the release failure to reach the caller")
+        } catch {
+            XCTAssertEqual((error as NSError).domain, NSOSStatusErrorDomain)
+            XCTAssertEqual((error as NSError).code, -1)
+        }
         XCTAssertEqual(session.calls, [.active(false, .notifyOthersOnDeactivation)])
     }
 

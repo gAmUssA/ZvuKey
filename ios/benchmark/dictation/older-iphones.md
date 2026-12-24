@@ -1,19 +1,48 @@
 # Dictation on older iPhones
 
-**Test the 6-bit Parakeet 110M in the app first.** Its English model
-files and vocabulary total 86 MB. They work with ZvuKey’s
-existing FluidAudio decoder. Keep Parakeet V2 for phones that already
-run it reliably. Keep Apple Speech as the fallback. For Russian, try
-reducing the amount of audio held in memory while preserving pauses.
-Keep GigaAM Dev. If storage is the obstacle, test the 27 MB Vosk
-models only for Russian speech. They missed every language switch.
+**Keep Parakeet V2 and the Apple Speech fallback for build 10.** The
+86 MB, 6-bit Parakeet 110M now runs in tests through ZvuKey’s app
+decoder. It made more English errors than V2. Test it first on phones
+that lack the memory for V2. The release has no new model download and
+keeps the existing memory checks.
 
-These comparisons used the simulator and standalone Mac programs.
-Build 9 adds no new speech models
-and preserves the existing memory checks. No iPhone memory limit, battery
-cost or human accent accuracy was established here.
+Keep GigaAM Dev for Russian and mixed speech. Build 10 reduces the
+amount of audio buffered between pauses. If storage is the obstacle,
+test the 27 MB Vosk models only for Russian speech. They missed every
+language switch. These simulator and Mac comparisons cannot establish
+iPhone memory limits, battery cost or accuracy for real speakers.
 
 See [how to repeat the tests](phone-replay.md) and [what to prototype](#what-to-prototype).
+
+## Build 10 app comparison
+
+The [app file decoder](../../HEXMobile/ParakeetFileDecoder.swift)
+uses the same FluidAudio settings in the app and the comparison. We
+ran each model in three fresh simulator processes, one per set. The
+first set repeats one short, 23-word clip six times. Times below are
+milliseconds. Load ends when the decoder is ready. First and later
+times exclude loading. The last column is the **absolute** peak
+physical footprint of that test process in MiB.
+
+| Model and compute policy | Load | First | Median of runs 2–6 | Peak MiB |
+| --- | ---: | ---: | ---: | ---: |
+| 110M, CPU and Neural Engine allowed | 610 | 383 | 397 | 86.8 |
+| 110M, CPU only | 326 | 352 | 402 | 86.8 |
+| V2, app default | 1,173 | 1,104 | 1,045 | 119.6 |
+
+Both 110M runs missed one word on each repetition. V2 got all six
+right. On the separate 180-sentence set below, 110M got 101 sentences
+right with 163 word edits, versus 119 with 103 edits for V2. On the
+six longer recordings, 110M made two edits in 939 words and V2 made
+none. Peak footprints for that longer run were 120.1, 119.9 and
+173.1 MiB respectively. The results cover one run per configuration
+and set. The earlier tables below use the single-worker comparison
+settings and report changes in peak footprint.
+
+Compiled caches can survive a relaunch. Both 110M plans reported
+2,722 operations with no Neural Engine available. V2 logged a Core ML
+shape inference diagnostic during loading and completed all 192
+decodes. Check first use and the compute plan again on each phone.
 
 ## English
 
@@ -179,7 +208,7 @@ With Dev Q8 the bounded reader saved about 48 MiB at the median
 peak. Its only error on these six simple recordings fell in the dense
 minute. The larger mixed-language check below changed the decision.
 
-The app normally reads a file and splits long speech at pauses.
+The baseline app read a whole file and split long speech at pauses.
 The [keyboard reader](../../HEXShared/GigaAM/KeyboardDevAudio.swift)
 seeks to a quiet boundary within each eight-second window. The keyboard
 decoder here ran inside the app test process. The actual extension also
@@ -202,12 +231,30 @@ technical phrases and language switches. The joined phrases had either
 | Multilingual v2 | App | 128 | 13 | 109.9 |
 | Multilingual v2 | 8 s | 156 | 23 | 47.7 |
 
-Keep the app’s current splitting behavior. One more experiment scanned
-10 ms energy readings for pauses before reading each span. Leaving the
-spans uncapped matched Dev’s 149 errors. A 24 s cap yielded 157 errors
-at 60.8 MiB. These are single runs. A 24 s cap warrants another test
-with continuous speech. The eight-second limit would lose too many
-English words for general use in the app.
+Scanning 10 ms energy readings before reading each span matched
+Dev’s 149 errors with uncapped spans. A 24 s cap yielded 157 errors
+at 60.8 MiB in a single run. An eight-second cap lost too many English
+words on language switches.
+
+### Build 10 pause handling
+
+The [app reader](../../HEXMobile/GigaAM/GigaAMRecording.swift) scans
+one second at a time, keeps the same pause boundaries and then reads
+each phrase from disk. We compared the old and new readers on the same
+16 recordings with both Dev and Multilingual. All 13,053,176 samples
+across 207 spans and all 16 raw transcripts matched for each model.
+
+| Recording | Total samples | Largest phrase | Phrases |
+| --- | ---: | ---: | ---: |
+| Russian with pauses, about 60 seconds | 985,159 | 62,400 | 22 |
+| Russian with pauses, about 120 seconds | 1,936,285 | 62,560 | 44 |
+| Language switches with pauses | 1,085,758 | 52,800 | 24 |
+| Continuous Russian, about 60 seconds | 942,585 | 942,585 | 1 |
+
+These are input buffer counts. The decoder, 16,000-frame scratch
+buffer, levels and other allocations also need memory. Uninterrupted
+speech can still require a full-length phrase. The six long Russian
+files kept the same scores of 0 and 6 edits in 585 words respectively.
 
 ## First use and storage
 
@@ -278,9 +325,10 @@ For English, the 6-bit export uses a single
 `Preprocessor.mlmodelc` for the mel spectrogram and the encoder. All
 three compiled components declare iOS 17 support. ZvuKey targets iOS 18
 and later. The existing FluidAudio 0.18.5
-[`loadLocal` path](../../HEXMobileTests/DictationComparisonTests.swift)
+[`loadLocal` path](../../HEXMobileTests/DictationComparisonEngine.swift)
 takes `.tdtCtc110m`, reads the local vocabulary and uses one decoder
-layer. Keep `parallelChunkConcurrency` at one. Give the variant its own
+layer. Compare the app defaults with `parallelChunkConcurrency` set to
+one before choosing settings for a phone trial. Give the variant its own
 verified manifest, cache directory and failed-load history. Leave V2 and
 its download marker alone. The export lists CC BY 4.0. Keep the notices for the
 [6-bit conversion](https://huggingface.co/OpenVoiceOS-Model-Exports/parakeet-tdt-ctc-110m-coreml-6bit/tree/075e47ba57bb0798a97ab27db700d83592a593c4)
@@ -309,14 +357,12 @@ text models. Test the file and streaming readers with the same inputs.
 Check memory warnings and cleanup with Quick Fix already loaded. Never
 silently send a bilingual recording to a Russian-only decoder.
 
-For GigaAM, the [app recorder](../../HEXMobile/AudioBackend.swift)
-already writes 16 kHz mono PCM16. Try reusing the
-[bounded reader](../../HEXShared/GigaAM/KeyboardDevAudio.swift) and the
-app’s prepared decoder on those files. Preserve cancellation, silence
-and partial-result handling. Keep the
-[existing resampler](../../HEXMobile/GigaAM/GigaAMTranscriber.swift)
-for other formats. Test short and continuous speech before making a
-window size the default.
+For GigaAM, measure the app reader on a phone with the 16 kHz mono
+PCM16 files the [app recorder](../../HEXMobile/AudioBackend.swift)
+writes. Compare paused and continuous speech. Keep the
+[keyboard reader](../../HEXShared/GigaAM/KeyboardDevAudio.swift)
+in the extension and the [resampler](../../HEXShared/StreamingAudioResampler.swift)
+for other formats.
 
 ## Phone tests
 

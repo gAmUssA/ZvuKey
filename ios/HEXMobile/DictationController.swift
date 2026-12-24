@@ -94,6 +94,7 @@ final class DictationController {
     private var keyboardResult: KeyboardResult?
     private var keyboardMessage: TimedMessage?
     var pendingHandoff: PendingKeyboardHandoff?
+    @ObservationIgnored var pendingWarmStart: UUID?
     @ObservationIgnored private var keepaliveBackoff = KeepaliveBackoff()
 
     /// Derived from `capture` and `modelState` (or `fixturePhase` for `--snap-state` scenes),
@@ -425,6 +426,7 @@ final class DictationController {
         warmDuration = duration
         keyboardBridge.warmDuration = duration
 
+        if duration == .off { cancelPendingWarmup() }
         if warmSession.isWarm {
             if let seconds = duration.seconds {
                 setWarmSession(warmSession.refreshing(expiresAt: now() + seconds), remaining: seconds)
@@ -594,6 +596,7 @@ final class DictationController {
 
     func cancelCurrentJob() {
         jobGeneration &+= 1
+        pendingWarmStart = nil
         transcriptionTask?.cancel()
         transcriptionTask = nil
         liveActivity.endImmediately()
@@ -653,8 +656,13 @@ final class DictationController {
         keyboardSessionTask?.cancel()
         keyboardSessionTask = nil
         pendingHandoff = nil
+        pendingWarmStart = nil
 
-        // Cancel an unaccepted in-progress recording, but preserve any already-accepted transcription!
+        // Permission and audio activation can both finish after the user turns the mic off.
+        if case .opening = capture {
+            jobGeneration &+= 1
+            transition(capture: .idle)
+        }
         if case .recording(let session) = capture {
             jobGeneration &+= 1
             transition(capture: .idle)
@@ -720,6 +728,8 @@ final class DictationController {
         // overwrite our new capture's phase, job state, or temporary WAV file.
         jobGeneration &+= 1
         let captureGeneration = jobGeneration
+        pendingWarmStart = nil
+        if audio.isActivating { audio.stopKeepalive() }
         transcriptionTask?.cancel()
         transcriptionTask = nil
         let effectiveStyle = styleOverride ?? style
@@ -785,7 +795,7 @@ final class DictationController {
 
             do {
                 audio.delegatesLowerAudioToKeyboard = keyboardJobID != nil && isInBackground
-                let activeAudio = try audio.beginCapture(
+                let activeAudio = try await audio.beginCapture(
                     at: captureURL,
                     maxDuration: Self.maxCaptureDuration,
                     microphone: microphone
@@ -844,8 +854,9 @@ final class DictationController {
                 startMetering(for: captureGeneration)
                 publishKeyboardSnapshot()
             } catch {
-                self.pendingHandoff = nil
                 try? fileManager.removeItem(at: captureURL)
+                guard self.jobGeneration == captureGeneration else { return }
+                self.pendingHandoff = nil
                 let message = UserFacingError.message(for: error, context: .microphone)
                 setKeyboardMessage(keyboardJobID != nil ? message : nil)
                 transition(capture: .failed(
@@ -1096,12 +1107,13 @@ final class DictationController {
             audio.stopKeepalive()
             return
         }
-        do {
-            try audio.startKeepalive()
-        } catch {
-            setWarmSession(.cold)
-            setKeyboardMessage(UserFacingError.message(for: error, context: .microphone))
-            audio.deactivateSession()
+        startWarmAudio { controller, error in
+            if let error {
+                controller.setWarmSession(.cold)
+                controller.setKeyboardMessage(UserFacingError.message(for: error, context: .microphone))
+                controller.audio.deactivateSession()
+            }
+            controller.publishKeyboardSnapshot()
         }
     }
 
@@ -1180,14 +1192,12 @@ final class DictationController {
                     // Verify the keepalive engine is genuinely alive so we never publish a stuck "Ready".
                     if self.audio.isKeepaliveRunning {
                         self.keepaliveBackoff.noteRunning()
-                    } else if self.phase == .ready && !suspended,
+                    } else if self.phase == .ready && !suspended && !self.audio.isActivating,
                               self.keepaliveBackoff.shouldRestart(at: self.now()) {
-                        do {
-                            try self.audio.startKeepalive()
-                        } catch {
-                            self.endWarmSession()
-                            return
+                        self.startWarmAudio { controller, error in
+                            if error != nil { controller.endWarmSession() }
                         }
+                        if !self.warmSession.isWarm { return }
                     }
                 }
 
@@ -1362,17 +1372,19 @@ final class DictationController {
     }
 
     private func restartWarmKeepalive() {
-        do {
-            try audio.startKeepalive()
-            publishKeyboardSnapshot()
-        } catch {
-            endWarmSession()
+        startWarmAudio { controller, error in
+            if error != nil {
+                controller.endWarmSession()
+            } else {
+                controller.publishKeyboardSnapshot()
+            }
         }
     }
 
     func handleAudioSystemEvent(_ event: AudioSystemEvent) {
         switch event {
         case .interruptionBegan:
+            pendingWarmStart = nil
             setWarmSession(warmSession.suspendingForInterruption())
             if case .recording(let session) = capture {
                 // Save spoken audio if >= 300ms; otherwise cancel cleanly so "Listening" never sticks during a call.
@@ -1429,8 +1441,7 @@ final class DictationController {
             // A headset or car that just connected can take the input: the keepalive goes back
             // to the iPhone's microphone, on a fresh engine for the route's format.
             if warmSession.canRestartKeepalive && phase == .ready {
-                try? audio.startKeepalive()
-                publishKeyboardSnapshot()
+                startWarmAudio { controller, _ in controller.publishKeyboardSnapshot() }
             }
 
         case .mediaServicesReset:

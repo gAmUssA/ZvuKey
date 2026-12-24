@@ -116,8 +116,10 @@ With [Dictation review](russian-dictation-review.md) enabled,
 dictate. It checks the inserted words, even when the cursor follows
 other text. **Undo dictation** removes the recording. **Review** opens
 a preview. With **English spelling** on, you may see a suggestion such
-as `I need this by Friday.` for `I need this by фрайдей.` Tap **×** to
-keep the original. If you apply the change, **Undo** restores the original
+as `I need this by Friday.` for `I need this by фрайдей.` A word with
+letters from both alphabets can qualify too. For instance, in
+`Please check the деплойment.` the preview can offer `deployment`.
+Tap **×** to keep the original. If you apply the change, **Undo** restores the original
 dictated words. Keep typing to dismiss the offer. The keyboard waits
 until it appears before inserting a finished recording. This lets it
 check the editor's copy of the text. Incomplete or changed text skips

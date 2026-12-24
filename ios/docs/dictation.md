@@ -117,6 +117,12 @@ to prepare a fresh copy.
   on the model page. Remove a damaged file and download it again. If memory
   is short, try Dev. A failed or cancelled transcription returns no partial
   text. Continuous long speech without pauses can still lose words.
+- For recordings longer than 25 seconds, the app scans its 16 kHz mono
+  PCM file for pauses in one-second blocks. It then reads one phrase
+  at a time for both GigaAM models. The cuts stay at the same pauses
+  as before. Uninterrupted speech may still need one long buffer.
+  Short clips and other formats use the regular loader. The keyboard
+  keeps its shorter windows and its own memory checks.
 - The shared preference `settings.dictation.gigaAM` holds `gigaam` or
   `gigaam-dev`. An absent or unknown value selects the standard route.
   The opt-in `settings.dictation.gigaAM.keyboardDev` is absent by default.
@@ -401,6 +407,13 @@ It never asks for permission automatically. An accepted in-app recording (at lea
 short cold recording does not. Turn off suppresses automatic warming until the
 next background-to-foreground visit; expiry and errors do not. The Warm ZvuKey
 Keyboard Shortcut warms once without changing an Off preference.
+
+Choosing **Off** while ZvuKey waits for permission or starts warming
+the microphone cancels that request. A late reply cannot turn it back
+on. The app waits for a pending release before the next start, including
+after interruptions. On iOS 27 the app can wait for the system without
+blocking the main thread. The iOS 18 and 26 paths keep the synchronous
+system call. See [ADR 0008](../../docs/adr/0008-serialize-app-audio-session-transitions.md).
 
 ## Styles (`TranscriptFormatter`, run by `DictationPipeline` wherever ZvuKey dictates: the app, the keyboard's warm session and cold start, the Action Button, Control Center and in-keyboard dictation)
 

@@ -40,6 +40,31 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
+            WhatsNewItem(
+                symbol: "textformat.abc",
+                title: "English spelling suggestions",
+                detail: """
+                    With English spelling on, tap Review to see suggestions like “деплойment” → “deployment”. \
+                    Tap Apply to change the text.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "mic.slash",
+                title: "Turn off the mic during startup",
+                detail: """
+                    If you switch Keep mic warm to Off while the microphone is starting, it stays off.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "waveform",
+                title: "Long GigaAM recordings",
+                detail: """
+                    In the app, GigaAM now reads long recordings one phrase at a time. \
+                    Pausing between sentences helps it use less memory.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 9, items: [
             WhatsNewItem(
                 symbol: "waveform",

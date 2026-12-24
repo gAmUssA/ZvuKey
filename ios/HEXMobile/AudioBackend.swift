@@ -32,6 +32,7 @@ extension ActiveAudioCapture {
 @MainActor
 protocol AudioManaging: AnyObject {
     var isKeepaliveRunning: Bool { get }
+    var isActivating: Bool { get }
     var recordPermission: AVAudioApplication.recordPermission { get }
     var delegatesLowerAudioToKeyboard: Bool { get set }
     var appDucksOtherAudio: Bool { get }
@@ -41,14 +42,17 @@ protocol AudioManaging: AnyObject {
 
     func requestPermission() async -> Bool
     /// Holds the iPhone's microphone between dictations (`MicrophoneRoute.keepalive`).
-    func startKeepalive() throws
+    func startKeepalive(completion: @escaping AudioStartCompletion)
     func stopKeepalive()
     func deactivateSession()
     /// Records from `microphone`'s input for this route (`MicrophoneRoute.capture`).
-    func beginCapture(at url: URL, maxDuration: TimeInterval, microphone: MicrophoneChoice) throws -> any ActiveAudioCapture
+    func beginCapture(
+        at url: URL, maxDuration: TimeInterval, microphone: MicrophoneChoice
+    ) async throws -> any ActiveAudioCapture
 }
 
 extension AudioManaging {
+    var isActivating: Bool { false }
     var recordPermission: AVAudioApplication.recordPermission { AVAudioApplication.shared.recordPermission }
     var delegatesLowerAudioToKeyboard: Bool { get { false } set {} }
     var appDucksOtherAudio: Bool { false }
@@ -154,12 +158,15 @@ private final class RecorderCaptureAdapter: NSObject, ActiveAudioCapture, AVAudi
 final class SystemAudioManager: AudioManaging {
     private static let log = Logger(subsystem: "anomaly.hex.mobile", category: "audio")
     private let session: any AudioSessionControlling
+    private let transitions = AudioSessionTransitions()
+    var isActivating: Bool { transitions.isActivating || pendingCaptureToken != nil }
     private let voiceIsolation: VoiceIsolationSettings
     private let whileDictating: WhileDictatingAudioSettings
     private var engine = AVAudioEngine()
     private var tapInstalled = false
     private var suppressedAlertInterruptions = false
     private var activeCaptureToken: UInt64 = 0
+    private var pendingCaptureToken: UInt64?
     private var sessionActive = false
     var delegatesLowerAudioToKeyboard = false
     var appDucksOtherAudio: Bool {
@@ -213,10 +220,19 @@ final class SystemAudioManager: AudioManaging {
         }
     }
 
-    func startKeepalive() throws {
+    func startKeepalive(completion: @escaping AudioStartCompletion) {
         stopKeepalive()
-        try configureAudioSession(recordingFrom: nil)
+        transitions.activate({ [self] in
+            try await configureAudioSession(recordingFrom: nil)
+        }, completion: { [self] result in
+            completion(Result {
+                try result.get()
+                try installKeepalive()
+            })
+        })
+    }
 
+    private func installKeepalive() throws {
         // Changing the session (a dictation's own input, or a route change) can move the
         // hardware to another sample rate. An engine built before that keeps the old input
         // format, and installTap raises an Objective-C exception Swift can't catch, so build a
@@ -249,6 +265,14 @@ final class SystemAudioManager: AudioManaging {
     }
 
     func stopKeepalive() {
+        if isActivating {
+            deactivateSession()
+        } else {
+            stopEngine()
+        }
+    }
+
+    private func stopEngine() {
         if tapInstalled {
             engine.inputNode.removeTap(onBus: 0)
             tapInstalled = false
@@ -274,21 +298,28 @@ final class SystemAudioManager: AudioManaging {
 
     func deactivateSession() {
         activeCaptureToken &+= 1
-        stopKeepalive()
+        pendingCaptureToken = nil
+        stopEngine()
         lastHighQualityBluetoothInputUID = nil
         routeAddedNewDevice = false
         fellBackFromHighQualityBluetooth = false
         resetAlertInterruptionPreference()
-        do {
-            try releaseSession()
-        } catch {
-            // releaseSession logs the error; keepalive must not reactivate over a failed release.
+        transitions.release { [self] in
+            do {
+                try await releaseSession()
+            } catch {
+                // The failed release stays active so the next idle transition retries it.
+            }
         }
     }
 
-    private func releaseSession() throws {
+    func waitForSessionTransition() async {
+        await transitions.waitUntilSettled()
+    }
+
+    private func releaseSession() async throws {
         do {
-            try session.setActive(false, options: .notifyOthersOnDeactivation)
+            try await session.setDictationActive(false)
             sessionActive = false
         } catch {
             let code = (error as NSError).code
@@ -297,15 +328,42 @@ final class SystemAudioManager: AudioManaging {
         }
     }
 
+    private func activateCapture(_ microphone: MicrophoneChoice, token: UInt64) async throws {
+        // Keep ownership until the recorder task resumes. An interruption can arrive
+        // after the activation callback and before the continuation runs.
+        pendingCaptureToken = token
+        let result: Result<Void, Error> = await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                transitions.activate({ [self] in
+                    try await configureAudioSession(recordingFrom: microphone)
+                }, completion: { continuation.resume(returning: $0) })
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, self.pendingCaptureToken == token else { return }
+                self.deactivateSession()
+            }
+        }
+        guard pendingCaptureToken == token else { throw CancellationError() }
+        pendingCaptureToken = nil
+        if Task.isCancelled {
+            deactivateSession()
+            throw CancellationError()
+        }
+        try result.get()
+    }
+
     func beginCapture(
         at url: URL,
         maxDuration: TimeInterval,
         microphone: MicrophoneChoice
-    ) throws -> any ActiveAudioCapture {
+    ) async throws -> any ActiveAudioCapture {
+        try Task.checkCancellation()
+        stopKeepalive()
         activeCaptureToken &+= 1
         let captureToken = activeCaptureToken
-        stopKeepalive()
-        try configureAudioSession(recordingFrom: microphone)
+        try await activateCapture(microphone, token: captureToken)
+        guard activeCaptureToken == captureToken else { throw CancellationError() }
 
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
@@ -381,31 +439,36 @@ final class SystemAudioManager: AudioManaging {
     /// while Hex is in the background asks iOS to interrupt others, which it refuses there
     /// ("can't stop others because it is in the background"), so a warm session's dictation
     /// failed with "Another app is using audio" (cannotInterruptOthers, TestFlight build 129).
-    func configureAudioSession(recordingFrom choice: MicrophoneChoice?) throws {
+    func configureAudioSession(recordingFrom choice: MicrophoneChoice?) async throws {
         // A foreground keyboard owns Lower audio for its background capture. Preserve the
         // entire live warm route: even an unchanged setCategory can fail on iOS 27.
         let delegated = choice != nil && delegatesLowerAudioToKeyboard && whileDictating.behavior == .lowerAudio
         if delegated && sessionActive { return }
         let choice = delegated ? nil : choice
         if choice == nil, sessionNeedsDeactivationToRestoreOtherAudio {
-            try releaseSession()
+            try await releaseSession()
+            try Task.checkCancellation()
         }
         do {
-            try configureRequestedSession(recordingFrom: choice)
+            try await configureRequestedSession(recordingFrom: choice)
         } catch where (error as NSError).code == 560_557_684 {
+            try Task.checkCancellation()
             // iOS refuses interrupting category transitions from the background. Keep the
             // live mixing route, or activate a plain built-in mixing route if it changed.
             Self.log.notice("audio_session_background_fallback code=560557684")
             // setCategory may have succeeded on the live warm session before setActive
             // refused. Release its duck/pause assertion before falling back to mixing.
             if sessionNeedsDeactivationToRestoreOtherAudio {
-                try releaseSession()
+                try await releaseSession()
+                try Task.checkCancellation()
             }
-            try configureRequestedSession(recordingFrom: choice == nil ? nil : .iPhone, fallback: true)
+            try await configureRequestedSession(recordingFrom: choice == nil ? nil : .iPhone, fallback: true)
         }
     }
 
-    private func configureRequestedSession(recordingFrom choice: MicrophoneChoice?, fallback: Bool = false) throws {
+    private func configureRequestedSession(
+        recordingFrom choice: MicrophoneChoice?, fallback: Bool = false
+    ) async throws {
         let allowingBluetooth = !fallback && (choice?.allowsBluetooth ?? false)
         // Voice processing belongs to the dictation, never the idle warm window.
         let voiceIsolationEnabled = !fallback && choice != nil && voiceIsolation.isEnabled
@@ -413,6 +476,35 @@ final class SystemAudioManager: AudioManaging {
             allowingBluetooth: allowingBluetooth,
             voiceIsolation: voiceIsolationEnabled
         )
+        let behavior: WhileDictatingAudioBehavior = choice == nil || fallback ? .doNothing : whileDictating.behavior
+        let effectiveHighQuality = try configureCategory(
+            allowingBluetooth: allowingBluetooth,
+            voiceIsolationEnabled: voiceIsolationEnabled,
+            wantsHighQualityBluetooth: wantsHighQualityBluetooth,
+            behavior: behavior
+        )
+        try await session.setDictationActive(true)
+        sessionActive = true
+        try Task.checkCancellation()
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+        if #available(iOS 26.0, *), effectiveHighQuality {
+            try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
+            suppressedAlertInterruptions = true
+        } else {
+            resetAlertInterruptionPreference()
+        }
+        let inputs = session.microphones
+        let input = choice.map { MicrophoneRoute.capture($0, from: inputs) } ?? MicrophoneRoute.keepalive(from: inputs)
+        if wantsHighQualityBluetooth {
+            lastHighQualityBluetoothInputUID = input?.uid
+        }
+        try? session.prefer(input)
+    }
+
+    private func configureCategory(
+        allowingBluetooth: Bool, voiceIsolationEnabled: Bool,
+        wantsHighQualityBluetooth: Bool, behavior: WhileDictatingAudioBehavior
+    ) throws -> Bool {
         if !wantsHighQualityBluetooth {
             lastHighQualityBluetoothInputUID = nil
             fellBackFromHighQualityBluetooth = false
@@ -425,8 +517,8 @@ final class SystemAudioManager: AudioManaging {
             && lastHighQualityBluetoothInputUID != nil
             && currentBluetoothUID == lastHighQualityBluetoothInputUID
 
-        var effectiveHighQuality = wantsHighQualityBluetooth && !(sameSettledBluetoothDevice && fellBackFromHighQualityBluetooth)
-        let behavior: WhileDictatingAudioBehavior = choice == nil || fallback ? .doNothing : whileDictating.behavior
+        var effectiveHighQuality = wantsHighQualityBluetooth
+            && !(sameSettledBluetoothDevice && fellBackFromHighQualityBluetooth)
         let options = captureOptions(MicrophoneRoute.categoryOptions(
             allowingBluetooth: allowingBluetooth,
             voiceIsolation: voiceIsolationEnabled,
@@ -437,10 +529,8 @@ final class SystemAudioManager: AudioManaging {
             voiceIsolation: voiceIsolationEnabled,
             highQualityAvailable: effectiveHighQuality
         )
-        // `.voiceChat` adds `.allowBluetoothHFP` itself. On iOS 26+, a non-HQ Bluetooth car kit
-        // may strip `.bluetoothHighQualityRecording` from `categoryOptions` while keeping
-        // `.default` mode: tolerate that omission ONLY while staying on the same Bluetooth input
-        // so switching from a car kit to AirPods re-applies `setCategory` instead of pinning HFP.
+        // Voice chat adds HFP. A car kit may strip high quality while keeping default
+        // mode, so tolerate that omission only until the Bluetooth input changes.
         var implicit: AVAudioSession.CategoryOptions = mode == .voiceChat ? [.allowBluetoothHFP] : []
         if #available(iOS 26.0, *), effectiveHighQuality, sameSettledBluetoothDevice {
             implicit.insert(.bluetoothHighQualityRecording)
@@ -467,21 +557,7 @@ final class SystemAudioManager: AudioManaging {
                 fellBackFromHighQualityBluetooth = true
             }
         }
-        try session.setActive(true, options: [])
-        sessionActive = true
-        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
-        if #available(iOS 26.0, *), effectiveHighQuality {
-            try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
-            suppressedAlertInterruptions = true
-        } else {
-            resetAlertInterruptionPreference()
-        }
-        let inputs = session.microphones
-        let input = choice.map { MicrophoneRoute.capture($0, from: inputs) } ?? MicrophoneRoute.keepalive(from: inputs)
-        if wantsHighQualityBluetooth {
-            lastHighQualityBluetoothInputUID = input?.uid
-        }
-        try? session.prefer(input)
+        return effectiveHighQuality
     }
 
     /// The app's own capture policy, including background system-intent recordings.

@@ -44,7 +44,16 @@ must be absent from the Russian dictionary and have a single likely
 English spelling supported by a neighboring word. Names and loanwords
 alone are insufficient. Technical spellings like GitHub also require
 **Developer terms**. It recognizes both `гитхаб` and `гит хаб` in this
-mode. Existing Latin spellings stay as dictated.
+mode. Existing all-Latin spellings stay as dictated.
+
+Build 10 can also recognize one lowercase word with a Cyrillic stem
+and the Latin ending `ment` or `ing`. For example, **Review** can show
+“Please check the deployment.” for “Please check the деплойment.”
+The suggested spelling must keep the ending. After verbs such as
+“check” or “open”, a joined article such as `зелоги` can become
+“the logs”. “Send me the линг” can become “Send me the link”.
+The same word in “Send this to Линг” stays a name. The checker
+allows only one of these repairs or one dictionary lookup per sentence.
 
 An uncertain match, several unknown words or a missing word can leave
 the text unchanged. Check the whole proposal before applying it. This
@@ -133,8 +142,10 @@ We ran 288 synthetic clips per GigaAM model on an iPhone simulator.
 For the English test, the macOS Milena voice read 180 English prompts
 at 155, 170 or 185 words per minute. These included 36 short requests
 and examples and 144 English sentences from the
-[typing benchmark](../benchmark/typing/README.md). Each decoder ran
-three times and gave the same transcripts on all three passes.
+[typing benchmark](../benchmark/typing/README.md). Each decoder gave the
+same transcripts on three baseline passes. For build 10 we replayed the
+same clips before and after changing the spelling rules. Some examples
+informed the rules, so this measures regression coverage.
 
 The table counts whole sentences with the expected words, ignoring
 case and punctuation. **With review** assumes the tester tapped
@@ -143,12 +154,14 @@ case and punctuation. **With review** assumes the tester tapped
 
 | Speech model and sample | Sentences | Original | Offers | With review |
 | --- | ---: | ---: | ---: | ---: |
-| Multilingual v2, short requests and examples | 36 | 20 | 9 | 29 |
+| Multilingual v2, short requests and examples | 36 | 20 | 10 | 30 |
 | Multilingual v2, varied sentences | 144 | 39 | 3 | 42 |
 | Dev, short requests and examples | 36 | 4 | 9 | 13 |
 | Dev, varied sentences | 144 | 5 | 2 | 6 |
 
-Multilingual returned no text on 19 of the 180 prompts and Dev on 55.
+The new rules recovered one more of the 36 requests with Multilingual
+(29 to 30). Neither model lost a correct sentence. Multilingual returned
+no text on 19 of the 180 prompts and Dev on 55.
 One Dev offer corrected the Cyrillic words but left a misheard Latin
 word in place. The English and Russian formatting languages produced the
 same offers. In the 288-clip replay, the keyboard Dev decoder matched
@@ -158,8 +171,9 @@ stand in for real speakers with an accent.
 The remaining clips included 84 Russian or mixed-language examples
 and 12 English controls spoken by Samantha. Neither model triggered an
 English offer on those 96 controls. A separate stress test used 12
-phonetic respellings read by Milena. Exact matches went from 1 to 5
-with Multilingual and 2 to 3 with Dev. No English offer appeared on the
+phonetic respellings read by Milena. With review, exact matches went from
+1 to 6 with Multilingual and 2 to 4 with Dev. Build 9 reached 5 and 3
+respectively. No English offer appeared on the
 641 [Russian text fixtures](../benchmark/dictation/russian.json).
 See [decision 0006](../../docs/adr/0006-english-dictation-spelling.md).
 

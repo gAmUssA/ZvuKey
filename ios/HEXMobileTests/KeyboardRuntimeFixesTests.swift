@@ -420,7 +420,7 @@ final class KeyboardRuntimeFixesTests: XCTestCase {
 
     // MARK: - Bluetooth High-Quality Fallback & Route Switching
 
-    func testBluetoothHighQualityRecordingFallsBackWhenSetCategoryThrowsAndReappliesOnAirPodsSwitch() throws {
+    func testBluetoothHighQualityRecordingFallsBackWhenSetCategoryThrowsAndReappliesOnAirPodsSwitch() async throws {
         guard #available(iOS 26.0, *) else { return }
 
         let iPhone = Microphone(uid: "built-in", name: "iPhone Microphone", port: .builtInMic)
@@ -431,26 +431,26 @@ final class KeyboardRuntimeFixesTests: XCTestCase {
         //    cleanly to `.measurement` + `.allowBluetoothHFP` without suppressing alerts.
         let throwingSession = ThrowingHQAudioSession(connected: [iPhone, carKit], throwsOnHQ: true)
         let throwingAudio = SystemAudioManager(session: throwingSession)
-        try throwingAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await throwingAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(throwingSession.mode, .measurement)
         XCTAssertTrue(throwingSession.categoryOptions.contains(.allowBluetoothHFP))
         XCTAssertFalse(throwingSession.categoryOptions.contains(.bluetoothHighQualityRecording))
         XCTAssertFalse(throwingSession.prefersNoInterruptionsFromSystemAlerts)
 
         let callsAfterFirst = throwingSession.setCategoryCount
-        try throwingAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await throwingAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(throwingSession.setCategoryCount, callsAfterFirst, "settled fallback does not repeat setCategory on same device")
 
         // 2. Switching from a non-HQ car kit to AirPods re-applies `.bluetoothHighQualityRecording`.
         let switchingSession = ThrowingHQAudioSession(connected: [iPhone, carKit], throwsOnHQ: false)
         switchingSession.stripsHQOption = true
         let switchingAudio = SystemAudioManager(session: switchingSession)
-        try switchingAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await switchingAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertFalse(switchingSession.categoryOptions.contains(.bluetoothHighQualityRecording))
 
         switchingSession.connected = [iPhone, airPods]
         switchingSession.stripsHQOption = false
-        try switchingAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await switchingAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(switchingSession.mode, .default)
         XCTAssertTrue(
             switchingSession.categoryOptions.contains(.bluetoothHighQualityRecording),
@@ -654,7 +654,11 @@ private final class GatedPermissionAudioManager: AudioManaging {
         continuation = nil
     }
 
-    func startKeepalive() throws { isKeepaliveRunning = true }
+    func startKeepalive(completion: @escaping AudioStartCompletion) {
+        isKeepaliveRunning = true
+        completion(.success(()))
+    }
+
     func stopKeepalive() { isKeepaliveRunning = false }
     func deactivateSession() { isKeepaliveRunning = false }
     func beginCapture(at url: URL, maxDuration _: TimeInterval, microphone _: MicrophoneChoice) throws -> any ActiveAudioCapture {

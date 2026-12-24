@@ -1697,6 +1697,102 @@
         }
       }
     },
+    "English spelling suggestions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки для английских слов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语拼写建议"
+          }
+        }
+      }
+    },
+    "With English spelling on, tap Review to see suggestions like “деплойment” → “deployment”. Tap Apply to change the text." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите «Английское написание» и нажмите «Правки», чтобы увидеть подсказку вроде «деплойment» → «deployment». Чтобы изменить текст, нажмите «Применить»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启“英语拼写”后，轻点“查看”即可看到拼写建议，例如“деплойment” → “deployment”。轻点“应用”可修改文本。"
+          }
+        }
+      }
+    },
+    "Turn off the mic during startup" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключение микрофона при запуске"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在启动时关闭麦克风"
+          }
+        }
+      }
+    },
+    "If you switch Keep mic warm to Off while the microphone is starting, it stays off." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если выбрать «Выкл.» в разделе «Не выключать микрофон», пока микрофон запускается, он останется выключенным."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果在麦克风启动时将“麦克风待命”设为“关”，麦克风会保持关闭。"
+          }
+        }
+      }
+    },
+    "Long GigaAM recordings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длинные записи GigaAM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 长录音"
+          }
+        }
+      }
+    },
+    "In the app, GigaAM now reads long recordings one phrase at a time. Pausing between sentences helps it use less memory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении GigaAM теперь обрабатывает длинные записи по фразам. Паузы между предложениями помогают экономить память."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 现在会在应用内逐句读取长录音。句子之间稍作停顿有助于减少内存占用。"
+          }
+        }
+      }
+    },
     "English only" : {
       "localizations" : {
         "zh-Hans" : {
