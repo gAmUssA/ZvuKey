@@ -59,9 +59,7 @@ nonisolated struct KeyboardCaptureWatch: Equatable, Sendable {
     }
 }
 
-/// The completed transcript payload of one keyboard dictation, shared by the containing app
-/// (`DictationController`) and in-keyboard dictation (`KeyboardLocalDictation`) so all six
-/// fields are created and cleared together.
+/// Capture and clear the completed transcript and its provenance together on both routes.
 nonisolated struct KeyboardResult: Equatable, Sendable {
     let id: String
     let transcript: String
@@ -69,8 +67,23 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
     let stages: DictationStages?
     let translationFailure: TranslationFailure?
     let expiresAt: TimeInterval?
-    let astraStatus: AstraStatus?
+    let source: DictationSource
     let russianReview: RussianReviewOptions?
+
+    /// A manual paste preserves attribution without replaying review, translation or logging metadata.
+    init?(snapshot: KeyboardSnapshot, pasting: Bool) {
+        guard let id = snapshot.resultID, let text = snapshot.transcript else { return nil }
+        self.init(
+            id: id, transcript: text, heard: snapshot.heard, stages: pasting ? nil : snapshot.stages,
+            translationFailure: pasting ? nil : snapshot.translationFailure, expiresAt: snapshot.resultExpiresAt,
+            source: DictationSource(
+                status: snapshot.resultAstraStatus,
+                recognizer: snapshot.resultRecognizer,
+                relayName: snapshot.resultRelayName
+            ),
+            russianReview: pasting || snapshot.resultAstraStatus != nil ? nil : snapshot.russianReview
+        )
+    }
 
     init(
         id: String,
@@ -79,7 +92,7 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
         stages: DictationStages? = nil,
         translationFailure: TranslationFailure? = nil,
         expiresAt: TimeInterval? = nil,
-        astraStatus: AstraStatus? = nil,
+        source: DictationSource = DictationSource(),
         russianReview: RussianReviewOptions? = nil
     ) {
         self.id = id
@@ -88,7 +101,7 @@ nonisolated struct KeyboardResult: Equatable, Sendable {
         self.stages = stages
         self.translationFailure = translationFailure
         self.expiresAt = expiresAt
-        self.astraStatus = astraStatus
+        self.source = source
         self.russianReview = russianReview
     }
 
@@ -188,7 +201,9 @@ nonisolated enum KeyboardLocalCapturePhase: Equatable, Sendable {
                 heard: result.heard,
                 stages: result.stages,
                 translationFailure: result.translationFailure,
-                resultAstraStatus: result.astraStatus,
+                resultAstraStatus: result.source.status,
+                resultRecognizer: result.source.recognizer,
+                resultRelayName: result.source.relayName,
                 russianReview: result.russianReview
             )
         case .failed(let message, let until):

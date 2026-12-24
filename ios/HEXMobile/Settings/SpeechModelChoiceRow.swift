@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Settings › Dictation › Model: the speech model the keyboard dictates with, English or
-/// Multilingual. Multilingual is `MultilingualParakeetSettings` (the setting Experiments had),
-/// so Hex's own dictation follows it too. English unless picked.
+/// Keep the stored choices compatible with the original English and Multilingual switch.
 enum SpeechModelChoice: String, CaseIterable, Hashable {
     case english
     case multilingual
@@ -13,8 +11,8 @@ enum SpeechModelChoice: String, CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .english: String(localized: "English")
-        case .multilingual: String(localized: "Multilingual")
+        case .english: DictationRecognizer.parakeetV2.name
+        case .multilingual: DictationRecognizer.parakeetUltra.name
         }
     }
 
@@ -22,9 +20,10 @@ enum SpeechModelChoice: String, CaseIterable, Hashable {
     var detail: String {
         switch self {
         case .english:
-            String(localized: "A \(KeyboardParakeetDownload.format(KeyboardParakeetDownload.bytes)) download on Wi-Fi")
+            let size = KeyboardParakeetDownload.format(KeyboardParakeetDownload.bytes)
+            return String(localized: "English only. Download size over Wi-Fi is \(size).")
         case .multilingual:
-            String(localized: """
+            return String(localized: """
                 Parakeet Ultra covers 25 European languages. You can mix Russian and English \
                 in one sentence. Download size over Wi-Fi is \(ParakeetUltraTranscriber.downloadSize).
                 """)
@@ -70,8 +69,7 @@ extension SpeechModelChoice {
     }
 }
 
-/// The Model row in the speech model card: English · Multilingual, what the picked one means,
-/// and that a downloaded model stays.
+/// The model picker describes the download before the user changes models.
 struct SpeechModelChoiceRow: View {
     let choice: SpeechModelChoice
     let onSelect: (SpeechModelChoice) -> Void
@@ -98,5 +96,57 @@ struct SpeechModelChoiceRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+    }
+}
+
+struct EnglishOnlyRow: View {
+    let dictation: DictationController
+
+    static func detail(remote: Bool) -> String {
+        if remote {
+            return String(localized: """
+                Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone.
+                """)
+        }
+        return String(localized: """
+            For whole sentences in English. Uses Parakeet V2 when ready or Apple Speech on this iPhone.
+            """)
+    }
+
+    var body: some View {
+        SettingsToggleRow(
+            title: String(localized: "English only"),
+            detail: Self.detail(remote: AstraDictation().isEnabled),
+            isOn: Binding(get: { dictation.englishOnly }, set: dictation.setEnglishOnly),
+            allowsLabelTap: true
+        )
+        .accessibilityIdentifier("dictation-english-only")
+    }
+}
+
+struct SpeechModelNote: View {
+    let dictation: DictationController
+
+    var body: some View {
+        if dictation.englishOnly {
+            SettingsCard {
+                SettingsRowLabel(
+                    title: String(localized: "English only"),
+                    detail: String(localized: "Turn off English only to change your saved speech model.")
+                )
+                .padding(16)
+            }
+        } else {
+            SettingsCard {
+                SettingsRowLabel(
+                    title: dictation.engine.displayName,
+                    detail: String(localized: """
+                        ZvuKey transcribes when you stop. Select Standard speech models to restore \
+                        your other speech settings.
+                        """)
+                )
+                .padding(16)
+            }
+        }
     }
 }

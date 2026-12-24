@@ -7,6 +7,33 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## English only
+
+When a whole English sentence comes out partly in Cyrillic, try
+**ZvuKey → Dictation → English only** before recording. On iOS 26 or later
+with Full Access, slide from the keyboard waveform to **Language**, then
+tap **English only**. In the compact bar, tap the current language to find
+the same switch.
+
+1. Dictate a sentence such as “Please send me the meeting notes by Friday.”
+2. Check the recognizer name beside **Undo** or under the transcript in the app.
+   A ready Parakeet V2 can handle English when memory and settings permit.
+   Otherwise ZvuKey requests English from Apple Speech. iOS may need to
+   install its speech assets. Before iOS 26, the app uses the on-device
+   speech recognizer when V2 is unavailable.
+3. Turn off **English only** to restore the saved language and model.
+   Choosing a language, including Automatic, or tapping **Use** on a
+   GigaAM model also ends the shortcut. The typing layout stays where
+   you left it.
+
+This shortcut starts off. It skips bilingual recognition and uses only an
+existing V2 download. It leaves the saved model files, translation and
+optional remote dictation settings alone. If remote dictation is on, the
+row points you to **Labs** to turn it off for local recognition. If an app
+recording is underway, the change takes effect after that recording.
+[English spelling](russian-dictation-review.md)
+is a separate text suggestion you can apply or dismiss after dictation.
+
 ## Russian and English on device
 
 Open **ZvuKey → Dictation → Russian and English**. Choose a download,
@@ -20,7 +47,7 @@ keeps working during a download. Downloading alone never switches engines.
 
 Start with Multilingual v2 if you switch languages for several words at a
 time. For development work, try Dev. For other supported languages, choose
-**Standard speech models**, then **Dictation → Model → Multilingual**
+**Standard speech models**, then **Dictation → Model → Parakeet Ultra**
 to try Parakeet Ultra on an eligible iPhone. See the
 [synthetic speech comparison](../benchmark/dictation/README.md).
 Check your own names and terms before deciding.
@@ -647,18 +674,16 @@ misheard words and spoken self-corrections, within a 2 s budget. A
 timeout, error, empty or implausible output keeps the raw transcript, and
 the toggle is disabled with a reason when Apple Intelligence is unusable.
 
-## Multilingual model (Settings › Dictation › Model: Multilingual, iOS 18+)
+## Parakeet V2 and Parakeet Ultra
 
-Settings › Dictation's speech model card has **Model: English · Multilingual**
-(`SpeechModelChoice`, `SpeechModelChoiceRow`) under Speech model in keyboard, English
-until Multilingual is picked, on iPhones with 6 GB or more (under that the switch above
-says it needs 6 GB, and the row doesn't show). It moved there from Experiments on
-2026-11-24. Each choice says what it means before anything downloads: English, "A 464.4 MB
-download on Wi-Fi"; Multilingual, "25 European languages, even mixed in one sentence. A
-632.2 MB download on Wi-Fi." (its languages are no longer named there, since 1.0.5); both,
-"Other languages use Apple's speech recognition. Switching models downloads the new one and
-removes the old." Only the
-picked one is kept, but the other goes only once the picked one is downloaded and has loaded
+On eligible iPhones with 6 GB or more, **Dictation → Model** offers
+**Parakeet V2** for English and **Parakeet Ultra** for 25 European languages.
+These are the existing English and Multilingual choices. The saved values
+and files stay compatible. V2 is the default. The picker shows each
+download size before you choose. Other languages use Apple Speech.
+Turn off **English only** to change the saved model.
+
+ZvuKey removes the previous model only after the chosen one has downloaded and loaded
 once, in ZvuKey or the keyboard (`SpeechModelChoice.unpicked`, checked whenever ZvuKey comes to the
 front and when ZvuKey has loaded the multilingual model; `KeyboardParakeetSettings.hasLoadedOnce`),
 and never while ZvuKey dictates with it; until then it stays and keeps dictating English
@@ -749,11 +774,11 @@ decision for that model's download, kept in the App Group (`settings.speechModel
 until it is on the iPhone: a stop, a Try again or the next launch carries on over any
 connection. Picking the other model forgets it, so that model's download asks again. Home's
 multilingual line has the same action; Home's English card opens Settings instead.
-`--simulate-cellular` makes the simulator read as off Wi-Fi. Home shows the same status under "New: ZvuKey's own speech model" wherever the
+`--simulate-cellular` makes the simulator read as off Wi-Fi. Home shows the same status under **Parakeet V2** wherever the
 keyboard would use it (`SpeechModelHomeCard`: the switch on, an iPhone that fits, English
 and no other engine); once it's ready in the keyboard the card can be dismissed, for good. The keyboard's own dictation transcribes with Parakeet in
 the keyboard's process (`HEXKeyboard/KeyboardParakeet.swift`), with the app closed:
-V2 for English, and Parakeet Ultra for a language Settings › Dictation › Model: Multilingual
+V2 for English, and Parakeet Ultra for a language **Dictation → Model → Parakeet Ultra**
 dictates once its files are there. Parakeet's files moved from the app's Application Support into the App
 Group (`SpeechModelStore`), renamed in place at launch (`moveLegacyDownloads`) rather
 than downloaded again; each folder is marked complete (`.hex-complete`) once every file
@@ -1013,8 +1038,10 @@ counts no strike toward ZvuKey's handoff (`SpeechModelNeedsHex.keyboardError`).
 some languages whose `SpeechTranscriber` asset never arrives ("transcription.ru
 asset not found after attempted download"), so ZvuKey then installs the same
 language on `DictationTranscriber`, and after the second such failure in a row goes
-straight to it for three days. A download whose progress doesn't move for 60 s is
-given up on. When neither module installs while the iPhone is online, twice in a row,
+straight to it for three days. After 60 seconds without progress, ZvuKey records
+a stalled download before cancelling the request. This lets it try the other
+module. Cancelling the download yourself still ends the wait.
+When neither module installs while the iPhone is online, twice in a row,
 Automatic sets the language aside for three days and dictates the next one ("Russian
 isn't available on this iPhone yet. Using English."); a language picked by hand says
 so and offers that one ("Try English", with **Use English** in the app). A model that

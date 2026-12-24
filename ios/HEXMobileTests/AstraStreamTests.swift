@@ -429,18 +429,20 @@ final class AstraStreamTests: XCTestCase {
         model.applyBridgeState(hasFullAccess: true, snapshot: wire, isModelInstalled: true, style: .polished,
                                now: 101, animated: false)
         XCTAssertEqual(model.activeAstraStatus, .astra)
-        XCTAssertEqual(model.statusSlot, .route(.astra))
-        let payload = KeyboardResult(id: "test", transcript: "done", astraStatus: .onDevice)
+        let active = DictationSource(status: .astra, relayName: AstraDictation().provider.engineName)
+        XCTAssertEqual(model.statusSlot, .route(active))
+        XCTAssertEqual(active.label, AstraStatus.astra.label)
+        let payload = KeyboardResult(id: "test", transcript: "done", source: DictationSource(status: .onDevice))
         let result = try XCTUnwrap(KeyboardLocalCapturePhase.finished(jobID: "1", result: payload)
             .snapshot(now: 101, loudnessDB: -62))
         XCTAssertEqual(result.resultAstraStatus, .onDevice)
-        model.showAstraResult(result.resultAstraStatus)
+        model.showDictationSource(try XCTUnwrap(KeyboardResult(snapshot: result, pasting: false)).source)
         model.applyBridgeState(hasFullAccess: true, snapshot: result, isModelInstalled: true, style: .polished,
                                now: 101, animated: false)
-        XCTAssertEqual(model.statusSlot, .route(.onDevice))
+        XCTAssertEqual(model.statusSlot, .route(DictationSource(status: .onDevice)))
         model.applyBridgeState(hasFullAccess: true, snapshot: KeyboardSnapshot(state: .recording, heartbeat: 101,
             expiresAt: 111, activeAstraStatus: .streaming), isModelInstalled: true, style: .polished, now: 101, animated: false)
-        XCTAssertNil(model.astraResult)
+        XCTAssertTrue(model.resultSource.isEmpty)
         XCTAssertEqual(model.activeAstraStatus, .streaming)
     }
 
@@ -471,13 +473,15 @@ final class AstraStreamTests: XCTestCase {
         let strip = KeyboardStripView(frame: CGRect(x: 0, y: 0, width: 264, height: 44))
         var undone = false
         strip.onUndoDictation = { undone = true }
-        strip.update(suggestions: [], showsUndo: true, statusText: nil, astraResult: .unavailable)
+        strip.update(
+            suggestions: [], showsUndo: true, statusText: nil, resultSource: DictationSource(status: .unavailable)
+        )
         strip.layoutIfNeeded()
         let chip = try XCTUnwrap(strip.subviews.compactMap { $0 as? UIButton }.first {
             !$0.isHidden && $0.configuration?.title == String(localized: "Undo dictation")
         })
         let badge = try XCTUnwrap(strip.subviews.compactMap { $0 as? AstraBadgeButton }.first)
-        XCTAssertEqual(badge.status, .unavailable)
+        XCTAssertEqual(badge.source.status, .unavailable)
         XCTAssertFalse(badge.isHidden)
         XCTAssertLessThanOrEqual(badge.frame.maxX, chip.frame.minX)
         XCTAssertFalse(undone)

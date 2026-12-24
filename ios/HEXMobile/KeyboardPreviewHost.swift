@@ -70,12 +70,15 @@ struct KeyboardSnapshotStage: View {
         DictationLanguageFixture.apply(to: viewModel)
 
         switch scene {
-        case "keyboard-cold":
+        case "keyboard-cold", "keyboard-result":
             viewModel.configureFixture(
                 snapshot: .offline,
                 now: now,
                 style: .polished
             )
+
+            let recognizer: DictationRecognizer? = scene == "keyboard-result" ? .gigaAMDev : nil
+            viewModel.showDictationSource(DictationSource(recognizer: recognizer))
 
         case "keyboard-no-access":
             viewModel.configureFixture(
@@ -205,6 +208,7 @@ enum DictationLanguageFixture {
             model.languageChoices = choices
         }
         model.dictationLanguage = explicit
+        model.englishOnly = false
         model.automaticLanguage = "en-US"
         model.moreLanguages = DictationLanguageSwitch.more(
             choices: model.languageChoices,

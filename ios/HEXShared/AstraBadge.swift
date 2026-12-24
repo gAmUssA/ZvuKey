@@ -5,35 +5,60 @@ import UIKit
 /// recording, change the provider, or undo an insertion.
 @MainActor
 final class AstraBadgeButton: UIButton {
-    var status: AstraStatus? {
+    private let nameFont = UIFont.systemFont(ofSize: 13, weight: .medium)
+    var source = DictationSource() {
         didSet {
-            guard status != oldValue else { return }
-            let image = status.flatMap { UIImage(systemName: $0.symbol,
+            guard source != oldValue else { return }
+            let image = source.status.flatMap { UIImage(systemName: $0.symbol,
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)) }
             setImage(image, for: .normal)
-            accessibilityLabel = status?.label
-            menu = status.map { route in
-                UIMenu(title: route.label, children: [UIAction(title: String(localized: "OK")) { _ in }])
+            setTitle(source.recognizer?.name, for: .normal)
+            titleLabel?.font = nameFont
+            titleLabel?.textAlignment = .center
+            titleLabel?.numberOfLines = 2
+            titleLabel?.lineBreakMode = .byWordWrapping
+            titleLabel?.adjustsFontSizeToFitWidth = true
+            titleLabel?.minimumScaleFactor = 0.8
+            let label = source.label
+            accessibilityLabel = label
+            menu = label.map { title in
+                UIMenu(title: title, children: [UIAction(title: String(localized: "OK")) { _ in }])
             }
-            showsMenuAsPrimaryAction = status != nil
+            showsMenuAsPrimaryAction = label != nil
         }
+    }
+
+    var preferredWidth: CGFloat {
+        guard let name = source.recognizer?.name else { return source.isEmpty ? 0 : 44 }
+        let width = (name as NSString).size(withAttributes: [.font: nameFont]).width
+        return ceil(width) + (source.status == nil ? 16 : 40)
     }
 }
 
 struct AstraBadge: UIViewRepresentable {
-    let status: AstraStatus
+    let source: DictationSource
     let tint: Color
+
+    init(source: DictationSource, tint: Color) {
+        self.source = source
+        self.tint = tint
+    }
+
+    init(status: AstraStatus, tint: Color) {
+        self.init(source: .active(status), tint: tint)
+    }
 
     func makeUIView(context: Context) -> AstraBadgeButton {
         AstraBadgeButton(type: .system)
     }
 
     func updateUIView(_ button: AstraBadgeButton, context: Context) {
-        button.status = status
+        button.source = source
         button.tintColor = UIColor(tint)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: AstraBadgeButton, context: Context) -> CGSize? {
-        CGSize(width: 38, height: 36)
+        let width = source.recognizer == nil ? 38 : min(uiView.preferredWidth, proposal.width ?? 128)
+        return CGSize(width: width, height: 36)
     }
 }

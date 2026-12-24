@@ -60,7 +60,8 @@ nonisolated struct MultilingualParakeetSettings {
         preferred: [String] = Locale.preferredLanguages,
         physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory
     ) -> String? {
-        guard isEnabled, Self.fits(physicalMemory: physicalMemory) else { return nil }
+        guard isEnabled, Self.fits(physicalMemory: physicalMemory),
+              !LanguageSettings(defaults: defaults).englishOnly else { return nil }
         guard let wanted = set ?? keyboard ?? preferred.first else { return nil }
         return Self.supports(wanted) ? wanted : nil
     }

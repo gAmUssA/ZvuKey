@@ -77,7 +77,7 @@ extension DictationController {
     /// whose model won't install here; each move sets a language aside, so it can't loop.
     func prepareModel(fallbacksLeft: Int = 2, candidate preset: (any LocalTranscribing)? = nil) {
         didRequestSpeech()
-        discardIncompatibleGigaAM(replacing: preset != nil)
+        discardIncompatibleTranscriber(replacing: preset != nil)
         preparedEngineSettings = engineSettings()
         modelPrepGeneration &+= 1
         let prepGen = modelPrepGeneration
@@ -165,7 +165,9 @@ extension DictationController {
 
     private func setAsideOptionalModel(after error: Error) -> Bool {
         guard !(error is CancellationError) else { return false }
-        if engine.isGigaAM {
+        if englishOnly, engine == .parakeetV2 {
+            ParakeetLoadGuard().setAside()
+        } else if engine.isGigaAM {
             setAsideGigaAM(error)
         } else if preparingCohereNano {
             cohereNanoFailedToLoad(error)
@@ -221,16 +223,7 @@ extension DictationController {
         _ preset: (any LocalTranscribing)?,
         generation: UInt64
     ) async throws -> any LocalTranscribing {
-        let candidate: any LocalTranscribing
-        if let preset {
-            candidate = preset
-        } else if let current = transcriber as? GigaAMTranscriber,
-                  let choice = languageSettings.gigaAMChoice(), current.engine == .gigaAM(choice.model) {
-            await current.useLanguage(choice.language)
-            candidate = current
-        } else {
-            candidate = await transcriberFactory()
-        }
+        let candidate = await nextTranscriber(preset)
         guard modelPrepGeneration == generation else { throw CancellationError() }
         try Task.checkCancellation()
         engine = candidate.engine

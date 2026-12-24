@@ -585,7 +585,7 @@ final class FullKeyboardView: UIView {
                 chosen: settings.keyboardLanguages,
                 stored: switchedLanguage ?? settings.currentKeyboardLanguage,
                 automatic: KeyboardLanguage.automatic(
-                    dictationLanguage: settings.effectiveDictationLanguage,
+                    dictationLanguage: settings.typingLanguage,
                     inputModes: inputModeLanguages,
                     preferredLanguages: preferredLanguages
                 )
@@ -627,7 +627,7 @@ final class FullKeyboardView: UIView {
         languageSettings.currentKeyboardLanguage = next
         selectionFeedback()
         syncLanguage()
-        guard languageSettings.dictationFollowsKeyboard, model.hasFullAccess,
+        guard languageSettings.dictationFollowsKeyboard, model.hasFullAccess, !languageSettings.englishOnly,
               languageSettings.dictationLanguage != nil else { return }
         model.onLanguageSelected?(nil)
     }
@@ -913,6 +913,7 @@ final class FullKeyboardView: UIView {
 
     private func applyLanguages(to menu: HexStyleMenuView) {
         menu.dictationLanguage = model.dictationLanguage
+        menu.englishOnly = model.showsLanguageSwitch ? model.englishOnly : nil
         menu.automaticLanguage = model.automaticLanguage
         menu.languageChoices = model.showsLanguageSwitch ? model.languageChoices : []
         menu.moreLanguages = model.showsLanguageSwitch ? model.moreLanguages : []
@@ -1028,7 +1029,7 @@ final class FullKeyboardView: UIView {
             fullAccessHint: showsFullAccessHint && !model.hasFullAccess,
             notice: dictationBlockNotice ?? allowPasteNotice ?? vocabularyNotice ?? stoppedNotice ?? translationNotice ?? modelNotice,
             showsClipboardHistory: showsClipboardHistoryInStrip,
-            astraResult: model.astraResult,
+            resultSource: model.resultSource,
             quickFix: hidesContext ? nil : quickFixAction
         )
         if priorPlacement != stripView.activePlacement || priorWidth != stripView.quickFixWidth { setNeedsLayout() }
@@ -1349,6 +1350,23 @@ final class FullKeyboardView: UIView {
         }
     }
 
+    private func bindLanguageActions(to menu: HexStyleMenuView) {
+        menu.onEnglishOnlyChanged = { [weak self] enabled in
+            self?.model.onEnglishOnlyChanged?(enabled)
+            self?.dismissStyleMenu()
+        }
+        menu.onLanguage = { [weak self] language in
+            self?.typingLog?.ui("dictation_language", [TypingLogField("language", .string(language ?? "automatic"))])
+            self?.model.onLanguageSelected?(language)
+            self?.dismissStyleMenu()
+        }
+        // The menu stays open, so the language is seen to go.
+        menu.onRemoveLanguage = { [weak self] language in
+            self?.typingLog?.ui("dictation_language_removed", [TypingLogField("language", .string(language))])
+            self?.model.onLanguageRemoved?(language)
+        }
+    }
+
     private func showStyleMenu() {
         guard styleMenu == nil, !showsRecording else { return }
         if allowsHaptics() {
@@ -1361,16 +1379,7 @@ final class FullKeyboardView: UIView {
         menu.style = model.style
         applyLanguages(to: menu)
         menu.onHoverChanged = { [weak self] in self?.selectionFeedback() }
-        menu.onLanguage = { [weak self] language in
-            self?.typingLog?.ui("dictation_language", [TypingLogField("language", .string(language ?? "automatic"))])
-            self?.model.onLanguageSelected?(language)
-            self?.dismissStyleMenu()
-        }
-        // The menu stays open, so the language is seen to go.
-        menu.onRemoveLanguage = { [weak self] language in
-            self?.typingLog?.ui("dictation_language_removed", [TypingLogField("language", .string(language))])
-            self?.model.onLanguageRemoved?(language)
-        }
+        bindLanguageActions(to: menu)
         menu.onTranslationToggle = { [weak self] on in
             self?.typingLog?.ui("translate", [TypingLogField("on", .bool(on))])
             self?.model.onTranslationToggled?(on)

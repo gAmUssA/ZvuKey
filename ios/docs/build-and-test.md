@@ -163,6 +163,8 @@ personal recordings or the app's installed model directory.
 Use the [speech comparison](../benchmark/dictation/README.md) to compare
 both GigaAM recognizers with Parakeet Ultra. It reports word errors and
 process memory in separate simulator runs.
+See [Dictation on older iPhones](../benchmark/dictation/older-iphones.md)
+for the smaller English and bilingual models, longer clips and device runs.
 
 For a physical phone, use the [personal build](../Signing/README.md).
 Enable Full Access, leave remote dictation off, install a model and try
@@ -197,6 +199,14 @@ this in Airplane Mode.
    recording, a 30-second passage with pauses, interruption and low memory.
    Turn off the experiment. Confirm Dev still works through the app.
    On iOS 18, expect the original app handoff and no experiment switch.
+6. While a Russian keyboard layout and GigaAM are selected, turn on
+   **Dictation → English only**. Dictate “Can you send the meeting notes
+   by Friday?” Check the label beside **Undo** and under the app transcript.
+   With remote dictation off, expect Parakeet V2 when available or Apple
+   Speech. If the Apple asset needs installation, finish setup in ZvuKey.
+   The Russian keys should stay in place. Turn the shortcut off and check
+   that GigaAM and the original language return. Repeat with the language
+   menu on the waveform and the compact bar on iOS 26 or later.
 
 ## Other fixtures and optional models
 

@@ -16,7 +16,7 @@ nonisolated struct TwoLanguageDictationSettings {
     }
 
     var isEnabled: Bool {
-        get { defaults?.bool(forKey: Self.enabledKey) ?? false }
+        get { defaults?.bool(forKey: Self.enabledKey) == true && !LanguageSettings(defaults: defaults).englishOnly }
         nonmutating set { defaults?.set(newValue, forKey: Self.enabledKey) }
     }
 

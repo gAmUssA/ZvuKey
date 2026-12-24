@@ -234,25 +234,7 @@ final class KeyboardViewController: UIInputViewController {
             self?.autoStartDictationIfPending()
             // Settings › Dictation › Speech model in keyboard: last, and it loads off the main thread.
             // After a memory warning it loads nothing, and says so.
-            if let self, self.isShown, self.hasFullAccess {
-                let settings = LanguageSettings()
-                if let choice = settings.gigaAMChoice() {
-                    // iOS can reuse the extension after a change in Settings.
-                    // Give Dev the headroom of any previously loaded recognizer.
-                    if choice.model == .developer, settings.keyboardDevEnabled {
-                        KeyboardParakeet.shared.releaseForOtherModel()
-                        KeyboardCohereNano.shared.releaseIfUnused()
-                    }
-                    return
-                }
-                if KeyboardCohereNano.wantsTakeover() {
-                    KeyboardParakeet.shared.releaseForOtherModel()
-                    KeyboardCohereNano.shared.warmUp(memoryWarned: self.memoryWarned)
-                } else {
-                    KeyboardCohereNano.shared.releaseIfUnused()
-                    KeyboardParakeet.shared.warmUp(memoryWarned: self.memoryWarned)
-                }
-            }
+            self?.warmSpeechModel()
         }
         launchWork = [lexicon, optional, autoStart]
         DispatchQueue.main.asyncAfter(deadline: .now() + KeyboardLaunchWork.afterFirstFrame, execute: lexicon)
@@ -817,9 +799,10 @@ final class KeyboardViewController: UIInputViewController {
             self.refreshColdStartURL(now: Date().timeIntervalSince1970, force: true)
         }
         viewModel.onLanguageSelected = { [weak self] language in
-            LanguageSettings().chooseDictationLanguage(language)
-            self?.languageSignature = nil
-            self?.syncLanguageState()
+            self?.chooseSpeech { $0.chooseDictationLanguage(language) }
+        }
+        viewModel.onEnglishOnlyChanged = { [weak self] enabled in
+            self?.chooseSpeech { $0.setEnglishOnly(enabled) }
         }
         viewModel.onLanguageRemoved = { [weak self] language in
             self?.typingLog?.ui("dictation_language_removed", [TypingLogField("language", .string(language))])
@@ -1165,21 +1148,11 @@ final class KeyboardViewController: UIInputViewController {
     /// Inserts `snap`'s finished dictation once, while it's deliverable.
     private func insertResult(of snap: KeyboardSnapshot, source: String, now: TimeInterval) -> Bool {
         guard snap.hasDeliverableResult(at: now),
-              let resultID = snap.resultID,
-              let transcript = snap.transcript,
-              bridge.lastInsertedResultID != resultID else { return false }
-        viewModel.showAstraResult(snap.resultAstraStatus)
-        insertDictation(
-            transcript,
-            resultID: resultID,
-            heard: snap.heard,
-            stages: snap.stages,
-            translationFailure: snap.translationFailure,
-            russianReview: snap.resultAstraStatus == nil ? snap.russianReview : nil,
-            source: source
-        )
+              let result = KeyboardResult(snapshot: snap, pasting: false),
+              bridge.lastInsertedResultID != result.id else { return false }
+        insertDictation(result, source: source)
         if source == "keyboard" {
-            localDictation.markDelivered(resultID: resultID)
+            localDictation.markDelivered(resultID: result.id)
             KeyboardSelfDictation().clearHandedToHex()
         }
         return true
@@ -1191,14 +1164,12 @@ final class KeyboardViewController: UIInputViewController {
         guard let held = bridge.heldDictation, bridge.lastInsertedResultID != held.id,
               held.delivery(in: currentDocument, at: now) == .insert else { return false }
         bridge.heldDictation = nil
-        insertDictation(held.text, resultID: held.id, heard: held.heard, stages: nil, source: "keyboard")
+        insertDictation(held.result, source: "keyboard")
         return true
     }
 
     private struct OfferedDictation {
-        let id: String
-        let text: String
-        let heard: String?
+        let result: KeyboardResult
         let held: Bool
     }
 
@@ -1215,40 +1186,37 @@ final class KeyboardViewController: UIInputViewController {
                 bridge.heldDictation = nil
             } else {
                 switch held.delivery(in: currentDocument, at: now) {
-                case .offer: offer = OfferedDictation(id: held.id, text: held.text, heard: held.heard, held: true)
+                case .offer: offer = OfferedDictation(result: held.result, held: true)
                 case .expired: bridge.heldDictation = nil
                 case .insert: break
                 }
             }
         }
         if offer == nil, !app.hasDeliverableResult(at: now), app.hasOfferableResult(at: now),
-           let id = app.resultID, let text = app.transcript, bridge.lastInsertedResultID != id {
-            offer = OfferedDictation(id: id, text: text, heard: app.heard, held: false)
+           let result = KeyboardResult(snapshot: app, pasting: true), bridge.lastInsertedResultID != result.id {
+            offer = OfferedDictation(result: result, held: false)
         }
-        if offer?.id != offeredDictation?.id { viewModel.showStoppedNote(offer?.held == true ? bridge.heldDictation?.stoppedAfter : nil) }
+        if offer?.result.id != offeredDictation?.result.id {
+            viewModel.showStoppedNote(offer?.held == true ? bridge.heldDictation?.stoppedAfter : nil)
+        }
         offeredDictation = offer
-        if viewModel.offeredDictation != offer?.text {
-            viewModel.offeredDictation = offer?.text
+        if viewModel.offeredDictation != offer?.result.transcript {
+            viewModel.offeredDictation = offer?.result.transcript
         }
     }
 
     private func pasteOfferedDictation() {
         guard let offer = offeredDictation else { return }
         if offer.held { bridge.heldDictation = nil }
-        insertDictation(offer.text, resultID: offer.id, heard: offer.heard, stages: nil, source: offer.held ? "keyboard" : "app")
+        insertDictation(offer.result, source: offer.held ? "keyboard" : "app")
         offeredDictation = nil
         viewModel.offeredDictation = nil
     }
 
-    private func insertDictation(
-        _ transcript: String,
-        resultID: String,
-        heard: String?,
-        stages: DictationStages?,
-        translationFailure: TranslationFailure? = nil,
-        russianReview: RussianReviewOptions? = nil,
-        source: String
-    ) {
+    private func insertDictation(_ result: KeyboardResult, source: String) {
+        let transcript = result.transcript
+        let heard = result.heard
+        let stages = result.stages
         // A two-thumb Dictate's words replace the range it picked, if the field still shows
         // it; either way, the context below is read after that, so spacing sees the result.
         fullKeyboard?.engine.commitComposition()
@@ -1275,26 +1243,28 @@ final class KeyboardViewController: UIInputViewController {
         }
         quickFix.willInsertDictation(
             insertion, context: context,
-            options: translationFailure == nil && stages?.translated == nil ? russianReview : nil
+            options: result.translationFailure == nil && stages?.translated == nil ? result.russianReview : nil
         )
         textDocumentProxy.insertText(insertion)
         quickFix.refresh()
         fullKeyboard?.didInsertDictation(insertion, before: context.before ?? "", after: context.after ?? "")
         typingLog?.dictation(
             source: source,
-            resultID: resultID,
+            resultID: result.id,
             style: bridge.style.rawValue,
             stages: stages,
             delivered: transcript,
             inserted: insertion
         )
         observeDictationEdits(fromKeys: true)
-        bridge.lastInsertedResultID = resultID
-        if !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        bridge.lastInsertedResultID = result.id
+        let hasText = !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        viewModel.showDictationSource(hasText ? result.source : DictationSource())
+        if hasText {
             bridge.recordSuccessfulDictation()
             recordClipboardDictationIfEnabled(transcript)
         }
-        showTranslationNote(translationFailure)
+        showTranslationNote(result.translationFailure)
     }
 
     private func recordClipboardDictationIfEnabled(_ text: String) {
@@ -1394,6 +1364,39 @@ final class KeyboardViewController: UIInputViewController {
     /// Whether the Dictate and Hex keys dictate in the keyboard; nil until first decided.
     private var localDictationAvailable: Bool?
     private var lastAvailabilityNote: TimeInterval = 0
+
+    private func chooseSpeech(_ change: (LanguageSettings) -> Void) {
+        guard hasFullAccess, KeyboardLocalDictation.isSupported else { return }
+        let settings = LanguageSettings()
+        let wasEnglishOnly = settings.englishOnly
+        let previous = KeyboardParakeetPlan.current().modelChoice?.model
+        change(settings)
+        languageSignature = nil
+        syncLanguageState()
+        guard wasEnglishOnly != settings.englishOnly else { return }
+        if previous != KeyboardParakeetPlan.current().modelChoice?.model {
+            KeyboardParakeet.shared.releaseForOtherModel()
+        }
+        fullKeyboard?.hideModelNotice()
+        syncLocalDictationAvailability(access: dictationAccess(now: Date().timeIntervalSince1970))
+        warmSpeechModel()
+    }
+
+    private func warmSpeechModel() {
+        guard isShown, hasFullAccess else { return }
+        let settings = LanguageSettings()
+        if settings.gigaAMChoice() != nil {
+            // Returning from English must leave Dev room to decode the next utterance.
+            KeyboardParakeet.shared.releaseForOtherModel()
+            KeyboardCohereNano.shared.releaseIfUnused()
+        } else if KeyboardCohereNano.wantsTakeover() {
+            KeyboardParakeet.shared.releaseForOtherModel()
+            KeyboardCohereNano.shared.warmUp(memoryWarned: memoryWarned)
+        } else {
+            KeyboardCohereNano.shared.releaseIfUnused()
+            KeyboardParakeet.shared.warmUp(memoryWarned: memoryWarned)
+        }
+    }
 
     /// Feeds in-keyboard dictation availability and any handoff reason into `viewModel` so
     /// `viewModel.route` stays the single source of truth for every tap and hold.

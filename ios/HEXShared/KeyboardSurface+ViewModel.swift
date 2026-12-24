@@ -154,7 +154,7 @@ final class KeyboardViewModel: ObservableObject {
         case starting
         case recording
         case message(String, isFailure: Bool)
-        case route(AstraStatus)
+        case route(DictationSource)
         case translationNote(TranslationFailure)
         /// A dictation tap couldn't dictate here: why, with Open Hex and ✕.
         case dictationBlock(KeyboardDictationBlock)
@@ -218,7 +218,7 @@ final class KeyboardViewModel: ObservableObject {
         case .recording:
             return .recording
         case .transcribing:
-            if let activeAstraStatus { return .route(activeAstraStatus) }
+            if let activeAstraStatus { return .route(.active(activeAstraStatus)) }
             return .none
         case .failed:
             if let dictationBlock { return .dictationBlock(dictationBlock) }
@@ -230,7 +230,7 @@ final class KeyboardViewModel: ObservableObject {
             if let translationNote { return .translationNote(translationNote) }
             if let statusMessage { return .message(statusMessage, isFailure: false) }
             if let stoppedNote { return .message("\(stoppedNote.title). \(stoppedNote.detail)", isFailure: false) }
-            if let astraResult { return .route(astraResult) }
+            if !resultSource.isEmpty { return .route(resultSource) }
             return isWarmAvailable ? .warm : .none
         }
     }
@@ -322,6 +322,7 @@ final class KeyboardViewModel: ObservableObject {
     /// Settings › Dictation language (nil for Automatic), what Automatic resolves to, and the
     /// languages the keyboard's quick switch offers. Empty choices hide the switch.
     @Published var dictationLanguage: String?
+    @Published var englishOnly: Bool?
     @Published var automaticLanguage: String?
     @Published var languageChoices: [String] = []
     /// Every other language Apple Speech has, for More languages… (`DictationLanguageSwitch.more`).
@@ -334,17 +335,17 @@ final class KeyboardViewModel: ObservableObject {
     /// say so for a few seconds, with the fix, which opens Hex's Settings.
     @Published var translationNote: TranslationFailure?
     @Published private(set) var activeAstraStatus: AstraStatus?
-    @Published private(set) var astraResult: AstraStatus?
-    private var astraResultTask: Task<Void, Never>?
+    @Published private(set) var resultSource = DictationSource()
+    private var resultSourceTask: Task<Void, Never>?
 
-    func showAstraResult(_ status: AstraStatus?) {
-        astraResultTask?.cancel()
-        if astraResult != status { astraResult = status }
-        guard let status else { return }
-        UIAccessibility.post(notification: .announcement, argument: status.label)
-        astraResultTask = Task { [weak self] in
+    func showDictationSource(_ source: DictationSource) {
+        resultSourceTask?.cancel()
+        if resultSource != source { resultSource = source }
+        guard let label = source.label else { return }
+        UIAccessibility.post(notification: .announcement, argument: label)
+        resultSourceTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { self?.astraResult = nil }
+            if !Task.isCancelled { self?.resultSource = DictationSource() }
         }
     }
     /// Translate what I say's target whether it is on or off, for the keyboards' Translate to
@@ -384,6 +385,7 @@ final class KeyboardViewModel: ObservableObject {
     var onStyleSelected: ((DictationStyle) -> Void)?
     /// A language picked in the keyboard's switch; nil is Automatic.
     var onLanguageSelected: ((String?) -> Void)?
+    var onEnglishOnlyChanged: ((Bool) -> Void)?
     /// A language taken off the keyboard's switch (a long press on it, then Remove).
     var onLanguageRemoved: ((String) -> Void)?
     /// Translate to <language> switched on (true) or off where you dictate.
@@ -417,11 +419,12 @@ final class KeyboardViewModel: ObservableObject {
 
     /// Its own short name ("Norsk", "English"), for the switch and the space bar.
     var languageLabel: String? {
-        effectiveLanguage.map(DictationLanguageSwitch.nativeName(for:))
+        if englishOnly == true { return String(localized: "English only") }
+        return effectiveLanguage.map(DictationLanguageSwitch.nativeName(for:))
     }
 
     var showsLanguageSwitch: Bool {
-        hasFullAccess && !(languageChoices.isEmpty && moreLanguages.isEmpty)
+        hasFullAccess && (englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty)
     }
 
     /// "Paste in English" or "Paste in Spanish", when Translate what I say is on and you
@@ -509,8 +512,9 @@ final class KeyboardViewModel: ObservableObject {
         currentSnapshot = newSnapshot
         let active = newFullAccess ? newSnapshot.activeAstraStatus : nil
         if activeAstraStatus != active { activeAstraStatus = active }
-        if astraResult != nil, !newFullAccess || newSnapshot.state == .starting || newSnapshot.state == .recording {
-            showAstraResult(nil)
+        if !resultSource.isEmpty, !newFullAccess || newSnapshot.state == .starting
+            || newSnapshot.state == .recording || newSnapshot.state == .transcribing {
+            showDictationSource(DictationSource())
         }
         liveLoudnessDB = newSnapshot.state == .recording ? newSnapshot.effectiveLoudnessDB : -62.0
 

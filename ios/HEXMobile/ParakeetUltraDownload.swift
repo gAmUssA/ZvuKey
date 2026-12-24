@@ -492,7 +492,7 @@ struct MultilingualModelStatus: View {
                     HStack(spacing: 8) {
                         Button("Try again", action: retry)
                             .accessibilityIdentifier("multilingual-model-try-again")
-                        Button("Use English", action: turnOff)
+                        Button("Use Parakeet V2", action: turnOff)
                             .accessibilityIdentifier("multilingual-model-use-english")
                     }
                     .font(.subheadline.weight(.medium))

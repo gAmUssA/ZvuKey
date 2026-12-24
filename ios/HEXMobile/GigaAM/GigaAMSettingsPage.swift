@@ -11,8 +11,9 @@ struct GigaAMSettingsRow: View {
             HStack(spacing: 12) {
                 SettingsRowLabel(
                     title: String(localized: "Russian and English"),
-                    detail: dictation.selectedGigaAM?.name
-                        ?? String(localized: "Optional GigaAM models for mixed speech")
+                    detail: dictation.englishOnly
+                        ? String(localized: "Paused while English only is on")
+                        : dictation.selectedGigaAM?.name ?? String(localized: "Optional GigaAM models for mixed speech")
                 )
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
@@ -41,6 +42,8 @@ private struct GigaAMSettingsPage: View {
 
     private var busy: Bool { dictation.phase.isBusy || dictation.isRecording || downloads.preparingKeyboard }
 
+    private var usesStandardModels: Bool { !dictation.englishOnly && dictation.selectedGigaAM == nil }
+
     var body: some View {
         SettingsPageScaffold(title: "Russian and English") {
             note("""
@@ -50,17 +53,20 @@ private struct GigaAMSettingsPage: View {
             if AstraDictation().isEnabled {
                 note("Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone.")
             }
+            if dictation.englishOnly {
+                note("English only is on. Turn it off in Dictation to resume your saved model.")
+            }
             SettingsCard {
                 Button { dictation.selectGigaAM(nil) } label: {
                     HStack {
                         SettingsRowLabel(
                             title: String(localized: "Standard speech models"),
                             detail: KeyboardParakeetSettings.fits() ? String(localized: """
-                                To try Parakeet Ultra, select this option and choose Multilingual in Dictation → Model.
+                                Choose this option, then go to Dictation → Model → Parakeet Ultra.
                                 """) : nil
                         )
                         Spacer()
-                        if dictation.selectedGigaAM == nil { selectionMark }
+                        if usesStandardModels { selectionMark }
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -69,7 +75,7 @@ private struct GigaAMSettingsPage: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(busy)
-                .accessibilityAddTraits(dictation.selectedGigaAM == nil ? .isSelected : [])
+                .accessibilityAddTraits(usesStandardModels ? .isSelected : [])
             }
             ForEach(GigaAMModel.allCases, id: \.self) { model in
                 modelCard(model)
@@ -162,7 +168,7 @@ private struct GigaAMSettingsPage: View {
     }
 
     private func modelCard(_ model: GigaAMModel) -> some View {
-        let selected = dictation.selectedGigaAM == model
+        let selected = !dictation.englishOnly && dictation.selectedGigaAM == model
         let size = KeyboardParakeetDownload.format(model.artifact.bytes)
         return SettingsCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -227,6 +233,8 @@ private struct GigaAMSettingsPage: View {
                     } else {
                         Text("Selected").foregroundStyle(HexTheme.success)
                     }
+                } else if dictation.selectedGigaAM == model {
+                    useButton(model)
                 } else {
                     Button(role: .destructive) { removing = model } label: {
                         Text("Remove").frame(minHeight: 44).contentShape(Rectangle())

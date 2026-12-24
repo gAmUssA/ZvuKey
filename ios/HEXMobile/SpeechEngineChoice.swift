@@ -59,6 +59,14 @@ nonisolated struct SpeechEngineChoice: Equatable, Sendable {
             && ParakeetTranscriber.hasRoomToLoad(available: availableMemory)
     }
 
+    /// The English shortcut must never initiate a Parakeet download or bypass a memory guard.
+    func englishOnlyEngine(v2Cached: Bool) -> SpeechEngine {
+        if system >= 26 {
+            return v2Cached && parakeetFitsBesideAppleSpeech ? .parakeet : .appleSpeech
+        }
+        return v2Cached && parakeetHasRoom ? .parakeet : .onDeviceRecognizer
+    }
+
     /// `language` is the dictation language (BCP 47), nil when unknown (English).
     /// `appleSpeechPicks` is iOS 26's answer (`DictationController.appleSpeechLanguage`).
     func engine(for language: String?, appleSpeechPicks: Bool) -> SpeechEngine {

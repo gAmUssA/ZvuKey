@@ -432,7 +432,19 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 view.engine.touchBegan(id: 903, at: center(of: .shift, in: view))
                 view.engine.touchEnded(id: 903, at: center(of: .shift, in: view))
             case "inserted":
+                model.showDictationSource(DictationSource(recognizer: .parakeetV2))
                 view.didInsertDictation("should be home by 7:30. Start without me.")
+            case "strip-review", "strip-gigaam":
+                let recognizer: DictationRecognizer = state == "strip-gigaam" ? .gigaAM : .parakeetUltra
+                view.stripView.update(
+                    suggestions: [], showsUndo: true, statusText: nil,
+                    resultSource: DictationSource(recognizer: recognizer), quickFix: .review
+                )
+            case "strip-fallback":
+                view.stripView.update(
+                    suggestions: [], showsUndo: true, statusText: nil,
+                    resultSource: DictationSource(status: .unavailable, recognizer: .appleSpeech), quickFix: .check
+                )
             // The bar's other states, set on the strip directly: a revert, Paste, Paste dictation,
             // Code from Messages (with and without a copied code) and the two-thumb selection.
             case "strip-revert":
