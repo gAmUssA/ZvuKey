@@ -23,6 +23,14 @@ fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
+## Check the app icon before a beta
+
+Build from a clean checkout with the [waveform artwork](../AppIcon.icon/).
+Compare the 120×120 `AppIcon60x60@2x.png` in the built app with the one
+inside `Payload/HEX.app` in the exported IPA. Decode both images before
+comparing them. The app icon and the keyboard’s dictation button have
+separate artwork. Keep the IPA and extracted images outside Git.
+
 ## Try the beta on an iPhone
 
 1. On a clean install, tap **Start typing** before adding a keyboard in iOS.
