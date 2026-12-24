@@ -10,12 +10,27 @@ final class QuickFixSession: ObservableObject {
         case unavailable(QuickFixEdit.Unavailable)
         case suggested(QuickFixChecker.Result)
         case result(QuickFixChecker.Result)
+        // Keep the manual check for Back. The second value is nil while the rewrite runs.
+        case rewrite(QuickFixChecker.Result, QuickFixRewrite.Result?)
         case applied
 
         var showsPanel: Bool {
             switch self {
             case .idle, .suggested, .applied: false
-            case .checking, .unavailable, .result: true
+            case .checking, .unavailable, .result, .rewrite: true
+            }
+        }
+
+        var isRewrite: Bool {
+            if case .rewrite = self { return true }
+            return false
+        }
+
+        var correction: String? {
+            switch self {
+            case let .result(result): result.correction
+            case let .rewrite(_, result): result?.text
+            default: nil
             }
         }
     }
@@ -32,6 +47,7 @@ final class QuickFixSession: ObservableObject {
     private(set) var edit: QuickFixEdit?
     private let target: KeyboardTextTarget
     private let checker: QuickFixChecker
+    private let incognito: () -> Bool
     private let reviewMode: () -> RussianReviewSettings.Mode?
     private var reviewOptions: RussianReviewOptions?
     private var pendingReview: QuickFixChecker.Result?
@@ -44,10 +60,12 @@ final class QuickFixSession: ObservableObject {
 
     init(
         target: KeyboardTextTarget, checker: QuickFixChecker = QuickFixChecker(),
+        incognito: @escaping () -> Bool = { KeyboardIncognito.isOn() },
         reviewMode: @escaping () -> RussianReviewSettings.Mode? = { RussianReviewSettings().mode }
     ) {
         self.target = target
         self.checker = checker
+        self.incognito = incognito
         self.reviewMode = reviewMode
     }
 
@@ -77,9 +95,47 @@ final class QuickFixSession: ObservableObject {
     }
 
     private var reviewAllowed: Bool {
+        if phase.isRewrite { return rewriteAllowed }
         guard let reviewOptions else { return true }
         guard let mode = reviewMode(), engine?.needsLiteralText != true else { return false }
         return mode.allows(reviewOptions)
+    }
+
+    private var rewriteAllowed: Bool {
+        !incognito() && engine?.incognito != true && engine?.needsLiteralText != true
+    }
+
+    var canRewrite: Bool {
+        guard case .result = phase, reviewOptions == nil, let edit, rewriteAllowed else { return false }
+        return QuickFixRewrite.canOffer(edit.text)
+    }
+
+    func rewrite() {
+        guard case let .result(original) = phase, reviewOptions == nil, let edit else { return }
+        guard canRewrite, edit.matches(target) else { return dismiss() }
+        transition(to: .rewrite(original, nil))
+        task = Task { [weak self, checker, text = edit.text] in
+            guard !Task.isCancelled, self?.validateRewrite() == true else { return }
+            let result = await checker.rewrite(text)
+            guard !Task.isCancelled, let self, self.validateRewrite() else { return }
+            self.transition(to: .rewrite(original, result))
+        }
+    }
+
+    private func validateRewrite() -> Bool {
+        guard phase.isRewrite else { return false }
+        guard rewriteAllowed, edit?.matches(target) == true else {
+            dismiss()
+            return false
+        }
+        return true
+    }
+
+    func backToCheck() {
+        guard case let .rewrite(original, _) = phase, validateRewrite() else { return }
+        task?.cancel()
+        task = nil
+        transition(to: .result(original))
     }
 
     /// Stay out of the way while the host commits the dictation. Only surface a
@@ -139,7 +195,7 @@ final class QuickFixSession: ObservableObject {
     }
 
     func apply() {
-        guard case .result(let result) = phase, let correction = result.correction else { return }
+        guard let correction = phase.correction else { return }
         guard reviewAllowed else { return dismiss() }
         write(correction, undo: false)
     }

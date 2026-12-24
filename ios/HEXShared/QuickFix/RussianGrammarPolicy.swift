@@ -125,17 +125,37 @@ nonisolated struct RussianGrammarPolicy {
         return changed > 0
     }
 
-    /// A subject pronoun, a transitive verb, a feminine adjective and an inanimate
-    /// feminine noun. Require a unique object form for each member of the pair.
+    private static let timeWords: Set<String> = ["уже", "вчера", "сегодня", "завтра", "недавно"]
+
+    // Accept one time expression before the verb or after its object.
+    // Keeping the original indices also preserves the pronoun and punctuation.
+    private func verbIndex(in words: [String]) -> Int? {
+        guard let subject = words.first, ["Я", "Ты", "Он", "Она", "Мы", "Они", "Вы"].contains(subject) else {
+            return nil
+        }
+        switch words.count {
+        case 5: return 1
+        case 6 where Self.timeWords.contains(words[1]): return 2
+        case 6 where Self.timeWords.contains(words[4]): return 1
+        case 7 where words[1] == "только" && words[2] == "что": return 3
+        default: return nil
+        }
+    }
+
+    /// Require a transitive verb, a feminine adjective and an inanimate feminine noun.
     func directObject(_ sentence: RussianSentence) -> String? {
         let words = sentence.tokens
-        guard words.count == 5, ["Я", "Ты", "Он", "Она", "Мы", "Они", "Вы"].contains(words[0]),
-              facts(words[1]).contains("transitive"),
-              let adjective = facts(words[2]).first(where: { $0.hasPrefix("adjective=") }),
-              let noun = facts(words[3]).first(where: { $0.hasPrefix("noun=") }) else { return nil }
-        let proposal = sentence.replacing(2, with: String(adjective.dropFirst("adjective=".count)))
-            .replacing(3, with: String(noun.dropFirst("noun=".count)))
+        guard let verb = verbIndex(in: words), facts(words[verb]).contains("transitive"),
+              let adjective = objectForm(words[verb + 1], prefix: "adjective="),
+              let noun = objectForm(words[verb + 2], prefix: "noun=") else { return nil }
+        let proposal = sentence.replacing(verb + 1, with: adjective).replacing(verb + 2, with: noun)
         return accepts(proposal, for: sentence) ? proposal.text : nil
+    }
+
+    private func objectForm(_ word: String, prefix: String) -> String? {
+        let matches = facts(word).filter { $0.hasPrefix(prefix) }
+        guard matches.count == 1, let form = matches.first else { return nil }
+        return String(form.dropFirst(prefix.count))
     }
 
     func spelling(_ sentence: RussianSentence, using spelling: RussianSpelling) -> String? {

@@ -31,13 +31,20 @@ nonisolated struct QuickFixChecker: Sendable {
     let model: Model
     let budget: Duration
     let russian: RussianGrammar
+    private let rewriter: QuickFixRewrite
 
     init(
-        budget: Duration = .seconds(8), russian: RussianGrammar = .shared, model: @escaping Model = systemCorrection
+        budget: Duration = .seconds(8), russian: RussianGrammar = .shared,
+        rewriter: QuickFixRewrite = QuickFixRewrite(), model: @escaping Model = systemCorrection
     ) {
         self.model = model
         self.budget = budget
         self.russian = russian
+        self.rewriter = rewriter
+    }
+
+    func rewrite(_ text: String) async -> QuickFixRewrite.Result {
+        await request { [rewriter] in await rewriter.run(text) } ?? .unavailable(.timedOut)
     }
 
     func check(_ text: String) async -> Result {
@@ -156,7 +163,7 @@ nonisolated struct QuickFixChecker: Sendable {
         return russian ? "ru" : "en"
     }
 
-    /// Both the system model and the optional Russian model share the review deadline.
+    /// Each manual check, rewrite or dictation review has its own deadline.
     private func request<Value: Sendable>(_ perform: @escaping @Sendable () async -> Value?) async -> Value? {
         let gate = OnceGate()
         return await withTaskCancellationHandler {

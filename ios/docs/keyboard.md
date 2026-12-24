@@ -54,6 +54,38 @@ the keyboard uses the defaults above.
 Try `She go to work.` → `She goes to work.` or
 `Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
 
+### Shorten a message
+
+1. Select one plain sentence of at least three words and up to 240 characters,
+   or put the cursor at its end. Tap **Quick Fix**, then **Rewrite**.
+   In Russian, tap **Проверить** and **Сократить**.
+2. Compare the shorter draft with your original. Check the highlighted
+   words and the word count. Rewrite starts from your original, even when
+   the grammar check suggested a correction. To include that correction,
+   apply it first and check again.
+3. Tap **Back** to return to the grammar result or **×** to close both
+   previews. **Apply** replaces the reviewed text. **Undo** restores it
+   for up to 20 seconds while the cursor and text stay in place.
+
+Under **Keyboard → Quick Fix → Try Rewrite**, try these examples.
+
+| Original | Possible shorter version |
+| --- | --- |
+| `We need the file in order to start.` | `We need the file to start.` |
+| `В настоящий момент я занят.` | `Сейчас я занят.` |
+| `В данный момент я проверяю GitHub.` | `Сейчас я проверяю GitHub.` |
+
+**On-device model** means Apple’s model produced the suggestion. ZvuKey
+checks availability for each language. **Built-in phrases** covers a
+small set of expressions, including mixed Russian and English messages.
+These rules work offline without the Russian grammar pack. They can also
+shorten an original that the model left alone or changed too much.
+When there is no offer, the panel explains why.
+
+Typing, grammar checks and dictation review never request a rewrite.
+Rewrite is hidden in Incognito, in protected fields and for single words.
+The full keyboard works with Full Access off.
+
 ### Russian words and sentences
 
 Select a single Russian word to review its spelling. For `малако`, tap
@@ -69,6 +101,9 @@ or `Мне нужно три билет.` before downloading anything. The built
 rules also suggest the comma in `Я надеюсь, что мы успеем.`
 In a chat, try `Дети играет в парк` → `Дети играют в парке`. The place
 ending depends on the verb. `Дети идут в парк` stays as written.
+You can also check a fragment such as `после работа` → `после работы`
+or a request like `Когда закончишь напиши в Slack`. In the request,
+Quick Fix suggests a comma after `закончишь` and keeps the product name.
 
 To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
@@ -78,8 +113,10 @@ You can start a Russian message in lowercase and leave off the final
 period. **Russian grammar · Proofbird** checks word endings and agreement,
 as in `мама купил хлеб` → `мама купила хлеб`.
 **Russian word forms** can change both the adjective and noun in
-`Я купил красивая машина.` → `Я купил красивую машину.` A check may catch
-only one of several errors. Review the whole sentence before applying.
+`Я купил красивая машина.` → `Я купил красивую машину.` Try it with
+a time expression too, as in `я уже проверил новая версия`.
+A check may catch only one of several errors. Review the whole sentence
+before applying.
 
 **Basic checks only** means the extra grammar check couldn't run. The
 message below it explains what to try. For example, if you have a time,

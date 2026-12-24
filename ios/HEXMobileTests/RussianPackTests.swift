@@ -263,3 +263,48 @@ struct RussianPackTests {
         }
     }
 }
+
+extension RussianPackTests {
+    @Test(.enabled(if: local != nil)) func timedRequestsUsePackFormsBeforeLoadingTheTagger() async throws {
+        let pack = RussianGrammarPack(directory: directory)
+        let installer = RussianGrammarInstaller(pack: pack)
+        defer { try? installer.remove() }
+        try installer.install(URL(fileURLWithPath: try #require(Self.local)))
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: pack, available: { 0 })) { _, _ in nil }
+        let normal = QuickFixChecker(russian: RussianGrammar(pack: pack)) { _, _ in nil }
+        for (draft, corrected) in [
+            ("я уже проверил новая версия", "я уже проверил новую версию"),
+            ("Ты вчера прочитала интересная книга?", "Ты вчера прочитала интересную книгу?"),
+            ("Я купил новая ручка сегодня.", "Я купил новую ручку сегодня."),
+            ("мы недавно заказали новая сумка", "мы недавно заказали новую сумку"),
+            ("Я завтра куплю новая ручка.", "Я завтра куплю новую ручку."),
+            ("Я сегодня открыл новая задача.", "Я сегодня открыл новую задачу."),
+            ("мы только что загрузили новая программа", "мы только что загрузили новую программу")
+        ] {
+            let result = await checker.check(draft)
+            #expect(result.source == .russianForms)
+            #expect(result.correction == corrected)
+            #expect(await checker.check(corrected).correction == nil)
+            #expect(await normal.check(draft).correction == corrected)
+            #expect(await normal.check(corrected).correction == nil, "\(corrected)")
+        }
+        for text in [
+            "Если успеешь закончить, напиши", "Врач сказал, что мы вернулись домой.",
+            "Я хочу узнать, как можно обновить Xcode", "Мои друзья уже приехали",
+            "Скажи, пожалуйста, есть ли билеты", "Я вижу, что дети пишут письмо",
+            "Кто-то пишет в Slack.", "У меня два отчёта", "До конца недели",
+            "Мы уже закончили работу.", "Родители сегодня вернулись домой."
+        ] {
+            #expect(await normal.check(text).correction == nil, "\(text)")
+        }
+        for text in [
+            "Я вчера спал целая неделя.", "Я уже проверил новую версию.",
+            "Я думаю, новая версия готова.", "Я уже проверил чужие задачи.",
+            "Я уже пришёл новая книга.", "Ты вчера купил книги?",
+            "Я открыл новая версия сайта.", "Я только что загрузил GitHub.",
+            "Я не проверил новая версия.", "Она уже здесь, новая версия."
+        ] {
+            #expect(await checker.check(text).correction == nil, "\(text)")
+        }
+    }
+}

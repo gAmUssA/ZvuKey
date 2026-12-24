@@ -16,8 +16,18 @@ another app. See [word choices and Undo](keyboard.md#quick-fix).
 | `Я надеюсь что мы успеем.` | `Я надеюсь, что мы успеем.` | Basic rules |
 | `Кто нибудь это видел?` | `Кто-нибудь это видел?` | Basic rules |
 | `Дети играет в парк` | `Дети играют в парке` | Basic rules |
+| `вчера дети гулял в парк` | `вчера дети гуляли в парке` | Basic rules |
+| `после работа` | `после работы` | Basic rules |
+| `Пришли два ссылка` | `Пришли две ссылки` | Basic rules |
+| `Когда закончишь напиши в Slack` | `Когда закончишь, напиши в Slack` | Basic rules |
 | `мама купил хлеб` | `мама купила хлеб` | Proofbird |
 | `Я купил красивая машина.` | `Я купил красивую машину.` | Pack word forms |
+| `я уже проверил новая версия` | `я уже проверил новую версию` | Pack word forms |
+
+For a shorter message, tap [**Rewrite**](keyboard.md#shorten-a-message)
+after a manual check. Try `В данный момент я проверяю GitHub.` →
+`Сейчас я проверяю GitHub.` This uses a built-in phrase and works
+without the grammar pack.
 
 ### On the phone
 
@@ -61,7 +71,11 @@ Check a single misspelled word by selecting just that word.
 `ru-swipe.hextm` frequency table and the Russian iOS spelling dictionary
 when available. Up to three choices can appear. Word and basic rules run
 before the optional tagger. The installed indexes can also protect known
-words and check a simple adjective and noun pair.
+words and check a simple adjective and noun pair. For a direct object, the
+checker needs a subject pronoun and a transitive verb. One time expression
+can come before the verb or after the object. It changes the endings only
+when both words have one matching form. This check can run even when
+there is too little memory to load Proofbird.
 
 `RussianLocalGrammar` handles a fixed set of count forms, verb and
 pronoun agreement, prepositions, spelling and clause boundaries. Only

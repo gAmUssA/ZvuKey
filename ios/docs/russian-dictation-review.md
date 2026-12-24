@@ -20,6 +20,9 @@ follow one of those keyboards.
 | --- | --- | --- |
 | Я думаю что успею. | Я думаю, что успею. | Built-in checks |
 | Привет как дела | Привет, как дела? | Built-in checks |
+| Спасибо всё работает | Спасибо, всё работает | Built-in checks |
+| Можно ли перенести звонок | Можно ли перенести звонок? | Built-in checks |
+| Я хотел узнать можно ли перенести звонок | Я хотел узнать, можно ли перенести звонок | Built-in checks |
 | I need this by фрайдей. | I need this by Friday. | English spelling |
 | Ай нид зис бай фрайдей. | I need this by Friday. | English spelling |
 | Открой гитхаб и запусти докер. | Открой GitHub и запусти Docker. | Developer terms |
@@ -180,8 +183,10 @@ See [decision 0006](../../docs/adr/0006-english-dictation-spelling.md).
 ### Russian punctuation and developer terms
 
 For 12 Russian references with case and punctuation stripped, the
-Polished formatter alone reproduced 3 references exactly. The built-in
-review reached 7 and the optional punctuation pass reached 10. With
+Polished formatter alone reproduced 3 references exactly. Build 10 reached
+7 with built-in review and 10 with the optional punctuation pack. The
+expanded rules reached 11 and 12 respectively. These examples helped
+develop the rules, so the scores measure regression coverage. With
 developer terms enabled, the number of Latin terms retained out of 13
 in [technical dictations](../benchmark/dictation/README.md) rose from
 6 to 8 for Dev, 5 to 7 for Multilingual v2 and 2 to 5 for Ultra.
@@ -201,10 +206,10 @@ if only casing or punctuation changed.
 
 | Path | Exact fixes | Other edits on errors | Changes to controls |
 | --- | ---: | ---: | ---: |
-| Previous built-in checks | 74 | 5 | 0 |
-| Updated built-in checks | 138 | 4 | 0 |
-| Previous checks with Proofbird | 155 | 9 | 0 |
-| Updated checks with Proofbird | 205 | 6 | 0 |
+| Build 10 built-in checks | 138 | 4 | 0 |
+| Expanded built-in checks | 163 | 3 | 0 |
+| Build 10 with Proofbird | 205 | 6 | 0 |
+| Expanded checks with Proofbird | 213 | 5 | 0 |
 | [SAGE 95M INT8](https://huggingface.co/krut42/voice-sage95m-int8/tree/d1081d00b11c11f57fa9853ce914f2d6d4086d50) | 143 | 53 | 135 |
 | [SAGE for dictation](https://huggingface.co/davnozdubv/sage-ru-dictation-onnx/tree/918d6950a22b3678e646ae13c79b10b528587535) | 153 | 64 | 121 |
 
@@ -216,7 +221,8 @@ constraints. Neither SAGE model ships in the app.
 
 As a narrower comparison, 421 prompts had a capitalized Russian sentence,
 lowercase following words, optional internal commas and one final mark.
-On that subset ZvuKey with Proofbird matched 152 of 202 errors and
+On that subset built-in checks went from 85 to 110 matches out of 202
+errors. With Proofbird the count rose from 152 to 160. Both paths
 preserved all 219 clean sentences. Dictation SAGE matched 148 and
 changed 8 clean sentences. SAGE 95M matched 137 and changed 4. A few
 extra matches on examples used during development give little evidence
@@ -224,9 +230,9 @@ of a difference on new text. The clean changes are a reason to keep the
 existing Proofbird pack and preview each edit.
 
 For a chat replay, we took the 376 plain sentences ending in a period,
-lowercased each one and removed the period. Before the change, the pack
-path lost 63 suggestions. With the update, both paths matched their own
-sentence results on all 376 pairs, including cases with no suggestion.
+lowercased each one and removed the period. Build 10 and the expanded
+checks both matched their own sentence results on all 376 pairs, with
+and without the pack, including cases with no suggestion.
 This measures consistency across writing styles. The table above measures
 how often a suggestion matched a reference.
 

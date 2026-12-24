@@ -40,6 +40,7 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
             WhatsNewItem(
                 symbol: "textformat.abc",
@@ -287,4 +288,33 @@ enum WhatsNew {
             .flatMap(\.windows)
             .contains { $0.rootViewController?.presentedViewController != nil }
     }
+}
+
+private extension WhatsNew {
+    static let reviewUpdate = WhatsNewRelease(version: "1.0.0", minimumBuild: 11, items: [
+        WhatsNewItem(
+            symbol: "text.badge.minus",
+            title: "Shorten a message",
+            detail: """
+                After Quick Fix, tap Rewrite. Compare the shorter version with your original, \
+                then tap Apply or go back to the grammar check.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "text.badge.checkmark",
+            title: "Russian chat messages",
+            detail: """
+                Quick Fix can now suggest “вчера дети гуляли в парке” for “вчера дети гулял в парк”. \
+                Try it without a pack.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "questionmark.bubble",
+            title: "Questions and requests",
+            detail: """
+                After Russian dictation, tap Review to check punctuation in requests like \
+                “Когда закончишь, напиши в Slack”.
+                """
+        )
+    ])
 }
