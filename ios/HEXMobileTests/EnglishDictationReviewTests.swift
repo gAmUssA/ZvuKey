@@ -259,6 +259,42 @@ extension EnglishDictationReviewTests {
         }
     }
 
+    @Test func joinsAndEndingsNeedIndependentEnglishEvidence() async throws {
+        let options = try #require(permissions(.init(englishSpelling: true)))
+        for (source, expected) in [
+            ("Кэн ю чек зелоги.", "Can you check the logs."),
+            ("Please open зэлинк.", "Please open the link."),
+            ("Сент ми зе линг плиз.", "Send me the link please."),
+            ("Could you share the линг?", "Could you share the link?"),
+            ("Плиз чек зе деплойment энд let me know.", "Please check the deployment and let me know."),
+            ("Please check the деплойment.", "Please check the deployment."),
+            ("Is it воркing now?", "Is it working now?")
+        ] {
+            let proposal = await checker.reviewDictation(source, options: options)
+            #expect(proposal?.source == .englishDictation, "\(source)")
+            #expect(proposal?.correction == expected, "\(source)")
+            #expect(await checker.reviewDictation(expected, options: options) == nil)
+        }
+    }
+
+    @Test func skipNamesHomophonesAndUnrelatedMixedScriptWords() async throws {
+        let options = try #require(permissions(.init(englishSpelling: true)))
+        for text in [
+            "Please send this to Линг.", "Can you see the линг?", "Please send the Линг.",
+            "Send me, the линг please.", "Please send the, линг.", "Please open, зелоги.",
+            "Please check the локс.", "Кен ю чек зе локс.", "Я проверю зелоги.",
+            "Он из зелоги.", "Кэн ю чек зеленый.", "Can you check the locks?",
+            "Please send the линг and check зелоги.", "Please check зелоги and the лэптоп.",
+            "Please check the Деплойment.", "Please check the деплойMENT.", "Please check the деплоyment.",
+            "Please check my воркIng.", "Please check the опенAI.", "Please check the aрр.",
+            "Please check the деплойment.txt.", "Please check the, деплойment.", "Please check логи.",
+            "Кэн ю чек зелоги? Потом.", "Ай нид здесь бай фрайдей."
+        ] {
+            let result = await checker.reviewDictation(text, options: options)
+            #expect(result?.source != .englishDictation, "\(text)")
+        }
+    }
+
     @Test func skipUnclearDurationsRatherThanInventMissingWords() async throws {
         let options = try #require(permissions(.init(englishSpelling: true)))
         for text in ["Ай вил би зе файв минутс.", "Please wait for the файв минутс."] {

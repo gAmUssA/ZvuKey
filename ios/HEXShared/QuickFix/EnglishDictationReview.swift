@@ -3,17 +3,18 @@ import Foundation
 /// Re-spell a complete English utterance only when every Cyrillic word is accounted for.
 /// Leave Latin words, punctuation and the surrounding document alone.
 nonisolated struct EnglishDictationReview {
-    private static let word = #"(?:[A-Za-z]+(?:['’][A-Za-z]+)?|[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?)"#
+    private static let word = #"(?:[A-Za-z]+(?:['’][A-Za-z]+)?|[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+|ment|ing)?)"#
     private static let sentence = #"\A\#(word)(?:,? \#(word)){2,39}[.!?]?\z"#
 
-    private enum Source { case latin, pronunciation, ambiguous, unknown }
+    private enum Source { case latin, pronunciation, ambiguous, contextual, unknown }
 
     private struct Word {
         let source: Source
         let mark: String
         var spelling: String
+        var ending: String?
 
-        init?(_ token: Substring, developerTerms: Bool) {
+        init?(_ token: Substring, developerTerms: Bool, after preceding: [Word]) {
             guard token.count <= 40, let last = token.last else { return nil }
             mark = ",.!?".contains(last) ? String(last) : ""
             let word = String(token.dropLast(mark.count))
@@ -36,10 +37,39 @@ nonisolated struct EnglishDictationReview {
                 source = .pronunciation
                 spelling = term
             } else {
-                guard word == key, (5 ... 18).contains(key.count) else { return nil }
-                source = .unknown
-                spelling = key
+                let tail = ["ment", "ing"].first { key.hasSuffix($0) }
+                guard word == key, let match = Self.resolve(key, ending: tail, after: preceding) else { return nil }
+                (source, spelling) = match
+                ending = tail
             }
+        }
+
+        private static func resolve(_ key: String, ending: String?, after preceding: [Word]) -> (Source, String)? {
+            if let phrase = afterAction(key, preceding) { return (.contextual, phrase) }
+            guard (5 ... 18).contains(key.count) else { return nil }
+            guard let tail = ending else { return (.unknown, key) }
+            let stem = key.dropLast(tail.count)
+            guard stem.count >= 4 else { return nil }
+            let sound = String(stem) + (tail == "ment" ? "мент" : "инг")
+            if let english = EnglishPronunciations.words[sound], english.hasSuffix(tail) {
+                return (.contextual, english)
+            }
+            return (.unknown, sound)
+        }
+
+        /// Restrict a fused article or a misheard final consonant to a verb's direct object.
+        private static func afterAction(_ key: String, _ preceding: [Word]) -> String? {
+            let before = preceding.suffix(3).reversed().prefix { $0.mark.isEmpty }.map(\.key)
+            guard let last = before.first else { return nil }
+            if key == "линг", last == "the" {
+                let verb = before.dropFirst().first
+                if verb == "open" || verb == "share" || verb == "send" { return "link" }
+                if verb == "me" || verb == "us", before.last == "send" { return "link" }
+            }
+            guard ["open", "send", "share", "check", "read", "download"].contains(last),
+                  key.hasPrefix("зе") || key.hasPrefix("зэ"),
+                  let noun = EnglishPronunciations.articleNouns[String(key.dropFirst(2))] else { return nil }
+            return "the " + noun
         }
 
         private static func plainCase(_ word: Substring) -> Bool {
@@ -62,6 +92,7 @@ nonisolated struct EnglishDictationReview {
 
         var tokens: [Word] = []
         var gap: Int?
+        var contextual = false
         var remaining = text.split(separator: " ")[...]
         while var token = remaining.popFirst() {
             // GigaAM can split “гит хаб”. Match the existing two-word developer
@@ -74,15 +105,15 @@ nonisolated struct EnglishDictationReview {
                     remaining.removeFirst()
                 }
             }
-            guard let word = Word(token, developerTerms: options.developerTerms) else { return nil }
-            if word.source == .unknown {
-                guard gap == nil else { return nil }
-                gap = tokens.count
+            guard let word = Word(token, developerTerms: options.developerTerms, after: tokens) else { return nil }
+            if word.source == .unknown || word.source == .contextual {
+                guard gap == nil, !contextual else { return nil }
+                if word.source == .unknown { gap = tokens.count } else { contextual = true }
             }
             tokens.append(word)
         }
         let hasPronunciation = tokens.contains { $0.source == .pronunciation }
-        guard hasPronunciation || gap != nil else { return nil }
+        guard hasPronunciation || gap != nil || contextual else { return nil }
         let cues = tokens.filter { hasPronunciation || $0.source == .latin }.map(\.key)
         // “Вот он” sounds like “what on”. Two ambiguous Russian words cannot
         // establish English context, even beside a loanword such as “митинг”.
@@ -110,7 +141,8 @@ nonisolated struct EnglishDictationReview {
             let before = gap > 0 && words[gap - 1].mark.isEmpty ? words[gap - 1].key : nil
             let after = gap + 1 < words.count && words[gap].mark.isEmpty ? words[gap + 1].key : nil
             guard let english,
-                  let match = EnglishSoundMatch.spelling(words[gap].key, before: before, after: after, in: english)
+                  let match = EnglishSoundMatch.spelling(words[gap].key, before: before, after: after, in: english),
+                  words[gap].ending.map({ match.hasSuffix($0) }) ?? true
             else { return nil }
             tokens[gap].spelling = match
         }

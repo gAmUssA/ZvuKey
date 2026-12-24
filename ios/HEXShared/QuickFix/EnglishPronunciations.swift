@@ -1,6 +1,12 @@
 /// Exact sound-alikes for common words and short phrases. A close spelling can
 /// be a different Russian word, so the table uses no fuzzy matching.
 nonisolated enum EnglishPronunciations {
+    /// Only after a joined “зе” or “зэ”. Standalone Russian nouns keep their original spelling.
+    static let articleNouns = [
+        "логи": "logs", "логс": "logs", "логз": "logs", "линк": "link", "файл": "file",
+        "репорт": "report", "рипорт": "report", "документ": "document", "имейл": "email", "ноутс": "notes"
+    ]
+
     /// Russian words, short syllables, names and ambiguous loans may complete an
     /// English sentence but cannot trigger an English suggestion on their own.
     static let ambiguous: [String: String] = [
