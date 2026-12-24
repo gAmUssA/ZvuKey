@@ -44,6 +44,7 @@ def main():
     parser.add_argument("--team", help="Apple Developer Team ID")
     parser.add_argument("--bundle-id", help="Base identifier for the app, keyboard and widgets")
     parser.add_argument("--no-app-group", action="store_true", help="Standalone keyboard without shared settings")
+    parser.add_argument("--compact-ultra", action="store_true", help="Use staged compact Ultra inputs")
     args = parser.parse_args()
     os.umask(0o077)
     if LOCAL.is_symlink():
@@ -53,6 +54,10 @@ def main():
         LOCAL.mkdir(mode=0o700, exist_ok=True)
         env = dict(os.environ, JEX_TEAM=profile["team"], JEX_BUNDLE_ID=profile["bundle_id"])
         spec = "personal-group.yml" if profile["shared"] else "personal.yml"
+        if args.compact_ultra:
+            if not profile["shared"] or not (IOS / "compact-personal-group.yml").is_file():
+                parser.error("Compact Ultra requires a shared App Group and benchmark/compact-ultra/prepare.py.")
+            spec = "compact-personal-group.yml"
         try:
             subprocess.run(["xcodegen", "generate", "--spec", spec], cwd=IOS, env=env, check=True)
         except FileNotFoundError:
