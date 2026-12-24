@@ -24,6 +24,11 @@ another app. See [word choices and Undo](keyboard.md#quick-fix).
 | `Я купил красивая машина.` | `Я купил красивую машину.` | Pack word forms |
 | `я уже проверил новая версия` | `я уже проверил новую версию` | Pack word forms |
 
+For a shorter message, tap [**Rewrite**](keyboard.md#shorten-a-message)
+after a manual check. Try `В данный момент я проверяю GitHub.` →
+`Сейчас я проверяю GitHub.` This uses a built-in phrase and works
+without the grammar pack.
+
 ### On the phone
 
 Tap **Download · 102 MB** for the optional grammar pack. Choose Wi-Fi only

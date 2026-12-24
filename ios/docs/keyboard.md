@@ -54,6 +54,38 @@ the keyboard uses the defaults above.
 Try `She go to work.` → `She goes to work.` or
 `Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
 
+### Shorten a message
+
+1. Select one plain sentence of at least three words and up to 240 characters,
+   or put the cursor at its end. Tap **Quick Fix**, then **Rewrite**.
+   In Russian, tap **Проверить** and **Сократить**.
+2. Compare the shorter draft with your original. Check the highlighted
+   words and the word count. Rewrite starts from your original, even when
+   the grammar check suggested a correction. To include that correction,
+   apply it first and check again.
+3. Tap **Back** to return to the grammar result or **×** to close both
+   previews. **Apply** replaces the reviewed text. **Undo** restores it
+   for up to 20 seconds while the cursor and text stay in place.
+
+Under **Keyboard → Quick Fix → Try Rewrite**, try these examples.
+
+| Original | Possible shorter version |
+| --- | --- |
+| `We need the file in order to start.` | `We need the file to start.` |
+| `В настоящий момент я занят.` | `Сейчас я занят.` |
+| `В данный момент я проверяю GitHub.` | `Сейчас я проверяю GitHub.` |
+
+**On-device model** means Apple’s model produced the suggestion. ZvuKey
+checks availability for each language. **Built-in phrases** covers a
+small set of expressions, including mixed Russian and English messages.
+These rules work offline without the Russian grammar pack. They can also
+shorten an original that the model left alone or changed too much.
+When there is no offer, the panel explains why.
+
+Typing, grammar checks and dictation review never request a rewrite.
+Rewrite is hidden in Incognito, in protected fields and for single words.
+The full keyboard works with Full Access off.
+
 ### Russian words and sentences
 
 Select a single Russian word to review its spelling. For `малако`, tap

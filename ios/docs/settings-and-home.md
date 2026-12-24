@@ -86,6 +86,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   practice field. The field stays above the keyboard while you scroll through
   examples or install the pack. Tap the keyboard icon beside the field to
   hide the keys. Checking and applying a suggestion are separate taps.
+  **Try Rewrite** includes English, Russian and mixed-language samples.
+  Use [Rewrite](keyboard.md#shorten-a-message) after a manual check to
+  compare the shorter version with your original.
 - **Privacy:** "Typing data stays on this iPhone", Learn how I type (what it
   learned below the switch), and under **Advanced**, Record typing logs (off
   by default) with its Typing logs viewer while it's on; last, under **Feedback**, what

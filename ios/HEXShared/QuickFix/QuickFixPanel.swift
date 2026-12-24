@@ -6,27 +6,28 @@ struct QuickFixPanel: View {
     let compact: Bool
 
     private var correction: String? {
-        guard case .result(let result) = session.phase else { return nil }
-        return result.correction
+        session.phase.correction
     }
 
-    private var subtitle: String {
+    private var subtitle: LocalizedStringKey {
         switch session.phase {
+        case .rewrite(_, .suggestion(_, .model)):
+            return "On-device model"
+        case .rewrite(_, .suggestion(_, .rules)):
+            return "Built-in phrases"
         case .result(let result):
             switch result.source {
-            case .onDeviceModel: return String(localized: "On-device model")
+            case .onDeviceModel: return "On-device model"
             case .basic:
-                return result.note == nil
-                    ? String(localized: "Basic check on this device")
-                    : String(localized: "On this device")
-            case .russianSpelling: return String(localized: "Russian spelling")
-            case .russianForms: return String(localized: "Russian word forms")
-            case .russianGrammar: return String(localized: "Russian grammar · Proofbird")
-            case .russianDictation: return String(localized: "Russian dictation")
-            case .englishDictation: return String(localized: "English spelling")
+                return result.note == nil ? "Basic check on this device" : "On this device"
+            case .russianSpelling: return "Russian spelling"
+            case .russianForms: return "Russian word forms"
+            case .russianGrammar: return "Russian grammar · Proofbird"
+            case .russianDictation: return "Russian dictation"
+            case .englishDictation: return "English spelling"
             }
         default:
-            return String(localized: "On this device")
+            return "On this device"
         }
     }
 
@@ -43,9 +44,12 @@ struct QuickFixPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .id(session.phase.isRewrite)
         }
         .background(Color(uiColor: .secondarySystemBackground))
-        .accessibilityAction(.escape) { session.dismiss() }
+        .accessibilityAction(.escape) {
+            if session.phase.isRewrite { session.backToCheck() } else { session.dismiss() }
+        }
     }
 
     private var toolbar: some View {
@@ -60,21 +64,44 @@ struct QuickFixPanel: View {
             .accessibilityLabel("Dismiss")
             .accessibilityIdentifier("quickFix.dismiss")
             VStack(alignment: .leading, spacing: 1) {
-                Text("Quick Fix").font(.headline)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(session.phase.isRewrite ? "Rewrite" : "Quick Fix").font(.headline)
+                ViewThatFits(in: .horizontal) {
+                    Text(subtitle).fixedSize()
+                    if case let .result(result) = session.phase, result.source == .basic, result.note == nil {
+                        Text("Basic check")
+                    } else {
+                        Text(subtitle)
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
+            if session.canRewrite || session.phase.isRewrite {
+                QuickFixRewriteButton(session: session)
+                    .padding(.trailing, correction == nil ? 12 : 4)
+            }
             if correction != nil {
-                Button("Apply", action: session.apply)
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("quickFix.apply")
-                    .padding(.trailing, 12)
+                ViewThatFits(in: .horizontal) {
+                    Button(action: session.apply) {
+                        Text("Apply").frame(minWidth: 22, minHeight: 30)
+                    }
+                    .fixedSize()
+                    Button(action: session.apply) {
+                        Image(systemName: "checkmark")
+                            .fontWeight(.semibold)
+                            .frame(minWidth: 24, minHeight: 30)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .layoutPriority(1)
+                .accessibilityLabel("Apply")
+                .accessibilityIdentifier("quickFix.apply")
+                .padding(.trailing, 12)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -89,6 +116,27 @@ struct QuickFixPanel: View {
                 Text("Checking grammar…")
             }
             if let edit = session.edit { original(edit) }
+        case let .rewrite(_, response):
+            if let edit = session.edit {
+                switch response {
+                case let .suggestion(shorter, source):
+                    block("Shorter version", text: Self.highlight(shorter, comparedTo: edit.text))
+                        .accessibilityIdentifier("quickFix.rewrite.suggestion")
+                    original(edit)
+                    QuickFixRewriteSummary(original: edit.text, shorter: shorter, source: source)
+                case let .unavailable(problem):
+                    Label("No rewrite offered", systemImage: "info.circle").font(.headline)
+                    Text(problem.explanation).font(.subheadline).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("quickFix.rewrite.reason")
+                    original(edit)
+                case nil:
+                    HStack {
+                        ProgressView()
+                        Text("Rewriting…")
+                    }
+                    original(edit)
+                }
+            }
         case .unavailable(let reason):
             switch reason {
             case .selectText:
@@ -103,7 +151,7 @@ struct QuickFixPanel: View {
                 if result.choices.count > 1 {
                     QuickFixChoices(result: result, compact: compact, preview: session.preview)
                 } else if let correction = result.correction {
-                    block(String(localized: "Suggestion"), text: Self.highlight(correction, comparedTo: edit.text))
+                    block("Suggestion", text: Self.highlight(correction, comparedTo: edit.text))
                         .accessibilityIdentifier("quickFix.suggestion")
                 } else if let note = result.note {
                     Label("Basic checks only", systemImage: "info.circle")
@@ -149,15 +197,15 @@ struct QuickFixPanel: View {
         }
     }
 
-    private func originalTitle(_ edit: QuickFixEdit) -> String {
+    private func originalTitle(_ edit: QuickFixEdit) -> LocalizedStringKey {
         if case .result(let result) = session.phase,
            result.source == .russianDictation || result.source == .englishDictation {
-            return String(localized: "Dictated text")
+            return "Dictated text"
         }
-        return edit.selected ? String(localized: "Selected text") : String(localized: "Sentence before the cursor")
+        return edit.selected ? "Selected text" : "Sentence before the cursor"
     }
 
-    private func block(_ title: String, text: AttributedString) -> some View {
+    private func block(_ title: LocalizedStringKey, text: AttributedString) -> some View {
         VStack(alignment: .leading, spacing: compact ? 1 : 4) {
             Text(title).font((compact ? Font.caption : .subheadline).weight(.medium)).foregroundStyle(.secondary)
             Text(text).font(compact ? .callout : .body).fixedSize(horizontal: false, vertical: true)

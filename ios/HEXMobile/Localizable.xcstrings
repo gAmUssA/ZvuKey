@@ -1185,6 +1185,502 @@
         }
       }
     },
+    "Rewrite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精简"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сократить"
+          }
+        }
+      }
+    },
+    "Back to Quick Fix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回快速校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться к проверке"
+          }
+        }
+      }
+    },
+    "Built-in phrases" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置短语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенные правила"
+          }
+        }
+      }
+    },
+    "Suggests a shorter version of your original message on this device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上为原文提供更简短的表达。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагает более короткий вариант исходного сообщения на этом устройстве."
+          }
+        }
+      }
+    },
+    "Shorter version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精简版"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткий вариант"
+          }
+        }
+      }
+    },
+    "No rewrite offered" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无精简建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет короткого варианта"
+          }
+        }
+      }
+    },
+    "Rewriting…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在精简…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сокращаем…"
+          }
+        }
+      }
+    },
+    "Word count %lld → %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词数 %lld → %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество слов %lld → %lld"
+          }
+        }
+      }
+    },
+    "Check that the shorter version still says what you mean." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认精简版仍准确表达了原意。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте, сохранился ли смысл сообщения."
+          }
+        }
+      }
+    },
+    "A built-in rule shortened a phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用内置规则精简一处短语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенное правило сократило фразу."
+          }
+        }
+      }
+    },
+    "This device doesn’t have Apple’s on-device writing model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备没有 Apple 的本地写作模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве нет языковой модели Apple."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is turned off." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 智能已关闭。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функция Apple Intelligence отключена."
+          }
+        }
+      }
+    },
+    "Apple’s writing model is still getting ready. Try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 的写作模型仍在准备中，请稍后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языковая модель Apple ещё не готова. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "Apple’s writing model isn’t available for this language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 的写作模型暂不支持此语言。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языковая модель Apple недоступна для этого языка."
+          }
+        }
+      }
+    },
+    "Mixed-language messages use built-in phrases only." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多语言消息仅使用内置短语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сообщениях на двух языках работают только встроенные правила."
+          }
+        }
+      }
+    },
+    "Select one plain sentence with at least three words." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择一个至少包含三个词的纯文本句子。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделите одно простое предложение из трёх или более слов."
+          }
+        }
+      }
+    },
+    "The rewrite took too long. Try a shorter selection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精简超时，请选择更短的内容。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сократить текст вовремя. Выделите фрагмент покороче."
+          }
+        }
+      }
+    },
+    "Apple’s writing model declined this request." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 的写作模型拒绝了本次请求。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языковая модель Apple отклонила запрос."
+          }
+        }
+      }
+    },
+    "The on-device rewrite couldn’t finish. Try again later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备未能完成精简，请稍后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сократить текст на устройстве. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "The model kept your original wording." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型保留了原文。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель оставила текст без изменений."
+          }
+        }
+      }
+    },
+    "ZvuKey rejected the model’s suggestion because it could change your meaning." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型的建议可能改变原意，因此 ZvuKey 已将其舍弃。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey отклонил вариант модели, так как он мог изменить смысл сообщения."
+          }
+        }
+      }
+    },
+    "Try Rewrite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用精简"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте сократить текст"
+          }
+        }
+      }
+    },
+    "After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速校对后，轻点「精简」来缩短原文。请先比较两个版本，再轻点「应用」。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После проверки нажмите «Сократить». Сравните оба варианта и нажмите «Применить», если правка вам подходит."
+          }
+        }
+      }
+    },
+    "Rewrite uses Apple’s on-device model when available. Built-in phrases work offline, including in messages with both English and Russian." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精简会在可用时使用 Apple 的设备端模型。内置短语可离线使用，也适用于同时包含英语和俄语的消息。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст остаётся на iPhone. Если модель Apple недоступна или в сообщении есть слова на двух языках, ZvuKey использует встроенные правила."
+          }
+        }
+      }
+    },
+    "Shorten a message" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精简消息"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как сократить сообщение"
+          }
+        }
+      }
+    },
+    "After Quick Fix, tap Rewrite. Compare the shorter version with your original, then tap Apply or go back to the grammar check." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速校对后，轻点「精简」。比较精简版与原文，然后轻点「应用」或返回语法检查。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Сократить» после проверки. Сравните оба варианта. Нажмите «Применить» или вернитесь к проверке."
+          }
+        }
+      }
+    },
+    "Russian chat messages" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语聊天消息"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщения на русском"
+          }
+        }
+      }
+    },
+    "Quick Fix can now suggest “вчера дети гуляли в парке” for “вчера дети гулял в парк”. Try it without a pack." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速校对现在可以将「вчера дети гулял в парк」改为「вчера дети гуляли в парке」，无需下载语言包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите «вчера дети гулял в парк». Даже без языкового пакета ZvuKey предложит «вчера дети гуляли в парке»."
+          }
+        }
+      }
+    },
+    "Questions and requests" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "问句与请求"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вопросы и просьбы"
+          }
+        }
+      }
+    },
+    "After Russian dictation, tap Review to check punctuation in requests like “Когда закончишь, напиши в Slack”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语听写后，轻点「查看」来检查「Когда закончишь, напиши в Slack」等请求中的标点。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После диктовки нажмите «Правки». Проверьте, где ZvuKey поставил запятую в просьбе «Когда закончишь, напиши в Slack»."
+          }
+        }
+      }
+    },
+    "Basic check" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基础校对"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Базовая проверка"
+          }
+        }
+      }
+    },
     "Quick Fix" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4084,6 +4580,12 @@
     },
     "Back" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
