@@ -31,3 +31,8 @@ __pycache__/
 *.mobileprovision
 *.xcarchive/
 *.ipa
+
+# Experimental Ultra inputs and generated XcodeGen specs
+/compact-*.yml
+CompactUltra-Encoder.zip
+Folded.mlpackage/

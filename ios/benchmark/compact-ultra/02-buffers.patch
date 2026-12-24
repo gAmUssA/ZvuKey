@@ -1,0 +1,177 @@
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
+index bd4ee380e8aa8cf4ef053a3bc6d3216a6dbbbfc8..252589a880fde157b80d511527be0da77c06cfd5 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
+@@ -167,8 +167,14 @@ extension AsrManager {
+                 inputAudio[index] = 0
+             }
+         }
+-        let declaredLength: Int? = lengthPolicy.contains(.preprocessorFull) ? nil : effectiveLength
+-        let preprocessorInput = try await preparePreprocessorInput(inputAudio, actualLength: declaredLength)
++        // The frontend has a fixed 15 s input even with a 5 s encoder.
++        // Fill its cached buffer directly, without a second 240k-float Swift array.
++        let encoderFrames = encoderModel?.modelDescription.inputDescriptionsByName["mel"]?.multiArrayConstraint?.shape.last?.intValue
++        let fullSamples = encoderFrames == 501 || encoderFrames == 1001
++            ? ((encoderFrames ?? 1501) - 1) * ASRConstants.melHopSize : ASRConstants.maxModelSamples
++        let declaredLength = lengthPolicy.contains(.preprocessorFull) ? fullSamples : effectiveLength
++        let preprocessorInput = try await preparePreprocessorInput(inputAudio, actualLength: declaredLength,
++            paddedCount: ASRConstants.maxModelSamples)
+         let preprocessorAudioArray = preprocessorInput.featureValue(for: "audio_signal")?.multiArrayValue
+         do {
+             guard let preprocessorModel = preprocessorModel else {
+@@ -291,12 +297,13 @@ extension AsrManager {
+         let sourceFrameStride = mel.strides[2].intValue
+         for channel in 0..<channels {
+             let row = source + channel * sourceChannelStride
+-            let out = destination + channel * frames
+-            if sourceFrameStride == 1 {
++            let out = destination + channel * sliced.strides[1].intValue
++            let destStride = sliced.strides[2].intValue
++            if sourceFrameStride == 1 && destStride == 1 {
+                 out.update(from: row, count: frames)
+             } else {
+                 for frame in 0..<frames {
+-                    out[frame] = row[frame * sourceFrameStride]
++                    out[frame * destStride] = row[frame * sourceFrameStride]
+                 }
+             }
+         }
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Transcription.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Transcription.swift
+index fa1f52d5717ea880be3a8b72b93fd37991fd5cfd..4fa9a5cc3d56947e5f16081fca8fcbef5466c1d4 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Transcription.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Transcription.swift
+@@ -15,9 +15,8 @@ extension AsrManager {
+         // Route to appropriate processing method based on audio length
+         if audioSamples.count <= ASRConstants.maxModelSamples {
+             let (alignedSamples, frameAlignedLength) = frameAlignedAudio(audioSamples)
+-            let paddedAudio: [Float] = padAudioIfNeeded(alignedSamples, targetLength: ASRConstants.maxModelSamples)
+             let (hypothesis, encoderSequenceLength) = try await executeMLInferenceWithTimings(
+-                paddedAudio,
++                alignedSamples,
+                 originalLength: frameAlignedLength,
+                 actualAudioFrames: nil,  // Will be calculated from originalLength
+                 decoderState: &decoderState,
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
+index 85f80b9318140c3168ed791ccdfc965bba3a6033..9e2204efb50396afb756709be1787dea6b0e3dd0 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
+@@ -229,26 +229,86 @@ public actor AsrManager {
+     }
+
+     func preparePreprocessorInput(
+-        _ audioSamples: [Float], actualLength: Int? = nil
+-    ) async throws
+-        -> MLFeatureProvider
+-    {
+-        let audioLength = audioSamples.count
+-        let actualAudioLength = actualLength ?? audioLength  // Use provided actual length or default to sample count
++        _ audioSamples: [Float],
++        actualLength: Int? = nil,
++        paddedCount: Int? = nil
++    ) async throws -> MLFeatureProvider {
++        if let paddedCount, paddedCount < 0 {
++            throw NSError(
++                domain: "AsrManager",
++                code: -1,
++                userInfo: [
++                    NSLocalizedDescriptionKey:
++                        "paddedCount must be non-negative (got \(paddedCount))"
++                ]
++            )
++        }
++
++        let targetLength = paddedCount ?? audioSamples.count
++        guard targetLength >= audioSamples.count, targetLength <= Int(Int32.max) else {
++            throw NSError(
++                domain: "AsrManager",
++                code: -2,
++                userInfo: [
++                    NSLocalizedDescriptionKey:
++                        "Invalid audio buffer length (got \(targetLength))"
++                ]
++            )
++        }
++
++        let actualAudioLength: Int
++        if let actualLength {
++            actualAudioLength = min(max(0, actualLength), targetLength)
++        } else {
++            actualAudioLength = targetLength
++        }
+
+         // Use ANE-aligned array from cache
+         let audioArray = try await sharedMLArrayCache.getArray(
+-            shape: [1, audioLength] as [NSNumber],
++            shape: [NSNumber(value: 1), NSNumber(value: targetLength)],
+             dataType: .float32
+         )
+
+-        // Use optimized memory copy
+-        audioSamples.withUnsafeBufferPointer { buffer in
+-            let destPtr = audioArray.dataPointer.bindMemory(to: Float.self, capacity: audioLength)
+-            memcpy(destPtr, buffer.baseAddress!, audioLength * MemoryLayout<Float>.stride)
++        guard audioArray.dataType == .float32,
++            audioArray.shape.count == 2,
++            audioArray.shape[0].intValue == 1,
++            audioArray.shape[1].intValue == targetLength,
++            audioArray.count >= targetLength,
++            audioArray.strides.count == 2,
++            targetLength <= 1 || audioArray.strides[1].intValue == 1
++        else {
++            throw NSError(
++                domain: "AsrManager",
++                code: -3,
++                userInfo: [
++                    NSLocalizedDescriptionKey:
++                        "Cached audio_signal MLMultiArray must be contiguous .float32 with shape [1, \(targetLength)]"
++                ]
++            )
++        }
++
++        if targetLength > 0 {
++            let copyCount = min(audioSamples.count, targetLength)
++            let floatStride = MemoryLayout<Float>.stride
++            let destPtr = audioArray.dataPointer
++
++            if copyCount > 0 {
++                audioSamples.withUnsafeBytes { rawBuffer in
++                    guard let baseAddress = rawBuffer.baseAddress else { return }
++                    memcpy(destPtr, baseAddress, copyCount * floatStride)
++                }
++            }
++
++            let tailCount = targetLength - copyCount
++            if tailCount > 0 {
++                memset(
++                    destPtr.advanced(by: copyCount * floatStride),
++                    0,
++                    tailCount * floatStride
++                )
++            }
+         }
+
+-        // Pass the actual audio length, not the padded length
+         let lengthArray = try createScalarArray(value: actualAudioLength)
+
+         return try createFeatureProvider(features: [
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
+index 4408697b7b0a7818907e1ebe9b0d8ba8a42f33fd..2967b1394b69662e806092a95980aab4c043f13d 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
+@@ -1107,7 +1107,6 @@ struct ChunkProcessor {
+
+         // Each window starts with fresh decoder state. Cache hits need no Core ML arrays.
+         var decoderState = TdtDecoderState.make(decoderLayers: decoderLayers)
+-        let paddedChunk = manager.padAudioIfNeeded(samples, targetLength: maxModelSamples)
+
+         // Calculate frame count for the ACTUAL audio (excluding prepended context)
+         let actualAudioSamples = samples.count - contextSamples
+@@ -1120,7 +1119,7 @@ struct ChunkProcessor {
+         let contextFrames = contextSamples / ASRConstants.samplesPerEncoderFrame
+
+         let (hypothesis, encoderSequenceLength) = try await manager.executeMLInferenceWithTimings(
+-            paddedChunk,
++            samples,
+             originalLength: samples.count,  // Full length including context
+             actualAudioFrames: actualFrameCount,  // Only actual audio frames (excluding context)
+             decoderState: &decoderState,

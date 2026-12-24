@@ -1,0 +1,79 @@
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
+index 4f1f7c5b20903fe159b74321256736d4effe8c74..bd4ee380e8aa8cf4ef053a3bc6d3216a6dbbbfc8 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager+Pipeline.swift
+@@ -193,7 +193,13 @@ extension AsrManager {
+                     preprocessorOutput: preprocessorOutput,
+                     originalInput: preprocessorInput
+                 )
+-                if let function {
++                if let frames = encoderModel.modelDescription.inputDescriptionsByName["mel"]?.multiArrayConstraint?.shape.last?.intValue,
++                   frames == 501 || frames == 1001 {
++                    guard melFrames > 0, melFrames <= frames else {
++                        throw ASRError.processingFailed("Recording exceeds the selected encoder window")
++                    }
++                    encoderInput = try Self.slicingMel(encoderInput, toFrames: frames)
++                } else if let function {
+                     encoderInput = try Self.slicingMel(encoderInput, toFrames: function.melFrames)
+                 }
+                 if lengthPolicy.contains(.encoderFull) {
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
+index a609ee7ec94d36639c89fb8d5cbef9e4e85c17cc..85f80b9318140c3168ed791ccdfc965bba3a6033 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift
+@@ -502,7 +502,11 @@ public actor AsrManager {
+         }
+
+         do {
+-            let processor = ChunkProcessor(sampleSource: sampleSource)
++            let frames = encoderModel?.modelDescription.inputDescriptionsByName["mel"]?
++                .multiArrayConstraint?.shape.last?.intValue
++            let window = (frames == 501 || frames == 1001)
++                ? ((frames ?? 1501) - 1) * ASRConstants.melHopSize : ASRConstants.maxModelSamples
++            let processor = ChunkProcessor(sampleSource: sampleSource, encoderSamples: window)
+             let result = try await processor.process(
+                 using: self,
+                 startTime: startTime,
+diff --git a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
+index dbdd9fa8bbaf98984e388ef956e1ea1130c603a0..4408697b7b0a7818907e1ebe9b0d8ba8a42f33fd 100644
+--- a/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
++++ b/Sources/FluidAudio/ASR/Parakeet/SlidingWindow/TDT/ChunkProcessor.swift
+@@ -68,6 +68,9 @@ struct ChunkProcessor {
+     /// owns the explicit 7-frame warmup probe.
+     private let noMelWarmupPrefixFrames: Int = 0
+
++    // Bound real speech by the encoder window. The separate preprocessor
++    // still expects a zero-padded 240,000-sample input for all models.
++    private let encoderSamples: Int
+     private var maxModelSamples: Int { ASRConstants.maxModelSamples }
+
+     private var noMelWarmupPrefixSamples: Int {
+@@ -88,7 +91,7 @@ struct ChunkProcessor {
+     /// (or fills the encoder window when context is disabled).
+     private func chunkSamples(melChunkContext: Bool, modelVersion: AsrModelVersion?) -> Int {
+         let reserved = effectiveMelContextSamples(melChunkContext: melChunkContext)
+-        let maxActualChunk = maxModelSamples - reserved
++        let maxActualChunk = encoderSamples - reserved
+         let raw = max(maxActualChunk - ASRConstants.melHopSize, ASRConstants.samplesPerEncoderFrame)
+         return raw / ASRConstants.samplesPerEncoderFrame * ASRConstants.samplesPerEncoderFrame
+     }
+@@ -775,7 +778,9 @@ struct ChunkProcessor {
+     #endif
+
+     /// Initialize with a streaming audio sample source for memory-efficient processing.
+-    init(sampleSource: AudioSampleSource, reuse: BatchWindowReuseCache? = nil) {
++    init(sampleSource: AudioSampleSource, reuse: BatchWindowReuseCache? = nil,
++         encoderSamples: Int = ASRConstants.maxModelSamples) {
++        self.encoderSamples = encoderSamples
+         self.sampleSource = sampleSource
+         self.totalSamples = sampleSource.sampleCount
+         self.reuse = reuse
+@@ -2049,7 +2054,7 @@ struct ChunkProcessor {
+         let probeSamples = ladderSeconds.first.map { min(Int($0 * Double(ASRConstants.sampleRate)), maxModelSamples) }
+         let windowSamples = max(
+             frameSamples,
+-            ((probeSamples ?? maxModelSamples) - ASRConstants.melHopSize) / frameSamples * frameSamples
++            (min(probeSamples ?? maxModelSamples, encoderSamples) - ASRConstants.melHopSize) / frameSamples * frameSamples
+         )
+         let padSamples =
+             Int(Self.seamGapShortWindowPadSeconds * Double(ASRConstants.sampleRate))
