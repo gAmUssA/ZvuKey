@@ -4,6 +4,10 @@ Use this simulator check when changing a speech model or its loading path.
 The speech and references are synthetic. Only the local model loaders run.
 The test writes aggregate results and never records or plays audio.
 
+For English sentences spoken in a Russian voice, smaller models and
+recordings up to two minutes, see [Dictation on older iPhones](older-iphones.md).
+That guide includes a way to repeat the comparisons on a development phone.
+
 ## Reproduce the check
 
 Use a Mac with the built-in Milena and Samantha voices, Python 3.12 and uv.

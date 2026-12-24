@@ -11,11 +11,12 @@ nonisolated struct AstraProvider: Codable, Equatable, Identifiable, Sendable {
     var engineName: String { self == .legacy ? "Astra" : name }
 
     var valid: Bool {
-        self == .legacy || (
-            id.wholeMatch(of: /[0-9a-f]{32}/) != nil &&
-            name.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9 .()+_-]{0,39}/) != nil &&
-            !name.hasSuffix(" ") && name.lowercased() != Self.legacy.name.lowercased()
-        )
+        self == .legacy || (id.wholeMatch(of: /[0-9a-f]{32}/) != nil && Self.acceptsName(name))
+    }
+
+    static func acceptsName(_ name: String) -> Bool {
+        name.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9 .()+_-]{0,39}/) != nil
+            && !name.hasSuffix(" ") && name.lowercased() != legacy.name.lowercased()
     }
 
     func url(on relay: URL) -> URL {

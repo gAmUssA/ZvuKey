@@ -88,6 +88,10 @@ final class KeyboardStripView: UIView {
     private let undoChip = UIButton(type: .custom)
     private let undoTitle = String(localized: "Undo dictation")
     private lazy var fullUndoWidth = undoChip.intrinsicContentSize.width
+    private let undoIcon = UIImage(
+        systemName: "arrow.uturn.backward",
+        withConfiguration: UIImage.SymbolConfiguration(pointSize: 12.5, weight: .medium)
+    )
     private let quickFixButton = UIButton(type: .system)
     private var quickFixAction: QuickFixAction?
     private(set) var quickFixWidth: CGFloat = 0
@@ -105,7 +109,6 @@ final class KeyboardStripView: UIView {
         slotButtons.contains { $0.suggestion != nil } ? placement : .automatic
     }
     private var showsUndo = false
-    private var astraResult: AstraStatus?
     private var statusText: String?
     private var clipboard: KeyboardClipboardOffer?
     private var showsClipboardHistory = false
@@ -181,10 +184,7 @@ final class KeyboardStripView: UIView {
         }
 
         var chip = UIButton.Configuration.plain()
-        chip.image = UIImage(
-            systemName: "arrow.uturn.backward",
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 12.5, weight: .medium)
-        )
+        chip.image = undoIcon
         chip.imagePadding = 6
         chip.title = undoTitle
         chip.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 13, bottom: 0, trailing: 13)
@@ -287,25 +287,22 @@ final class KeyboardStripView: UIView {
         fullAccessHint: Bool = false,
         notice: KeyboardStripNotice? = nil,
         showsClipboardHistory: Bool = false,
-        astraResult: AstraStatus? = nil,
+        resultSource: DictationSource = DictationSource(),
         quickFix: QuickFixAction? = nil
     ) {
         let action = fullAccessHint || notice != nil || clipboard != nil || statusText != nil ? nil : quickFix
         // Undo already replaces the words. Keep the new Review action discoverable
         // alongside it, even when the engine has predictions waiting underneath.
-        let titled = showsUndo ? action == .review && astraResult == nil : action != nil && suggestions.isEmpty
+        let titled = showsUndo ? action == .review && resultSource.status == nil : action != nil && suggestions.isEmpty
         if quickFixAction != action || (quickFixWidth > 44) != titled { configureQuickFix(action, titled: titled) }
         let changed = suggestions != currentSuggestions || showsUndo != self.showsUndo
             || statusText != self.statusText || clipboard != self.clipboard
             || fullAccessHint != showsFullAccessHint || notice != self.notice
-            || showsClipboardHistory != self.showsClipboardHistory || astraResult != self.astraResult
+            || showsClipboardHistory != self.showsClipboardHistory || resultSource != routeButton.source
         guard changed else { return }
         currentSuggestions = suggestions
         self.showsUndo = showsUndo
-        if self.astraResult != astraResult {
-            self.astraResult = astraResult
-            routeButton.status = astraResult
-        }
+        routeButton.source = resultSource
         self.statusText = statusText
         self.clipboard = clipboard
         self.showsClipboardHistory = showsClipboardHistory
@@ -319,7 +316,7 @@ final class KeyboardStripView: UIView {
         if let noticeView { show(noticeView, notice != nil && !fullAccessHint) }
         let showsHint = fullAccessHint || notice != nil
         show(undoChip, showsUndo && !showsHint)
-        show(routeButton, showsUndo && !showsHint && astraResult != nil)
+        show(routeButton, showsUndo && !showsHint && !resultSource.isEmpty)
         let showsClipboard = showsClipboard
         var paste = pasteControl.configuration
         let pasteTitle = clipboard == .dictation ? String(localized: "Paste dictation") : String(localized: "Paste")
@@ -582,19 +579,21 @@ final class KeyboardStripView: UIView {
         let chipH = min(34, max(18, min(bounds.height - 2 * pillInset, chipHeight ?? .infinity)))
         // On the keyboard's middle, as Paste and Next keyboard, kept inside the strip.
         let midX = barMidX ?? bounds.width / 2
-        let iconWidth = astraResult == nil ? 0 : min(bounds.width * 0.25, 44)
+        let badgeGap: CGFloat = routeButton.source.recognizer == nil ? 0 : 4
+        let badgeWidth = min(routeButton.preferredWidth, floor(words.width * 0.5))
+        let undoSpace = max(0, words.width - badgeWidth - badgeGap)
         if showsUndo {
-            let compact = quickFixAction == .review && words.width - iconWidth < fullUndoWidth
-            let title = compact ? QuickFixAction.undo.title : undoTitle
-            if undoChip.configuration?.title != title { undoChip.configuration?.title = title }
+            let compact = (quickFixAction == .review || routeButton.source.recognizer != nil)
+                && undoSpace < fullUndoWidth
+            setUndoTitle(compact: compact, besideModel: routeButton.source.recognizer != nil)
         }
         var chipSize = undoChip.sizeThatFits(CGSize(width: bounds.width, height: chipH))
-        chipSize.width = min(max(0, words.width - iconWidth), chipSize.width)
-        let groupWidth = iconWidth + chipSize.width
+        chipSize.width = min(undoSpace, max(44, ceil(chipSize.width)))
+        let groupWidth = badgeWidth + badgeGap + chipSize.width
         let groupX = max(words.minX, min(words.maxX - groupWidth, midX - groupWidth / 2))
-        place(routeButton, CGRect(x: groupX, y: 0, width: iconWidth, height: bounds.height))
+        place(routeButton, CGRect(x: groupX, y: 0, width: badgeWidth, height: bounds.height))
         place(undoChip, CGRect(
-            x: groupX + iconWidth,
+            x: groupX + badgeWidth + badgeGap,
             y: max(0, midY - chipH / 2),
             width: chipSize.width,
             height: chipH
@@ -670,6 +669,20 @@ final class KeyboardStripView: UIView {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         if pasteControl.touchArea != nil, let barTouchFrame, barTouchFrame.contains(point) { return true }
         return super.point(inside: point, with: event)
+    }
+
+    private func setUndoTitle(compact: Bool, besideModel: Bool) {
+        let title = compact ? QuickFixAction.undo.title : undoTitle
+        let icon = compact && besideModel ? nil : undoIcon
+        guard var chip = undoChip.configuration, chip.title != title || chip.image != icon else { return }
+        chip.title = title
+        chip.image = icon
+        let inset: CGFloat = icon == nil ? 6 : 13
+        chip.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: inset, bottom: 0, trailing: inset)
+        undoChip.configuration = chip
+        undoChip.titleLabel?.numberOfLines = 1
+        undoChip.titleLabel?.adjustsFontSizeToFitWidth = true
+        undoChip.titleLabel?.minimumScaleFactor = 0.78
     }
 
     private var wordsFrame: CGRect {

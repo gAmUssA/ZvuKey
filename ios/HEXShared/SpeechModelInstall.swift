@@ -302,15 +302,14 @@ nonisolated enum StallWatch {
                             last = now
                             since = tick
                         } else if tick - since >= limit {
-                            work.cancel()
-                            outcome.finish(.failure(Stalled()))
+                            outcome.finish(.failure(Stalled()), cancellingWork: true)
                             return
                         }
                     }
                 }
             }
         } onCancel: {
-            outcome.cancel()
+            outcome.finish(.failure(CancellationError()), cancellingWork: true)
         }
     }
 }
@@ -345,10 +344,13 @@ private nonisolated final class StallOutcome<T: Sendable>: @unchecked Sendable {
         if finished { work.cancel() }
     }
 
-    func finish(_ result: Result<T, Error>) {
+    func finish(_ result: Result<T, Error>, cancellingWork: Bool = false) {
+        var running: Task<Void, Never>?
         let target: CheckedContinuation<T, Error>? = lock.withLock {
             guard !done else { return nil }
             done = true
+            if cancellingWork { running = work }
+            work = nil
             guard let continuation else {
                 pending = result
                 return nil
@@ -356,13 +358,9 @@ private nonisolated final class StallOutcome<T: Sendable>: @unchecked Sendable {
             self.continuation = nil
             return continuation
         }
-        target?.resume(with: result)
-    }
-
-    func cancel() {
-        let running = lock.withLock { work }
+        // Claim the result before cancellation can wake the worker and return a different error.
         running?.cancel()
-        finish(.failure(CancellationError()))
+        target?.resume(with: result)
     }
 }
 

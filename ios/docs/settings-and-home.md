@@ -39,6 +39,7 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 `ExperimentsSettingsPage`):
 
 - **Dictation** includes Style, Dictation language,
+  [English only](dictation.md#english-only),
   [Russian and English](dictation.md#russian-and-english-on-device)
   and Translate what I say. The Russian and English page (`settings-dictation-gigaam`)
   offers two independent downloads. Selecting a GigaAM model preserves the
@@ -59,8 +60,8 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   switch while it's on: its list, then the **Word replacements** and **Words file** rows,
   and **Undo last import** while an import can still be undone; see
   [dictation.md](dictation.md#word-replacements-and-zvukey-words-files-settings--dictation--custom-vocabulary));
-  and last Speech model in keyboard, then **Model**: **English** (the
-  default) or **Multilingual** (`SpeechModelChoice`, from Experiments until 2026-11-24, on
+  and last Speech model in keyboard, then **Model** with **Parakeet V2** (the
+  default) or **Parakeet Ultra** (`SpeechModelChoice`, from Experiments until 2026-11-24, on
   iPhones with 6 GB or more), with what the picked one means and its status below,
   Keep mic warm and Microphone.
 - **Keyboard:** Keyboard, **Full** (the default) or **Dictation bar** (stored

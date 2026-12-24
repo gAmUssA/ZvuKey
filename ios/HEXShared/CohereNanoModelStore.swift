@@ -316,6 +316,7 @@ nonisolated struct CohereNanoSettings {
         settings: LanguageSettings = LanguageSettings(),
         preferred: [String] = Locale.preferredLanguages
     ) -> (identifier: String, tokenID: Int32)? {
+        guard !settings.englishOnly else { return nil }
         if let picked = settings.dictationLanguage {
             guard let tokenID = tokenID(for: picked) else { return nil }
             return (picked, tokenID)

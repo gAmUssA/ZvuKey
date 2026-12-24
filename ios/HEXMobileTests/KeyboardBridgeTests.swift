@@ -1101,7 +1101,9 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(group.integer(forKey: KeyboardParakeetNotice.shownKey), 0, "not counted where it didn't show")
 
         let view = keyboard(FixtureTextTarget(text: ""))
-        XCTAssertEqual(view.modelNotice, KeyboardStripNotice(title: "New speech model", detail: "Downloads in ZvuKey on Wi-Fi", button: "Open ZvuKey", dismissible: true))
+        XCTAssertEqual(view.modelNotice, KeyboardStripNotice(
+            title: "Parakeet V2", detail: "Downloads in ZvuKey on Wi-Fi", button: "Open ZvuKey", dismissible: true
+        ))
         view.stripView.onOpenNotice?()
         XCTAssertEqual(opened, [KeyboardParakeetNotice.opensHex])
         XCTAssertNil(KeyboardLaunchRequest(url: KeyboardParakeetNotice.opensHex), "ZvuKey opens as it is: no page, no session")

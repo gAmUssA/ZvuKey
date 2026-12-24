@@ -12,7 +12,7 @@ nonisolated enum KeyboardParakeetPlan: Equatable, Sendable {
         var isMultilingual: Bool { self == .parakeetUltra }
     }
 
-    /// Switch is off or this iPhone lacks the physical memory (`fitsDevice == false`).
+    /// Switch off, too little memory, or English only without a cached V2.
     case off
     /// Two-language dictation is on; Parakeet does not take the keyboard's dictation.
     case twoLanguage
@@ -86,6 +86,8 @@ nonisolated enum KeyboardParakeetPlan: Equatable, Sendable {
     ) -> KeyboardParakeetPlan {
         let parakeet = KeyboardParakeetSettings(defaults: defaults)
         let languages = LanguageSettings(defaults: defaults)
+        // The temporary shortcut must not offer a download or keep using Ultra while V2 is missing.
+        if languages.englishOnly, !v2Downloaded { return .off }
         let wanted = languages.wantedDictationLanguage(preferred: preferred)
         let multilingual = MultilingualParakeetSettings(defaults: defaults).language(
             set: languages.dictationLanguage,

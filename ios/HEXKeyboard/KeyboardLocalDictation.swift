@@ -1043,7 +1043,10 @@ final class KeyboardLocalDictation {
             }
         case .finished(let job, let result):
             // Shown but not yet inserted: the next keyboard inserts it.
-            Self.hold(resultID: result.id, text: result.transcript, heard: result.heard, document: job.document)
+            Self.hold(
+                resultID: result.id, text: result.transcript, heard: result.heard,
+                document: job.document, source: result.source
+            )
             setSession(.idle)
         case .idle, .failed:
             break
@@ -1118,6 +1121,7 @@ final class KeyboardLocalDictation {
                     text: steps.formatted,
                     heard: steps.translated == nil ? steps.heard : nil,
                     document: record.document,
+                    source: DictationSource(recognizer: result.recognizer),
                     stoppedAfter: record.cutShort ? record.seconds : nil
                 )
             } catch {
@@ -1151,14 +1155,18 @@ final class KeyboardLocalDictation {
     }
     #endif
 
-    private static func hold(resultID: String, text: String, heard: String?, document: UUID?, stoppedAfter: TimeInterval? = nil) {
+    private static func hold(
+        resultID: String, text: String, heard: String?, document: UUID?,
+        source: DictationSource, stoppedAfter: TimeInterval? = nil
+    ) {
         KeyboardBridge().heldDictation = KeyboardHeldDictation(
             id: resultID,
             text: text,
             heard: heard,
             document: document,
             finishedAt: Date().timeIntervalSince1970,
-            stoppedAfter: stoppedAfter
+            stoppedAfter: stoppedAfter, recognizerID: source.recognizer?.rawValue,
+            astraStatusID: source.status?.rawValue, relayName: source.relayName
         )
         KeyboardProbeLog.shared.write("held a dictation for the next keyboard: \(text.count) chars")
     }
@@ -1255,7 +1263,6 @@ final class KeyboardLocalDictation {
                 )
                 let result = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
-                    remoteEngine: job.attempt?.provider.engineName ?? "Astra",
                     keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true,
                     devLanguage: job.devLanguage
                 )
@@ -1275,10 +1282,16 @@ final class KeyboardLocalDictation {
                 // A translation's words can't be compared with what was heard, so it isn't learned from.
                 let resultID = UUID().uuidString
                 let learnable = translated == nil ? steps.heard : nil
+                let source = DictationSource(
+                    status: job.astraStatus, recognizer: result.recognizer, relayName: job.attempt?.provider.engineName
+                )
                 guard let self, !job.interrupted else {
                     // The keyboard hid before it finished, or is gone: the next one delivers it.
                     if !text.isEmpty {
-                        Self.hold(resultID: resultID, text: text, heard: learnable, document: job.document, stoppedAfter: job.stoppedAfter)
+                        Self.hold(
+                            resultID: resultID, text: text, heard: learnable, document: job.document,
+                            source: source, stoppedAfter: job.stoppedAfter
+                        )
                     }
                     try? FileManager.default.removeItem(at: url)
                     KeyboardInterruptedRecording.clear(jobID: job.id)
@@ -1290,7 +1303,7 @@ final class KeyboardLocalDictation {
                 // Record typing logs keeps every step; nothing is kept while it is off.
                 let stages: DictationStages? = TypingLogSettings().isEnabled
                     ? DictationStages(
-                        engine: result.engine,
+                        engine: result.logName ?? job.attempt?.provider.engineName ?? "Astra",
                         locale: locale,
                         style: preferences.style.rawValue,
                         recordedMS: Int((seconds * 1000).rounded()),
@@ -1312,7 +1325,7 @@ final class KeyboardLocalDictation {
                         heard: learnable,
                         stages: stages,
                         translationFailure: steps.translationFailure,
-                        astraStatus: job.astraStatus,
+                        source: source,
                         russianReview: preferences.reviewOptions(
                             for: steps, language: locale, local: remote == nil && job.attempt == nil
                         )

@@ -10,22 +10,16 @@ extension DictationController {
     func prepareAtLaunch(hasCachedModel: Bool) {
         let parakeetLoads = ParakeetLoadGuard()
         parakeetLoads.noteLaunch()
-        let parakeetInterrupted = parakeetLoads.lastLoadWasInterrupted
-        if let model = selectedGigaAM {
-            ParakeetLoadGuard(model: model.rawValue).noteLaunch()
-            if languageSettings.gigaAMChoice() != nil {
-                engine = .gigaAM(model)
-                prepareModel()
-                return
-            }
-        }
-        if prepareCohereNanoAtLaunch() { return }
-        if prepareMultilingualParakeetAtLaunch() { return }
+        if !englishOnly, prepareOptionalEngineAtLaunch() { return }
         guard #available(iOS 26.0, *) else {
             prepareBeforeAppleSpeechAtLaunch(hasCachedModel: hasCachedModel)
             return
         }
-        if hasCachedModel && !parakeetInterrupted {
+        if englishOnly {
+            prepareModel()
+            return
+        }
+        if hasCachedModel && !parakeetLoads.lastLoadWasInterrupted {
             engine = .parakeetV2
             prepareModel()
             return
@@ -45,11 +39,18 @@ extension DictationController {
         }
     }
 
-    /// Settings › Dictation › Model: Multilingual at launch: true when Parakeet Ultra takes
-    /// the dictation language and loads now, downloaded and compiled for this iOS (seconds).
-    /// Otherwise Hex gets ready with the engine it uses without it, and the download or a
-    /// first load runs beside it (`syncMultilingualParakeet`). With the experiment turned
-    /// off, it only deletes a download turning it off left mid-way.
+    private func prepareOptionalEngineAtLaunch() -> Bool {
+        if let model = selectedGigaAM {
+            ParakeetLoadGuard(model: model.rawValue).noteLaunch()
+            if languageSettings.gigaAMChoice() != nil {
+                engine = .gigaAM(model)
+                prepareModel()
+                return true
+            }
+        }
+        return prepareCohereNanoAtLaunch() || prepareMultilingualParakeetAtLaunch()
+    }
+
     /// Settings › Labs › 14-language speech model at launch: takes precedence when enabled,
     /// installed, compiled, and language-compatible. Otherwise the usual engine prepares while
     /// any download or first load runs beside it.
@@ -131,6 +132,7 @@ extension DictationController {
         )
     }
 
+    /// Until Ultra is compiled for this iOS version, its first load runs beside the current engine.
     private func prepareMultilingualParakeetAtLaunch() -> Bool {
         let loads = ParakeetLoadGuard(model: ParakeetUltraTranscriber.loadGuardModel)
         loads.noteLaunch()
@@ -245,6 +247,7 @@ extension DictationController {
     /// "loaded once" and compile record, and the keyboard clears its compiled copies before its
     /// next load. Whenever Hex comes to the front (launch included) and once Ultra loaded here.
     func keepOnlyThePickedSpeechModel() {
+        guard !languageSettings.englishOnly else { return }
         let keyboard = KeyboardParakeetSettings()
         let hexModel: KeyboardParakeetPlan.Model? = switch engine {
         case .parakeetV2: .parakeetV2
@@ -319,7 +322,9 @@ extension DictationController {
     private func prepareBeforeAppleSpeechAtLaunch(hasCachedModel: Bool) {
         let choice = SpeechEngineChoice.current
         let wanted = Self.wantedLanguage()
-        switch choice.engine(for: wanted, appleSpeechPicks: false) {
+        let selected = englishOnly ? choice.englishOnlyEngine(v2Cached: hasCachedModel)
+            : choice.engine(for: wanted, appleSpeechPicks: false)
+        switch selected {
         case .parakeet:
             engine = .parakeetV2
             if hasCachedModel { prepareModel() }
@@ -346,6 +351,9 @@ extension DictationController {
     }
 
     static func defaultTranscriber(settings: LanguageSettings = LanguageSettings()) async -> any LocalTranscribing {
+        if settings.englishOnly {
+            return await englishTranscriber(settings: settings)
+        }
         if let choice = settings.gigaAMChoice() {
             return GigaAMTranscriber(choice: choice)
         }
@@ -376,6 +384,32 @@ extension DictationController {
             return AppleSpeechTranscriber(language: language)
         }
         return ParakeetTranscriber()
+    }
+
+    /// Reuse a ready decoder when the shortcut changes but the model does not.
+    func nextTranscriber(_ preset: (any LocalTranscribing)?) async -> any LocalTranscribing {
+        if let preset { return preset }
+        if let current = transcriber as? GigaAMTranscriber, let choice = languageSettings.gigaAMChoice(),
+           current.engine == .gigaAM(choice.model) {
+            await current.useLanguage(choice.language)
+            return current
+        }
+        let next = await transcriberFactory()
+        if next is ParakeetTranscriber, let current = transcriber as? ParakeetTranscriber, isModelReady {
+            return current
+        }
+        return next
+    }
+
+    private static func englishTranscriber(settings: LanguageSettings) async -> any LocalTranscribing {
+        let selected = SpeechEngineChoice.current.englishOnlyEngine(v2Cached: ParakeetTranscriber.hasCachedModel)
+        if selected == .parakeet { return ParakeetTranscriber(cachedOnly: true) }
+        if #available(iOS 26.0, *) {
+            let language = await AppleSpeechLanguages.english()
+                ?? SpeechLanguage(locale: Locale(identifier: "en-US"), module: .dictation)
+            return AppleSpeechTranscriber(language: language)
+        }
+        return OnDeviceSpeechTranscriber(language: OnDeviceSpeechLanguages.resolve(settings: settings) ?? "en-US")
     }
 
     /// Before iOS 26: Parakeet or the on-device recognizer (`SpeechEngineChoice`), in the

@@ -13,7 +13,7 @@ extension KeyboardViewController {
     /// sentence; nil (case kept) when the iPhone has no dictionary for it.
     func dictationWordCheck() -> ((String) -> Bool)? {
         let settings = LanguageSettings()
-        let language = settings.resolvedDictationLanguage
+        let language = (settings.englishOnly ? settings.dictationLanguage : settings.resolvedDictationLanguage)
             ?? settings.effectiveDictationLanguage
             ?? Locale.preferredLanguages.first
             ?? "en-US"
@@ -33,6 +33,7 @@ extension KeyboardViewController {
         guard KeyboardLocalDictation.isSupported else { return }
         let settings = LanguageSettings()
         let explicit = settings.dictationLanguage
+        let englishOnly = settings.englishOnly
         let automatic = settings.gigaAMChoice()?.language ?? settings.keyboardDictationLanguage()
             ?? settings.automaticDictationLanguage
         let recent = settings.recentDictationLanguages
@@ -46,7 +47,7 @@ extension KeyboardViewController {
         let greeklish = GreeklishSettings().isEnabled
         let signature = [
             explicit ?? "", automatic ?? "", recent.joined(separator: ","), removed.joined(separator: ","),
-            "\(supported.count)", settings.gigaAMModel?.rawValue ?? "",
+            "\(supported.count)", settings.gigaAMModel?.rawValue ?? "", "\(englishOnly)",
             target ?? "", "\(hinglish)", "\(greeklish)",
             translationLanguage ?? "", "\(translationLanguages?.count ?? -1)",
         ].joined(separator: "|")
@@ -55,6 +56,7 @@ extension KeyboardViewController {
         let choices = settings.keyboardLanguageChoices(hinglish: hinglish, greeklish: greeklish)
         let more = DictationLanguageSwitch.more(choices: choices, preferred: Locale.preferredLanguages, supported: supported)
         if viewModel.dictationLanguage != explicit { viewModel.dictationLanguage = explicit }
+        viewModel.englishOnly = englishOnly
         if viewModel.automaticLanguage != automatic { viewModel.automaticLanguage = automatic }
         if viewModel.languageChoices != choices { viewModel.languageChoices = choices }
         if viewModel.moreLanguages != more { viewModel.moreLanguages = more }

@@ -5,6 +5,7 @@ import Foundation
 nonisolated struct LanguageSettings {
     private enum Key {
         static let dictation = "settings.dictationLanguage"
+        static let englishOnly = "settings.dictation.englishOnly"
         static let gigaAMModel = "settings.dictation.gigaAM"
         static let keyboardDev = "settings.dictation.gigaAM.keyboardDev"
         static let resolvedDictation = "settings.dictationLanguage.resolved"
@@ -42,17 +43,41 @@ nonisolated struct LanguageSettings {
         self.defaults = defaults
     }
 
+    /// The shortcut overlays the saved language and model, including Automatic.
+    var englishOnly: Bool { defaults?.object(forKey: Key.englishOnly) as? Bool == true }
+
+    func setEnglishOnly(_ enabled: Bool) {
+        guard enabled != englishOnly else { return }
+        defaults?.set(enabled, forKey: Key.englishOnly)
+        clearKeyboardNeedsHex()
+    }
+
+    private var savedLanguage: String? { defaults?.string(forKey: Key.dictation) }
+
+    /// Keep the user's typing layout when switching just the recognizer to English.
+    var typingLanguage: String? {
+        guard englishOnly else { return effectiveDictationLanguage }
+        return savedLanguage ?? automaticDictationLanguage ?? resolvedDictationLanguage
+    }
+
     /// A BCP 47 identifier such as `nb-NO`, or nil for Automatic.
     var dictationLanguage: String? {
-        get { defaults?.string(forKey: Key.dictation) }
-        nonmutating set { defaults?.set(newValue, forKey: Key.dictation) }
+        get { englishOnly ? "en-US" : savedLanguage }
+        nonmutating set {
+            defaults?.set(newValue, forKey: Key.dictation)
+            setEnglishOnly(false)
+        }
     }
 
     /// The language Apple Speech last resolved for dictation (the app or the keyboard), so
     /// translation can follow it without asking Speech again.
     var resolvedDictationLanguage: String? {
         get { defaults?.string(forKey: Key.resolvedDictation) }
-        nonmutating set { defaults?.set(newValue, forKey: Key.resolvedDictation) }
+        nonmutating set {
+            // Keep Automatic's typing layout when the older on-device recognizer prepares English.
+            guard !englishOnly else { return }
+            defaults?.set(newValue, forKey: Key.resolvedDictation)
+        }
     }
 
     /// What Automatic picks on this iPhone, when the app or keyboard last worked it out.
@@ -83,7 +108,7 @@ nonisolated struct LanguageSettings {
         region: String? = Locale.current.region?.identifier
     ) -> [String] {
         DictationLanguageSwitch.choices(
-            current: dictationLanguage,
+            current: savedLanguage,
             recent: recentDictationLanguages,
             preferred: preferred,
             supported: dictationMenuLanguages,
@@ -105,8 +130,8 @@ nonisolated struct LanguageSettings {
         if !removedDictationLanguages.contains(identifier) {
             removedDictationLanguages.append(identifier)
         }
-        if let current = dictationLanguage, same(current) {
-            dictationLanguage = nil
+        if let current = savedLanguage, same(current) {
+            defaults?.removeObject(forKey: Key.dictation)
         }
     }
 
@@ -273,7 +298,7 @@ nonisolated struct LanguageSettings {
 
     /// The app and the extension must agree even when Apple has no Russian speech asset.
     func gigaAMChoice(preferred: [String] = Locale.preferredLanguages) -> GigaAMChoice? {
-        guard let model = gigaAMModel else { return nil }
+        guard !englishOnly, let model = gigaAMModel else { return nil }
         let language = wantedDictationLanguage(preferred: preferred) ?? "ru-RU"
         switch KeyboardLanguage.matching(language) {
         case .russian: return GigaAMChoice(model: model, language: "ru-RU")

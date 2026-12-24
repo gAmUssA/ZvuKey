@@ -821,7 +821,7 @@ struct KeyboardSurfaceView: View {
             }
             .hexTrayReveal(slot == .recording, reduceMotion: reduceMotion, offsetY: 2)
 
-            if case .route(let status) = slot { AstraBadge(status: status, tint: p.textBase) }
+            if case .route(let source) = slot { AstraBadge(source: source, tint: p.textBase) }
             Group {
                 if let messageSlot {
                     HStack(spacing: 6) {
@@ -943,6 +943,11 @@ struct KeyboardSurfaceView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     if model.showsLanguageSwitch {
+                        if let active = model.englishOnly {
+                            languageToggle(String(localized: "English only"), active: active, palette: p) {
+                                model.onEnglishOnlyChanged?(!active)
+                            }
+                        }
                         languageChip(id: nil, label: String(localized: "Auto"), palette: p)
                         ForEach(model.languageChoices, id: \.self) { id in
                             languageChip(id: id, label: names[id] ?? id, palette: p)
@@ -979,20 +984,26 @@ struct KeyboardSurfaceView: View {
     /// Translate to <language>: lit while dictations paste translated; a tap turns
     /// Translate what I say on or off, the same App Group setting as Settings' switch.
     private func translationChip(target: String, palette p: KeyboardChromePalette) -> some View {
-        let active = model.isTranslating
-        let title = TranslationPasteChoice.toggleTitle(target: target)
-        return Button {
+        languageToggle(TranslationPasteChoice.toggleTitle(target: target), active: model.isTranslating, palette: p) {
+            model.onTranslationToggled?(!model.isTranslating)
+        }
+    }
+
+    private func languageToggle(
+        _ title: String, active: Bool, palette: KeyboardChromePalette, select: @escaping () -> Void
+    ) -> some View {
+        Button {
             model.onKeyFeedback?()
-            model.onTranslationToggled?(!active)
+            select()
             model.setActiveTray(.none, reduceMotion: reduceMotion)
         } label: {
             Text(title)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(active ? p.textBase : p.textMuted)
+                .foregroundStyle(active ? palette.textBase : palette.textMuted)
                 .lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(height: 26)
-                .background(active ? p.chipActiveFill : p.chipIdleFill, in: Capsule())
+                .background(active ? palette.chipActiveFill : palette.chipIdleFill, in: Capsule())
         }
         .buttonStyle(TopBarChipButtonStyle())
         .accessibilityLabel(title)
@@ -1002,7 +1013,7 @@ struct KeyboardSurfaceView: View {
 
     /// A language: a tap picks it; a long press offers Remove beside it (not Automatic).
     private func languageChip(id: String?, label: String, palette p: KeyboardChromePalette) -> some View {
-        let active = model.dictationLanguage == id
+        let active = model.englishOnly != true && model.dictationLanguage == id
         return Button {
             if let id, model.removingLanguage == id {
                 // The long press's own release keeps Remove up; a later tap puts it away.
@@ -1300,6 +1311,8 @@ struct KeyboardSurfaceView: View {
                             .foregroundStyle(p.textMuted)
                         Text(spec.title)
                             .font(.system(size: spec.isDictate ? 15.5 : 15, weight: spec.isDictate ? .semibold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
                             .foregroundStyle(p.textBase)
                     }
                     .frame(width: spec.width, height: spec.isDictate ? Self.dictateHeight : Self.controlHeight)

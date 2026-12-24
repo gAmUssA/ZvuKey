@@ -78,8 +78,8 @@ struct EnglishReviewReplayTests {
             } catch GigaAMError.noSpeech {
                 raw = ""
             }
-            let english = await format(raw, language: "en-US")
-            let russian = await format(raw, language: "ru-RU")
+            let english = await Self.format(raw, language: "en-US")
+            let russian = await Self.format(raw, language: "ru-RU")
             let sameOffer = english.suggestion == russian.suggestion
             #expect(sameOffer, "\(name) clip \(index)")
             scores[prompt.group, default: Score()].add(
@@ -98,7 +98,7 @@ struct EnglishReviewReplayTests {
         }
     }
 
-    private func format(_ raw: String, language: String) async -> (text: String, suggestion: String?) {
+    static func format(_ raw: String, language: String) async -> (text: String, suggestion: String?) {
         let mode = RussianReviewSettings.Mode(developerTerms: true, englishSpelling: true)
         let prefs = DictationPipeline.Preferences(style: .polished, russianReview: mode)
         let stages = await DictationPipeline(preferences: prefs, language: language).run(raw)

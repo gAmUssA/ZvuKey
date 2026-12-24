@@ -227,7 +227,8 @@ final class KeyboardParakeetDownload {
 
     func startIfWanted() {
         let settings = KeyboardParakeetSettings()
-        guard settings.isEnabled, KeyboardParakeetSettings.fits(), !isDownloaded, task == nil else {
+        guard !LanguageSettings().englishOnly, settings.isEnabled, KeyboardParakeetSettings.fits(),
+              !isDownloaded, task == nil else {
             return
         }
         if !settings.isTurnedOnByHand { watch() }
@@ -678,7 +679,7 @@ struct SpeechModelHomeCard: View {
                     .foregroundStyle(HexTheme.textMuted)
                     .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("New: ZvuKey's own speech model")
+                    Text(DictationRecognizer.parakeetV2.name)
                         .font(.callout.weight(.medium))
                         .foregroundStyle(HexTheme.textBase)
                     Text("English dictation, right in the keyboard.")

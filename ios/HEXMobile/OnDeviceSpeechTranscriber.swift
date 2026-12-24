@@ -64,6 +64,7 @@ nonisolated enum OnDeviceSpeechLanguages {
            let found = match(explicit, in: supported) {
             return found
         }
+        guard !settings.englishOnly else { return nil }
         return automatic(settings: settings, preferred: preferred, supported: supported, onDevice: onDevice)
     }
 
