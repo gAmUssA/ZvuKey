@@ -76,7 +76,7 @@ actor ParakeetTranscriber: LocalTranscribing {
     /// compile, after it, reports nothing and can't be cancelled, so it isn't watched.
     static let downloadStallLimit: Duration = .seconds(90)
 
-    private var manager: AsrManager?
+    private var decoder: ParakeetFileDecoder?
     private let cachedOnly: Bool
 
     init(cachedOnly: Bool = false) { self.cachedOnly = cachedOnly }
@@ -97,7 +97,7 @@ actor ParakeetTranscriber: LocalTranscribing {
     func prepare(
         progressHandler: @escaping @Sendable (ModelPreparationProgress) -> Void
     ) async throws {
-        guard manager == nil else { return }
+        guard decoder == nil else { return }
 
         let compiled = ParakeetCompileRecord()
         let progress = ParakeetProgressFeed(
@@ -133,9 +133,7 @@ actor ParakeetTranscriber: LocalTranscribing {
         // once to check the download and again to return it.
         let models = try await loadModels(progress)
         try Task.checkCancellation()
-        let manager = AsrManager(config: .default)
-        try await manager.loadModels(models)
-        self.manager = manager
+        decoder = try await ParakeetFileDecoder(models: models)
         loaded = true
         compiled.markCurrent()
         // Loaded, so every file is there (a download from before the marker, too).
@@ -210,21 +208,10 @@ actor ParakeetTranscriber: LocalTranscribing {
     }
 
     func transcribe(_ audioURL: URL) async throws -> String {
-        guard let manager else {
+        guard let decoder else {
             throw TranscriberError.notPrepared
         }
-
-        let decoderLayers = await manager.decoderLayerCount
-        var decoderState = TdtDecoderState.make(decoderLayers: decoderLayers)
-        let result = try await manager.transcribe(
-            audioURL,
-            decoderState: &decoderState
-        )
-        let text = result.text.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
-        guard !text.isEmpty else {
-            throw TranscriberError.emptyTranscript
-        }
-        return text
+        return try await decoder.transcribe(audioURL)
     }
 }
 

@@ -66,10 +66,14 @@ The comparison also accepts the compiled directories from
 [Parakeet V2](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml/tree/ee09c569f73759e6d44c9bd16766f477b2b36d39),
 [110M](https://huggingface.co/FluidInference/parakeet-tdt-ctc-110m-coreml/tree/9bc92ead6e8f17eca92a869fd578ae76842b82ba)
 and [Redux](https://huggingface.co/FluidInference/parakeet-redux-coreml/tree/8c5ef97a29cd120dc76b354b3f22b7fec3b486f9).
-Use engine IDs `parakeet-v2`, `parakeet-110m` and `parakeet-redux`
-respectively. Each needs its vocabulary and model directories at the
-top level. Use the [pinned Ultra files](README.md#reproduce-the-check)
-for the optional multilingual checks.
+Each needs its vocabulary and model directories at the top level. Use
+`app-v2`, `app-110m` or `app-110m-cpu` for the actual ZvuKey file decoder
+and its default chunk settings. The CPU variant requests CPU-only
+execution. The test loads models from the supplied directory. The app
+still owns the download, memory checks and fallback. Verify those
+separately. Use `parakeet-v2`, `parakeet-110m`, `parakeet-110m-cpu` or
+`parakeet-redux` for the earlier single-worker comparisons. Use the
+[pinned Ultra files](README.md#reproduce-the-check) for multilingual checks.
 
 ```sh
 set -eu
@@ -89,23 +93,31 @@ compare_speech() {
     -destination "id=$target" -parallel-testing-enabled NO \
     -only-testing:HEXMobileTests/DictationComparisonTests
 }
-compare_speech parakeet-110m review "$model" "$review"
-compare_speech parakeet-110m long-en "$model" "$standard/lengths"
-compare_speech parakeet-110m-cpu review "$model" "$review"
-compare_speech parakeet-110m-cpu long-en "$model" "$standard/lengths"
+compare_english() {
+  compare_speech "$1" repeat-en "$2" "$standard/lengths"
+  compare_speech "$1" review "$2" "$review"
+  compare_speech "$1" long-en "$2" "$standard/lengths"
+}
+compare_english app-110m "$model"
+compare_english app-110m-cpu "$model"
+# When the compiled V2 directory is available, run the same three checks.
+if [ -n "${v2:-}" ]; then compare_english app-v2 "$v2"; fi
 compare_speech gigaam-dev long-ru "$PWD/build/gigaam-fixtures" "$standard/lengths"
 compare_speech keyboard-dev long-ru "$PWD/build/gigaam-fixtures" "$standard/lengths"
 ```
 
-The first two comparisons use the CPU and Neural Engine configuration.
-The CPU-only pair is a control for phones where acceleration is limited.
+The first compact configuration allows the CPU and Neural Engine. Use
+the CPU-only configuration as a control. `repeat-en` accepts only the
+three app decoder IDs. It reads `long-en.json` and decodes
+`en-paused-6.wav` six times with the same loaded model and fresh
+decoder state. Compare `decodeMS.run-1` with the median of runs 2–6.
 Check the processor plan separately after timing. This loads only the
-compiled preprocessor and encoder component. Use this mode with the two
-110M engine IDs only.
+combined preprocessor and encoder component. Use this mode with a
+110M engine ID.
 
 ```sh
-compare_speech parakeet-110m plan "$model" "$review"
-compare_speech parakeet-110m-cpu plan "$model" "$review"
+compare_speech app-110m plan "$model" "$review"
+compare_speech app-110m-cpu plan "$model" "$review"
 ```
 
 Each `<engine>-plan.json` lists the number of operations, the number
@@ -143,7 +155,7 @@ Install that host through Xcode first. The test target maps the literal
 value `documents` to `Documents/ZvuKeyStudy/model` and
 `Documents/ZvuKeyStudy/clips` inside the host’s sandbox. Use the
 `compare_speech` function above. The example stages the compact model
-and review corpus and retrieves the report. A simulator run verified
+and both English sets and retrieves the reports. A simulator run verified
 the Documents paths. The device copy commands still need a paired
 development phone.
 
@@ -153,26 +165,34 @@ set -eu
 : "${APP_ID:?Set the development host bundle ID}"
 : "${model:?Set the compiled 110M directory}"
 : "${review:?Set the review directory}"
+: "${standard:?Set the comparison directory containing lengths}"
 stage="$(mktemp -d "$PWD/build/device.XXXXXX")"
 cp -R "$model" "$stage/model"
 mkdir "$stage/clips"
 cp "$review"/review-*.wav "$review/review.json" "$stage/clips/"
+cp "$standard"/lengths/en-*.wav "$standard/lengths/long-en.json" "$stage/clips/"
 xcrun devicectl device copy to --device "$DEVICE" \
   --domain-type appDataContainer --domain-identifier "$APP_ID" \
   --source "$stage" --destination Documents/ZvuKeyStudy
 : "${PHONE_UDID:?Use the Xcode destination ID for that phone}"
-target="$PHONE_UDID" compare_speech parakeet-110m review documents documents
-xcrun devicectl device copy from --device "$DEVICE" \
-  --domain-type appDataContainer --domain-identifier "$APP_ID" \
-  --source Documents/ZvuKeyStudy/clips/parakeet-110m-review.json \
-  --destination "$stage/phone.json"
+target="$PHONE_UDID"
+for engine in app-110m app-110m-cpu; do
+  for corpus in repeat-en review long-en plan; do
+    compare_speech "$engine" "$corpus" documents documents
+    report="$engine-$corpus.json"
+    xcrun devicectl device copy from --device "$DEVICE" \
+      --domain-type appDataContainer --domain-identifier "$APP_ID" \
+      --source "Documents/ZvuKeyStudy/clips/$report" \
+      --destination "$stage/$report"
+  done
+done
 ```
 
-Repeat the run using `parakeet-110m-cpu` and retrieve the matching
-`parakeet-110m-cpu-review.json`. Use `plan` instead of `review` in
-both the command and the report name for the separate processor check.
-For longer speech, stage the lengths
-as `clips` and choose `long-en`.
+For V2, stage a clean copy with its own compiled files as `model` and
+run `app-v2` with `repeat-en`, `review` and `long-en`. Record the phone
+model, OS, cache state, available memory, first and repeated timings
+and any interruption, thermal warning or termination. Keep personal
+audio, transcripts and device identifiers out of the reports.
 For Russian, stage the original GGUF files as `model`, use `long-ru`
 and compare `gigaam-dev` with `keyboard-dev`. Remove the trial folder
 or discard the test host after collecting the numbers.
