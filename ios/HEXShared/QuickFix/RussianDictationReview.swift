@@ -62,7 +62,7 @@ nonisolated struct RussianDictationReview: Sendable {
                 token.mark = ","
             }
             if index == last, token.mark.isEmpty || (token.mark == "." && options.mayReplacePeriod) {
-                if (model && marks[index] == 2) || greetingQuestion {
+                if (model && marks[index] == 2) || directQuestion {
                     token.mark = "?"
                 } else if options.endsWithPeriod {
                     token.mark = "."
@@ -74,8 +74,22 @@ nonisolated struct RussianDictationReview: Sendable {
         return suggestion != original && QuickFixChecker.fits(suggestion) ? suggestion : nil
     }
 
-    private var greetingQuestion: Bool {
+    private var directQuestion: Bool {
+        guard words.dropLast().allSatisfy({ $0.mark.isEmpty || $0.mark == "," }) else {
+            return false
+        }
         var phrase = words.map { $0.text.lowercased() }
+        if phrase.count >= 3, ["можно", "есть"].contains(phrase[0]), phrase[1] == "ли",
+           words.dropLast().allSatisfy({ $0.mark.isEmpty }) {
+            return true
+        }
+        if phrase.count > 2, ["скажи", "скажите", "подскажи", "подскажите"].contains(phrase[0]),
+           phrase[1] == "пожалуйста" {
+            phrase.removeFirst(2)
+        }
+        if ["сколько времени", "сколько сейчас времени"].contains(phrase.joined(separator: " ")) {
+            return true
+        }
         if let first = phrase.first, ["привет", "здравствуйте", "здравствуй"].contains(first) {
             phrase.removeFirst()
         }
