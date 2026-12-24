@@ -467,6 +467,9 @@ final class DictationControllerTests: XCTestCase {
         bridge.send(.stop, jobID: job, sentAt: Date().timeIntervalSince1970)
         try await waitUntil(seconds: 20) { bridge.snapshot().hasDeliverableResult() }
         try checkGigaAMResult(controller: controller, audio: audio, capture: capture, bridge: bridge)
+        let expected: DictationRecognizer = model == .developer ? .gigaAMDev : .gigaAM
+        XCTAssertEqual(bridge.snapshot().resultRecognizer, expected)
+        XCTAssertEqual(controller.transcriptRecognizer, expected)
         controller.selectGigaAM(nil)
         try await waitUntil { controller.phase == .ready }
         XCTAssertEqual(controller.engine, .appleSpeech)
@@ -492,8 +495,6 @@ final class DictationControllerTests: XCTestCase {
         let delivery = try XCTUnwrap(bridge.snapshot().resultID)
         controller.publishKeyboardSnapshot()
         XCTAssertEqual(bridge.snapshot().resultID, delivery)
-        XCTAssertEqual(bridge.snapshot().resultRecognizer, .gigaAM)
-        XCTAssertEqual(controller.transcriptRecognizer, .gigaAM)
     }
 
     func testStaleTranscriptionAfterSessionEndCannotClobberNewerCaptureOrDeleteItsFile() async throws {
