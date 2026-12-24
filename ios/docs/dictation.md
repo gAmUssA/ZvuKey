@@ -1452,3 +1452,7 @@ setting. There is no “Only on speakers” control.
 The foreground-keyboard mechanism was demonstrated on a physical iPhone (iOS 27).
 CarPlay, spoken-audio players, Bluetooth routes and suspension during capture
 still need physical-device verification of this implementation.
+
+## Optional compact encoder experiment
+
+See [Compact Ultra](compact-ultra.md) for a separate, local keyboard build and repeat-use measurements.
