@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 10 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 11 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -130,17 +130,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 10 have shipped
-   to both TestFlight groups. The examples use build 11. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 11 have shipped
+   to both TestFlight groups. The examples use build 12. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:11
+   bundle exec fastlane ios build_beta version:1.0.0 build:12
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-11.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-12.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -151,12 +151,15 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
-For builds 6 through 10, Xcode created an `AWAITING_UPLOAD` record during
+For builds 6 through 11, Xcode created an `AWAITING_UPLOAD` record during
 each local export. The record had no upload date or files. Fastlane
 then filled that same record. If you see this state, compare the upload ID with
 Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
-processed builds before sending anything again.
+processed builds before sending anything again. For build 11, the build
+list showed `VALID` before the upload record linked to the build. Wait for
+the existing upload to show `COMPLETE` and confirm the link to the expected
+version and build before assigning testers.
 
 ### Fastlane with an API key
 
@@ -164,7 +167,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:11
+bundle exec fastlane ios upload_beta version:1.0.0 build:12
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -178,7 +181,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-11
+release=build/testflight/signed/ZvuKey-1.0.0-12
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -216,6 +219,39 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### Upgrade from build 10 to build 11
+
+After completing onboarding on build 10, install build 11 and open ZvuKey
+from the Home Screen. Look for **Shorten a message**, **Russian chat
+messages** and **Questions and requests** in **What’s new**. Close the
+sheet and relaunch. It should appear only once. Check that layouts,
+downloaded packs and review settings are intact.
+
+In Notes, use the ZvuKey keyboard with Incognito off. Leave Full Access
+off for these typing checks. Use a blank note for each example.
+
+1. Type `вчера дети гулял в парк` with no period and tap **Quick Fix**.
+   Expect `вчера дети гуляли в парке` even without a grammar pack.
+   Apply, then undo. Check that `Дети идут в парк` stays unchanged.
+2. Type `В данный момент я проверяю GitHub.` Tap **Quick Fix**, then
+   **Rewrite**. Look for `Сейчас я проверяю GitHub.` and a word count
+   of six becoming four. Scroll the preview to see the count. **Back**
+   should restore the grammar review without changing the note. On a
+   narrow screen, tap the blue checkmark to apply a suggestion.
+3. [Try Rewrite on a selection](build-and-test.md#check-rewrite-in-another-app).
+   Check the source label, meaning, surrounding sentences and Undo.
+   A limited set of built-in phrases works when the device or language
+   lacks Apple’s model. Some sentences have no shorter suggestion.
+
+To [test punctuation after dictation](build-and-test.md#check-dictation-review),
+turn on **Review after dictation** and keep remote dictation off.
+Say “Когда закончишь напиши в Slack”. If the comma is missing, tap
+**Review** and look for one after “закончишь”. For feedback, include the
+iPhone model, iOS version, step and suggestion label. Use the sample text
+and keep recordings private.
+
+### Earlier builds and regression checks
 
 When upgrading from build 9 to build 10, open ZvuKey from the Home
 Screen. Check that **What’s new** appears once with **English spelling
