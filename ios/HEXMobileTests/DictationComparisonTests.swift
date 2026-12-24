@@ -9,51 +9,27 @@ import Testing
 struct DictationComparisonTests {
     private static let engine = ProcessInfo.processInfo.environment["ZVUKEY_COMPARE_ENGINE"]
 
-    private enum Parakeet: String, CaseIterable {
-        case standard = "parakeet-v2"
-        case small = "parakeet-110m"
-        case smallCPU = "parakeet-110m-cpu"
-        case redux = "parakeet-redux"
-        case reduxEnglish = "parakeet-redux-english"
-        case ultra
-        case ultraEnglish = "ultra-english"
-
-        var version: AsrModelVersion {
-            switch self {
-            case .standard: .v2
-            case .small, .smallCPU: .tdtCtc110m
-            case .redux, .reduxEnglish: .redux
-            case .ultra, .ultraEnglish: .ultra
-            }
-        }
-
-        var englishHint: Bool { self == .reduxEnglish || self == .ultraEnglish }
-        var english: Bool { self == .standard || version == .tdtCtc110m || englishHint }
-
-        var configuration: MLModelConfiguration {
-            let config = AsrModels.defaultConfiguration()
-            if version == .tdtCtc110m {
-                config.computeUnits = self == .smallCPU ? .cpuOnly : .cpuAndNeuralEngine
-            }
-            return config
-        }
-    }
-
     private enum Corpus: String {
         case bilingual = "cases"
         case english = "review"
         case longEnglish = "long-en"
+        case repeatedEnglish = "repeat-en"
         case longRussian = "long-ru"
 
         static func resolve(_ setting: String?, engine: String) throws -> Corpus {
             let english = Parakeet(rawValue: engine)?.english == true
             guard let setting else { return english ? .english : .bilingual }
+            if setting == repeatedEnglish.rawValue {
+                guard Parakeet(rawValue: engine)?.usesAppDecoder == true else { throw CorpusError.invalid }
+                return .repeatedEnglish
+            }
             guard let selected = Corpus(rawValue: setting),
                   !english || selected == .english || selected == .longEnglish else { throw CorpusError.invalid }
             return selected
         }
 
         var groups: [String] {
+            if self == .repeatedEnglish { return (1 ... 6).map { "run-\($0)" } }
             guard self == .longRussian || self == .longEnglish else { return [] }
             let language = self == .longEnglish ? "en" : "ru"
             return ["paused-6", "paused-20", "paused-60", "paused-120", "dense-20", "dense-60"]
@@ -142,6 +118,27 @@ struct DictationComparisonTests {
         #expect(throws: CorpusError.invalid) { try Corpus.resolve("long-ru", engine: control.rawValue) }
     }
 
+    @Test func appComparisonUsesTheSameShortRecordingSixTimes() throws {
+        let pairs = [(Parakeet.standard, Parakeet.appStandard), (.small, .appSmall), (.smallCPU, .appSmallCPU)]
+        for (standard, app) in pairs {
+            #expect(standard.version == app.version)
+            #expect(standard.configuration.computeUnits == app.configuration.computeUnits)
+            #expect(!standard.usesAppDecoder)
+            #expect(app.usesAppDecoder)
+            #expect(try Corpus.resolve(nil, engine: app.rawValue) == .english)
+            #expect(try Corpus.resolve("repeat-en", engine: app.rawValue) == .repeatedEnglish)
+            #expect(throws: CorpusError.invalid) { try Corpus.resolve("repeat-en", engine: standard.rawValue) }
+            #expect(throws: CorpusError.invalid) { try Corpus.resolve("long-ru", engine: app.rawValue) }
+        }
+        let clips = Corpus.longEnglish.groups.map { Clip(group: $0, reference: $0) }
+        let replay = try samples(clips, corpus: .repeatedEnglish)
+        #expect(replay.count == 6)
+        #expect(replay.map(\.clip.group) == Corpus.repeatedEnglish.groups)
+        #expect(replay.allSatisfy { $0.file == "en-paused-6.wav" && $0.clip.reference == "en-paused-6" })
+        #expect(throws: CorpusError.invalid) { try samples([], corpus: .repeatedEnglish) }
+        #expect(throws: CorpusError.invalid) { try samples(clips.reversed(), corpus: .repeatedEnglish) }
+    }
+
     @Test func englishHintUsesTheSameBilingualWeightsWithEnglishInputs() throws {
         for (base, hinted) in [(Parakeet.redux, Parakeet.reduxEnglish), (.ultra, .ultraEnglish)] {
             #expect(base.version == hinted.version)
@@ -177,7 +174,8 @@ struct DictationComparisonTests {
         if setting == "plan" { return try await writeEncoderPlan(selected, models: models, to: root) }
         let corpus = try Corpus.resolve(setting, engine: selected)
         let english = corpus == .english
-        let data = try Data(contentsOf: root.appending(path: "\(corpus.rawValue).json"))
+        let manifest = corpus == .repeatedEnglish ? Corpus.longEnglish : corpus
+        let data = try Data(contentsOf: root.appending(path: "\(manifest.rawValue).json"))
         let clips = try samples(JSONDecoder().decode([Clip].self, from: data), corpus: corpus)
         let guardName = "dictationComparison"
         defer { ParakeetLoadGuard(model: guardName).forget() }
@@ -222,42 +220,11 @@ struct DictationComparisonTests {
 }
 
 extension DictationComparisonTests {
-    static func recognizer(
-        _ name: String, folder: URL, guardName: String
-    ) async throws -> (URL) async throws -> String {
-        if let parakeet = Parakeet(rawValue: name) {
-            if parakeet.version == .ultra { try #require(ParakeetUltraModel.isDownloaded(in: folder)) }
-            let models = try AsrModels.loadLocal(
-                from: folder, version: parakeet.version, configuration: parakeet.configuration
-            )
-            let manager = AsrManager(config: ASRConfig(
-                parallelChunkConcurrency: 1, streamingThreshold: ASRConstants.maxModelSamples
-            ))
-            try await manager.loadModels(models)
-            let layers = await manager.decoderLayerCount
-            return { url in
-                var state = TdtDecoderState.make(decoderLayers: layers)
-                return try await manager.transcribe(
-                    url, decoderState: &state, language: parakeet.englishHint ? .english : nil
-                ).text
-            }
-        }
-        let files = GigaAMFiles(directory: folder)
-        if name == "keyboard-dev" {
-            let keyboard = KeyboardGigaAM(guardName: guardName, copyID: { "fixture" })
-            return { try await keyboard.transcribe($0, files: files) }
-        }
-        let model = try #require(GigaAMModel(rawValue: name))
-        let host = GigaAMTranscriber(choice: .init(model: model, language: "ru-RU"), files: files)
-        try await host.prepare { _ in }
-        return { try await host.transcribe($0) }
-    }
-
     private func writeEncoderPlan(_ selected: String, models: URL, to root: URL) async throws {
         let model = try #require(Parakeet(rawValue: selected))
         try #require(model.version == .tdtCtc110m)
         let plan = try await DictationEncoderPlan.inspect(
-            models.appending(path: "Preprocessor.mlmodelc"), cpuOnly: model == .smallCPU
+            models.appending(path: "Preprocessor.mlmodelc"), cpuOnly: model.cpuOnly
         )
         try JSONEncoder().encode(plan).write(
             to: root.appending(path: "\(selected)-plan.json"), options: .atomic
@@ -300,6 +267,12 @@ extension DictationComparisonTests {
 
     private func samples(_ clips: [Clip], corpus: Corpus) throws -> [(file: String, clip: Clip)] {
         guard clips.allSatisfy({ !$0.reference.isEmpty }) else { throw CorpusError.invalid }
+        if corpus == .repeatedEnglish {
+            guard clips.map(\.group) == Corpus.longEnglish.groups, let first = clips.first else {
+                throw CorpusError.invalid
+            }
+            return corpus.groups.map { ("\(first.group).wav", Clip(group: $0, reference: first.reference)) }
+        }
         if !corpus.groups.isEmpty {
             guard clips.map(\.group) == corpus.groups else { throw CorpusError.invalid }
             return clips.map { ("\($0.group).wav", $0) }

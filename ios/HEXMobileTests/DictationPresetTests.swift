@@ -4,6 +4,19 @@ import Testing
 import UIKit
 
 struct DictationPresetTests {
+    @MainActor @Test func buildTenShowsShippedChangesAndKeepsThePreviousNotes() throws {
+        let current = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 10))
+        let previous = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 9))
+        #expect(current.id == "1.0.0+10")
+        #expect(previous.id == "1.0.0+9")
+        #expect(current.items.count == 3)
+        let copy = current.items.map { String(localized: $0.detail) }.joined(separator: " ")
+        for label in ["deployment", "GigaAM", String(localized: "Apply"), String(localized: "Keep mic warm")] {
+            #expect(copy.contains(label))
+        }
+        #expect(!copy.contains("110M"))
+    }
+
     @MainActor @Test func englishOnlyDisclosesAnEnabledRelay() {
         let local = EnglishOnlyRow.detail(remote: false)
         #expect(local.contains("Parakeet V2"))

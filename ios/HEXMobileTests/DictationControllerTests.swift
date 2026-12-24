@@ -34,11 +34,15 @@ private final class FakeAudioManager: AudioManaging {
     var sessionNeedsDeactivationToRestoreOtherAudio = false
     var audioEvents: [String] = []
     var permissionGranted = true
+    var beforePermission: (() async -> Void)?
+    var beforeCapture: (() async throws -> Void)?
     var recordPermission: AVAudioApplication.recordPermission = .undetermined
     var permissionRequests = 0
     var delegatesLowerAudioToKeyboard = false
     var appDucksOtherAudio: Bool { sessionNeedsDeactivationToRestoreOtherAudio }
     var keepaliveShouldThrow = false
+    var holdKeepalive = false
+    var pendingKeepalive: AudioStartCompletion?
     var keepaliveError: Error = CocoaError(.coderInvalidValue)
     var nextCaptureDuration: TimeInterval = 1.4
     var nextCaptureIsRecording = true
@@ -57,17 +61,24 @@ private final class FakeAudioManager: AudioManaging {
 
     func requestPermission() async -> Bool {
         permissionRequests += 1
+        await beforePermission?()
         return permissionGranted
     }
 
-    func startKeepalive() throws {
+    func startKeepalive(completion: @escaping AudioStartCompletion) {
         audioEvents.append("keepalive")
         keepaliveStarts += 1
+        if holdKeepalive {
+            pendingKeepalive = completion
+            return
+        }
         if keepaliveShouldThrow {
             isKeepaliveRunning = false
-            throw keepaliveError
+            completion(.failure(keepaliveError))
+            return
         }
         isKeepaliveRunning = !keepaliveStopsRightAway
+        completion(.success(()))
     }
 
     func stopKeepalive() {
@@ -85,7 +96,8 @@ private final class FakeAudioManager: AudioManaging {
         at url: URL,
         maxDuration: TimeInterval,
         microphone: MicrophoneChoice
-    ) throws -> any ActiveAudioCapture {
+    ) async throws -> any ActiveAudioCapture {
+        try await beforeCapture?()
         captureMicrophones.append(microphone)
         sessionNeedsDeactivationToRestoreOtherAudio = captureChangesOtherAudio
         audioEvents.append("capture")
@@ -495,6 +507,64 @@ final class DictationControllerTests: XCTestCase {
         let delivery = try XCTUnwrap(bridge.snapshot().resultID)
         controller.publishKeyboardSnapshot()
         XCTAssertEqual(bridge.snapshot().resultID, delivery)
+    }
+
+    func testTurningMicOffWhilePermissionIsPendingDoesNotOpenTheRecorder() async throws {
+        let audio = FakeAudioManager()
+        let controller = try await readyController(audio)
+        var permission: CheckedContinuation<Void, Never>?
+        var returned = false
+        audio.beforePermission = {
+            await withCheckedContinuation { permission = $0 }
+            returned = true
+        }
+        controller.startRecording(keyboardJobID: "waiting")
+        try await waitUntil { permission != nil }
+        controller.turnOffWarmSession()
+        XCTAssertEqual(controller.phase, .ready)
+        try XCTUnwrap(permission).resume()
+        try await waitUntil { returned }
+        XCTAssertEqual(controller.phase, .ready)
+        XCTAssertTrue(audio.createdCaptures.isEmpty)
+        XCTAssertFalse(controller.keyboardSessionEnabled)
+    }
+
+    func testLateActivationFailureCannotReplaceANewerRecording() async throws {
+        let audio = FakeAudioManager()
+        let controller = try await readyController(audio)
+        var first: CheckedContinuation<Void, Never>?
+        var returned = false
+        audio.beforeCapture = {
+            await withCheckedContinuation { first = $0 }
+            returned = true
+            throw CocoaError(.fileWriteUnknown)
+        }
+        controller.startRecording(keyboardJobID: "old")
+        try await waitUntil { first != nil }
+        audio.onSystemEvent?(.interruptionBegan)
+        audio.beforeCapture = nil
+        controller.startRecording(keyboardJobID: "new")
+        try await waitUntil { controller.phase == .recording }
+        let capture = try XCTUnwrap(audio.createdCaptures.first)
+        let count = audio.deactivateCount
+        try XCTUnwrap(first).resume()
+        try await waitUntil { returned }
+        XCTAssertEqual(controller.phase, .recording)
+        XCTAssertTrue(capture.isRecording)
+        XCTAssertEqual(audio.createdCaptures.count, 1)
+        XCTAssertEqual(audio.deactivateCount, count)
+        controller.cancelCurrentJob()
+    }
+
+    private func readyController(_ audio: FakeAudioManager) async throws -> DictationController {
+        let transcriber = ControlledTranscriber()
+        let controller = DictationController(
+            audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
+            transcriber: transcriber, transcriberFactory: { transcriber }, autoPrepareOnInit: false
+        )
+        controller.prepareModel()
+        try await waitUntil { controller.phase == .ready }
+        return controller
     }
 
     func testStaleTranscriptionAfterSessionEndCannotClobberNewerCaptureOrDeleteItsFile() async throws {
@@ -3706,6 +3776,95 @@ final class DictationControllerTests: XCTestCase {
                                   autoPrepareOnInit: false)
     }
 
+    func testChangingTheSettingToOffInvalidatesALateWarmStart() async throws {
+        let audio = FakeAudioManager()
+        audio.recordPermission = .granted
+        audio.holdKeepalive = true
+        let controller = try await readyController(audio)
+        controller.setWarmDuration(.fiveMinutes)
+        controller.appBecameActive()
+        controller.appBecameActive()
+        XCTAssertEqual(audio.keepaliveStarts, 1)
+        let complete = try XCTUnwrap(audio.pendingKeepalive)
+        controller.selectWarmDuration(.off)
+        complete(.success(()))
+        XCTAssertFalse(controller.keyboardSessionEnabled)
+        XCTAssertNil(controller.pendingWarmStart)
+        XCTAssertEqual(audio.deactivateCount, 1)
+        XCTAssertEqual(controller.phase, .ready)
+    }
+
+    func testSwitchingOffDuringWarmPermissionDoesNotStartKeepalive() async throws {
+        let audio = FakeAudioManager()
+        let controller = try await readyController(audio)
+        var permission: CheckedContinuation<Void, Never>?
+        var returned = false
+        audio.beforePermission = {
+            await withCheckedContinuation { permission = $0 }
+            returned = true
+        }
+        controller.selectWarmDuration(.fiveMinutes)
+        try await waitUntil { permission != nil }
+        controller.selectWarmDuration(.off)
+        try XCTUnwrap(permission).resume()
+        try await waitUntil { returned }
+        XCTAssertEqual(controller.phase, .ready)
+        XCTAssertEqual(audio.keepaliveStarts, 0)
+        XCTAssertFalse(controller.keyboardSessionEnabled)
+    }
+
+    func testOffClearsWarmRequestsWhileTheModelIsPreparing() async throws {
+        for external in [false, true] {
+            let audio = FakeAudioManager()
+            audio.recordPermission = .granted
+            let controller = automaticWarmController(audio)
+            controller.selectWarmDuration(.fiveMinutes)
+            XCTAssertNotNil(controller.pendingHandoff)
+            if external {
+                KeyboardBridge(defaults: defaults).warmDuration = .off
+                controller.refreshWarmDuration()
+            } else {
+                controller.selectWarmDuration(.off)
+            }
+            XCTAssertNil(controller.pendingHandoff)
+            try await waitUntil { controller.phase == .ready }
+            XCTAssertEqual(audio.permissionRequests, 0)
+            XCTAssertEqual(audio.keepaliveStarts, 0)
+            XCTAssertFalse(controller.keyboardSessionEnabled)
+            controller.endWarmSession()
+        }
+    }
+
+    func testOffDuringKeyboardPermissionKeepsOnlyAFreshOneShotRequest() async throws {
+        for expired in [false, true] {
+            var now = 200.0
+            let audio = FakeAudioManager()
+            let transcriber = ControlledTranscriber()
+            let controller = DictationController(
+                audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
+                transcriber: transcriber, transcriberFactory: { transcriber },
+                now: { now }, autoPrepareOnInit: false
+            )
+            controller.prepareModel()
+            try await waitUntil { controller.phase == .ready }
+            controller.setWarmDuration(.fiveMinutes)
+            var permission: CheckedContinuation<Void, Never>?
+            audio.beforePermission = { await withCheckedContinuation { permission = $0 } }
+            controller.handleKeyboardLaunch(.startRecording(jobID: "requested", requestedAt: now, style: .polished))
+            try await waitUntil { permission != nil }
+            controller.selectWarmDuration(.off)
+            if expired { now += KeyboardLaunchRequest.handoffWindow + 1 }
+            audio.beforePermission = nil
+            try XCTUnwrap(permission).resume()
+            try await waitUntil { controller.phase == (expired ? .ready : .recording) }
+            XCTAssertFalse(controller.keyboardSessionEnabled)
+            XCTAssertEqual(audio.createdCaptures.count, expired ? 0 : 1)
+            controller.cancelCurrentJob()
+            XCTAssertEqual(audio.keepaliveStarts, 0)
+            controller.endWarmSession()
+        }
+    }
+
     func testAutomaticWarmWaitsForActiveLaunchModelAndGrantedPermission() async throws {
         let audio = FakeAudioManager()
         let controller = automaticWarmController(audio)
@@ -4908,20 +5067,20 @@ private let wiredHeadset = Microphone(uid: "Wired Headset Microphone", name: "He
 
 @MainActor
 final class AudioSessionSetupTests: XCTestCase {
-    func testBackgroundCategoryRefusalKeepsTheMixingWarmRoute() throws {
+    func testBackgroundCategoryRefusalKeepsTheMixingWarmRoute() async throws {
         let session = FakeAudioSession()
         let audio = SystemAudioManager(session: session)
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         session.calls.removeAll()
         session.categoryError = NSError(domain: NSOSStatusErrorDomain, code: 560_557_684)
-        try audio.configureAudioSession(recordingFrom: .bluetooth)
+        try await audio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(session.mode, .measurement)
         XCTAssertEqual(session.categoryOptions, [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker])
         XCTAssertTrue(session.calls.contains(.active(true, [])))
         XCTAssertFalse(session.calls.contains(.active(false, .notifyOthersOnDeactivation)))
     }
 
-    func testVoiceAndBluetoothReleaseBeforeReturningToIdleMixing() throws {
+    func testVoiceAndBluetoothReleaseBeforeReturningToIdleMixing() async throws {
         let suite = "hex.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -4930,10 +5089,10 @@ final class AudioSessionSetupTests: XCTestCase {
             voice.isEnabled = microphone == .automatic
             let session = FakeAudioSession()
             let audio = SystemAudioManager(session: session, voiceIsolation: voice)
-            try audio.configureAudioSession(recordingFrom: microphone)
+            try await audio.configureAudioSession(recordingFrom: microphone)
             XCTAssertTrue(audio.sessionNeedsDeactivationToRestoreOtherAudio)
             session.calls.removeAll()
-            try audio.configureAudioSession(recordingFrom: nil)
+            try await audio.configureAudioSession(recordingFrom: nil)
             XCTAssertEqual(session.calls.first, .active(false, .notifyOthersOnDeactivation))
             XCTAssertEqual(session.mode, .measurement)
             XCTAssertEqual(session.categoryOptions, [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker])
@@ -4941,13 +5100,19 @@ final class AudioSessionSetupTests: XCTestCase {
         }
     }
 
-    func testFailedDeactivationNeverRestartsKeepaliveOverTheOldRoute() throws {
+    func testFailedDeactivationNeverRestartsKeepaliveOverTheOldRoute() async throws {
         let session = FakeAudioSession()
         let audio = SystemAudioManager(session: session)
-        try audio.configureAudioSession(recordingFrom: .bluetooth)
+        try await audio.configureAudioSession(recordingFrom: .bluetooth)
         session.calls.removeAll()
         session.deactivationError = NSError(domain: NSOSStatusErrorDomain, code: -1)
-        XCTAssertThrowsError(try audio.configureAudioSession(recordingFrom: nil))
+        do {
+            try await audio.configureAudioSession(recordingFrom: nil)
+            XCTFail("Expected the release failure to reach the caller")
+        } catch {
+            XCTAssertEqual((error as NSError).domain, NSOSStatusErrorDomain)
+            XCTAssertEqual((error as NSError).code, -1)
+        }
         XCTAssertEqual(session.calls, [.active(false, .notifyOthersOnDeactivation)])
     }
 
@@ -4955,14 +5120,14 @@ final class AudioSessionSetupTests: XCTestCase {
     /// with the category set again, unchanged, and iOS 27 refused it ("Another app is using
     /// audio"). The category is set only when it changes; a choice that needs another one
     /// (Bluetooth) still sets it.
-    func testTheCategoryIsSetOnlyWhenItChanges() throws {
+    func testTheCategoryIsSetOnlyWhenItChanges() async throws {
         let session = FakeAudioSession()
         let audio = SystemAudioManager(session: session)
-        try audio.configureAudioSession(recordingFrom: nil)
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         let categoryCalls = session.calls.filter { if case .category = $0 { true } else { false } }
         XCTAssertEqual(categoryCalls.count, 1, "the keepalive's category serves the dictation")
-        try audio.configureAudioSession(recordingFrom: .bluetooth)
+        try await audio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(session.calls.filter { if case .category = $0 { true } else { false } }.count, 2)
     }
 
@@ -4971,14 +5136,14 @@ final class AudioSessionSetupTests: XCTestCase {
     /// exactly as before. The options stay today's either way, and the category (with the
     /// mode) is still set only when it changes, even though `.voiceChat` adds
     /// `.allowBluetoothHFP` itself.
-    func testVoiceIsolationRecordsInVoiceChatModeAndOffKeepsMeasurement() throws {
+    func testVoiceIsolationRecordsInVoiceChatModeAndOffKeepsMeasurement() async throws {
         let suite = "hex.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let settings = VoiceIsolationSettings(defaults: defaults)
 
         let offSession = FakeAudioSession()
-        try SystemAudioManager(session: offSession, voiceIsolation: settings)
+        try await SystemAudioManager(session: offSession, voiceIsolation: settings)
             .configureAudioSession(recordingFrom: .automatic)
         XCTAssertEqual(offSession.mode, .measurement, "off keeps today's mode")
         XCTAssertEqual(
@@ -4989,7 +5154,7 @@ final class AudioSessionSetupTests: XCTestCase {
         settings.isEnabled = true
         let onSession = FakeAudioSession()
         let audio = SystemAudioManager(session: onSession, voiceIsolation: settings)
-        try audio.configureAudioSession(recordingFrom: .automatic)
+        try await audio.configureAudioSession(recordingFrom: .automatic)
         XCTAssertEqual(onSession.mode, .voiceChat)
         guard case .category(.playAndRecord, .voiceChat, let options)? = onSession.calls.first else {
             return XCTFail("the category and mode are set together")
@@ -5001,7 +5166,7 @@ final class AudioSessionSetupTests: XCTestCase {
             "iOS adds hands-free Bluetooth itself in .voiceChat"
         )
 
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         XCTAssertEqual(
             onSession.calls.filter { if case .category = $0 { true } else { false } }.count,
             2,
@@ -5009,12 +5174,12 @@ final class AudioSessionSetupTests: XCTestCase {
         )
     }
 
-    func testRecordingMixesWithOtherAppsAudioWhateverTheMicrophone() throws {
+    func testRecordingMixesWithOtherAppsAudioWhateverTheMicrophone() async throws {
         let choices: [MicrophoneChoice?] = [nil] + MicrophoneChoice.allCases.map { $0 }
         for choice in choices {
             let session = FakeAudioSession()
             let audio = SystemAudioManager(session: session)
-            try audio.configureAudioSession(recordingFrom: choice)
+            try await audio.configureAudioSession(recordingFrom: choice)
 
             guard case .category(let category, let mode, let options)? = session.calls.first else {
                 return XCTFail("the category is set first")
@@ -5038,7 +5203,7 @@ final class AudioSessionSetupTests: XCTestCase {
         }
     }
 
-    func testBluetoothHighQualityRecordingUsesDefaultModeWithFallbackAndResetsAlerts() throws {
+    func testBluetoothHighQualityRecordingUsesDefaultModeWithFallbackAndResetsAlerts() async throws {
         // Pre-iOS 26 fallback contract: `.measurement` mode and `.allowBluetoothHFP` alone.
         XCTAssertEqual(
             MicrophoneRoute.mode(allowingBluetooth: true, voiceIsolation: false, highQualityAvailable: false),
@@ -5062,7 +5227,7 @@ final class AudioSessionSetupTests: XCTestCase {
         let session = FakeAudioSession()
         session.connected = [iPhoneMic, airPods]
         let audio = SystemAudioManager(session: session)
-        try audio.configureAudioSession(recordingFrom: .bluetooth)
+        try await audio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(session.mode, .default)
         XCTAssertTrue(session.categoryOptions.contains(.bluetoothHighQualityRecording))
         XCTAssertTrue(session.categoryOptions.contains(.allowBluetoothHFP))
@@ -5070,40 +5235,43 @@ final class AudioSessionSetupTests: XCTestCase {
         XCTAssertEqual(session.isBluetoothHighQualityRecordingEnabled, true)
 
         // Back-to-back Bluetooth dictations keep the category untouched (TestFlight 129 guard).
-        try audio.configureAudioSession(recordingFrom: .bluetooth)
+        try await audio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(
             session.calls.filter { if case .category = $0 { true } else { false } }.count,
             1
         )
 
         // Returning to the warm keepalive resets alert suppression and drops HFP/HQ.
-        try audio.configureAudioSession(recordingFrom: nil)
+        try await audio.configureAudioSession(recordingFrom: nil)
         XCTAssertEqual(session.mode, .measurement)
         XCTAssertFalse(session.categoryOptions.contains(.allowBluetoothHFP))
         XCTAssertFalse(session.categoryOptions.contains(.bluetoothHighQualityRecording))
         XCTAssertFalse(session.prefersNoInterruptionsFromSystemAlerts)
+    }
 
-        // Non-supporting Bluetooth car kit: falls back to HFP without repeating `setCategory`
-        // on consecutive captures, and `deactivateSession()` resets alert suppression.
+    func testCarKitFallbackAvoidsRepeatedCategoryChangesAndRestoresAlerts() async throws {
+        guard #available(iOS 26.0, *) else { return }
         let carSession = FakeAudioSession()
         carSession.connected = [iPhoneMic, bluetoothCar]
         carSession.routeSupportsHighQualityBluetooth = false
         let carAudio = SystemAudioManager(session: carSession)
-        try carAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await carAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertTrue(carSession.categoryOptions.contains(.allowBluetoothHFP))
         XCTAssertFalse(carSession.categoryOptions.contains(.bluetoothHighQualityRecording))
         XCTAssertEqual(carSession.isBluetoothHighQualityRecordingEnabled, false)
-        try carAudio.configureAudioSession(recordingFrom: .bluetooth)
+        try await carAudio.configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(
             carSession.calls.filter { if case .category = $0 { true } else { false } }.count,
             1,
             "HFP fallback stripping .bluetoothHighQualityRecording does not re-set the category"
         )
         carAudio.deactivateSession()
+        await carAudio.waitForSessionTransition()
         XCTAssertFalse(carSession.prefersNoInterruptionsFromSystemAlerts)
+    }
 
-        // Voice Isolation keeps `.voiceChat` and omits `.bluetoothHighQualityRecording`
-        // (which is compatible only with `.default` mode).
+    func testVoiceIsolationUsesVoiceChatWithoutHighQualityBluetooth() async throws {
+        guard #available(iOS 26.0, *) else { return }
         let suite = "hex.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -5111,7 +5279,7 @@ final class AudioSessionSetupTests: XCTestCase {
         voiceSettings.isEnabled = true
         let isolatedSession = FakeAudioSession()
         isolatedSession.connected = [iPhoneMic, airPods]
-        try SystemAudioManager(session: isolatedSession, voiceIsolation: voiceSettings)
+        try await SystemAudioManager(session: isolatedSession, voiceIsolation: voiceSettings)
             .configureAudioSession(recordingFrom: .bluetooth)
         XCTAssertEqual(isolatedSession.mode, .voiceChat)
         XCTAssertFalse(isolatedSession.categoryOptions.contains(.bluetoothHighQualityRecording))
@@ -5137,7 +5305,7 @@ final class AudioSessionSetupTests: XCTestCase {
         }
     }
 
-    func testTheSessionPrefersTheChosenInputAndTheKeepaliveTheIPhones() throws {
+    func testTheSessionPrefersTheChosenInputAndTheKeepaliveTheIPhones() async throws {
         let cases: [(MicrophoneChoice?, [Microphone], AVAudioSession.Port)] = [
             (.automatic, [iPhoneMic, carPlay], .carAudio),
             (.iPhone, [iPhoneMic, carPlay], .builtInMic),
@@ -5150,7 +5318,7 @@ final class AudioSessionSetupTests: XCTestCase {
         for (choice, connected, port) in cases {
             let session = FakeAudioSession()
             session.connected = connected
-            try SystemAudioManager(session: session).configureAudioSession(recordingFrom: choice)
+            try await SystemAudioManager(session: session).configureAudioSession(recordingFrom: choice)
             XCTAssertEqual(session.calls.last, .preferredInput(port), "\(String(describing: choice)) with \(connected.map(\.name))")
         }
     }
@@ -5172,9 +5340,9 @@ final class AudioSessionSetupTests: XCTestCase {
     /// `.playAndRecord` runs the microphone and the output at one rate: a preferred 16 kHz
     /// moved everything the iPhone played and recorded, a screen recording's audio too, to
     /// 16 kHz while Hex held the session (the simulator went from 48 kHz to 16 kHz).
-    func testRecordingLeavesTheHardwareAtItsOwnSampleRate() throws {
+    func testRecordingLeavesTheHardwareAtItsOwnSampleRate() async throws {
         let session = FakeAudioSession()
-        try SystemAudioManager(session: session).configureAudioSession(recordingFrom: .automatic)
+        try await SystemAudioManager(session: session).configureAudioSession(recordingFrom: .automatic)
         XCTAssertEqual(session.calls, [
             .category(.playAndRecord, .measurement, [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]),
             .active(true, []),
@@ -5184,19 +5352,20 @@ final class AudioSessionSetupTests: XCTestCase {
         let shared = AVAudioSession.sharedInstance()
         let before = shared.sampleRate
         do {
-            try SystemAudioManager().configureAudioSession(recordingFrom: .automatic)
+            try await SystemAudioManager().configureAudioSession(recordingFrom: .automatic)
         } catch {
             throw XCTSkip("No audio session to activate here: \(error)")
         }
-        defer { try? shared.setActive(false, options: .notifyOthersOnDeactivation) }
         XCTAssertEqual(shared.preferredSampleRate, 0)
         XCTAssertEqual(shared.sampleRate, before, "the session records at the rate the hardware already ran")
+        try await shared.setDictationActive(false)
     }
 
-    func testEndingTheSessionTellsInterruptedAppsTheyMayResume() {
+    func testEndingTheSessionTellsInterruptedAppsTheyMayResume() async {
         let session = FakeAudioSession()
         let audio = SystemAudioManager(session: session)
         audio.deactivateSession()
+        await audio.waitForSessionTransition()
         XCTAssertEqual(session.calls, [.active(false, .notifyOthersOnDeactivation)])
         XCTAssertFalse(audio.isKeepaliveRunning)
     }

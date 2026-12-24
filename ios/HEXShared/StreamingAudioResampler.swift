@@ -457,11 +457,16 @@ nonisolated final class StreamingAudioResampler {
 
     static func loadMono16kHzWithReport(from url: URL) throws -> AudioLoadReport {
         let file = try AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false)
+        return try loadMono16kHzWithReport(from: file)
+    }
+
+    static func loadMono16kHzWithReport(from file: AVAudioFile) throws -> AudioLoadReport {
         let totalSourceFrames = file.length
         let sourceFormat = file.processingFormat
         let sourceRate = sourceFormat.sampleRate
         let sourceChannels = Int(sourceFormat.channelCount)
-        guard sourceRate.isFinite,
+        guard file.framePosition == 0, sourceFormat.commonFormat == .pcmFormatFloat32,
+              !sourceFormat.isInterleaved, sourceRate.isFinite,
               (minSupportedSampleRate...maxSupportedSampleRate).contains(sourceRate),
               sourceChannels >= 1,
               sourceChannels <= Int(maxSupportedChannels) else {
@@ -478,11 +483,6 @@ nonisolated final class StreamingAudioResampler {
         }
 
         let scratchFrames = AVAudioFrameCount(min(Int64(fileReadScratchFrames), totalSourceFrames))
-        guard let scratch = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: scratchFrames),
-              let channels = scratch.floatChannelData else {
-            throw StreamingAudioResamplerError.invalidFormat
-        }
-
         let resampler: StreamingAudioResampler? = if sourceRate == targetSampleRate {
             nil
         } else {
@@ -494,32 +494,36 @@ nonisolated final class StreamingAudioResampler {
             )
         }
 
+        let samples = try readMonoSamples(file, scratchFrames: scratchFrames, resampler: resampler)
+        return AudioLoadReport(
+            samples: samples,
+            usedFastPath: resampler == nil,
+            scratchBufferFrames: max(Int(scratchFrames), resampler?.maxScratchBufferFrames ?? 0),
+            sourceSampleRate: sourceRate,
+            sourceChannels: sourceChannels
+        )
+    }
+
+    private static func readMonoSamples(
+        _ file: AVAudioFile, scratchFrames: AVAudioFrameCount, resampler: StreamingAudioResampler?
+    ) throws -> [Float] {
+        let format = file.processingFormat
+        let totalSourceFrames = file.length
+        let sourceChannels = Int(format.channelCount)
+        guard let scratch = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: scratchFrames),
+              let channels = scratch.floatChannelData else {
+            throw StreamingAudioResamplerError.invalidFormat
+        }
         var samples: [Float] = []
-        let estimated = ceil(Double(totalSourceFrames) * (targetSampleRate / sourceRate))
+        let estimated = ceil(Double(totalSourceFrames) * (targetSampleRate / format.sampleRate))
         if estimated.isFinite, estimated > 0, estimated < 32_000_000 {
             samples.reserveCapacity(Int(estimated) + 256)
         }
 
-        let isPacketized = file.fileFormat.streamDescription.pointee.mFormatID != kAudioFormatLinearPCM
         var readAny = false
         while file.framePosition < totalSourceFrames {
-            let posBeforeRead = file.framePosition
-            let toRead = AVAudioFrameCount(min(Int64(scratchFrames), totalSourceFrames - posBeforeRead))
-            scratch.frameLength = 0
-            do {
-                try file.read(into: scratch, frameCount: toRead)
-            } catch {
-                let ns = error as NSError
-                if ns.domain == NSOSStatusErrorDomain && ns.code == Int(kAudioFileEndOfFileError) {
-                    break
-                }
-                // Packetized codecs (AAC .m4a, IMA4/Opus .caf, MP3) report an estimated `file.length`
-                // that can exceed decodable frames by encoder priming/padding and throw on the tail read.
-                if isPacketized, readAny, totalSourceFrames - posBeforeRead <= Int64(fileReadScratchFrames) {
-                    break
-                }
-                throw error
-            }
+            let remaining = totalSourceFrames - file.framePosition
+            try readChunk(file, into: scratch, remaining: remaining, readAny: readAny)
             let readCount = Int(scratch.frameLength)
             if readCount == 0 { break }
             readAny = true
@@ -545,13 +549,27 @@ nonisolated final class StreamingAudioResampler {
             try resampler.flushFloats { samples.append(contentsOf: $0) }
         }
 
-        return AudioLoadReport(
-            samples: samples,
-            usedFastPath: resampler == nil,
-            scratchBufferFrames: max(Int(scratchFrames), resampler?.maxScratchBufferFrames ?? 0),
-            sourceSampleRate: sourceRate,
-            sourceChannels: sourceChannels
-        )
+        return samples
+    }
+
+    private static func readChunk(
+        _ file: AVAudioFile, into scratch: AVAudioPCMBuffer, remaining: Int64, readAny: Bool
+    ) throws {
+        scratch.frameLength = 0
+        do {
+            let count = AVAudioFrameCount(min(Int64(scratch.frameCapacity), remaining))
+            try file.read(into: scratch, frameCount: count)
+        } catch {
+            let failure = error as NSError
+            let eof = failure.domain == NSOSStatusErrorDomain && failure.code == Int(kAudioFileEndOfFileError)
+            // Packetized codecs can include priming or padding in the estimated length
+            // and throw when the last read extends beyond the decodable samples.
+            let packetized = file.fileFormat.streamDescription.pointee.mFormatID != kAudioFormatLinearPCM
+            guard eof || (packetized && readAny && remaining <= Int64(fileReadScratchFrames)) else {
+                throw error
+            }
+            scratch.frameLength = 0
+        }
     }
 }
 

@@ -108,6 +108,39 @@ app models and the keyboard Dev decoder. See the
 [optional pack tests and device checks](russian-dictation-review.md#verification)
 for the RUPunct files, opt-in download and Airplane Mode checks.
 
+### Compare builds 9 and 10 on a phone
+
+Use a blank draft in Notes or a chat app. Leave remote providers off.
+Record the iPhone model, iOS version, build and the recognizer shown
+after each recording. Use made-up phrases and keep only counts and
+timings. Don't save audio, screenshots of chats or personal text.
+
+1. Choose **English only** and say “Can you check the logs and send
+   me the link?” three times in your normal voice. Count wrong words,
+   Cyrillic substitutions and empty results. Turn **English only** off
+   before testing Russian.
+2. With **Review after dictation** and **English spelling** on, repeat
+   with each available GigaAM model. Try “Please check the deployment.”
+   If the recognizer produces mixed letters, check **Review**, dismiss
+   it, then try **Apply** and **Undo** on a fresh recording. A correct
+   English result needs no offer. “Дети играют в парке” and “Я проверю
+   логи после встречи” should never produce an English rewrite.
+3. With a cold mic, choose a warm duration, then **Off** immediately.
+   Repeat during model preparation and while waiting for permission.
+   After the system finishes, check that the mic stays off. A separate
+   recording you explicitly requested should end as a one-shot. Try a
+   fresh start after cancelling and after an interruption.
+4. Check the built-in mic and a Bluetooth input. Time the first and
+   next starts, then check the selected **While dictating** behavior
+   and whether other audio returns after stopping.
+5. In the app, dictate a minute of Russian with natural pauses, then
+   repeat continuously. Switch languages in the middle. Check both
+   ends of the transcript and words near the switch. Report truncated
+   text, unexpected keyboard restarts or a mic that stays active.
+
+The [compact model comparison](../benchmark/dictation/phone-replay.md)
+requires a development test host. It adds no model to TestFlight.
+
 ## Check GigaAM with synthetic speech
 
 Xcode resolves the [app package](../TranscribeCpp/Package.swift) to the

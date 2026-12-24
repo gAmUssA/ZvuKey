@@ -22,17 +22,37 @@ protocol AudioSessionControlling: AnyObject {
     /// Records from `microphone`, or from iOS's choice for nil.
     func prefer(_ microphone: Microphone?) throws
     func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws
+    @MainActor func setDictationActive(_ active: Bool) async throws
     func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws
     func setPrefersNoInterruptionsFromSystemAlerts(_ inValue: Bool) throws
 }
 
 extension AudioSessionControlling {
+    @MainActor func setDictationActive(_ active: Bool) async throws {
+        try setActive(active, options: active ? [] : .notifyOthersOnDeactivation)
+    }
+
     var isBluetoothHighQualityRecordingEnabled: Bool? { nil }
     func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws {}
     func setPrefersNoInterruptionsFromSystemAlerts(_ inValue: Bool) throws {}
 }
 
 extension AVAudioSession: AudioSessionControlling {
+    @MainActor func setDictationActive(_ active: Bool) async throws {
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, *) {
+            let changed = if active {
+                try await activate(options: [])
+            } else {
+                try await deactivate(options: .notifyOthersOnDeactivation)
+            }
+            guard changed else { throw CocoaError(.coderInvalidValue) }
+            return
+        }
+        #endif
+        try setActive(active, options: active ? [] : .notifyOthersOnDeactivation)
+    }
+
     var microphones: [Microphone] {
         (availableInputs ?? []).map(Microphone.init)
     }

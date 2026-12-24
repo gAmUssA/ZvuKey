@@ -34,12 +34,14 @@ private final class StateTestAudioManager: AudioManaging {
 
     func requestPermission() async -> Bool { permissionGranted }
 
-    func startKeepalive() throws {
+    func startKeepalive(completion: @escaping AudioStartCompletion) {
         if keepaliveShouldThrow {
             isKeepaliveRunning = false
-            throw CocoaError(.coderInvalidValue)
+            completion(.failure(CocoaError(.coderInvalidValue)))
+            return
         }
         isKeepaliveRunning = true
+        completion(.success(()))
     }
 
     func stopKeepalive() {

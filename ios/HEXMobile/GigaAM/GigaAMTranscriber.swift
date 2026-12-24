@@ -49,19 +49,7 @@ actor GigaAMTranscriber: LocalTranscribing {
     func transcribe(_ audioURL: URL) async throws -> String {
         try Task.checkCancellation()
         guard let decoder else { throw GigaAMError.load }
-        let samples = try StreamingAudioResampler.loadMono16kHz(from: audioURL)
-        let segments = try GigaAMSegments.ranges(in: samples)
-        var phrases = [String]()
-        for segment in segments {
-            try Task.checkCancellation()
-            let phrase = try decoder.recognize(samples[segment])
-            guard !phrase.isEmpty else {
-                throw segments.count == 1 ? GigaAMError.noSpeech : GigaAMError.decode
-            }
-            phrases.append(phrase)
-        }
-        try Task.checkCancellation()
-        return phrases.joined(separator: " ")
+        return try GigaAMRecording.transcribe(audioURL, recognize: decoder.recognize)
     }
 }
 

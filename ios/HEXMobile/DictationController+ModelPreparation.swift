@@ -371,15 +371,16 @@ extension DictationController {
         guard warmSession.isSuspendedOnInterruption,
               warmSession.remaining(at: now()) > 0,
               phase == .ready,
-              !audio.isKeepaliveRunning else {
+              !audio.isKeepaliveRunning, !audio.isActivating else {
             return
         }
-        do {
-            try audio.startKeepalive()
-            setWarmSession(warmSession.clearingInterruption())
-            publishKeyboardSnapshot()
-        } catch {
-            audio.deactivateSession()
+        startWarmAudio { controller, error in
+            guard error == nil else {
+                controller.audio.deactivateSession()
+                return
+            }
+            controller.setWarmSession(controller.warmSession.clearingInterruption())
+            controller.publishKeyboardSnapshot()
         }
     }
 
