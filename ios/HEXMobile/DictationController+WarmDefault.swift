@@ -10,9 +10,18 @@ extension DictationController {
         let current = keyboardBridge.warmDuration
         guard current != warmDuration else { return }
         warmDuration = current
-        if current == .off, keyboardSessionEnabled, phase == .ready {
+        guard current == .off else { return }
+        cancelPendingWarmup()
+        if keyboardSessionEnabled && phase == .ready {
             endWarmSession()
         }
+    }
+
+    func cancelPendingWarmup() {
+        // A queued warm-up can outlive model preparation. Preserve an explicit
+        // keyboard request so it can still record once with Keep mic warm off.
+        if let handoff = pendingHandoff, handoff.jobID == nil { pendingHandoff = nil }
+        if pendingWarmStart != nil { endWarmSession() }
     }
 
     func automaticallyKeepsMicWarm(isSnapshot: Bool = OnboardingFixture.isSnapshot) -> Bool {
@@ -23,14 +32,28 @@ extension DictationController {
 
     func automaticallyWarmIfNeeded(isSnapshot: Bool = OnboardingFixture.isSnapshot) {
         guard automaticallyKeepsMicWarm(isSnapshot: isSnapshot), phase == .ready, !warmSession.isWarm,
-              pendingHandoff == nil else { return }
-        do {
-            try audio.startKeepalive()
-            enableWarmSessionBookkeeping()
-            startKeyboardSessionLoop()
-            publishKeyboardSnapshot()
-        } catch {
-            audio.deactivateSession()
+              pendingHandoff == nil, pendingWarmStart == nil, !audio.isActivating else { return }
+        startWarmAudio { controller, error in
+            guard error == nil else {
+                controller.audio.deactivateSession()
+                return
+            }
+            controller.enableWarmSessionBookkeeping()
+            controller.startKeyboardSessionLoop()
+            controller.publishKeyboardSnapshot()
+        }
+    }
+
+    func startWarmAudio(_ finished: @escaping @MainActor (DictationController, Error?) -> Void) {
+        let request = UUID()
+        pendingWarmStart = request
+        audio.startKeepalive { [weak self] result in
+            guard let self, self.pendingWarmStart == request else { return }
+            self.pendingWarmStart = nil
+            switch result {
+            case .success: finished(self, nil)
+            case .failure(let error): finished(self, error)
+            }
         }
     }
 

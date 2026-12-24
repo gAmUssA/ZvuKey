@@ -132,12 +132,15 @@ extension DictationController {
 
         jobGeneration &+= 1
         let requestGen = jobGeneration
+        pendingWarmStart = handoff?.jobID == nil ? UUID() : nil
+        if audio.isActivating { audio.stopKeepalive() }
         transition(capture: .opening(generation: requestGen, keyboardJobID: nil))
         setKeyboardMessage(nil)
 
         Task {
             let granted = await audio.requestPermission()
             guard self.jobGeneration == requestGen else { return }
+            pendingWarmStart = nil
             guard granted else {
                 self.pendingHandoff = nil
                 transition(capture: .failed(
@@ -155,7 +158,7 @@ extension DictationController {
             if let jobID = handoff?.jobID,
                let requestedAt = handoff?.requestedAt,
                self.now() - requestedAt <= KeyboardLaunchRequest.handoffWindow {
-                self.enableWarmSessionBookkeeping()
+                if self.warmDuration != .off { self.enableWarmSessionBookkeeping() }
                 self.transition(capture: .idle)
                 self.startKeyboardSessionLoop()
                 self.startHandoffRecording(jobID: jobID, style: handoff?.style)
@@ -164,26 +167,33 @@ extension DictationController {
 
             if let jobID = handoff?.jobID, !jobID.isEmpty {
                 self.handoffNotice = String(localized: "Timed out")
+                if warmDuration == .off {
+                    transition(capture: .idle)
+                    publishKeyboardSnapshot()
+                    resumePendingHandoffIfReady()
+                    return
+                }
             }
 
-            do {
-                try audio.startKeepalive()
-                enableWarmSessionBookkeeping(preservingInterruptionSuspension: false)
-                transition(capture: .idle)
-                startKeyboardSessionLoop()
-                publishKeyboardSnapshot()
-                resumePendingHandoffIfReady()
-            } catch {
-                self.pendingHandoff = nil
-                audio.deactivateSession()
-                transition(capture: .failed(
+            startWarmAudio { controller, error in
+                guard let error else {
+                    controller.enableWarmSessionBookkeeping(preservingInterruptionSuspension: false)
+                    controller.transition(capture: .idle)
+                    controller.startKeyboardSessionLoop()
+                    controller.publishKeyboardSnapshot()
+                    controller.resumePendingHandoffIfReady()
+                    return
+                }
+                controller.pendingHandoff = nil
+                controller.audio.deactivateSession()
+                controller.transition(capture: .failed(
                     message: TimedMessage(
                         text: UserFacingError.message(for: error, context: .microphone),
-                        at: now()
+                        at: controller.now()
                     ),
                     retryableWithModelReady: false
                 ))
-                publishKeyboardSnapshot()
+                controller.publishKeyboardSnapshot()
             }
         }
     }

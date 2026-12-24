@@ -1084,7 +1084,11 @@ private final class StubV3AudioManager: AudioManaging {
     var onUnexpectedCaptureEnd: ((URL, Bool) -> Void)?
 
     func requestPermission() async -> Bool { true }
-    func startKeepalive() throws { isKeepaliveRunning = true }
+    func startKeepalive(completion: @escaping AudioStartCompletion) {
+        isKeepaliveRunning = true
+        completion(.success(()))
+    }
+
     func stopKeepalive() { isKeepaliveRunning = false }
     func deactivateSession() { isKeepaliveRunning = false }
 
