@@ -40,6 +40,33 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.0.0", minimumBuild: 9, items: [
+            WhatsNewItem(
+                symbol: "waveform",
+                title: "English only",
+                detail: """
+                    For full sentences in English, turn on English only in Dictation. \
+                    On the keyboard, slide from the waveform to Language. \
+                    Turn the shortcut off to bring back your previous model and language.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "checkmark.bubble",
+                title: "Which model heard you?",
+                detail: """
+                    After dictating, look beside Undo for the model name. Tap it for details. \
+                    Apple Speech means your iPhone used its own speech recognizer.
+                    """
+            ),
+            WhatsNewItem(
+                symbol: "globe",
+                title: "Parakeet V2 and Parakeet Ultra",
+                detail: """
+                    On supported iPhones, choose Parakeet V2 for English or Parakeet Ultra for 25 languages. \
+                    For sentences that mix Russian and English, try GigaAM Multilingual v2.
+                    """
+            )
+        ]),
         WhatsNewRelease(version: "1.0.0", minimumBuild: 8, items: [
             WhatsNewItem(
                 symbol: "textformat.abc",
@@ -79,7 +106,7 @@ enum WhatsNew {
                 title: "Russian and English",
                 detail: """
                     For programming terms, try GigaAM Dev. For more languages, choose Standard speech models, \
-                    then Multilingual in Dictation on a supported iPhone.
+                    then Parakeet Ultra in Dictation on a supported iPhone.
                     """
             )
         ]),

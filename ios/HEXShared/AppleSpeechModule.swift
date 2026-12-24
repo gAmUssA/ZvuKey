@@ -10,6 +10,7 @@ nonisolated enum AppleSpeechLanguages {
     /// language Automatic follows (`LanguageSettings.keyboardDictationLanguage`), else
     /// Automatic. Records the result in the App Group for the keyboard layout and translation.
     static func resolve(settings: LanguageSettings = LanguageSettings()) async -> SpeechLanguage? {
+        if settings.englishOnly { return await english(settings: settings) }
         let explicit = settings.dictationLanguage ?? settings.keyboardDictationLanguage()
         let picked = await pick(explicit: explicit, settings: settings)
         if let picked, settings.resolvedDictationLanguage != picked.identifier {
@@ -18,6 +19,13 @@ nonisolated enum AppleSpeechLanguages {
         if explicit == nil, let picked, settings.automaticDictationLanguage != picked.identifier {
             settings.automaticDictationLanguage = picked.identifier
         }
+        return picked
+    }
+
+    /// Automatic can fall through to Russian. An English-only request must stay English.
+    static func english(settings: LanguageSettings = LanguageSettings()) async -> SpeechLanguage? {
+        guard let picked = await pick(explicit: "en-US", settings: settings),
+              SpeechLanguagePicker.isEnglish(picked.identifier) else { return nil }
         return picked
     }
 

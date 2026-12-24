@@ -268,7 +268,7 @@ final class KeyboardCohereNano {
             return KeyboardParakeet.Transcript(
                 text: trimmed,
                 language: SpeechLanguage(locale: Locale(identifier: choice.language), module: .speech),
-                engine: Self.engineName
+                recognizer: .cohereNano
             )
         } catch {
             _ = sampler.stop()

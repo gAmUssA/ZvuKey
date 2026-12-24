@@ -347,8 +347,8 @@ final class HexKeyRecordingPanel: UIView {
             styleLabel.text = style.label
             setNeedsLayout()
         }
-        if routeButton.status != status {
-            routeButton.status = status
+        if routeButton.source.status != status {
+            routeButton.source = .active(status)
             routeButton.isHidden = status == nil
             setNeedsLayout()
         }
@@ -652,6 +652,7 @@ final class HexStyleMenuView: UIView {
     /// Settings › Dictation language (nil for Automatic), what Automatic resolves to, and the
     /// quick choices; with no choices the menu has no Language row.
     var dictationLanguage: String? { didSet { if dictationLanguage != oldValue { rebuild() } } }
+    var englishOnly: Bool? { didSet { if englishOnly != oldValue { rebuild() } } }
     var automaticLanguage: String? { didSet { if automaticLanguage != oldValue { rebuild() } } }
     var languageChoices: [String] = [] { didSet { if languageChoices != oldValue { rebuild() } } }
     /// Every other language Apple Speech has (`KeyboardViewModel.moreLanguages`).
@@ -664,6 +665,7 @@ final class HexStyleMenuView: UIView {
     var translationTargets: [String] = [] { didSet { if translationTargets != oldValue { rebuild() } } }
     var onStyle: ((DictationStyle) -> Void)?
     var onLanguage: ((String?) -> Void)?
+    var onEnglishOnlyChanged: ((Bool) -> Void)?
     var onRemoveLanguage: ((String) -> Void)?
     /// Translate to <language> switched on (true) or off.
     var onTranslationToggle: ((Bool) -> Void)?
@@ -723,7 +725,7 @@ final class HexStyleMenuView: UIView {
 
     /// Updates row highlight while the user holds the Hex key and slides into the menu.
     func updateDrag(at point: CGPoint) {
-        let nextIndex = rows.firstIndex { $0.bounds.contains(convert(point, to: $0)) }
+        let nextIndex = rowIndex(at: point)
         guard nextIndex != hoveredIndex else { return }
         hoveredIndex = nextIndex
         for (idx, row) in rows.enumerated() {
@@ -736,7 +738,7 @@ final class HexStyleMenuView: UIView {
 
     /// Commits a hovered row if the hold-and-slide ended inside the panel; otherwise leaves the menu open for a tap.
     func finishDrag(at point: CGPoint) {
-        if let idx = rows.firstIndex(where: { $0.bounds.contains(convert(point, to: $0)) }) {
+        if let idx = rowIndex(at: point) {
             hoveredIndex = nil
             rows[idx].trigger()
         } else {
@@ -769,10 +771,11 @@ final class HexStyleMenuView: UIView {
                     self?.onStyle?(option)
                 })
             }
-            if !languageChoices.isEmpty || !moreLanguages.isEmpty {
-                let current = (dictationLanguage ?? automaticLanguage).map {
+            if englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty {
+                let language = (dictationLanguage ?? automaticLanguage).map {
                     DictationLanguageSwitch.nativeName(for: $0, supported: supported)
                 }
+                let current = englishOnly == true ? String(localized: "English only") : language
                 rows.append(makeRow(title: String(localized: "Language"), detail: current ?? String(localized: "Automatic"), chevron: true, selected: false, showsTopDivider: true) { [weak self] in
                     self?.show(page: .languages)
                 })
@@ -798,6 +801,14 @@ final class HexStyleMenuView: UIView {
                 })
             }
         case .languages:
+            if let englishOnly {
+                let shortcut = makeRow(title: String(localized: "English only"), selected: englishOnly) { [weak self] in
+                    self?.onEnglishOnlyChanged?(!englishOnly)
+                }
+                shortcut.accessibilityValue = englishOnly ? String(localized: "On") : String(localized: "Off")
+                shortcut.accessibilityIdentifier = "dictation-english-only"
+                rows.append(shortcut)
+            }
             let automatic = automaticLanguage.map {
                 DictationLanguageSwitch.nativeName(for: $0, supported: supported)
             }
@@ -808,7 +819,8 @@ final class HexStyleMenuView: UIView {
             for id in languageChoices {
                 let name = names[id] ?? id
                 let removing = id == removingLanguage
-                let row = makeRow(title: name, selected: id == dictationLanguage) { [weak self] in
+                let selected = englishOnly != true && id == dictationLanguage
+                let row = makeRow(title: name, selected: selected) { [weak self] in
                     guard let self else { return }
                     if removing {
                         // A tap on the row, beside Remove, keeps the language.
@@ -860,11 +872,18 @@ final class HexStyleMenuView: UIView {
                 })
             }
         }
-        let container: UIView = page == .moreLanguages ? scroller : panel
-        scroller.isHidden = page != .moreLanguages
+        let container: UIView = scrolls ? scroller : panel
+        scroller.isHidden = !scrolls
         rows.forEach(container.addSubview)
         setNeedsLayout()
     }
+
+    private func rowIndex(at point: CGPoint) -> Int? {
+        guard panel.frame.contains(point) else { return nil }
+        return rows.firstIndex { $0.bounds.contains(convert(point, to: $0)) }
+    }
+
+    private var scrolls: Bool { page == .moreLanguages || (page == .languages && englishOnly != nil) }
 
     private func makeRow(
         title: String,
@@ -893,8 +912,7 @@ final class HexStyleMenuView: UIView {
         // Opens away from the edge the Hex key sits on: down from the strip, up from the keys.
         let opensDown = anchor.midY < bounds.midY
         let available = opensDown ? max(80, bounds.height - anchor.maxY - 6 - 4) : max(80, anchor.minY - 6 - 4)
-        // More languages… scrolls: its rows keep their height in a panel as tall as there is room.
-        let scrolls = page == .moreLanguages
+        // Language rows keep their tap height even on a short keyboard.
         let rowH = scrolls ? Self.rowHeight : min(Self.rowHeight, (available - 2 * padding) / CGFloat(max(1, rows.count)))
         let height = scrolls
             ? min(available, CGFloat(rows.count) * rowH + 2 * padding)

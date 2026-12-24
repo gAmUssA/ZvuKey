@@ -216,6 +216,9 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     /// Active capture and completed result can coexist on a warm snapshot.
     var activeAstraStatus: AstraStatus?
     let resultAstraStatus: AstraStatus?
+    let resultRelayName: String?
+    private let recognizerID: String?
+    var resultRecognizer: DictationRecognizer? { recognizerID.flatMap(DictationRecognizer.init(rawValue:)) }
     let russianReview: RussianReviewOptions?
     /// The raw transcript behind `transcript`, before cleanup and formatting, sent only while
     /// Learn how I type is on so the keyboard can tell misheard words from formatting.
@@ -237,7 +240,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case state, heartbeat, expiresAt, recordingStartedAt, audioLevel, loudnessDB, jobID
         case resultID, resultExpiresAt, transcript, message, heard, stages, translationFailure, messageAt
-        case activeAstraStatus, resultAstraStatus, russianReview
+        case activeAstraStatus, resultAstraStatus, resultRelayName, russianReview
+        case recognizerID = "resultRecognizer"
         case appDucking = "appDucksOtherAudio"
     }
 
@@ -259,6 +263,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         messageAt: TimeInterval? = nil,
         activeAstraStatus: AstraStatus? = nil,
         resultAstraStatus: AstraStatus? = nil,
+        resultRecognizer: DictationRecognizer? = nil,
+        resultRelayName: String? = nil,
         russianReview: RussianReviewOptions? = nil,
         appDucksOtherAudio: Bool = false
     ) {
@@ -279,6 +285,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         self.messageAt = messageAt
         self.activeAstraStatus = activeAstraStatus
         self.resultAstraStatus = resultAstraStatus
+        self.recognizerID = resultRecognizer?.rawValue
+        self.resultRelayName = resultRelayName
         self.russianReview = russianReview
         self.appDucking = appDucksOtherAudio
     }
@@ -356,6 +364,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
             translationFailure: translationFailure,
             messageAt: messageAt,
             resultAstraStatus: resultAstraStatus,
+            resultRecognizer: resultRecognizer,
+            resultRelayName: resultRelayName,
             russianReview: russianReview
         )
     }
@@ -395,6 +405,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
             translationFailure: translationFailure,
             activeAstraStatus: activeAstraStatus,
             resultAstraStatus: resultAstraStatus,
+            resultRecognizer: resultRecognizer,
+            resultRelayName: resultRelayName,
             russianReview: russianReview,
             appDucksOtherAudio: appDucksOtherAudio
         )
@@ -423,6 +435,16 @@ nonisolated struct KeyboardHeldDictation: Codable, Equatable, Sendable {
     let finishedAt: TimeInterval
     /// Where its recording stopped when the keyboard closed during it (`KeyboardInterruptedRecording`).
     var stoppedAfter: TimeInterval? = nil
+    var recognizerID: String?
+    var astraStatusID: String?
+    var relayName: String?
+    var recognizer: DictationRecognizer? { recognizerID.flatMap(DictationRecognizer.init(rawValue:)) }
+    var result: KeyboardResult {
+        let source = DictationSource(
+            status: astraStatusID.flatMap(AstraStatus.init(rawValue:)), recognizer: recognizer, relayName: relayName
+        )
+        return KeyboardResult(id: id, transcript: text, heard: heard, source: source)
+    }
 
     /// How long after it finished it still goes straight into its own field.
     static let insertWindow: TimeInterval = 30

@@ -25,14 +25,22 @@ final class KeyboardParakeet {
         let language: String
 
         var directory: URL { multilingual ? SpeechModelStore.availableParakeetUltra : SpeechModelStore.parakeetV2 }
-        var engineName: String { multilingual ? "Parakeet Ultra (keyboard)" : "Parakeet V2 (keyboard)" }
+        var recognizer: DictationRecognizer { multilingual ? .parakeetUltra : .parakeetV2 }
         var label: String { multilingual ? "parakeet-ultra" : "parakeet-v2" }
     }
 
     struct Transcript {
         let text: String
         let language: SpeechLanguage
-        let engine: String
+        let recognizer: DictationRecognizer?
+
+        var logName: String? {
+            guard let recognizer else { return nil }
+            if recognizer == .appleSpeech, language.module == .dictation {
+                return "Apple Speech (keyboard, DictationTranscriber)"
+            }
+            return "\(recognizer.name) (keyboard)"
+        }
     }
 
     private struct Loaded {
@@ -95,7 +103,11 @@ final class KeyboardParakeet {
         }
         // No model for this keyboard (`KeyboardParakeetPlan`): Hex reads the same plan and says
         // why itself (a limit under 131 MB, another language, nothing downloaded).
-        guard let choice = Self.choice() else { return }
+        guard let choice = Self.choice() else {
+            // Leave room for Apple Speech when English only has no cached V2.
+            if LanguageSettings().englishOnly { releaseForOtherModel() }
+            return
+        }
         let settings = KeyboardParakeetSettings()
         if loaded?.multilingual == choice.multilingual {
             // Still loaded: say so again if Hex cleared it (the switch turned off and on).
@@ -204,6 +216,7 @@ final class KeyboardParakeet {
                 } else {
                     onEngine = false
                 }
+                guard !Task.isCancelled else { return }
                 self.loadTask = nil
                 let seconds = Date().timeIntervalSince(started)
                 guard onEngine else {
@@ -222,7 +235,8 @@ final class KeyboardParakeet {
                     "parakeet: \(choice.label) loaded in \(String(format: "%.1f", seconds)) s (\(cold ? "cold" : "warm")) \(after)"
                 )
             } catch is CancellationError {
-                self?.loadTask = nil
+                // A switch may already have started the next model's load.
+                if !Task.isCancelled { self?.loadTask = nil }
             } catch {
                 guard let self, !Task.isCancelled else { return }
                 self.loadTask = nil
@@ -299,7 +313,7 @@ final class KeyboardParakeet {
             return Transcript(
                 text: text,
                 language: SpeechLanguage(locale: Locale(identifier: choice.language), module: .speech),
-                engine: choice.engineName
+                recognizer: choice.recognizer
             )
         } catch {
             _ = sampler.stop()
@@ -537,7 +551,7 @@ nonisolated final class FootprintPeak: @unchecked Sendable {
 enum KeyboardTranscription {
     static func transcribe(
         _ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
-        remoteEngine: String = "Astra", keyboardHints: Bool = false, devLanguage: String? = nil
+        keyboardHints: Bool = false, devLanguage: String? = nil
     ) async throws -> KeyboardParakeet.Transcript {
         try Task.checkCancellation()
         if let astra {
@@ -545,7 +559,7 @@ enum KeyboardTranscription {
             let locale = settings.effectiveDictationLanguage ?? settings.wantedDictationLanguage() ?? "en-US"
             let language = SpeechLanguage(locale: Locale(identifier: locale), module: .speech)
             noteLanguage(language)
-            return .init(text: astra, language: language, engine: remoteEngine)
+            return .init(text: astra, language: language, recognizer: nil)
         }
         if let devLanguage {
             guard LanguageSettings().keyboardDevEnabled, let files = GigaAMFiles.keyboard else {
@@ -555,7 +569,7 @@ enum KeyboardTranscription {
             try Task.checkCancellation()
             let language = SpeechLanguage(locale: Locale(identifier: devLanguage), module: .speech)
             noteLanguage(language)
-            return .init(text: text, language: language, engine: "GigaAM Dev (keyboard)")
+            return .init(text: text, language: language, recognizer: .gigaAMDev)
         }
         if CohereNanoSettings().isEnabled,
            let cohere = await KeyboardCohereNano.shared.transcribe(url, audioSeconds: audioSeconds) {
@@ -574,9 +588,8 @@ enum KeyboardTranscription {
                 Date().timeIntervalSince(started), audioSeconds, KeyboardParakeet.memory().description
             ))
         }
-        let engine = language.module == .dictation ? "Apple Speech (keyboard, DictationTranscriber)" : "Apple Speech (keyboard)"
         noteLanguage(language)
-        return .init(text: text, language: language, engine: engine)
+        return .init(text: text, language: language, recognizer: .appleSpeech)
     }
 
     /// For Settings' Translate what I say, which checks the pair the keyboard translates.

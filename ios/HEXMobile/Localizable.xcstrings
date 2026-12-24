@@ -641,34 +641,34 @@
         }
       }
     },
-    "For programming terms, try GigaAM Dev. For more languages, choose Standard speech models, then Multilingual in Dictation on a supported iPhone." : {
+    "For programming terms, try GigaAM Dev. For more languages, choose Standard speech models, then Parakeet Ultra in Dictation on a supported iPhone." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "听写编程术语时可试用 GigaAM Dev。如需更多语言，在支持的 iPhone 上选择“标准语音模型”，然后在“听写”中选择“多语言”。"
+            "value" : "如需识别编程术语，请试用 GigaAM Dev。如需更多语言，请在支持的 iPhone 上选择“标准语音模型”，然后在“听写”中选择 Parakeet Ultra。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для терминов программирования попробуйте GigaAM Dev. Для других языков выберите «Стандартные модели речи», затем «Несколько языков» в разделе «Диктовка» на совместимом iPhone."
+            "value" : "Для терминов из программирования попробуйте GigaAM Dev. Для других языков на совместимом iPhone выберите «Стандартные модели речи», затем Parakeet Ultra в разделе «Диктовка»."
           }
         }
       }
     },
-    "To try Parakeet Ultra, select this option and choose Multilingual in Dictation → Model." : {
+    "Choose this option, then go to Dictation → Model → Parakeet Ultra." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需试用 Parakeet Ultra，请先选择此项，再前往“听写”→“模型”选择“多语言”。"
+            "value" : "选择此选项，然后前往「听写」→「模型」→「Parakeet Ultra」。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы попробовать Parakeet Ultra, выберите этот вариант, затем «Диктовка» → «Модель» → «Несколько языков»."
+            "value" : "Выберите этот вариант, затем откройте «Диктовка» → «Модель» → Parakeet Ultra."
           }
         }
       }
@@ -1693,6 +1693,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GigaAM не удалось распознать всю запись. Попробуйте фразу покороче."
+          }
+        }
+      }
+    },
+    "English only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅英语"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только английский"
+          }
+        }
+      }
+    },
+    "For whole sentences in English. Uses Parakeet V2 when ready or Apple Speech on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合整句英语。优先使用就绪的 Parakeet V2，否则使用此 iPhone 上的 Apple 语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для фраз целиком на английском. Если модель Parakeet V2 недоступна, iPhone использует Apple Speech."
+          }
+        }
+      }
+    },
+    "Turn off English only to change your saved speech model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭“仅英语”即可更改已保存的语音模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сменить модель распознавания, выключите «Только английский»."
+          }
+        }
+      }
+    },
+    "Paused while English only is on" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用“仅英语”时已暂停"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено в режиме «Только английский»"
+          }
+        }
+      }
+    },
+    "English only is on. Turn it off in Dictation to resume your saved model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开启“仅英语”。在“听写”中关闭它即可恢复之前选择的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включён режим «Только английский». Выключите его в разделе «Диктовка», чтобы вернуться к выбранной модели."
+          }
+        }
+      }
+    },
+    "For full sentences in English, turn on English only in Dictation. On the keyboard, slide from the waveform to Language. Turn the shortcut off to bring back your previous model and language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写整句英语时，请在“听写”中开启“仅英语”。也可以在键盘上从波形图标滑到“语言”。关闭后即可恢复之前的模型和语言。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для целых фраз на английском включите «Только английский» в разделе «Диктовка». На клавиатуре проведите от значка звуковой волны к пункту «Язык». Выключите режим, чтобы вернуть прежнюю модель и язык."
+          }
+        }
+      }
+    },
+    "Which model heard you?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪个模型识别了你的语音？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая модель распознала речь?"
+          }
+        }
+      }
+    },
+    "After dictating, look beside Undo for the model name. Tap it for details. Apple Speech means your iPhone used its own speech recognizer." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写后，“撤销”旁会显示模型名称，轻点即可查看详情。Apple Speech 表示使用了 iPhone 自带的语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После диктовки рядом с кнопкой отмены появится название модели. Нажмите на него, чтобы узнать подробности. Apple Speech означает, что речь распознал сам iPhone."
+          }
+        }
+      }
+    },
+    "Parakeet V2 and Parakeet Ultra" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet V2 和 Parakeet Ultra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet V2 и Parakeet Ultra"
+          }
+        }
+      }
+    },
+    "On supported iPhones, choose Parakeet V2 for English or Parakeet Ultra for 25 languages. For sentences that mix Russian and English, try GigaAM Multilingual v2." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在支持的 iPhone 上，英语可选 Parakeet V2，25 种语言可选 Parakeet Ultra。俄英混合的句子可试用 GigaAM Multilingual v2。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На совместимых iPhone выберите Parakeet V2 для английского или Parakeet Ultra для 25 языков. Если вы говорите по-русски и по-английски в одной фразе, попробуйте GigaAM Multilingual v2."
+          }
+        }
+      }
+    },
+    "Recognized on this iPhone with %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在此 iPhone 上使用 %@ 识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознана на этом iPhone с помощью %@."
+          }
+        }
+      }
+    },
+    "Transcribed by the relay" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由中继服务转写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознана через сервер"
           }
         }
       }
@@ -3951,6 +4143,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
         }
       }
     },
@@ -3970,6 +4168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拷贝"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
           }
         }
       }
@@ -4121,6 +4325,12 @@
             "state" : "translated",
             "value" : "听写"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовать"
+          }
         }
       }
     },
@@ -4218,6 +4428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "听写语言：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык диктовки — %@"
           }
         }
       }
@@ -5084,6 +5300,12 @@
             "state" : "translated",
             "value" : "更多语言…"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие языки…"
+          }
         }
       }
     },
@@ -5445,12 +5667,18 @@
         }
       }
     },
-    "New speech model" : {
+    "Clear text" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新的语音模型"
+            "value" : "清除文本"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
           }
         }
       }
@@ -5873,12 +6101,18 @@
         }
       }
     },
-    "New: ZvuKey's own speech model" : {
+    "Copy text" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新功能：ZvuKey 自带的语音模型"
+            "value" : "拷贝文本"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копировать"
           }
         }
       }
@@ -5936,6 +6170,12 @@
             "state" : "translated",
             "value" : "语言"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык"
+          }
         }
       }
     },
@@ -5945,6 +6185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "翻译成%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %@"
           }
         }
       }
@@ -7976,6 +8222,12 @@
             "state" : "translated",
             "value" : "在此之前，ZvuKey 使用平时的模型。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До загрузки ZvuKey использует прежнюю модель."
+          }
         }
       }
     },
@@ -8255,6 +8507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接 Wi-Fi 后下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка по Wi-Fi."
           }
         }
       }
@@ -8825,18 +9083,18 @@
         }
       }
     },
-    "Use English" : {
+    "Use Parakeet V2" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "改用英语"
+            "value" : "使用 Parakeet V2"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать английский"
+            "value" : "Выбрать Parakeet V2"
           }
         }
       }
@@ -8847,6 +9105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用蜂窝数据"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по сотовой сети"
           }
         }
       }
@@ -8909,18 +9173,18 @@
         }
       }
     },
-    "A %@ download on Wi-Fi" : {
+    "English only. Download size over Wi-Fi is %@." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通过 Wi-Fi 下载 %@"
+            "value" : "仅支持英语。通过 Wi-Fi 下载 %@。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По Wi-Fi загрузится %@"
+            "value" : "Распознаёт только английскую речь. По Wi-Fi загрузится %@."
           }
         }
       }
@@ -11687,6 +11951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由 %@ 转写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознана с помощью %@"
           }
         }
       }

@@ -188,7 +188,7 @@ struct DictationLanguageRow: View {
 @MainActor
 func automaticKeyboardLanguage() -> KeyboardLanguage {
     KeyboardLanguage.automatic(
-        dictationLanguage: LanguageSettings().effectiveDictationLanguage,
+        dictationLanguage: LanguageSettings().typingLanguage,
         inputModes: UITextInputMode.activeInputModes.compactMap(\.primaryLanguage),
         preferredLanguages: Locale.preferredLanguages
     )

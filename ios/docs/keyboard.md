@@ -179,6 +179,24 @@ bar has no such menu: its styles and languages are trays of chips.
 
 ## Where dictation ran
 
+After a local dictation, the full keyboard shows the recognizer name
+beside **Undo**. The compact bar shows it above **Dictate**. Tap the
+name to hear or read the details. If you see **Apple Speech** with
+Parakeet selected, the iPhone's recognizer provided those words.
+The label follows the result even if you switched languages before
+tapping **Paste dictation**. Recordings from older versions can lack
+the label. It clears after four seconds or when another recording starts.
+Undo remains available while the inserted text still matches.
+
+With remote dictation enabled, tap the cloud to see which provider
+transcribed the recording. A crossed-out cloud can appear beside
+the local recognizer if the relay was unavailable. The result keeps
+the original provider name even if you change providers before pasting.
+
+For a full English sentence, slide from the waveform to **Language** and tap
+[**English only**](dictation.md#english-only). In the compact bar, tap
+the language. Use the same control to return to your previous model.
+
 In **Settings › Labs › Dictation › Provider**, choose an engine, then enable
 [Remote dictation or Astra dictation](dictation.md#astra-dictation) for
 ordinary text fields, including **Auto-start** and warm sessions. Tap the icon
@@ -290,13 +308,14 @@ Group so Home, Settings › Keyboard, and Setup surface the same one-tap Open
 Settings banner once iOS has created that row. A later fast cross-app paste
 (ignoring ZvuKey's own copies via `markOwnedCopy`) or tapping dismiss clears
 it. With Full Access, when the keyboard appears while it would dictate English
-with ZvuKey's speech model but the model isn't downloaded, the strip shows
-`New speech model` / `Downloads in ZvuKey on Wi-Fi` with an **Open ZvuKey** chip
+with Parakeet V2 but the model isn't downloaded, the strip shows
+`Parakeet V2` / `Downloads in ZvuKey on Wi-Fi` with an **Open ZvuKey** chip
 that opens ZvuKey as it is, where the download starts on Wi-Fi
 (`KeyboardParakeetNotice`): at most once a day and three times in all, never
 again once tapped or put away with its ✕ (counts in the App Group), gone as
 soon as you type or dictate, and never in a password or one-time-code field.
 Turning off Speech model in keyboard (Settings › Dictation) stops it too.
+The temporary **English only** shortcut skips that download prompt.
 
 ## Learn how I type (Settings › Privacy › Learn how I type)
 

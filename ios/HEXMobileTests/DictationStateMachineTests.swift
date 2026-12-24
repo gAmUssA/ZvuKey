@@ -160,11 +160,15 @@ final class DictationStateMachineTests: XCTestCase {
         try await finishSample()
         XCTAssertTrue(controller.transcript.lowercased().contains("lighthouse"))
         XCTAssertEqual(controller.transcriptStatus, .astra)
+        XCTAssertNil(controller.transcriptRecognizer)
+        XCTAssertEqual(controller.transcriptSource.relayName, provider.engineName)
         controller.performPrimaryAction()
         try await finishSample()
         XCTAssertTrue(controller.transcript.lowercased().contains("verified"))
         XCTAssertEqual(requests, 2)
         XCTAssertEqual(controller.transcriptStatus, .timedOut)
+        XCTAssertEqual(controller.transcriptRecognizer, .appleSpeech)
+        XCTAssertNil(controller.transcriptSource.relayName)
         for (start, stop) in [(true, false), (false, true), (true, true)] {
             let job = UUID().uuidString
             let context = provider == .legacy ? nil : AstraContext(source: .warm, permit: astra.providerPermit)
@@ -173,6 +177,7 @@ final class DictationStateMachineTests: XCTestCase {
             try await finishSample(job: job, permit: stop)
             XCTAssertTrue(controller.transcript.lowercased().contains(start && stop ? "lighthouse" : "verified"))
             XCTAssertEqual(bridge.snapshot().resultAstraStatus, start && stop ? .astra : .onDevice)
+            XCTAssertEqual(bridge.snapshot().resultRelayName, start && stop ? provider.engineName : nil)
         }
         if provider != .legacy {
             // An older keyboard cannot authorize the newly selected service.

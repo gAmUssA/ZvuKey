@@ -77,6 +77,9 @@ actor ParakeetTranscriber: LocalTranscribing {
     static let downloadStallLimit: Duration = .seconds(90)
 
     private var manager: AsrManager?
+    private let cachedOnly: Bool
+
+    init(cachedOnly: Bool = false) { self.cachedOnly = cachedOnly }
 
     nonisolated let engine: DictationEngine = .parakeetV2
     let languageName = "English"
@@ -110,6 +113,7 @@ actor ParakeetTranscriber: LocalTranscribing {
         defer { ticker.cancel() }
 
         if !Self.hasCachedModel {
+            guard !cachedOnly else { throw TranscriberError.notPrepared }
             try await download(progress)
         }
 
@@ -127,7 +131,23 @@ actor ParakeetTranscriber: LocalTranscribing {
         progress.update { $0.startLoading(at: Date.now.timeIntervalSinceReferenceDate) }
         // `load` alone: `downloadAndLoad` loads (and on a first run compiles) every model
         // once to check the download and again to return it.
-        let models = try await AsrModels.load(
+        let models = try await loadModels(progress)
+        try Task.checkCancellation()
+        let manager = AsrManager(config: .default)
+        try await manager.loadModels(models)
+        self.manager = manager
+        loaded = true
+        compiled.markCurrent()
+        // Loaded, so every file is there (a download from before the marker, too).
+        SpeechModelStore.markComplete(Self.cacheDirectory)
+        progress.update { $0.finish() }
+    }
+
+    private func loadModels(_ progress: ParakeetProgressFeed) async throws -> AsrModels {
+        if cachedOnly {
+            return try AsrModels.loadLocal(from: Self.cacheDirectory, version: .v2)
+        }
+        return try await AsrModels.load(
             from: Self.cacheDirectory,
             version: .v2,
             progressHandler: { event in
@@ -137,14 +157,6 @@ actor ParakeetTranscriber: LocalTranscribing {
                 progress.update { $0.finishModel(at: now) }
             }
         )
-        let manager = AsrManager(config: .default)
-        try await manager.loadModels(models)
-        self.manager = manager
-        loaded = true
-        compiled.markCurrent()
-        // Loaded, so every file is there (a download from before the marker, too).
-        SpeechModelStore.markComplete(Self.cacheDirectory)
-        progress.update { $0.finish() }
     }
 
     /// FluidAudio's repo download alone, which resumes each file from its `.partial`.

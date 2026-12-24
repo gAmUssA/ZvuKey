@@ -126,7 +126,9 @@ final class DictationController {
     var isModelReady = false
     var transcript = ""
     private(set) var astraStatus: AstraStatus?
-    private(set) var transcriptStatus: AstraStatus?
+    var transcriptSource = DictationSource()
+    var transcriptStatus: AstraStatus? { transcriptSource.status }
+    var transcriptRecognizer: DictationRecognizer? { transcriptSource.recognizer }
     @ObservationIgnored var audioLevel: Float = 0
     @ObservationIgnored var loudnessDB: Float = -120
     @ObservationIgnored private var rawRecordingDuration: TimeInterval = 0
@@ -161,6 +163,7 @@ final class DictationController {
     var transcriptionLanguageID = "en-US"
     /// Settings › Dictation language: a BCP 47 identifier, or nil for Automatic.
     private(set) var dictationLanguage: String?
+    private(set) var englishOnly: Bool
     /// The keyboard's language Automatic followed when the model was last asked for
     /// (`LanguageSettings.keyboardDictationLanguage`), so a switch on the space bar prepares
     /// the new one.
@@ -276,6 +279,7 @@ final class DictationController {
         self.selectedGigaAM = languageSettings.gigaAMModel
         self.engineSettings = engineSettings
         self.dictationLanguage = languageSettings.dictationLanguage
+        self.englishOnly = languageSettings.englishOnly
         self.followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
         resolvedBridge.reviewWarmDurationForKeyboardDictation()
         self.warmDuration = resolvedBridge.warmDuration
@@ -376,6 +380,7 @@ final class DictationController {
     /// for it (Settings › Dictation would otherwise prepare one as it appears).
     func applyFixtureDictationLanguage() {
         dictationLanguage = languageSettings.dictationLanguage
+        englishOnly = languageSettings.englishOnly
     }
 
     func setWarmSession(_ newSession: Session, remaining explicitRemaining: TimeInterval? = nil) {
@@ -447,7 +452,8 @@ final class DictationController {
     }
 
     func selectGigaAM(_ model: GigaAMModel?) {
-        guard model != selectedGigaAM else { return }
+        guard model != selectedGigaAM || englishOnly else { return }
+        languageSettings.setEnglishOnly(false)
         if let model { ParakeetLoadGuard(model: model.rawValue).forget() }
         gigaAMNotice = nil
         selectedGigaAM = model
@@ -456,10 +462,15 @@ final class DictationController {
         applyDictationLanguage(languageSettings.dictationLanguage)
     }
 
-    /// Release the old mapping before opening a different model, including a retry.
-    func discardIncompatibleGigaAM(replacing: Bool) {
-        guard case .gigaAM(let active) = transcriber.engine,
-              replacing || !isModelReady || languageSettings.gigaAMChoice()?.model != active else { return }
+    /// A failed English preparation must not leave a Russian or multilingual decoder in use.
+    func discardIncompatibleTranscriber(replacing: Bool) {
+        let current = transcriber.engine
+        if case .gigaAM(let active) = current {
+            guard replacing || !isModelReady || languageSettings.gigaAMChoice()?.model != active else { return }
+        } else {
+            guard englishOnly, isModelReady, current != .parakeetV2,
+                  !current.isAppleSpeech || !SpeechLanguagePicker.isEnglish(transcriptionLanguageID) else { return }
+        }
         transcriber = ParakeetTranscriber()
         isModelReady = false
     }
@@ -479,11 +490,16 @@ final class DictationController {
         keyboardBridge.style = newStyle
     }
 
+    func setEnglishOnly(_ enabled: Bool) {
+        languageSettings.setEnglishOnly(enabled)
+        followDictationLanguageSetting()
+    }
+
     /// Settings › Dictation language. Prepares the new language's model now, or once the
     /// dictation in flight is done.
     func setDictationLanguage(_ identifier: String?) {
         let normalized = (identifier?.isEmpty == true) ? nil : identifier
-        guard normalized != dictationLanguage else { return }
+        guard normalized != dictationLanguage || englishOnly else { return }
         languageSettings.chooseDictationLanguage(normalized)
         applyDictationLanguage(normalized)
     }
@@ -493,11 +509,13 @@ final class DictationController {
     func followDictationLanguageSetting() {
         let stored = languageSettings.dictationLanguage
         let following = languageSettings.keyboardDictationLanguage()
-        guard stored != dictationLanguage || following != followedKeyboardLanguage else { return }
+        guard stored != dictationLanguage || following != followedKeyboardLanguage
+            || englishOnly != languageSettings.englishOnly else { return }
         // Sliding across the space bar must never initiate a speech download.
         if speechDeferred {
             dictationLanguage = stored
             followedKeyboardLanguage = following
+            englishOnly = languageSettings.englishOnly
             return
         }
         applyDictationLanguage(stored)
@@ -511,6 +529,10 @@ final class DictationController {
 
     private func applyDictationLanguage(_ identifier: String?) {
         dictationLanguage = identifier
+        if englishOnly != languageSettings.englishOnly {
+            englishOnly = languageSettings.englishOnly
+            refreshWarmDuration()
+        }
         followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
         languageNotice = nil
         languageOffer = nil
@@ -612,7 +634,7 @@ final class DictationController {
     }
 
     func clearTranscript() {
-        transcriptStatus = nil
+        transcriptSource = DictationSource()
         transcript = ""
         copied = false
     }
@@ -718,7 +740,7 @@ final class DictationController {
         }
         let startedWithAstra = allowsAstra && context.block == nil && astra.maySend && context.permit == astra.providerPermit
         let language = transcriptionLanguageID
-        let activeEngine = engine
+        let activeEngine = transcriber.engine
         let preferences = DictationPipeline.Preferences.current(
             style: effectiveStyle,
             vocabulary: customVocabularySettings,
@@ -961,7 +983,10 @@ final class DictationController {
                 let formatted = stages.formatted
                 self.recordingDuration = 0
                 self.transcript = formatted
-                self.transcriptStatus = self.astraStatus
+                self.transcriptSource = DictationSource(
+                    status: self.astraStatus, recognizer: remote == nil ? activeTranscriber.engine.recognizer : nil,
+                    relayName: session.attempt?.provider.engineName
+                )
                 session.attempt?.finish(completed: !formatted.isEmpty)
                 if keyboardJobID == nil && !formatted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     self.keyboardBridge.recordSuccessfulDictation()
@@ -981,7 +1006,8 @@ final class DictationController {
                 if keyboardJobID != nil {
                     let dictationStages: DictationStages? = TypingLogSettings().isEnabled
                         ? DictationStages(
-                            engine: remote == nil ? self.engineName : (session.attempt?.provider.engineName ?? "Astra"),
+                            engine: remote == nil ? activeTranscriber.engine.displayName
+                                : (session.attempt?.provider.engineName ?? "Astra"),
                             language: self.transcriptionLanguage,
                             style: session.preferences.style.rawValue,
                             recordedMS: Int((finalDuration * 1000).rounded()),
@@ -1003,7 +1029,7 @@ final class DictationController {
                         stages: dictationStages,
                         translationFailure: stages.translationFailure,
                         expiresAt: self.now() + Self.resultDeliveryTTL,
-                        astraStatus: self.astraStatus,
+                        source: self.transcriptSource,
                         russianReview: session.preferences.reviewOptions(
                             for: stages, language: session.language, local: remote == nil && session.attempt == nil
                         )
@@ -1304,7 +1330,9 @@ final class DictationController {
                 translationFailure: keyboardResult?.translationFailure,
                 messageAt: displayedMessage?.at,
                 activeAstraStatus: astraStatus,
-                resultAstraStatus: keyboardResult?.astraStatus,
+                resultAstraStatus: keyboardResult?.source.status,
+                resultRecognizer: keyboardResult?.source.recognizer,
+                resultRelayName: keyboardResult?.source.relayName,
                 russianReview: keyboardResult?.russianReview,
                 appDucksOtherAudio: audio.appDucksOtherAudio
             )

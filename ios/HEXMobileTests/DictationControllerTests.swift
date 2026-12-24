@@ -492,6 +492,8 @@ final class DictationControllerTests: XCTestCase {
         let delivery = try XCTUnwrap(bridge.snapshot().resultID)
         controller.publishKeyboardSnapshot()
         XCTAssertEqual(bridge.snapshot().resultID, delivery)
+        XCTAssertEqual(bridge.snapshot().resultRecognizer, .gigaAM)
+        XCTAssertEqual(controller.transcriptRecognizer, .gigaAM)
     }
 
     func testStaleTranscriptionAfterSessionEndCannotClobberNewerCaptureOrDeleteItsFile() async throws {
@@ -1779,6 +1781,76 @@ final class DictationControllerTests: XCTestCase {
             )
         }
         XCTAssertEqual(spy.inputs, ["Let's send it Tuesday, no wait, Thursday."])
+    }
+
+    func testKeyboardEnglishShortcutRepreparesEvenWhenTheLanguageWasAlreadyEnglish() async throws {
+        let settings = LanguageSettings(defaults: defaults)
+        settings.chooseDictationLanguage("en-US")
+        settings.gigaAMModel = .developer
+        let transcriber = ControlledTranscriber()
+        var preparations = [GigaAMModel?]()
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: KeyboardBridge(defaults: defaults),
+            transcriber: transcriber, transcriberFactory: {
+                preparations.append(settings.gigaAMChoice()?.model)
+                return transcriber
+            }, autoPrepareOnInit: false, languageSettings: settings
+        )
+        controller.prepareModel()
+        try await settle()
+        settings.setEnglishOnly(true)
+        controller.followDictationLanguageSetting()
+        try await settle()
+        XCTAssertTrue(controller.englishOnly)
+        XCTAssertEqual(preparations, [.developer, nil])
+        XCTAssertEqual(controller.selectedGigaAM, .developer)
+        controller.followDictationLanguageSetting()
+        controller.setEnglishOnly(true)
+        try await settle()
+        XCTAssertEqual(preparations.count, 2)
+        controller.setDictationLanguage("en-US")
+        try await settle()
+        XCTAssertFalse(controller.englishOnly)
+        XCTAssertEqual(preparations, [.developer, nil, .developer])
+        controller.setEnglishOnly(true)
+        try await settle()
+        controller.selectGigaAM(.developer)
+        try await settle()
+        XCTAssertFalse(settings.englishOnly)
+        XCTAssertEqual(preparations, [.developer, nil, .developer, nil, .developer])
+    }
+
+    func testEnglishShortcutWaitsForTheCurrentRecordingAndRestoresRussian() async throws {
+        let settings = LanguageSettings(defaults: defaults)
+        settings.chooseDictationLanguage("ru-RU")
+        let transcriber = ControlledTranscriber()
+        var preparations = [String?]()
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: KeyboardBridge(defaults: defaults),
+            transcriber: transcriber, transcriberFactory: {
+                preparations.append(settings.dictationLanguage)
+                return transcriber
+            }, autoPrepareOnInit: false, languageSettings: settings
+        )
+        controller.prepareModel()
+        try await settle()
+        // A control can still show the selected model after a fallback. This decoder is Apple Speech.
+        controller.engine = .parakeetUltra
+        controller.startRecording(keyboardJobID: "shortcut")
+        try await settle()
+        controller.setEnglishOnly(true)
+        XCTAssertEqual(controller.phase, .recording)
+        XCTAssertEqual(preparations, ["ru-RU"])
+        controller.finishRecording()
+        try await settle()
+        XCTAssertEqual(controller.transcript, "Ship the build.")
+        XCTAssertEqual(preparations, ["ru-RU", "en-US"])
+        XCTAssertEqual(controller.transcriptRecognizer, .appleSpeech)
+        controller.clearTranscript()
+        XCTAssertNil(controller.transcriptRecognizer)
+        controller.setEnglishOnly(false)
+        try await settle()
+        XCTAssertEqual(preparations, ["ru-RU", "en-US", "ru-RU"])
     }
 
     func testDictationLanguageChangeWaitsForTheDictationInFlight() async throws {
@@ -4674,15 +4746,25 @@ final class StallWatchTests: XCTestCase {
     }
 
     func testCancellingTheCallerEndsTheWait() async {
+        let started = AsyncStream<Void>.makeStream()
         let task = Task {
             try await StallWatch.run(limit: .seconds(30), progress: { nil }) {
-                try await Task.sleep(for: .seconds(30))
+                started.continuation.finish()
+                do {
+                    try await Task.sleep(for: .seconds(30))
+                } catch is CancellationError {
+                    return "late success"
+                }
+                return "finished"
             }
         }
-        try? await Task.sleep(for: .milliseconds(100))
+        var iterator = started.stream.makeAsyncIterator()
+        _ = await iterator.next()
         task.cancel()
-        let result = await task.result
-        if case .success = result { XCTFail("cancelled") }
+        switch await task.result {
+        case .success: XCTFail("The cancelled worker must not replace the caller's cancellation")
+        case .failure(let error): XCTAssertTrue(error is CancellationError)
+        }
     }
 }
 

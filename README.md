@@ -83,6 +83,12 @@ of the grammar pack.
 [iPhone build instructions](#full-installation-instructions-ios) and skip the
 relay. You don't need a server, API key or optional typing model.
 
+For a whole sentence in English, turn on
+[**Dictation → English only**](ios/docs/dictation.md#english-only).
+ZvuKey uses an available Parakeet V2 or Apple Speech on the iPhone.
+Look beside **Undo** for the model name. Turn the switch off to resume
+your saved language and model.
+
 For mixed Russian and English, go to **ZvuKey → Dictation → Russian and English**.
 Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 (about 255 MB), then tap **Use**. Both run offline once installed. Keep
@@ -90,7 +96,7 @@ Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 
 For longer switches between languages, try Multilingual v2. For programming
 terms, try Dev. To use Parakeet Ultra on a supported iPhone, choose **Standard
-speech models**, then **Dictation → Model → Multilingual**.
+speech models**, then **Dictation → Model → Parakeet Ultra**.
 See the [synthetic speech comparison](ios/benchmark/dictation/README.md).
 
 Tap the dictation key, open ZvuKey when prompted, and return to your text

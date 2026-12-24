@@ -55,7 +55,7 @@ struct DictationSettingsPage: View {
     @State private var revision = 0
     @State private var keyboardParakeet = KeyboardParakeetSettings().isOn
     private let keyboardParakeetFits = KeyboardParakeetSettings.fits()
-    /// English or Multilingual (`SpeechModelChoice`), on iPhones with the memory for either.
+    /// Parakeet V2 or Ultra, on iPhones with the memory for either.
     @State private var speechModel = SpeechModelChoice.current
     /// Keep mic warm stays on the page once picked, even Off where it would hide.
     @State private var keepsWarmRow = false
@@ -159,6 +159,9 @@ struct DictationSettingsPage: View {
                 .frame(minHeight: 48)
 
                 DictationLanguageRow(dictation: dictation)
+
+                SettingsDivider()
+                EnglishOnlyRow(dictation: dictation)
 
                 SettingsDivider()
                 GigaAMSettingsRow(dictation: dictation)
@@ -304,17 +307,8 @@ struct DictationSettingsPage: View {
             Group {
                 if dictation.speechDeferred {
                     SpeechSetupPrompt { dictation.prepareModel() }
-                } else if dictation.engine.isGigaAM {
-                    SettingsCard {
-                        SettingsRowLabel(
-                            title: dictation.engine.displayName,
-                            detail: String(localized: """
-                                ZvuKey transcribes when you stop. Select Standard speech models to restore \
-                                your other speech settings.
-                                """)
-                        )
-                        .padding(16)
-                    }
+                } else if dictation.englishOnly || dictation.engine.isGigaAM {
+                    SpeechModelNote(dictation: dictation)
                 } else {
                     keyboardSpeechSettings
                 }
