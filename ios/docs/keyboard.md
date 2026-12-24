@@ -69,6 +69,9 @@ or `Мне нужно три билет.` before downloading anything. The built
 rules also suggest the comma in `Я надеюсь, что мы успеем.`
 In a chat, try `Дети играет в парк` → `Дети играют в парке`. The place
 ending depends on the verb. `Дети идут в парк` stays as written.
+You can also check a fragment such as `после работа` → `после работы`
+or a request like `Когда закончишь напиши в Slack`. In the request,
+Quick Fix suggests a comma after `закончишь` and keeps the product name.
 
 To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
@@ -78,8 +81,10 @@ You can start a Russian message in lowercase and leave off the final
 period. **Russian grammar · Proofbird** checks word endings and agreement,
 as in `мама купил хлеб` → `мама купила хлеб`.
 **Russian word forms** can change both the adjective and noun in
-`Я купил красивая машина.` → `Я купил красивую машину.` A check may catch
-only one of several errors. Review the whole sentence before applying.
+`Я купил красивая машина.` → `Я купил красивую машину.` Try it with
+a time expression too, as in `я уже проверил новая версия`.
+A check may catch only one of several errors. Review the whole sentence
+before applying.
 
 **Basic checks only** means the extra grammar check couldn't run. The
 message below it explains what to try. For example, if you have a time,

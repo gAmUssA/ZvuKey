@@ -13,10 +13,19 @@ final class RussianReviewKeyboardTests: XCTestCase {
     private let checker = QuickFixChecker(russian: RussianGrammar(pack: nil)) { _, _ in nil }
 
     func testQuickFixInAMessageBeforeSendWithoutDownloads() async throws {
-        let field = FixtureTextTarget(text: "До встречи! Дети играет в парк  ")
+        try await checkMessage("Дети играет в парк", expected: "Дети играют в парке", placement: .stripTrailing)
+        try await checkMessage("после работа", expected: "после работы", placement: .stripLeading)
+        try await checkMessage(
+            "Когда закончишь напиши в Slack", expected: "Когда закончишь, напиши в Slack", placement: .stripTrailing
+        )
+    }
+
+    private func checkMessage(_ text: String, expected: String, placement: HexKeyPlacement) async throws {
+        let draft = "До встречи! " + text + "  "
+        let field = FixtureTextTarget(text: draft)
         field.returnKeyType = .send
         field.hidesAfterText = true
-        let (keyboard, session) = prepareKeyboard(for: field, placement: .stripTrailing)
+        let (keyboard, session) = prepareKeyboard(for: field, placement: placement)
         let ready = expectation(description: "Message checked")
         session.onChange = { [weak session, weak keyboard] in
             keyboard?.refreshStrip()
@@ -29,14 +38,14 @@ final class RussianReviewKeyboardTests: XCTestCase {
         check.sendActions(for: .touchUpInside)
         await fulfillment(of: [ready], timeout: 3)
         guard case .result(let result) = session.phase else { return XCTFail("No preview") }
-        XCTAssertEqual(session.edit?.text, "Дети играет в парк")
-        XCTAssertEqual(field.text, "До встречи! Дети играет в парк  ")
-        XCTAssertEqual(result.correction, "Дети играют в парке")
+        XCTAssertEqual(session.edit?.text, text)
+        XCTAssertEqual(field.text, draft)
+        XCTAssertEqual(result.correction, expected)
         session.apply()
-        XCTAssertEqual(field.text, "До встречи! Дети играют в парке  ")
+        XCTAssertEqual(field.text, "До встречи! " + expected + "  ")
         keyboard.layoutIfNeeded()
         try button("quickFix.undo", in: keyboard.stripView).sendActions(for: .touchUpInside)
-        XCTAssertEqual(field.text, "До встречи! Дети играет в парк  ")
+        XCTAssertEqual(field.text, draft)
     }
 
     func testReviewMarksOnlyTheCommaAndTheChangedName() {

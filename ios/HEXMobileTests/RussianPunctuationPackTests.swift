@@ -76,6 +76,17 @@ struct RussianPunctuationPackTests {
         let sentence = "Если будет дождь мы останемся дома."
         #expect(await normal.review(sentence, options: options) == "Если будет дождь, мы останемся дома.")
         #expect(await limited.review(sentence, options: options) == nil)
+        for checker in [normal, limited] {
+            for (input, expected) in [
+                ("спасибо всё получилось", "Спасибо, всё получилось."),
+                ("я хотела узнать когда откроется магазин", "Я хотела узнать, когда откроется магазин."),
+                ("когда закончишь напиши в Slack", "Когда закончишь, напиши в Slack."),
+                ("можно ли перенести встречу на пятницу", "Можно ли перенести встречу на пятницу?")
+            ] {
+                #expect(await checker.review(input, options: options) == expected)
+                #expect(await checker.review(expected, options: options) == nil)
+            }
+        }
         #expect(await limited.review("открой докер", options: options) == "Открой Docker.")
         let vectors = try pack.verify("vectors")
         let file = try FileHandle(forUpdating: vectors)
@@ -86,6 +97,7 @@ struct RussianPunctuationPackTests {
         #expect(pack.installedID != nil)
         #expect(await normal.review(sentence, options: options) == nil)
         #expect(await normal.review("я думаю что успею", options: options) == "Я думаю, что успею.")
+        #expect(await normal.review("можно ли войти.", options: options) == "Можно ли войти?")
     }
 
     @Test(.enabled(if: Self.live)) func pinnedHuggingFaceDownload() async throws {

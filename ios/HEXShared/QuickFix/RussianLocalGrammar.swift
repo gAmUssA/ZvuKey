@@ -8,7 +8,7 @@ nonisolated enum RussianLocalGrammar {
         for (pattern, replacement) in agreement + spelling {
             result = result.replacingOccurrences(of: pattern, with: replacement, options: .regularExpression)
         }
-        return insertingCommas(in: countedNouns(in: result))
+        return insertingCommas(in: inflectingNouns(in: result))
     }
 
     static func insertingCommas(in text: String) -> String {
@@ -20,21 +20,33 @@ nonisolated enum RussianLocalGrammar {
     }
 
     private static let start = #"(?m)(?:^|(?<=[.!?] ))"#
-    private static let pluralSubject = start +
-        #"((?:[Дд]ети|[Рр]ебята|[Дд]евочки|[Мм]альчики|[Дд]рузья|[Рр]одители|[Шш]кольники|[Сс]туденты|[Оо]ни) "# +
-        #"(?:(?:сейчас|часто|обычно|уже) )?)"#
+    private static let subject = #"(?m)(?:^|(?<=[.!?] )|(?<=\bчто )|(?<=\bгде )|(?<=\bкогда ))"#
+    private static let people = #"(?:(?:[Мм]ои|[Нн]аши|[Тт]вои|[Вв]аши) )?"# +
+        #"(?:[Дд]ети|[Рр]ебята|[Дд]евочки|[Мм]альчики|[Дд]рузья|[Рр]одители|[Шш]кольники|[Сс]туденты)"#
+    private static let time = #"(?:(?:сейчас|часто|обычно|уже|скоро|каждый день|вчера|сегодня|завтра) )?"#
+    private static let leadingTime = #"(?:(?:[Вв]чера|[Сс]егодня|[Зз]автра|[Уу]тром) )?"#
+    private static let pluralSubject = subject + #"(\#(leadingTime)(?:\#(people)|[Оо]ни) \#(time))"#
+    private static let pluralPast = subject + #"(\#(leadingTime)(?:\#(people)|[Оо]ни|[Мм]ы|[Вв]ы) \#(time))"#
     private static let activity = #"\b((?:[Ии]гра|[Гг]уля|[Оо]тдыха)(?:ю|ешь|ет|ем|ете|ют|л[аои]?)) в "#
     private static let agreement: [(String, String)] = [
         (pluralSubject + #"(игра|гуля|чита|работа|отдыха|дума|бега|рису)ет\b"#, "$1$2ют"),
-        (pluralSubject + #"(ид|жд|жив)[её]т\b"#, "$1$2ут"),
+        (pluralSubject + #"(ид|жд|жив|пиш|ед|приед|прид|уйд)[её]т\b"#, "$1$2ут"),
         (pluralSubject + #"(сид|сп|говор|ход|смотр|люб|вид)ит\b"#, "$1$2ят"),
+        (pluralPast + #"(играл|гулял|читал|работал|отдыхал|закончил|написал|сделал|успел|уехал|приехал)а?\b"#,
+         "$1$2и"),
+        (pluralPast + #"(вернул|встретил|собрал|остал)(?:ся|ась)\b"#, "$1$2ись"),
+        (pluralPast + #"(приш|уш|пош|ш)(?:[её]л|ла)\b"#, "$1$2ли"),
+        (subject + #"([Оо]на "# + time + #")(приш|уш|пош|ш)[её]л\b"#, "$1$2ла"),
+        (subject + #"([Рр]еб[её]нок) (сп|сид|смотр|говор|ход)ят\b"#, "$1 $2ит"),
+        (subject + #"([Яя]) (жив|ид|жд)[её]шь\b"#, "$1 $2у"),
+        (subject + #"([Тт]ы) (пиш|ищ)у\b"#, "$1 $2ешь"),
+        (subject + #"([Вв]ы) (понима|работа|дума|зна|чита|пиш)ешь\b"#, "$1 $2ете"),
         // Keep destinations («идут гулять в парк»), games («играют в мяч»)
         // and longer names intact. Match a conjugated verb and a final place name.
         (activity + #"(парк|сквер)(?=[.!?]?\z)"#, "$1 в $2е"),
         (activity + #"(лес|сад)(?=[.!?]?\z)"#, "$1 в $2у"),
         (start + #"([Мм]ы) хочет\b"#, "$1 хотим"),
         (start + #"([Мм]ы) будет\b"#, "$1 будем"),
-        (start + #"([Мм]ы|[Оо]ни|[Вв]ы) (вчера )?(приш|уш|пош|ш)[её]л\b"#, "$1 $2$3ли"),
         (start + #"((?:[Сс]ейчас |[Уу]тром )?[Мм]ы (?:часто |обычно )?)(говор|ход|люб|вид|смотр)ит\b"#, "$1$2им"),
         (start + #"((?:[Сс]ейчас |[Уу]тром )?[Мм]ы (?:часто |обычно )?)(работа|чита|дума|гуля)ет\b"#, "$1$2ем"),
         (start + #"([Вв]ы) (говор|ход|люб|вид|смотр)ишь\b"#, "$1 $2ите"),
@@ -43,8 +55,12 @@ nonisolated enum RussianLocalGrammar {
         (#"\b([Уу]мею|[Бб]уду) (чита|игра|работа)ю\b"#, "$1 $2ть"),
         (#"\b([Уу]меет|[Бб]удет) (чита|игра|работа)ет\b"#, "$1 $2ть"),
         (#"\b([Уу]меем|[Бб]удем) (чита|игра|работа)ем\b"#, "$1 $2ть"),
-        (#"\b([Нн]ужно|[Нн]адо|[Мм]ожно|[Хх]очу|[Мм]огу|[Мм]ожем|[Мм]ожешь|[Оо]н[ао]? может) "# +
-         #"(подготови|встрети|верну|учи|договори|связа|присоедини|оста|выспа|постара)тся\b"#, "$1 $2ться"),
+        (#"\b([Нн]ужно|[Нн]адо|[Мм]ожно|[Пп]ора|[Хх](?:очу|очет|очешь|отим|отите|отят)|[Рр]ешил[аи]?|"# +
+         #"[Бб]уд(?:у|ет|ем|ешь|ете|ут)|[Мм]огу|[Мм]ожем|[Мм]ожешь|[Оо]н[ао]? может) "# +
+         #"(подготови|встрети|верну|возвраща|научи|учи|записа|договори|связа|присоедини|оста|выспа|постара)тся\b"#,
+         "$1 $2ться"),
+        (subject + #"([Мм]ы|[Оо]ни|[Вв]ы) несогласны\b"#, "$1 не согласны"),
+        (#"\b([Кк]) (?:моя|моей) (сестр|подруг)а(?=[ .,!?\x{2026}]|\z)"#, "$1 моей $2е"),
 
         // Restrict который to subjects with a known head and a compatible predicate.
         // Object and possessive clauses such as «книга, которую я читаю» keep their case.
@@ -87,8 +103,8 @@ nonisolated enum RussianLocalGrammar {
          #"(?! (?:то|нибудь|либо|и|свои пять пальцев|дважды два)\b)"#, "$1, $2"),
         (#"\b([Хх]очу) чтобы\b"#, "$1, чтобы"),
         (#"\b([Пп]ривет|[Зз]дравствуй(?:те)?) (как дела|как ты|как вы|как у тебя|как у вас)\b"#, "$1, $2"),
-        (#"\b((?:[Сс]кажи|[Пп]одскажи|[Пп]ришли|[Пп]окажи|[Пп]роверь|[Пп]ередай)(?:те)?(?: мне)?) "# +
-         #"пожалуйста (?=\p{L})"#, "$1, пожалуйста, "),
+        (#"\b((?:[Сс]кажи|[Пп]одскажи|[Пп]ришли|[Пп]окажи|[Пп]роверь|[Пп]ередай|[Нн]апиши)(?:те)?(?: мне)?),? "# +
+         #"пожалуйста,? (?=\p{L})"#, "$1, пожалуйста, "),
         (start + #"([Пп]ожалуйста) (?=(?:скажи|проверь|ответь|перезвони|подскажи|пришли|напиши)(?:те)?\b)"#,
          "$1, "),
         (#"\b((?:[Пп]роверь|[Пп]ерезвони|[Пп]ришли|[Оо]тветь)(?:те)?) пожалуйста(?=[.!?]?$)"#,
@@ -97,6 +113,14 @@ nonisolated enum RussianLocalGrammar {
          "$1, когда "),
         (#"\b([Пп]озвоню|[Нн]апишу|[Сс]кажу|[Оо]твечу) как только (?=\p{L})"#, "$1, как только "),
         (#"\b([Сс]пасибо) что (?=[а-яё])"#, "$1, что "),
+        (start + #"([Сс]пасибо) (?=(?:мама|папа|ребята|коллеги|друзья)[.!?]?\z)"#, "$1, "),
+        (start + #"([Сс]пасибо) (?=вс[её] (?:работает|получилось|готово|хорошо|ясно|понятно)\b)"#, "$1, "),
+        (#"\b([Сс]просить|[Уу]знать|[Уу]точнить) (?=(?:что|когда|где|почему|как|куда|можно ли|есть ли) \p{L})"# +
+         #"(?!как (?:можно|следует|положено)\b|что (?:то|нибудь|либо)\b)"#, "$1, "),
+        (start + #"((?:[Кк]огда|[Ее]сли) (?:ты )?(?:успеешь|сможешь|закончишь|верн[её]шься|приедешь|прид[её]шь)) "# +
+         #"(?=(?:купи|позвони|перезвони|напиши|пришли|скажи|проверь|открой|зайди|ответь)\b)"#, "$1, "),
+        (start + #"((?:[Кк]огда|[Ее]сли) (?:я )?(?:вернусь|закончу|приеду|приду|освобожусь)) "# +
+         #"(?=мы (?:поговорим|встретимся|обсудим|пойд[её]м|сможем)\b)"#, "$1, "),
         (start + #"([Дд]умаю|[Мм]не кажется) (я|ты|он[аои]?|мы|вы)\b"#, "$1, $2"),
         // «одно но» and «буква а» name words or letters, not conjunctions.
         (#"(?<=[а-яё])(?<!\b[Оо]дно)(?<!\b[Бб]ольшое)(?<!\b[Сс]оюз)(?<!\b[Сс]лово) но (?=[а-яё])"#, ", но "),
@@ -133,6 +157,13 @@ private extension RussianLocalGrammar {
         add("два", "год", "года", "лет")
         add("два", "рубль", "рубля", "рублей")
         add("два", "файл", "файла", "файлов")
+        add("два", "отчёт", "отчёта", "отчётов")
+        add("два", "отчет", "отчета", "отчетов")
+        add("два", "документ", "документа", "документов")
+        add("два", "проект", "проекта", "проектов")
+        add("две", "ссылка", "ссылки", "ссылок")
+        add("две", "ошибка", "ошибки", "ошибок")
+        add("две", "встреча", "встречи", "встреч")
         add("две", "строка", "строки", "строк")
         add("два", "окно", "окна", "окон")
         add("два", "письмо", "письма", "писем")
@@ -147,20 +178,51 @@ private extension RussianLocalGrammar {
         return result
     }()
 
-    static func countedNouns(in text: String) -> String {
+    static let genitive = [
+        "работа": "работы", "встреча": "встречи", "прогулка": "прогулки", "неделя": "недели",
+        "подруга": "подруги", "сестра": "сестры", "билет": "билета", "ключ": "ключа",
+        "документ": "документа", "проект": "проекта", "стул": "стула", "время": "времени",
+        "четверг": "четверга", "обед": "обеда", "ссылка": "ссылки", "ответ": "ответа"
+    ]
+    static let dative = [
+        "стол": "столу", "врач": "врачу", "сестра": "сестре", "подруга": "подруге",
+        "встреча": "встрече", "работа": "работе", "проект": "проекту", "обед": "обеду"
+    ]
+
+    static func governed(_ noun: String, by previous: String, after prefix: ArraySlice<String>) -> String? {
+        switch previous {
+        case "к": return dative[noun]
+        case "для", "без", "после", "до": return genitive[noun]
+        case "моей" where prefix.last?.lowercased() == "для":
+            return ["сестра", "подруга", "работа", "встреча"].contains(noun) ? genitive[noun] : nil
+        case "конца" where noun == "неделя" && prefix.last?.lowercased() == "до": return genitive[noun]
+        case "нет":
+            // In «сказать нет» the next word need not be the object of «нет».
+            let contexts = ["меня", "тебя", "него", "неё", "нее", "нас", "вас", "них", "комнате"]
+            guard prefix.isEmpty || contexts.contains(prefix.last ?? "") else { return nil }
+            return genitive[noun]
+        default: return nil
+        }
+    }
+
+    static func inflectingNouns(in text: String) -> String {
         var parts = text.components(separatedBy: " ")
         for index in parts.indices.dropFirst() {
-            let count = parts[index - 1]
-            let numeral = count.lowercased()
-            guard count == numeral || count == numeral.capitalized else { continue }
+            let previous = parts[index - 1]
+            let normalized = previous.lowercased()
+            guard previous == normalized || previous == normalized.capitalized else { continue }
             let word = parts[index].prefix(while: \.isLetter)
-            guard let entry = nouns[String(word)] else { continue }
             let suffix = parts[index].dropFirst(word.count)
             guard suffix.allSatisfy({ ".,!?…".contains($0) }) else { continue }
+            if let form = governed(String(word), by: normalized, after: parts[..<(index - 1)]) {
+                parts[index] = form + suffix
+                continue
+            }
+            guard let entry = nouns[String(word)] else { continue }
             let form: String
-            switch numeral {
+            switch normalized {
             case "два", "две":
-                parts[index - 1] = count == numeral ? entry.two : entry.two.capitalized
+                parts[index - 1] = previous == normalized ? entry.two : entry.two.capitalized
                 form = entry.few
             case "три", "четыре":
                 form = entry.few
