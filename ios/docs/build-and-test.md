@@ -101,6 +101,29 @@ Quick Fix and post-dictation suggestions with and without the packs.
    work. Record device and iOS version if the keyboard reports limited
    memory or restarts.
 
+## Check Rewrite in another app
+
+Run `QuickFixRewriteTests`, `QuickFixTests`, `QuickFixRewriteViewTests` and
+`QuickFixPracticeTests`. Keep the mic off and use synthetic drafts.
+
+1. With Full Access off, type `Привет! В данный момент я проверяю GitHub.`
+   in another editor. Tap **Quick Fix**, then **Rewrite**. Confirm the
+   preview shows only the last sentence, **Built-in phrases** and a word
+   count of six becoming four. Apply and undo. Keep `Привет!` intact.
+2. Select only the middle sentence of `Ready. We need the file in order
+   to start. Thanks.` Compare the shorter version, apply it and undo.
+   Check the spaces and both surrounding sentences. Check the source label
+   with the English model available and with it disabled.
+3. Test `В настоящий момент я занят.` offline and without the grammar
+   pack. When Apple’s model lacks Russian support, expect the built-in
+   suggestion `Сейчас я занят.` and an explanation. Check the Russian UI,
+   the compact bar and a narrow keyboard at a larger text size.
+4. For `Когда закончишь напиши в Slack`, check that **Rewrite** leaves the
+   draft alone. **Back** must restore the comma suggestion. Test **×**,
+   moving the cursor, editing the text and switching fields before Apply.
+   Stale previews must never write. Verify that Incognito, a one-word
+   spelling check and a dictation review have no Rewrite action.
+
 ## Check dictation review
 
 Run `EnglishDictationReviewTests`, `RussianDictationReviewTests`,

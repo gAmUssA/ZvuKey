@@ -62,13 +62,30 @@ struct QuickFixSettings: View {
                 example("Я надеюсь что мы успеем.")
                 SettingsDivider()
                 example("Дети играет в парк")
+                SettingsDivider()
+                example("Когда закончишь напиши в Slack")
                 if downloads.installed {
                     SettingsDivider()
                     example("мама купил хлеб")
                     SettingsDivider()
                     example("Я купил красивая машина.")
+                    SettingsDivider()
+                    example("я уже проверил новая версия")
                 }
             }
+            SettingsSectionHeader(title: "Try Rewrite")
+            note("After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.")
+            SettingsCard {
+                example("В данный момент я проверяю GitHub.")
+                SettingsDivider()
+                example("We need the file in order to start.")
+                SettingsDivider()
+                example("В настоящий момент я занят.")
+            }
+            note("""
+                Rewrite uses Apple’s on-device model when available. Built-in phrases work offline, \
+                including in messages with both English and Russian.
+                """)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             practiceBar

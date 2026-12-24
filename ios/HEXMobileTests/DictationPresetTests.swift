@@ -4,6 +4,20 @@ import Testing
 import UIKit
 
 struct DictationPresetTests {
+    @MainActor @Test func nextBetaExplainsRewriteAndRussianReview() throws {
+        let next = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 11))
+        #expect(next.id == "1.0.0+11")
+        #expect(next.items.count == 3)
+        #expect(Set(next.items.map(\.symbol)).count == next.items.count)
+        for item in next.items {
+            #expect(UIImage(systemName: item.symbol) != nil, "\(item.symbol)")
+        }
+        let copy = next.items.map { String(localized: $0.detail) }.joined(separator: " ")
+        for example in [String(localized: "Rewrite"), "дети гуляли в парке", "напиши в Slack"] {
+            #expect(copy.contains(example), "\(example)")
+        }
+    }
+
     @MainActor @Test func buildTenShowsShippedChangesAndKeepsThePreviousNotes() throws {
         let current = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 10))
         let previous = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 9))
