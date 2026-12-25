@@ -26,7 +26,11 @@ extension DictationController {
             controller.setWarmSession(.cold)
             if scene.hasPrefix("model-card-") { KeyboardParakeetDownload.shared.applyFixture(scene) }
             if scene.hasPrefix("settings-dictation-model-") { controller.applySpeechModelFixture(scene) }
-            if let state = SettingsSnapshotFixture.gigaAMState { controller.applyGigaAMFixture(state) }
+            if let state = SettingsSnapshotFixture.gigaAMState {
+                controller.applyGigaAMFixture(state)
+            } else {
+                controller.languageSettings.gigaAMModel = nil
+            }
 
         case "language-unavailable":
             // Russian picked by hand on an iPhone whose Apple Speech can't install it.
@@ -255,6 +259,8 @@ extension DictationController {
         GigaAMDownloads.shared.applyFixture(verifyingCopy: state == "verifying")
         let chosen: GigaAMModel? = ["preparing", "standard"].contains(state) ? nil : .developer
         applyFixtureGigaAM(chosen)
+        languageSettings.gigaAMModel = chosen
+        languageSettings.keyboardDevEnabled = true
         engine = chosen.map(DictationEngine.gigaAM) ?? .parakeetUltra
         preparingEngine = engine
         modelPreparation = ModelPreparationProgress(
@@ -265,6 +271,7 @@ extension DictationController {
         )
         switch state {
         case "preparing", "loading": applyFixturePhase(.preparingModel)
+        case "needed": applyFixturePhase(.modelRequired)
         case "permission": applyFixturePhase(.requestingPermission)
         case "recording": applyFixturePhase(.recording)
         case "transcribing": applyFixturePhase(.transcribing)

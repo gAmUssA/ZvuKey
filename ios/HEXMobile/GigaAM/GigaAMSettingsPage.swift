@@ -2,7 +2,7 @@ import SwiftUI
 
 struct GigaAMSettingsRow: View {
     let dictation: DictationController
-    @State private var isOpen = SettingsSnapshotFixture.opensGigaAM
+    @Binding var isOpen: Bool
 
     var body: some View {
         Button {

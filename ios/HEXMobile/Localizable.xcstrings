@@ -4561,6 +4561,12 @@
             "state" : "translated",
             "value" : "轻"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабая"
+          }
         }
       }
     },
@@ -4586,6 +4592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя"
           }
         }
       }
@@ -4735,6 +4747,12 @@
             "state" : "translated",
             "value" : "强度"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сила"
+          }
         }
       }
     },
@@ -4744,6 +4762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "强"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильная"
           }
         }
       }
@@ -5074,6 +5098,12 @@
             "state" : "translated",
             "value" : "高级"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дополнительно"
+          }
         }
       }
     },
@@ -5137,6 +5167,12 @@
             "state" : "translated",
             "value" : "在听写栏上显示表情符号键"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша эмодзи на панели диктовки"
+          }
         }
       }
     },
@@ -5157,6 +5193,12 @@
             "state" : "translated",
             "value" : "表情符号键"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша эмодзи"
+          }
         }
       }
     },
@@ -5166,6 +5208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "表情符号建议"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки эмодзи"
           }
         }
       }
@@ -5177,6 +5225,12 @@
             "state" : "translated",
             "value" : "从键盘打开全部表情符号"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает все эмодзи с клавиатуры"
+          }
         }
       }
     },
@@ -5186,6 +5240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入 cry 时推荐 😭"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагает 😭, когда вы вводите cry"
           }
         }
       }
@@ -5477,6 +5537,12 @@
             "state" : "translated",
             "value" : "清除"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
         }
       }
     },
@@ -5486,6 +5552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除表情符号历史记录"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить историю эмодзи"
           }
         }
       }
@@ -5564,6 +5636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "词汇表"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Словарь"
           }
         }
       }
@@ -5937,6 +6015,12 @@
             "state" : "translated",
             "value" : "表情符号"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эмодзи"
+          }
         }
       }
     },
@@ -6191,6 +6275,12 @@
             "state" : "translated",
             "value" : "触感反馈"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрация"
+          }
         }
       }
     },
@@ -6422,6 +6512,12 @@
             "state" : "translated",
             "value" : "按键轻扫"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахивание по клавише"
+          }
         }
       }
     },
@@ -6432,6 +6528,12 @@
             "state" : "translated",
             "value" : "向下拉按键即可输入其字母上方的字符"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяните клавишу вниз, чтобы ввести символ над буквой"
+          }
         }
       }
     },
@@ -6441,6 +6543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字符预览"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличение клавиш"
           }
         }
       }
@@ -6841,6 +6949,12 @@
             "state" : "translated",
             "value" : "需开启完全访问"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен полный доступ"
+          }
         }
       }
     },
@@ -7209,6 +7323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "反馈"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отклик"
           }
         }
       }
@@ -7992,6 +8112,12 @@
             "state" : "translated",
             "value" : "语音模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи"
+          }
         }
       }
     },
@@ -8083,6 +8209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在建议中显示脏话"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагать бранные слова"
           }
         }
       }
@@ -9286,6 +9418,12 @@
             "state" : "translated",
             "value" : "从不"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Никогда"
+          }
         }
       }
     },
@@ -9295,6 +9433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切换时"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При выборе"
           }
         }
       }
@@ -9306,6 +9450,12 @@
             "state" : "translated",
             "value" : "始终"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всегда"
+          }
         }
       }
     },
@@ -9315,6 +9465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动开始"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автозапуск"
           }
         }
       }
@@ -9326,6 +9482,12 @@
             "state" : "translated",
             "value" : "轻点“听写”开始"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Диктовать», чтобы начать"
+          }
         }
       }
     },
@@ -9336,6 +9498,12 @@
             "state" : "translated",
             "value" : "切换到 ZvuKey 时"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда вы переключаетесь на ZvuKey"
+          }
         }
       }
     },
@@ -9345,6 +9513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每次打开听写栏时"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При каждом открытии панели диктовки"
           }
         }
       }
@@ -12396,6 +12570,12 @@
             "state" : "translated",
             "value" : "仅适用于未置顶的剪贴内容。已置顶的内容会保留至手动删除。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для незакреплённых записей. Закреплённые остаются, пока вы их не удалите."
+          }
         }
       }
     },
@@ -12416,6 +12596,12 @@
             "state" : "translated",
             "value" : "清除所有剪贴内容"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить все записи"
+          }
         }
       }
     },
@@ -12425,6 +12611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除剪贴板历史记录"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить историю буфера"
           }
         }
       }
@@ -12446,6 +12638,12 @@
             "state" : "translated",
             "value" : "清除听写记录"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить диктовки"
+          }
         }
       }
     },
@@ -12455,6 +12653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除未置顶内容"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить незакреплённые"
           }
         }
       }
@@ -12475,6 +12679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“清除未置顶内容”会保留已置顶的剪贴内容。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закреплённые записи останутся."
           }
         }
       }
@@ -12506,6 +12716,12 @@
             "state" : "translated",
             "value" : "剪贴板"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буфер обмена"
+          }
         }
       }
     },
@@ -12515,6 +12731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剪贴板历史记录"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История буфера обмена"
           }
         }
       }
@@ -12575,6 +12797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要启用自动保存和通用剪贴板，请前往“设置 › App › ZvuKey › 从其他App粘贴 › 允许”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для автоматического сохранения и универсального буфера выберите «Настройки» › «Приложения» › ZvuKey › «Вставка из других приложений» › «Разрешить»."
           }
         }
       }
@@ -12646,6 +12874,12 @@
             "state" : "translated",
             "value" : "保留时间"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранить записи"
+          }
         }
       }
     },
@@ -12655,6 +12889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此设备上保留最近的复制和听写内容。长按“粘贴”或轻点剪贴板图标即可打开。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранит недавние копии и диктовки на этом устройстве. Чтобы открыть, удерживайте «Вставить» или нажмите значок буфера."
           }
         }
       }
@@ -12726,6 +12966,12 @@
             "state" : "translated",
             "value" : "打开 iOS 设置以配置粘贴权限"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки iOS для доступа к вставке"
+          }
         }
       }
     },
@@ -12745,6 +12991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘贴权限"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к вставке"
           }
         }
       }
@@ -15055,6 +15307,422 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 已就绪"
+          }
+        }
+      }
+    },
+    "Style and language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль и язык"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风格与语言"
+          }
+        }
+      }
+    },
+    "Models and downloads" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели и загрузки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型与下载"
+          }
+        }
+      }
+    },
+    "Experiments" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперименты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验功能"
+          }
+        }
+      }
+    },
+    "In the keyboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В клавиатуре"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘中"
+          }
+        }
+      }
+    },
+    "Change model" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить модель"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更换模型"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стандартная"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准"
+          }
+        }
+      }
+    },
+    "Its own model" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Своя модель"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自有模型"
+          }
+        }
+      }
+    },
+    "Opens ZvuKey" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает ZvuKey"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 ZvuKey"
+          }
+        }
+      }
+    },
+    "Download or remove models" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить или удалить модели"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载或移除模型"
+          }
+        }
+      }
+    },
+    "%@ · Remote dictation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · удалённая диктовка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 远程听写"
+          }
+        }
+      }
+    },
+    "%@ · On this iPhone" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · на этом iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 此 iPhone 上"
+          }
+        }
+      }
+    },
+    "Remote dictation is on: recordings go to %@. Turn it off in Labs to keep them on this iPhone." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включена удалённая диктовка: записи отправляются в %@. Чтобы они оставались на этом iPhone, выключите её в разделе «Эксперименты»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程听写已开启：录音会发送到 %@。如需保留在此 iPhone 上，请在 Labs 中关闭。"
+          }
+        }
+      }
+    },
+    "Speech is recognized on this iPhone. If a model can’t load, ZvuKey goes back to the standard one." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознаётся на этом iPhone. Если модель не загрузится, ZvuKey вернётся к стандартной."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音在此 iPhone 上识别。如果模型无法加载，ZvuKey 会恢复使用标准模型。"
+          }
+        }
+      }
+    },
+    "Slow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медленно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        }
+      }
+    },
+    "Fast" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстро"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快"
+          }
+        }
+      }
+    },
+    "One keyboard when unfolded" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цельная клавиатура в раскрытом виде"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展开时使用整块键盘"
+          }
+        }
+      }
+    },
+    "Keeps the keys together instead of splitting them" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши остаются вместе и не разделяются"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让按键保持在一起，不分开"
+          }
+        }
+      }
+    },
+    "Incognito" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инкогнито"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无痕模式"
+          }
+        }
+      }
+    },
+    "Learns no words, keeps no typing logs or emoji history" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не запоминает слова, не ведёт журнал ввода и историю эмодзи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不学习词语，不保留输入日志或表情历史"
+          }
+        }
+      }
+    },
+    "Cursor speed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость курсора"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光标速度"
+          }
+        }
+      }
+    },
+    "Hold the space bar and slide" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте пробел и ведите пальцем"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住空格键并滑动"
+          }
+        }
+      }
+    },
+    "Long-press delay" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задержка удержания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按延迟"
+          }
+        }
+      }
+    },
+    "Milliseconds before accents open" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Миллисекунды до появления вариантов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示变音选项前的毫秒数"
+          }
+        }
+      }
+    },
+    "Switch for passwords" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключать для паролей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码栏切换"
+          }
+        }
+      }
+    },
+    "Opens Apple's keyboard in login fields, for AutoFill. Only when ZvuKey and Apple's are your only keyboards (no Emoji)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает клавиатуру Apple в полях входа для автозаполнения. Только если включены лишь ZvuKey и клавиатура Apple (без эмодзи)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在登录栏中打开 Apple 键盘以便自动填充。仅当只启用了 ZvuKey 和 Apple 键盘（无表情键盘）时有效"
           }
         }
       }
