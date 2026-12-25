@@ -10,6 +10,13 @@ Each TestFlight build has one milestone. Run `beans roadmap` from the
 repository root to see upcoming builds, or `beans roadmap --include-done`
 for the full history. Draft build numbers are provisional.
 
+Merge app, Fastlane and tracker changes into `main` through short-lived
+pull requests. For distribution, start from a clean checkout of the
+tested commit on `main`. Record the output of `git rev-parse HEAD` and
+any optional build flags in the milestone so the next tester can reproduce
+that build. Keep personal signing settings local and the API key outside
+the checkout.
+
 Use `beans list -t milestone` to find the target. Assign each item directly
 to its build with `--parent <milestone-id>` on `beans create` or `beans update`.
 Run `beans list --parent <milestone-id>` to review that build. Move unfinished

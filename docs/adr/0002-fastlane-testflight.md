@@ -2,11 +2,11 @@
 
 ## Status
 
-proposed
+accepted
 
 ## Date
 
-2026-12-19
+2026-12-25
 
 ## Context
 
@@ -15,7 +15,15 @@ a reproducible check of our own app and extensions on a Mac without
 Apple credentials. Both GigaAM variants are runtime downloads. Building
 separate editions would duplicate signing and verification work.
 
+The first twelve betas accumulated release tooling and delivery notes
+on a local branch. A checkout of `main` could no longer reproduce the
+latest beta or show the complete roadmap.
+
 ## Decision
+
+Use `main` as the source for TestFlight. Merge changes through short-lived
+pull requests. Track each build in one Beans milestone with its source
+commit and any optional build flags.
 
 Keep one public iPhone scheme with the default prefix `io.gamov.zvukey`.
 Derive the extension IDs, App Group and handoff URL from the configured

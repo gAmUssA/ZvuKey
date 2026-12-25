@@ -10,6 +10,10 @@ This file covers the ZvuKey iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](
 
 ## TestFlight releases
 
+Keep Fastlane, build milestones and app changes on the same history. Merge
+short-lived branches into `main` before distribution. Build from the verified
+`main` commit and record its SHA in the [build milestone](docs/testflight.md#plan-a-build-in-beans).
+
 Use Fastlane with the App Store Connect API first. Before the next TestFlight
 delivery, check `ZVUKEY_ASC_KEY_JSON` and run the [read-only build list](docs/testflight.md#configure-fastlane-for-testflight).
 If access is missing, ask the owner to set up the API key and environment
