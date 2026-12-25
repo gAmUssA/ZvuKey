@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Fail closed on research code, configuration, resources or symbols in the public app."""
 import hashlib
 import json
