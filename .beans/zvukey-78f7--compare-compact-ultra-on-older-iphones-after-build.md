@@ -5,7 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-25T01:07:15Z
-updated_at: 2026-12-25T01:07:15Z
+updated_at: 2026-12-25T16:50:17Z
+parent: zvukey-60c7
 ---
 
 Keep the device results for [the build 12 trial](../ios/docs/compact-ultra.md) separate from the 110M app decoder study in zvukey-3sef. Only the Compact Ultra label beside Undo confirms the experimental keyboard decoder. The simulator cannot establish the keyboard memory limit, Neural Engine use or stability on hardware. See zvukey-mu4u and the initial PR #22 assessment in zvukey-rohv.

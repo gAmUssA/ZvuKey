@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-23T23:14:27Z
-updated_at: 2026-12-24T05:33:57Z
+updated_at: 2026-12-25T16:50:05Z
+parent: zvukey-i610
 ---
 
 Build 9 should identify Parakeet V2 and Ultra, offer an English-only shortcut for Russian speakers and show the engine that actually handled the recording. Research smaller on-device options for older iPhones before selecting a new model. Preserve local defaults, consent, safety and existing settings.

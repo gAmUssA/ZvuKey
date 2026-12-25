@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T15:20:07Z
-updated_at: 2026-12-19T15:33:21Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Rename the GitHub fork, app, keyboard and documentation while preserving identifiers and data.

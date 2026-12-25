@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-20T01:37:04Z
-updated_at: 2026-12-20T01:46:37Z
+updated_at: 2026-12-25T16:49:47Z
+parent: zvukey-wefc
 ---
 
 A warm recording can miss the first tap when the selected language and Start reach the app together. The paused and immediate cases need the same real local decoder and separate synthetic keyboard views. Leave the submitted beta and microphone defaults as they are.

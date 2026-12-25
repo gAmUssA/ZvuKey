@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-19T15:19:10Z
-updated_at: 2026-12-19T15:42:29Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Keep all three layouts available together with independent switching.

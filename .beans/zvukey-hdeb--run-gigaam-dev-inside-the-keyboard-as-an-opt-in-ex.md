@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-20T20:56:26Z
-updated_at: 2026-12-20T22:19:12Z
+updated_at: 2026-12-25T16:49:52Z
+parent: zvukey-q5ly
 ---
 
 Deliver local short Russian dictation with the downloaded Dev model and preserve warm sessions and the existing app fallback.

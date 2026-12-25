@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T05:26:06Z
-updated_at: 2026-12-24T06:33:39Z
+updated_at: 2026-12-25T16:50:05Z
+parent: zvukey-i610
 ---
 
 Ship 1.0.0 build 9 through the existing private Fastlane setup after verifying the release source. Preserve the local icon, signing configuration and public beta settings.

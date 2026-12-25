@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-22T03:17:28Z
-updated_at: 2026-12-22T04:53:37Z
+updated_at: 2026-12-25T16:50:00Z
+parent: zvukey-skif
 ---
 
 Follow up on zvukey-g6mp for the next build. Keep every feature optional, offline and reversible. Do not change signing or distribute a new binary.

@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-22T00:02:33Z
-updated_at: 2026-12-22T00:05:33Z
+updated_at: 2026-12-25T16:49:58Z
+parent: zvukey-nfny
 ---
 
 The 320-point review of карова displayed the original below the viewport in a build 6 simulator check for zvukey-shei.

@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T15:18:04Z
-updated_at: 2026-12-19T15:22:27Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Make the policy and tracker reproducible on the iPhone fork.

@@ -5,7 +5,8 @@ status: todo
 type: bug
 priority: normal
 created_at: 2026-12-24T23:39:07Z
-updated_at: 2026-12-24T23:42:55Z
+updated_at: 2026-12-25T16:50:17Z
+parent: zvukey-60c7
 ---
 
 In the PR 22 comparison (zvukey-rohv), the keyboard Dev recognizer returned GigaAMError.noSpeech on 55 of 180 nonempty English WAVs read by the synthetic Milena voice. The same 55 failed with the ordinary and the opt-in project. Of the 125 transcripts, 110 contained Cyrillic and 9 matched the English sentence after formatting. Accuracy with actual speakers still needs measurement.

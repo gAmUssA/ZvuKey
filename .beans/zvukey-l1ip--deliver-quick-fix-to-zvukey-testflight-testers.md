@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-21T17:38:36Z
-updated_at: 2026-12-21T17:53:55Z
+updated_at: 2026-12-25T16:49:56Z
+parent: zvukey-sgj1
 ---
 
 Deliver the Quick Fix release from zvukey-ro7l through Fastlane to the two existing TestFlight groups. Keep the current invitation and audience. No production submission.

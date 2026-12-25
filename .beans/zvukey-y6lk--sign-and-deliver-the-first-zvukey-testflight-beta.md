@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T18:29:30Z
-updated_at: 2026-12-20T02:36:02Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Use the existing Apple account and ZvuKey record. Keep all signing material, personal data, logs, and artifacts out of Git. No App Store release.

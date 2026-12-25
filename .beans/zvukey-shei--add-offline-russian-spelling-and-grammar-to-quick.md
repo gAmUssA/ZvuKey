@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: high
 created_at: 2026-12-21T22:56:40Z
-updated_at: 2026-12-21T23:58:06Z
+updated_at: 2026-12-25T16:49:58Z
+parent: zvukey-nfny
 ---
 
 Implement the build 6 Russian Quick Fix from investigation zvukey-dg2b. Keep checks on demand, preserve existing privacy boundaries and review each change.

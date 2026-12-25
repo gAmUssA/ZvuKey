@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-19T15:19:10Z
-updated_at: 2026-12-19T16:32:32Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Apply the Russian speech lessons from Talk Dirty to Me to keyboard dictation.

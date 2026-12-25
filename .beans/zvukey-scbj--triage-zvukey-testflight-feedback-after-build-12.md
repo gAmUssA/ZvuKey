@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-25T15:12:26Z
-updated_at: 2026-12-25T16:05:37Z
+updated_at: 2026-12-25T16:50:12Z
+parent: zvukey-ount
 ---
 
 Review tester submissions through the read-only App Store Connect API. Keep names, contact information, private typing, screenshots and raw crash logs out of Git.

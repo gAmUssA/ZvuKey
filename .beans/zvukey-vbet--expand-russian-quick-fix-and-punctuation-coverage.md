@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-24T07:15:20Z
-updated_at: 2026-12-24T13:57:36Z
+updated_at: 2026-12-25T16:50:09Z
+parent: zvukey-hn6j
 ---
 
 Improve the built-in rules and the optional grammar and punctuation packs using reproducible examples from keyboard use in other apps.

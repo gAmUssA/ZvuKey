@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T13:10:26Z
-updated_at: 2026-12-24T13:32:44Z
+updated_at: 2026-12-25T16:50:07Z
+parent: zvukey-ge22
 ---
 
 Ship the tested build 10 from the private release checkout using Fastlane and the existing App Store Connect API access.

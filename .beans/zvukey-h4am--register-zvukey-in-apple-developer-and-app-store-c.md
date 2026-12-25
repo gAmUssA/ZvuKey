@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T18:02:28Z
-updated_at: 2026-12-19T18:26:57Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Use Apple’s websites with the user signing in privately. Keep team IDs, credentials and account details out of Git. Leave code signing, uploads, invitations and publication for later.

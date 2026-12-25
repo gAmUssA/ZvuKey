@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T16:52:52Z
-updated_at: 2026-12-20T17:24:29Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 Align the separate gamov.io Hugo site with the released iPhone keyboard. Keep the app sources unchanged.

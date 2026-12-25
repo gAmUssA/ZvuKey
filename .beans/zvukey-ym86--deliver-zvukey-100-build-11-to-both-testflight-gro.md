@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T15:44:28Z
-updated_at: 2026-12-24T16:13:24Z
+updated_at: 2026-12-25T16:50:09Z
+parent: zvukey-hn6j
 ---
 
 Release the integrated Russian Quick Fix and optional Rewrite changes from zvukey-vbet and zvukey-m25b. Use the existing Fastlane project, App Store Connect API and beta groups. Preserve earlier archives.

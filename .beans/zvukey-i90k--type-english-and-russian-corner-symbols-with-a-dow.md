@@ -5,7 +5,8 @@ status: todo
 type: feature
 priority: normal
 created_at: 2026-12-25T15:24:36Z
-updated_at: 2026-12-25T15:24:36Z
+updated_at: 2026-12-25T16:50:15Z
+parent: zvukey-3tgm
 ---
 
 Build 12 TestFlight triage in zvukey-scbj. English QWERTY on iPhone currently types small corner hints on a hold. The existing downward flick path is for docked iPads. Russian needs its own symbol assignments.

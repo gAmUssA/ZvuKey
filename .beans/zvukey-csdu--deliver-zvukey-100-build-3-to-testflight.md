@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T16:19:58Z
-updated_at: 2026-12-20T16:37:50Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 Use the verified release sources and approved icon. Sign and check build 3 locally, deliver it through Xcode, and manage the existing internal and public beta groups in App Store Connect in the browser. Verify both localizations and the existing invitation. Leave API key setup for the next release.

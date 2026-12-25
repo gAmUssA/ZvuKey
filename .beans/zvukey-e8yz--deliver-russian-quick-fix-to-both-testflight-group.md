@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-21T23:37:57Z
-updated_at: 2026-12-22T01:31:34Z
+updated_at: 2026-12-25T16:49:58Z
+parent: zvukey-nfny
 ---
 
 Deliver the on-device Russian Quick Fix from zvukey-shei as ZvuKey 1.0.0 (6) through Fastlane. Keep the existing internal and public TestFlight groups, invite link and cap. No production submission.

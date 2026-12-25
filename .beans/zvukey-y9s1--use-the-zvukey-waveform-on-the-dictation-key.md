@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-20T01:41:16Z
-updated_at: 2026-12-20T02:17:38Z
+updated_at: 2026-12-25T16:49:47Z
+parent: zvukey-wefc
 ---
 
 Use the current app artwork in the keyboard for the mic session off and ready states. Preserve the recording meter, stop, cancel, Full Access and press-and-hold behavior.

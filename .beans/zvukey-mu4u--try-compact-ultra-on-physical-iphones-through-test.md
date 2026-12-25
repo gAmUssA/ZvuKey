@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: high
 created_at: 2026-12-24T23:55:59Z
-updated_at: 2026-12-25T01:18:48Z
+updated_at: 2026-12-25T16:50:12Z
+parent: zvukey-ount
 ---
 
 Test the encoder and inline path proposed in draft #22 at 08a6f420 in a private release build. Keep the public PR open pending device measurements. See zvukey-rohv for the control.

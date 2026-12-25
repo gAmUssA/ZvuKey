@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T19:03:13Z
-updated_at: 2026-12-20T02:43:48Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Use the separate Hugo site repository for the product page. Keep only this delivery record in the app repository.

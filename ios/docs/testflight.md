@@ -4,6 +4,18 @@ Use one public `HEXMobile` scheme for the app, keyboard and widgets.
 GigaAM Dev and Multilingual v2 are optional downloads in that same app.
 A tester can install Dev alone. Neither model belongs in the archive.
 
+## Plan a build in Beans
+
+Each TestFlight build has one milestone. Run `beans roadmap` from the
+repository root to see upcoming builds, or `beans roadmap --include-done`
+for the full history. Draft build numbers are provisional.
+
+Use `beans list -t milestone` to find the target. Assign each item directly
+to its build with `--parent <milestone-id>` on `beans create` or `beans update`.
+Run `beans list --parent <milestone-id>` to review that build. Move unfinished
+items to their next target. Mark the milestone complete once App Store
+Connect shows the exact build in the intended tester groups.
+
 ## Local checks
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)

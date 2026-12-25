@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: high
 created_at: 2026-12-24T07:16:16Z
-updated_at: 2026-12-24T08:09:02Z
+updated_at: 2026-12-25T16:50:07Z
+parent: zvukey-ge22
 ---
 
 Long recordings increase memory pressure on older phones. Keep the current pause boundaries and fallback formats, and compare both local variants before adopting changes.

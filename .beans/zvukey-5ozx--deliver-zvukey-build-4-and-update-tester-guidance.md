@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T20:50:45Z
-updated_at: 2026-12-20T22:43:07Z
+updated_at: 2026-12-25T16:49:52Z
+parent: zvukey-q5ly
 ---
 
 Use the configured Fastlane App Store Connect key. Verify the exact release, internal and external groups, bilingual testing notes and the website. Leave App Store publication separate.

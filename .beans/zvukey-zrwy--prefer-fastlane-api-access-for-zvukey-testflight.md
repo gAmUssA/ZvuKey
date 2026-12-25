@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T03:38:38Z
-updated_at: 2026-12-20T03:42:28Z
+updated_at: 2026-12-25T16:49:47Z
+parent: zvukey-wefc
 ---
 
 Record the requested workflow for the next beta. Ask for local API setup when unavailable. Keep private credentials outside the checkout and chat.

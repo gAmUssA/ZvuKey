@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T02:49:20Z
-updated_at: 2026-12-20T03:40:07Z
+updated_at: 2026-12-25T16:49:47Z
+parent: zvukey-wefc
 ---
 
 Ship the tested microphone artwork and GigaAM first-tap fix to the existing TestFlight audience. Keep build 1 available.

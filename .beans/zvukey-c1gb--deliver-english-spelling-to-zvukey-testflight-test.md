@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-23T02:33:05Z
-updated_at: 2026-12-23T02:57:44Z
+updated_at: 2026-12-25T16:50:03Z
+parent: zvukey-k593
 ---
 
 Prepare the merged English dictation suggestion on the private release setup. Keep local signing files, icon edits and account details private.

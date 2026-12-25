@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-19T17:20:23Z
-updated_at: 2026-12-19T17:50:57Z
+updated_at: 2026-12-25T16:49:45Z
+parent: zvukey-jxzh
 ---
 
 Prepare one ZvuKey app with both optional recognizers. Keep the Simulator check and unsigned archive independent of later signing and upload. No Apple account changes, upload, signing or remote Git changes during this task.

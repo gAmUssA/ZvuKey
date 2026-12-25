@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: high
 created_at: 2026-12-22T13:22:22Z
-updated_at: 2026-12-22T13:43:13Z
+updated_at: 2026-12-25T16:50:00Z
+parent: zvukey-skif
 ---
 
 Release the verified changes through 8d17fcdc to the two existing ZvuKey groups. Keep signing inputs and delivery receipts local. Preserve the App Group, public link, tester cap and the owner’s icon.

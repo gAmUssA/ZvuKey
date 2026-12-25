@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-20T18:52:25Z
-updated_at: 2026-12-20T18:55:53Z
+updated_at: 2026-12-25T16:49:52Z
+parent: zvukey-q5ly
 ---
 
 The Release simulator displayed ЯШЕРТЫ letters after selecting ЯВЕРТЫ in Try ZvuKey. VoiceOver and taps moved immediately. The separate keyboard extension rendered the selected layout correctly.
