@@ -1034,7 +1034,9 @@ final class CleanupV3Tests: XCTestCase {
             cleanupTagger: spy,
             cleanupTaggerSettings: settings,
             customVocabularySettings: vocab,
-            typingJournalSettings: TypingJournalSettings(defaults: defaults)
+            typingJournalSettings: TypingJournalSettings(defaults: defaults),
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         controller.prepareModel()
         try await Task.sleep(for: .milliseconds(30))

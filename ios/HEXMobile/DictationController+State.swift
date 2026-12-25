@@ -194,11 +194,15 @@ nonisolated struct EngineSettings: Equatable, Sendable {
     var cohereNano: Bool
     var gigaAM: GigaAMModel?
 
-    static func current(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) -> EngineSettings {
+    static func current(
+        multilingual: MultilingualParakeetSettings,
+        cohereNano: CohereNanoSettings,
+        languages: LanguageSettings
+    ) -> EngineSettings {
         EngineSettings(
-            multilingual: MultilingualParakeetSettings(defaults: defaults).isEnabled,
-            cohereNano: CohereNanoSettings(defaults: defaults).isEnabled,
-            gigaAM: LanguageSettings(defaults: defaults).gigaAMModel
+            multilingual: multilingual.isEnabled,
+            cohereNano: cohereNano.isEnabled,
+            gigaAM: languages.gigaAMModel
         )
     }
 }

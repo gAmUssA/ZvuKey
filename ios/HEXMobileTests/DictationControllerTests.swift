@@ -233,13 +233,16 @@ private final class RecordingCleaner: TranscriptCleaning {
 final class DictationControllerTests: XCTestCase {
     private var suiteName = ""
     private var defaults: UserDefaults!
+    private var models: IsolatedSpeechModels!
 
     override func setUp() async throws {
         suiteName = "hex.tests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
+        models = IsolatedSpeechModels(defaults: defaults)
     }
 
     override func tearDown() async throws {
+        models = nil
         defaults.removePersistentDomain(forName: suiteName)
     }
 
@@ -259,7 +262,8 @@ final class DictationControllerTests: XCTestCase {
                     loads += 1
                     return ControlledTranscriber(engine: .gigaAM(model))
                 },
-                autoPrepareOnInit: false, languageSettings: languages
+                autoPrepareOnInit: false, languageSettings: languages,
+                models: models.environment
             )
             controller.prepareModel()
             try await waitUntil { controller.phase == .ready }
@@ -306,7 +310,8 @@ final class DictationControllerTests: XCTestCase {
                 return normal
             },
             autoPrepareOnInit: false, deferSpeech: true, onboardingDefaults: defaults,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
 
         controller.appBecameActive()
@@ -339,7 +344,8 @@ final class DictationControllerTests: XCTestCase {
             audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
             transcriberFactory: { ControlledTranscriber() },
             autoPrepareOnInit: false, deferSpeech: true, onboardingDefaults: defaults,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
         for link in [KeyboardLaunchRequest.home, .setup, .pasteSettings, .translationSettings] {
             controller.handleKeyboardLaunch(link)
@@ -373,7 +379,8 @@ final class DictationControllerTests: XCTestCase {
                 if let choice = languages.gigaAMChoice() { return GigaAMTranscriber(choice: choice, files: missing) }
                 return normal
             },
-            autoPrepareOnInit: false, languageSettings: languages
+            autoPrepareOnInit: false, languageSettings: languages,
+            models: models.environment
         )
         controller.selectGigaAM(.developer)
         try await waitUntil { controller.phase == .ready }
@@ -456,7 +463,8 @@ final class DictationControllerTests: XCTestCase {
                 guard let choice = languages.gigaAMChoice() else { return normal }
                 return GigaAMTranscriber(choice: choice, files: files)
             },
-            autoPrepareOnInit: false, languageSettings: languages
+            autoPrepareOnInit: false, languageSettings: languages,
+            models: models.environment
         )
         controller.selectGigaAM(model)
         try await waitUntil(seconds: 30) { controller.phase == .ready }
@@ -560,7 +568,9 @@ final class DictationControllerTests: XCTestCase {
         let transcriber = ControlledTranscriber()
         let controller = DictationController(
             audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
-            transcriber: transcriber, transcriberFactory: { transcriber }, autoPrepareOnInit: false
+            transcriber: transcriber, transcriberFactory: { transcriber }, autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await waitUntil { controller.phase == .ready }
@@ -579,7 +589,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -636,7 +648,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { 1_500 },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -670,7 +684,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -716,7 +732,9 @@ final class DictationControllerTests: XCTestCase {
                 transcriber: transcriber,
                 transcriberFactory: { transcriber },
                 now: { now },
-                autoPrepareOnInit: false
+                autoPrepareOnInit: false,
+                languageSettings: LanguageSettings(defaults: defaults),
+                models: models.environment
             )
             controller.prepareModel()
             try await settle()
@@ -773,7 +791,8 @@ final class DictationControllerTests: XCTestCase {
             now: { now }, autoPrepareOnInit: false,
             lowercaseSettings: DictationLowercaseSettings(defaults: defaults),
             periodSettings: DictationPeriodSettings(defaults: defaults),
-            reviewSettings: settings, languageSettings: languages
+            reviewSettings: settings, languageSettings: languages,
+            models: models.environment
         )
         controller.prepareModel()
         try await waitUntil { controller.phase == .ready }
@@ -811,7 +830,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -841,7 +862,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -876,7 +899,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { 6_000 },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -920,7 +945,9 @@ final class DictationControllerTests: XCTestCase {
                 transcriber: transcriber,
                 transcriberFactory: { transcriber },
                 now: { 8_000 },
-                autoPrepareOnInit: false
+                autoPrepareOnInit: false,
+                languageSettings: LanguageSettings(defaults: defaults),
+                models: models.environment
             )
             controller.prepareModel()
             try await settle()
@@ -976,7 +1003,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1017,7 +1046,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1137,7 +1168,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1190,7 +1223,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1226,7 +1261,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1276,7 +1313,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1334,7 +1373,9 @@ final class DictationControllerTests: XCTestCase {
             now: { now },
             autoPrepareOnInit: false,
             cleaner: cleaner,
-            cleanupSettings: settings
+            cleanupSettings: settings,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1412,7 +1453,9 @@ final class DictationControllerTests: XCTestCase {
             autoPrepareOnInit: false,
             cleaner: cleaner,
             cleanupSettings: cleanupSettings,
-            customVocabularySettings: settings
+            customVocabularySettings: settings,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1481,7 +1524,9 @@ final class DictationControllerTests: XCTestCase {
             cleanupTaggerSettings: tagger,
             customVocabularySettings: vocabulary,
             lowercaseSettings: lowercase,
-            typingJournalSettings: TypingJournalSettings(defaults: defaults)
+            typingJournalSettings: TypingJournalSettings(defaults: defaults),
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1549,7 +1594,9 @@ final class DictationControllerTests: XCTestCase {
             lowercaseSettings: lowercase,
             listSettings: DictationListSettings(defaults: defaults),
             periodSettings: DictationPeriodSettings(defaults: defaults),
-            typingJournalSettings: TypingJournalSettings(defaults: defaults)
+            typingJournalSettings: TypingJournalSettings(defaults: defaults),
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1589,7 +1636,9 @@ final class DictationControllerTests: XCTestCase {
             autoPrepareOnInit: false,
             cleanupSettings: AppleIntelligenceCleanupSettings(defaults: defaults),
             customVocabularySettings: CustomVocabularySettings(defaults: defaults),
-            lowercaseSettings: lowercase
+            lowercaseSettings: lowercase,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1627,7 +1676,9 @@ final class DictationControllerTests: XCTestCase {
             transcriberFactory: { transcriber },
             now: { now },
             autoPrepareOnInit: false,
-            customVocabularySettings: settings
+            customVocabularySettings: settings,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1658,7 +1709,9 @@ final class DictationControllerTests: XCTestCase {
             astra: AstraDictation(defaults: defaults, relay: nil),
             transcriber: transcriber, transcriberFactory: { transcriber }, autoPrepareOnInit: false,
             customVocabularySettings: CustomVocabularySettings(defaults: defaults),
-            learnedDictationCorrections: { _ in [] }
+            learnedDictationCorrections: { _ in [] },
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1699,7 +1752,9 @@ final class DictationControllerTests: XCTestCase {
             transcriberFactory: { transcriber },
             now: { now },
             autoPrepareOnInit: false,
-            customVocabularySettings: settings
+            customVocabularySettings: settings,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1729,7 +1784,9 @@ final class DictationControllerTests: XCTestCase {
             transcriberFactory: { transcriber },
             now: { now },
             autoPrepareOnInit: false,
-            customVocabularySettings: settings
+            customVocabularySettings: settings,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1764,7 +1821,9 @@ final class DictationControllerTests: XCTestCase {
             autoPrepareOnInit: false,
             customVocabularySettings: CustomVocabularySettings(defaults: defaults),
             typingJournalSettings: journalSettings,
-            learnedDictationCorrections: { _ in learned }
+            learnedDictationCorrections: { _ in learned },
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1827,7 +1886,9 @@ final class DictationControllerTests: XCTestCase {
             cleanupTaggerSettings: tagger,
             customVocabularySettings: CustomVocabularySettings(defaults: defaults),
             typingJournalSettings: TypingJournalSettings(defaults: defaults),
-            learnedDictationCorrections: { _ in [DictationCorrection(heard: "ship", meant: "send")] }
+            learnedDictationCorrections: { _ in [DictationCorrection(heard: "ship", meant: "send")] },
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1865,7 +1926,8 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber, transcriberFactory: {
                 preparations.append(settings.gigaAMChoice()?.model)
                 return transcriber
-            }, autoPrepareOnInit: false, languageSettings: settings
+            }, autoPrepareOnInit: false, languageSettings: settings,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1901,7 +1963,8 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber, transcriberFactory: {
                 preparations.append(settings.dictationLanguage)
                 return transcriber
-            }, autoPrepareOnInit: false, languageSettings: settings
+            }, autoPrepareOnInit: false, languageSettings: settings,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -1938,7 +2001,8 @@ final class DictationControllerTests: XCTestCase {
                 return transcriber
             },
             autoPrepareOnInit: false,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -2002,7 +2066,8 @@ final class DictationControllerTests: XCTestCase {
                 return transcriber
             },
             autoPrepareOnInit: false,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -2064,7 +2129,8 @@ final class DictationControllerTests: XCTestCase {
             },
             autoPrepareOnInit: false,
             languageSettings: languages,
-            engineSettings: { switches }
+            engineSettings: { switches },
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -2199,7 +2265,8 @@ final class DictationControllerTests: XCTestCase {
                 return made == 1 ? russian : english
             },
             autoPrepareOnInit: false,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -2226,7 +2293,8 @@ final class DictationControllerTests: XCTestCase {
                 return made == 1 ? russian : english
             },
             autoPrepareOnInit: false,
-            languageSettings: languages
+            languageSettings: languages,
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -2300,7 +2368,9 @@ final class DictationControllerTests: XCTestCase {
             keyboardBridge: KeyboardBridge(defaults: defaults),
             transcriber: working,
             transcriberFactory: { factory.removeFirst() },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.preparationLimits = (.milliseconds(600), .milliseconds(600))
         controller.prepareModel()
@@ -2393,7 +2463,9 @@ final class DictationControllerTests: XCTestCase {
                 made += 1
                 return made == 1 ? failing : working
             },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.appMovedToBackground()
         controller.prepareModel()
@@ -2420,7 +2492,9 @@ final class DictationControllerTests: XCTestCase {
                 made += 1
                 return UnpreparableTranscriber(error: ParakeetTranscriber.TranscriberError.downloadFailed)
             },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3194,14 +3268,16 @@ final class DictationControllerTests: XCTestCase {
                 made += 1
                 return transcriber
             },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
         XCTAssertEqual(made, 1)
 
-        // Turned off (the test host's App Group has it off) while the usual engine dictates:
-        // nothing to prepare again.
+        // Turned off while the usual engine dictates: nothing to prepare again.
+        models.environment.multilingual.isEnabled = false
         controller.multilingualParakeetChanged()
         try await settle()
         XCTAssertEqual(made, 1)
@@ -3227,7 +3303,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { 30_000 },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3262,7 +3340,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3307,7 +3387,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3354,7 +3436,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { 53_000 },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         XCTAssertTrue(controller.primaryActionPreparesModel, "no model yet: Set up")
         controller.prepareModel()
@@ -3395,7 +3479,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3441,7 +3527,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3480,7 +3568,9 @@ final class DictationControllerTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3615,7 +3705,9 @@ final class DictationControllerTests: XCTestCase {
         if #available(iOS 26.0, *) {
             // Only `OnDeviceSpeechTranscriber.prepare` asks for Speech Recognition; iOS 26's
             // default engine is never it, whatever this iPhone's languages.
-            let transcriber = await DictationController.defaultTranscriber()
+            let transcriber = await DictationController.defaultTranscriber(
+                settings: LanguageSettings(defaults: defaults), models: models.environment
+            )
             XCTAssertFalse(transcriber is OnDeviceSpeechTranscriber, "\(type(of: transcriber))")
         }
     }
@@ -3658,7 +3750,9 @@ final class DictationControllerTests: XCTestCase {
                 made += 1
                 return made == 1 ? UnpreparableTranscriber(error: ParakeetTranscriber.TranscriberError.notEnoughMemory) : apple
             },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: models.environment
         )
         controller.prepareModel()
         try await settle()
@@ -3773,7 +3867,7 @@ final class DictationControllerTests: XCTestCase {
         let transcriber = ControlledTranscriber()
         return DictationController(audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
                                   transcriber: transcriber, transcriberFactory: { transcriber },
-                                  autoPrepareOnInit: false)
+                                  autoPrepareOnInit: false, languageSettings: LanguageSettings(defaults: defaults), models: models.environment)
     }
 
     func testChangingTheSettingToOffInvalidatesALateWarmStart() async throws {
@@ -3843,7 +3937,9 @@ final class DictationControllerTests: XCTestCase {
             let controller = DictationController(
                 audio: audio, keyboardBridge: KeyboardBridge(defaults: defaults),
                 transcriber: transcriber, transcriberFactory: { transcriber },
-                now: { now }, autoPrepareOnInit: false
+                now: { now }, autoPrepareOnInit: false,
+                languageSettings: LanguageSettings(defaults: defaults),
+                models: models.environment
             )
             controller.prepareModel()
             try await waitUntil { controller.phase == .ready }

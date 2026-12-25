@@ -145,7 +145,12 @@ final class GigaAMTests: XCTestCase {
             XCTAssertTrue(transcriber.engine.keyboardSpeechFollowsApp(keyboardNeedsHex: true))
             XCTAssertFalse(transcriber.engine.isAppleSpeech)
             XCTAssertFalse(transcriber.engine.downloads)
-            XCTAssertEqual(EngineSettings.current(defaults: defaults).gigaAM, model)
+            let engines = EngineSettings.current(
+                multilingual: MultilingualParakeetSettings(defaults: defaults),
+                cohereNano: CohereNanoSettings(defaults: defaults),
+                languages: settings
+            )
+            XCTAssertEqual(engines.gigaAM, model)
             XCTAssertEqual(keyboard.handoffReason(osMajorVersion: 26, hasMemoryToStart: false), .gigaAM)
         }
     }

@@ -589,7 +589,7 @@ struct KeyboardBridge {
         static let successfulDictationCount = "successful_dictation_count"
     }
 
-    private let defaults: UserDefaults?
+    let defaults: UserDefaults?
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 

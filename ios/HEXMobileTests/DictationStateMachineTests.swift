@@ -129,7 +129,9 @@ final class DictationStateMachineTests: XCTestCase {
         astra.isEnabled = true
         let controller = DictationController(
             audio: audio, keyboardBridge: bridge, astra: astra, transcriber: local,
-            transcriberFactory: { local }, autoPrepareOnInit: false
+            transcriberFactory: { local }, autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         func waitFor(_ phase: DictationController.Phase) async throws {
             for _ in 0..<100 {
@@ -222,7 +224,9 @@ final class DictationStateMachineTests: XCTestCase {
         }
         let controller = DictationController(
             audio: audio, keyboardBridge: bridge, astra: lab, transcriber: local,
-            transcriberFactory: { local }, autoPrepareOnInit: false
+            transcriberFactory: { local }, autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         defer { controller.endWarmSession() }
         func waitFor(_ phase: DictationController.Phase) async throws {
@@ -309,7 +313,9 @@ final class DictationStateMachineTests: XCTestCase {
         }
         let controller = DictationController(
             audio: audio, keyboardBridge: bridge, astra: lab, transcriber: local,
-            transcriberFactory: { local }, autoPrepareOnInit: false
+            transcriberFactory: { local }, autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         defer { controller.endWarmSession() }
         controller.prepareModel()
@@ -403,7 +409,9 @@ final class DictationStateMachineTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         controller.prepareModel()
         try await settle()
@@ -469,7 +477,9 @@ final class DictationStateMachineTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         XCTAssertEqual(controller.modelState, .required)
         XCTAssertEqual(controller.phase, .modelRequired)

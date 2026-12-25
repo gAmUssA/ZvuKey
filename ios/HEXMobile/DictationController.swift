@@ -55,6 +55,7 @@ final class DictationController {
     @ObservationIgnored let multilingualDownload: ParakeetUltraDownload
     /// Whether Settings › Dictation › Model's downloads may run: Wi-Fi, or Use mobile data.
     @ObservationIgnored let downloadNetwork: SpeechModelDownloadNetwork
+    @ObservationIgnored let models: SpeechModelEnvironment
     private let cleaner: (any TranscriptCleaning)?
     private let cleanupSettings: AppleIntelligenceCleanupSettings
     private let cleanupTagger: any CleanupV3Cleaning
@@ -236,12 +237,12 @@ final class DictationController {
         typingJournalSettings: TypingJournalSettings = TypingJournalSettings(),
         learnedDictationCorrections: (@MainActor (String?) -> [DictationCorrection])? = nil,
         languageSettings: LanguageSettings = LanguageSettings(),
-        multilingualDownload: ParakeetUltraDownload? = nil,
-        downloadNetwork: SpeechModelDownloadNetwork? = nil,
-        engineSettings: @escaping () -> EngineSettings = { EngineSettings.current() }
+        engineSettings: (() -> EngineSettings)? = nil,
+        models: SpeechModelEnvironment = SpeechModelEnvironment()
     ) {
         // Before anything reads them: Parakeet's files live in the App Group now.
-        SpeechModelStore.moveLegacyDownloads()
+        models.moveLegacyDownloads()
+        self.models = models
         let resolvedBridge = keyboardBridge ?? KeyboardBridge()
         let resolvedAudio = audio ?? SystemAudioManager()
         let initialTranscriber = transcriber ?? ParakeetTranscriber()
@@ -253,10 +254,10 @@ final class DictationController {
         self.astra = astra
         self.transcriber = initialTranscriber
         self.transcriberFactory = transcriberFactory ?? {
-            await Self.defaultTranscriber(settings: languageSettings)
+            await Self.defaultTranscriber(settings: languageSettings, models: models)
         }
-        self.multilingualDownload = multilingualDownload ?? ParakeetUltraDownload()
-        self.downloadNetwork = downloadNetwork ?? .shared
+        self.multilingualDownload = models.makeUltraDownload()
+        self.downloadNetwork = models.network
         self.cleaner = cleaner
         self.cleanupSettings = cleanupSettings
         self.cleanupTagger = cleanupTagger
@@ -278,7 +279,11 @@ final class DictationController {
         self.now = now
         self.languageSettings = languageSettings
         self.selectedGigaAM = languageSettings.gigaAMModel
-        self.engineSettings = engineSettings
+        self.engineSettings = engineSettings ?? {
+            EngineSettings.current(
+                multilingual: models.multilingual, cohereNano: models.cohereNano, languages: languageSettings
+            )
+        }
         self.dictationLanguage = languageSettings.dictationLanguage
         self.englishOnly = languageSettings.englishOnly
         self.followedKeyboardLanguage = languageSettings.keyboardDictationLanguage()
@@ -287,7 +292,7 @@ final class DictationController {
         self.style = resolvedBridge.style
         self.microphone = resolvedBridge.microphone
 
-        let hasCachedModel = ParakeetTranscriber.hasCachedModel
+        let hasCachedModel = models.hasEnglish
         resolvedBridge.publish(.offline)
         resolvedBridge.setModelInstalled(hasCachedModel)
 
@@ -303,7 +308,7 @@ final class DictationController {
         download.mayDownload = { network.mayDownload(.multilingual) }
         network.observe { [weak download] _ in download?.connectionChanged() }
         if autoPrepareOnInit {
-            CohereNanoDownload.shared.onInstalled = { [weak self] in
+            models.cohereNanoDownload.onInstalled = { [weak self] in
                 self?.syncCohereNano()
             }
             // At launch no dictation is running, so any Hex Live Activity is left over.
@@ -456,7 +461,7 @@ final class DictationController {
     func selectGigaAM(_ model: GigaAMModel?) {
         guard model != selectedGigaAM || englishOnly else { return }
         languageSettings.setEnglishOnly(false)
-        if let model { ParakeetLoadGuard(model: model.rawValue).forget() }
+        if let model { models.loadGuard(model.rawValue).forget() }
         gigaAMNotice = nil
         selectedGigaAM = model
         languageSettings.gigaAMModel = model
@@ -645,7 +650,7 @@ final class DictationController {
     func copyTranscript() {
         guard !transcript.isEmpty else { return }
         UIPasteboard.general.string = transcript
-        KeyboardClipboardTracker().markOwnedCopy()
+        KeyboardClipboardTracker(defaults: keyboardBridge.defaults).markOwnedCopy()
         copied = true
     }
 
@@ -1007,7 +1012,7 @@ final class DictationController {
                 }
                 if session.copyToPasteboard && !formatted.isEmpty {
                     UIPasteboard.general.string = formatted
-                    KeyboardClipboardTracker().markOwnedCopy()
+                    KeyboardClipboardTracker(defaults: self.keyboardBridge.defaults).markOwnedCopy()
                     self.copied = true
                     self.liveActivity.finishCopied()
                 } else {

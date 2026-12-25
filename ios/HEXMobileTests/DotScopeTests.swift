@@ -243,7 +243,9 @@ final class DotScopeTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "DotScopeClockChurnTests.\(UUID().uuidString)")!
         let controller = DictationController(
             keyboardBridge: KeyboardBridge(defaults: defaults),
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
 
         let counter = Counter()

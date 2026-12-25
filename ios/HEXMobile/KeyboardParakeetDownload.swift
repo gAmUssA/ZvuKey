@@ -370,7 +370,7 @@ extension DictationController {
         guard !speechDeferred else { return }
         guard languageSettings.gigaAMChoice() == nil else { return }
         guard !(transcriber is ParakeetTranscriber && phase == .preparingModel) else { return }
-        KeyboardParakeetDownload.shared.startIfWanted()
+        models.startKeyboardDownload()
     }
 }
 

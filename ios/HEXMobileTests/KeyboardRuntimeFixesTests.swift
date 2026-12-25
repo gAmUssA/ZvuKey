@@ -476,7 +476,9 @@ final class KeyboardRuntimeFixesTests: XCTestCase {
             transcriber: transcriber,
             transcriberFactory: { transcriber },
             now: { now },
-            autoPrepareOnInit: false
+            autoPrepareOnInit: false,
+            languageSettings: LanguageSettings(defaults: defaults),
+            models: IsolatedSpeechModels(defaults: defaults).environment
         )
         controller.prepareModel()
         try await Task.sleep(for: .milliseconds(30))
