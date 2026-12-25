@@ -1646,7 +1646,7 @@ read the pad but not reach it from the letters, whose keys it can't read yet.
 Keyboard › Keypad on both sides (off by default, `settings.keyboardKeypadOnBothSides`, App
 Group) draws a whole pad at each side instead of Apple's one on the right, in number fields and
 from the keypad key alike. Both read 1 2 3 from the top left. The gap between them is at least a
-fifth of the width and takes no touches. Each finger types its own digit, only the copy pressed
+fifth of the width and takes no touches. Each finger types its own key, only the copy pressed
 greys, and iOS's one globe is on the left pad. Joined, folded and turned keyboards keep their
 one pad. `KeypadTests` and `KeypadRenderTests` check it; the unfolded pictures are drawn by the
 tests, as simctl can't unfold the simulator.

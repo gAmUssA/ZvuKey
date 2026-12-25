@@ -244,6 +244,23 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(split.0.text, "&&")
     }
 
+    /// The switch reaches an open keyboard, its engine and its key hints together.
+    func testTheSettingTurnsHintFlicksOnAndOff() {
+        let settings = FullKeyboardSettings()
+        let saved = settings.keyFlicks
+        defer {
+            settings.keyFlicks = saved
+            KeyboardFlicks.isEnabled = saved
+        }
+        let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
+        for enabled in [false, true] {
+            settings.keyFlicks = enabled
+            view.syncSettings()
+            XCTAssertEqual(view.engine.flicksHints, enabled && !UIAccessibility.isVoiceOverRunning)
+            XCTAssertEqual(KeyboardFlicks.isEnabled, enabled)
+        }
+    }
+
     func testVoiceOverTurnsHintFlicksOff() {
         let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
         view.syncSwipeTyping(voiceOver: true)

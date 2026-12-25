@@ -41,22 +41,37 @@ final class KeypadRenderTests: XCTestCase {
         return plane
     }
 
-    /// A digit is on both pads, so greying by kind would light the wrong one too.
-    func testOnlyThePressedCopyOfADigitGreys() throws {
-        let plane = makePlane(.numberPad, width: 951, posture: .unfoldedWide)
+    /// Every key is on both pads, so greying by kind would light the wrong one too.
+    func testOnlyThePressedCopyOfAKeyGreys() throws {
+        try checkPressedCopies(of: .character("5"), type: .numberPad)
+        for kind in [KeyKind.character("5"), .character("-"), .delete, .space, .returnKey] {
+            try checkPressedCopies(of: kind, type: .default)
+        }
+    }
+
+    private func checkPressedCopies(of kind: KeyKind, type: UIKeyboardType) throws {
+        let plane = makePlane(type, width: 951, posture: .unfoldedWide)
         let idle = render(plane, dark: true)
-        let fives = plane.engine.layout.keys.filter { $0.kind == .character("5") }
-        XCTAssertEqual(fives.count, 2)
+        let copies = plane.engine.layout.keys.filter { $0.kind == kind }
+        XCTAssertEqual(copies.count, 2, "\(kind)")
         var pictures: [Data] = []
-        for five in fives {
-            let point = CGPoint(x: five.frame.midX, y: five.frame.midY)
+        for (copy, other) in [(copies[0], copies[1]), (copies[1], copies[0])] {
+            let point = CGPoint(x: copy.frame.midX, y: copy.frame.midY)
             plane.engine.touchBegan(id: 1, at: point)
-            pictures.append(render(plane, dark: true))
+            let picture = render(plane, dark: true)
+            pictures.append(picture)
+            try XCTAssertEqual(crop(picture, to: other.frame), crop(idle, to: other.frame), "\(kind)")
+            try XCTAssertNotEqual(crop(picture, to: copy.frame), crop(idle, to: copy.frame), "\(kind)")
             plane.engine.touchCancelled(id: 1)
             XCTAssertEqual(render(plane, dark: true), idle)
         }
-        XCTAssertNotEqual(pictures[0], idle)
         XCTAssertNotEqual(pictures[0], pictures[1])
+    }
+
+    private func crop(_ picture: Data, to frame: CGRect) throws -> Data {
+        let image = try XCTUnwrap(UIImage(data: picture)?.cgImage)
+        let pixels = CGRect(x: frame.minX * 2, y: frame.minY * 2, width: frame.width * 2, height: frame.height * 2)
+        return try XCTUnwrap(UIImage(cgImage: XCTUnwrap(image.cropping(to: pixels.integral))).pngData())
     }
 
     func testRenderKeypads() throws {

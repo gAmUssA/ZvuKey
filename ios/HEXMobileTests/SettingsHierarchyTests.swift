@@ -264,6 +264,13 @@ final class SettingsHierarchyTests: XCTestCase {
         XCTAssertEqual(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false), review)
         WhatsNew.markSeen(review, defaults: defaults)
         XCTAssertNil(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false))
+        let before = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 12))
+        WhatsNew.markSeen(before, defaults: defaults)
+        let keypad = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 13))
+        XCTAssertEqual(keypad.id, "1.0.0+13")
+        XCTAssertEqual(WhatsNew.decideAtLaunch(keypad, defaults: defaults, firstRun: false), keypad)
+        WhatsNew.markSeen(keypad, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(keypad, defaults: defaults, firstRun: false))
     }
 
     @MainActor
