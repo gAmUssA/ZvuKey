@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-25T15:12:26Z
-updated_at: 2026-12-25T15:27:29Z
+updated_at: 2026-12-25T16:05:37Z
 ---
 
 Review tester submissions through the read-only App Store Connect API. Keep names, contact information, private typing, screenshots and raw crash logs out of Git.
@@ -25,6 +25,6 @@ On December 25, 2026 the two App Store Connect feedback inboxes covered four com
 
 ## Verification and limits
 
-Checked both attachments privately, the build 12 source and the existing keyboard test results. A normal debug launch of those sources on a clean iPhone 13 Pro Max simulator running iOS 27.0 reproduced a temporary lock with Dev and Ultra installed and the keyboard copy enabled. After switching to Standard, Use was disabled at 9.68 seconds and available by 19.46 seconds. Use restored Dev. On a warm repeat, Use was available at the first check. This bounds one simulator run only. The tester's wait and any persistent on-device failure remain unknown.
+Checked both attachments privately, the build 12 source and the existing keyboard test results. A normal debug launch of those sources on a clean iPhone 13 Pro Max simulator running iOS 27.0 reproduced a temporary lock with Dev and Ultra installed and the keyboard copy enabled. After switching to Standard, Use was disabled at 9.68 seconds and available by 19.46 seconds. Use restored Dev. On a warm repeat, Use was available at the first check. These timings cover one simulator run only. In a follow-up, the tester confirmed that the controls eventually became available again on the phone. The tester did not report the duration.
 
 An independent idle-state check on an iOS 27.1 Duo simulator showed the choice was reversible with the keyboard copy off and on. That temporary simulator reported a data migration warning at boot, so the live switch test used a clean simulator. Removed both temporary devices and verified that the original simulator inventory and states match. No tester contact, distribution or app changes.
