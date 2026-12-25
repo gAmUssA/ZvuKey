@@ -12010,6 +12010,12 @@
             "state" : "translated",
             "value" : "字母"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буквы"
+          }
         }
       }
     },
@@ -15739,6 +15745,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将字母稍微向下拉，即可输入其角上的符号"
+          }
+        }
+      }
+    },
+    "Keypad on both sides" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры с двух сторон"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两侧数字键盘"
+          }
+        }
+      }
+    },
+    "Shows a full number pad under each thumb when the keyboard is split" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда клавиатура разделена, под каждым большим пальцем будут все цифры"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘拆分时，在每个拇指下方显示完整的数字键盘"
+          }
+        }
+      }
+    },
+    "Keypad" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифровая клавиатура"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字键盘"
           }
         }
       }

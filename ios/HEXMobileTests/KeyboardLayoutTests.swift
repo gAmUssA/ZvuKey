@@ -492,7 +492,10 @@ final class KeyboardLayoutTests: XCTestCase {
                     let z = letters.key(.character("z"))!.frame, x = letters.key(.character("x"))!.frame
                     let n = letters.key(.character("n"))!.frame, m = letters.key(.character("m"))!.frame
                     let space = layout.key(.space)!.frame, ret = layout.key(.returnKey)!.frame
-                    XCTAssertEqual(space.minX, x.minX, accuracy: 0.001, label)
+                    // The number pages' keypad key takes the bar's first letter column.
+                    let first = layout.key(.layerSwitch(.keypad))?.frame ?? space
+                    XCTAssertEqual(first == space, layer == .letters, label)
+                    XCTAssertEqual(first.minX, x.minX, accuracy: 0.001, label)
                     XCTAssertEqual(space.maxX, n.maxX, accuracy: 0.001, label)
                     XCTAssertEqual(ret.minX, m.minX, accuracy: 0.001, label)
                     XCTAssertEqual(ret.maxX, width - layout.metrics.side, accuracy: 0.001, label)

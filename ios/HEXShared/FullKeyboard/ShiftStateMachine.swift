@@ -175,7 +175,8 @@ nonisolated enum DoubleSpacePeriod {
     }
 }
 
-/// Which key page shows. 123 and #+= are transient: space or return goes back to letters.
+/// Which key page shows. 123 and #+= are transient: space or return goes back to letters. The
+/// keypad stays until its ABC key or another field.
 nonisolated struct KeyboardLayerState: Equatable, Sendable {
     private(set) var layer: KeyboardLayer
 
@@ -188,7 +189,7 @@ nonisolated struct KeyboardLayerState: Equatable, Sendable {
     }
 
     mutating func didInsert(_ text: String, field: KeyboardFieldKind = .text) {
-        guard layer != .letters, !field.isNumberPad else { return }
+        guard layer != .letters, layer != .keypad, !field.isNumberPad else { return }
         if text == " " || text == "\n" || text == "'" || text == "\u{02BC}" {
             layer = .letters
         }

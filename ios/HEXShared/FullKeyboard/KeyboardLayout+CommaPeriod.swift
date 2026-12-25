@@ -56,4 +56,33 @@ nonisolated extension KeyboardLayout {
             drawn.append((.character(mark), 3, carved.key, mark, trailing, nil))
         }
     }
+
+    /// The 123 and #+= pages' keypad key (`KeyboardLayer.keypad`), out of the space bar's
+    /// leading end where it still holds a letter-wide space after it.
+    static func addKeypadKey(
+        to drawn: inout [(kind: KeyKind, row: Int, frame: CGRect, label: String, shifted: String?)],
+        keyWidth: CGFloat,
+        gap: CGFloat
+    ) {
+        guard let i = drawn.firstIndex(where: { $0.kind == .space && $0.row == 3 }),
+              let carved = spaceBar(drawn[i].frame, takingPunctuation: false, keyWidth: keyWidth, gap: gap)
+        else { return }
+        drawn[i].frame = carved.space
+        drawn.append((.layerSwitch(.keypad), 3, carved.key, "keypad", nil))
+    }
+
+    /// The split keyboard's: out of the left bar, or the right one where the left has no room.
+    static func addSplitKeypadKey(
+        to drawn: inout [(kind: KeyKind, row: Int, frame: CGRect, label: String, rightHalf: Bool, shifted: String?)],
+        keyWidth: CGFloat,
+        gap: CGFloat
+    ) {
+        for i in drawn.indices where drawn[i].kind == .space && drawn[i].row == 3 {
+            guard let carved = spaceBar(drawn[i].frame, takingPunctuation: false, keyWidth: keyWidth, gap: gap)
+            else { continue }
+            drawn[i].frame = carved.space
+            drawn.append((.layerSwitch(.keypad), 3, carved.key, "keypad", drawn[i].rightHalf, nil))
+            return
+        }
+    }
 }

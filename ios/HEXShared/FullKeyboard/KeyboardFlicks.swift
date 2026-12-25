@@ -56,7 +56,7 @@ nonisolated enum KeyboardFlicks {
         switch layer {
         case .symbols:
             return
-        case .numbers:
+        case .numbers, .keypad:
             for i in keys.indices where keys[i].shifted == nil && keys[i].row > 0 {
                 if let c = keys[i].character { keys[i].flick = numbersPage[c] }
             }

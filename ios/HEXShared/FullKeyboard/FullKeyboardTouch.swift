@@ -59,7 +59,10 @@ extension FullKeyboardEngine {
     /// A press that types the character key it slides onto: 123, ABC and #+= (with a page to
     /// go back to), and shift.
     static func slidesToType(_ touch: ActiveTouch) -> Bool {
-        touch.returnLayer != nil || touch.key.kind == .shift
+        // The keypad comes up under the finger that opened it, and the letters under ABC's: a
+        // small move there is still a tap.
+        if touch.returnLayer == .keypad || touch.key.kind == .layerSwitch(.keypad) { return false }
+        return touch.returnLayer != nil || touch.key.kind == .shift
     }
 
     /// A language swipe's direction, or nil when it was too short or more up than along.

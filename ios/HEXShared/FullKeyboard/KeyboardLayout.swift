@@ -4,6 +4,8 @@ nonisolated enum KeyboardLayer: Equatable, Hashable, Sendable {
     case letters
     case numbers
     case symbols
+    /// The number pad opened from the 123 page of an ordinary field (`KeyboardNumberPad`).
+    case keypad
 }
 
 nonisolated enum KeyboardOrientation: Equatable, Sendable {
@@ -52,6 +54,8 @@ nonisolated struct KeyboardKey: Equatable, Sendable {
         if case .character(let text) = kind { return text }
         return nil
     }
+
+    var isDigit: Bool { character?.first?.isNumber == true }
 
     /// One of Settings › Keyboard › Number row's digits (`KeyboardLayout.numberRowIndex`).
     var isNumberRow: Bool { row == KeyboardLayout.numberRowIndex }
@@ -676,6 +680,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         pad: KeyboardPadPlacement? = nil,
         numberRow: Bool = false,
         joinsUnfoldedKeyboard: Bool = false,
+        keypadOnBothSides: Bool = false,
         splitInLandscape: Bool = false,
         dvorakPunctuation: Bool = false,
         commaPeriodKeys: Bool = false,
@@ -711,13 +716,14 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         )
         if let availableHeight { metrics = metrics.fitted(toHeight: availableHeight) }
         self.metrics = metrics
-        if field.isNumberPad, metrics.pad == nil {
+        if field.isNumberPad || layer == .keypad, metrics.pad == nil {
             padLetterWidth = nil
             split = nil
             keys = Self.buildNumberPadKeys(
                 width: width, metrics: metrics, orientation: orientation, posture: posture, phoneSize: phoneSize,
                 decimal: field == .decimalPad, showsGlobe: showsGlobe, inset: self.horizontalInset, hexPlacement: hexPlacement,
-                joinsUnfoldedKeyboard: joinsUnfoldedKeyboard
+                joinsUnfoldedKeyboard: joinsUnfoldedKeyboard, bothSides: keypadOnBothSides,
+                lettersLabel: field.isNumberPad ? nil : language.lettersKeyLabel
             )
             return
         }
@@ -1000,7 +1006,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         switch layer {
         case .letters:
             return language.letterRows(language.offered(letters))
-        case .numbers:
+        case .numbers, .keypad:
             return [
                 "1234567890".map(String.init),
                 ["-", "/", ":", greek ? "·" : ";", "(", ")", "$", "&", "@", "\""],
@@ -1126,7 +1132,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 add(.shift, row: 2, x: left, w: row3ModW, label: "shift")
             case .numbers:
                 add(.layerSwitch(.symbols), row: 2, x: left, w: modW, label: "#+=")
-            case .symbols:
+            case .symbols, .keypad:
                 add(.layerSwitch(.numbers), row: 2, x: left, w: modW, label: "123")
             }
             if layer == .letters {
@@ -1293,6 +1299,9 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         // a period just right of it, taking their width from it, where the bar still holds a
         // letter-wide key and a space besides both.
         if commaPeriodKeys { Self.addCommaPeriodKeys(to: &drawn, keyWidth: referenceW, gap: m.gap) }
+        if m.pad == nil, layer != .letters, field.takesWords {
+            Self.addKeypadKey(to: &drawn, keyWidth: referenceW, gap: m.gap)
+        }
 
         // Touch targets: split every gap down the middle; outer keys reach the edges, and row 1
         // the gap under the strip (or the strip's bottom band).

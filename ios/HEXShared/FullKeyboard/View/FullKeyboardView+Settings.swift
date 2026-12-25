@@ -41,15 +41,18 @@ extension FullKeyboardView {
         onPreferredHeightChange?()
     }
 
-    /// Both split preferences change the targets without changing the keyboard's height.
+    /// The split preferences change the targets without changing the keyboard's height.
     func syncSplitKeyboard() {
         let settings = FullKeyboardSettings()
         let joins = settings.joinsKeyboardWhenUnfolded
         let landscape = settings.splitInLandscape
-        guard engine.joinsUnfoldedKeyboard != joins || engine.splitInLandscape != landscape else { return }
+        let bothSides = settings.keypadOnBothSides
+        guard engine.joinsUnfoldedKeyboard != joins || engine.splitInLandscape != landscape
+            || engine.keypadOnBothSides != bothSides else { return }
         plane.cancelAllTouches()
         dismissStyleMenu()
         engine.joinsUnfoldedKeyboard = joins
+        engine.keypadOnBothSides = bothSides
         engine.splitInLandscape = landscape
         setNeedsLayout()
     }

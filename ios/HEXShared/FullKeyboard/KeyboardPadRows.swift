@@ -14,7 +14,7 @@ extension KeyboardLayout {
     /// Apple's row 3 two-symbol keys: the lower one types, the upper one with shift.
     static func padPairs(letters rowThree: [String], layer: KeyboardLayer) -> [(String, String?)] {
         switch layer {
-        case .numbers:
+        case .numbers, .keypad:
             return ["%", "-", "+", "=", "/", ";", ":"].map { ($0, nil) } + [(",", "!"), (".", "?")]
         case .symbols:
             return ["§", "|", "~", "…", "\\", "<", ">", "!", "?"].map { ($0, nil) }
@@ -36,7 +36,7 @@ extension KeyboardLayout {
             // The iPhone's French apostrophe key is the iPad's ' and : pair key (`padPairs`).
             let rows = language.letterRows(letters).map { language.isFrench ? $0.filter { $0 != FrenchTyping.key } : $0 }
             return (rows[0], rows[1], padPairs(letters: rows[2], layer: .letters))
-        case .numbers:
+        case .numbers, .keypad:
             return (digits, ["@", "#", "$", "&", "*", "(", ")", "'", "\""], padPairs(letters: [], layer: .numbers))
         case .symbols:
             return (digits, ["€", "£", "¥", "_", "^", "[", "]", "{", "}"], padPairs(letters: [], layer: .symbols))
@@ -105,7 +105,7 @@ extension KeyboardLayout {
         let shiftW = padShiftRatio(language: language, letters: letters, layer: layer) * lw
         let page: (KeyKind, String) = switch layer {
         case .letters: (.shift, "shift")
-        case .numbers: (.layerSwitch(.symbols), "#+=")
+        case .numbers, .keypad: (.layerSwitch(.symbols), "#+=")
         case .symbols: (.layerSwitch(.numbers), "123")
         }
         add(page.0, 2, left, shiftW, page.1)

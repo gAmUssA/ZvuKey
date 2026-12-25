@@ -46,12 +46,18 @@ nonisolated enum KeyboardNumberPad {
     static let splitKeyWidth: CGFloat = 304.0 / 3
     static let splitRightMargin: CGFloat = 80
     static let duoGap: CGFloat = 7
+    /// With a pad in each half, the least share of the width left empty between them.
+    static let centreShare: CGFloat = 0.2
 }
 
 nonisolated extension KeyboardLayout {
     /// Whether this layout is Hex's number pad rather than its key rows (never on an iPad, whose
     /// number fields keep the 123 page, as Apple's iPad keyboard does).
-    var isNumberPad: Bool { field.isNumberPad && metrics.pad == nil }
+    var isNumberPad: Bool { (field.isNumberPad || layer == .keypad) && metrics.pad == nil }
+
+    /// The pad an ordinary field opens from its 123 page: a fourth column adds space, a hyphen
+    /// and return, and ABC goes back to the letters.
+    var isTextKeypad: Bool { isNumberPad && !field.isNumberPad }
 
     /// The pad's keys: four rows in the letter keys' band (with Settings › Keyboard › Number
     /// row, its band too), Apple's columns, the Hex key in the strip, and on a Home-button
@@ -67,64 +73,98 @@ nonisolated extension KeyboardLayout {
         showsGlobe: Bool,
         inset: CGFloat,
         hexPlacement: HexKeyPlacement,
-        joinsUnfoldedKeyboard: Bool = false
+        joinsUnfoldedKeyboard: Bool = false,
+        bothSides: Bool = false,
+        lettersLabel: String? = nil
     ) -> [KeyboardKey] {
         let split = posture.splitsKeyboard && orientation == .portrait && !joinsUnfoldedKeyboard
         let gap = posture == .phone ? KeyboardNumberPad.gap : KeyboardNumberPad.duoGap
         let top = m.stripArea + m.keysTop
         let bottom = m.totalHeight - m.keysBottom
         let keyHeight = (bottom - top - 3 * gap) / 4
+        let text = lettersLabel != nil
+        /// Columns `span` wide in all, from `start`.
+        func spread(from start: CGFloat, span: CGFloat) -> [(x: CGFloat, w: CGFloat)] {
+            let count: CGFloat = text ? 4 : 3
+            let w = (span - (count - 1) * gap) / count
+            return (0..<Int(count)).map { (start + CGFloat($0) * (w + gap), w) }
+        }
         // Columns: Apple's upright iPhone pad runs edge to edge; turned, its keycaps are centred;
         // on the Duo split, its right half; elsewhere on the Duo, the letter keys' edges.
-        var columns: [(x: CGFloat, w: CGFloat)]
-        if split {
-            let w = KeyboardNumberPad.splitKeyWidth
-            let x0 = width - inset - KeyboardNumberPad.splitRightMargin - 3 * w - 2 * gap
-            columns = (0..<3).map { (x0 + CGFloat($0) * (w + gap), w) }
+        var pads: [[(x: CGFloat, w: CGFloat)]]
+        let splitSpan = 3 * KeyboardNumberPad.splitKeyWidth + 2 * gap
+        if split, bothSides {
+            let left = inset + m.side
+            let room = width - 2 * left
+            let span = min(splitSpan, room * (1 - KeyboardNumberPad.centreShare) / 2)
+            pads = [spread(from: left, span: span), spread(from: width - left - span, span: span)]
+        } else if split {
+            pads = [spread(from: width - inset - KeyboardNumberPad.splitRightMargin - splitSpan, span: splitSpan)]
         } else if orientation == .landscape || posture == .unfoldedWide {
-            let w = KeyboardNumberPad.landscapeKeyWidth
-            let x0 = ((width - 3 * w - 2 * gap) / 2).rounded()
-            columns = (0..<3).map { (x0 + CGFloat($0) * (w + gap), w) }
+            let span = 3 * KeyboardNumberPad.landscapeKeyWidth + 2 * gap
+            pads = [spread(from: ((width - span) / 2).rounded(), span: span)]
         } else {
             let left = posture == .phone ? (phoneSize == .homeButton ? 4.5 : 14.0 / 3) : inset + m.side
             let right = posture == .phone ? 6 : inset + m.side
-            let avail = width - left - right - 2 * gap
-            let pixel: CGFloat = phoneSize == .homeButton ? 2 : 3
-            let side = (avail / 3 * pixel).rounded(.down) / pixel
-            columns = [(left, side), (left + side + gap, avail - 2 * side), (width - right - side, side)]
+            if text {
+                pads = [spread(from: left, span: width - left - right)]
+            } else {
+                let avail = width - left - right - 2 * gap
+                let pixel: CGFloat = phoneSize == .homeButton ? 2 : 3
+                let side = (avail / 3 * pixel).rounded(.down) / pixel
+                pads = [[(left, side), (left + side + gap, avail - 2 * side), (width - right - side, side)]]
+            }
         }
-        let rows: [[KeyKind?]] = [
-            ["1", "2", "3"].map { .character($0) },
-            ["4", "5", "6"].map { .character($0) },
-            ["7", "8", "9"].map { .character($0) },
-            [decimal ? .character(KeyboardNumberPad.separator) : nil, .character("0"), .delete],
-        ]
+        let separator = KeyKind.character(KeyboardNumberPad.separator)
+        let digits: [[KeyKind?]] = ["123", "456", "789"].map { $0.map { .character(String($0)) } }
+        let rows: [[KeyKind?]] = text
+            ? [digits[0] + [.delete], digits[1] + [.space], digits[2] + [.character("-")],
+               [.layerSwitch(.letters), .character("0"), separator, .returnKey]]
+            : digits + [[decimal ? separator : nil, .character("0"), .delete]]
+        func label(_ kind: KeyKind) -> String {
+            switch kind {
+            case .character(let text): text
+            case .space: "space"
+            case .returnKey: "return"
+            case .layerSwitch: lettersLabel ?? ""
+            default: "delete"
+            }
+        }
         let hitTop = m.stripArea - max(m.stripBottom, stripTouchBand)
         var keys: [KeyboardKey] = []
-        for (r, row) in rows.enumerated() {
-            let y = top + CGFloat(r) * (keyHeight + gap)
-            let y0 = r == 0 ? hitTop : y - gap / 2
-            let y1 = r == 3 ? m.totalHeight : y + keyHeight + gap / 2
-            for (c, kind) in row.enumerated() {
-                let col = columns[c]
-                let x0 = c == 0 ? 0 : col.x - gap / 2
-                let x1 = c == 2 ? width : col.x + col.w + gap / 2
-                let frame = CGRect(x: col.x, y: y, width: col.w, height: keyHeight)
-                let hit = CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
-                if r == 3, c == 0, showsGlobe {
-                    // The blank corner holds the globe; on the decimal pad it shares it.
-                    let half = kind == nil ? frame : CGRect(x: frame.minX, y: y, width: (col.w - gap) / 2, height: keyHeight)
-                    let halfHit = kind == nil ? hit : CGRect(x: x0, y: y0, width: half.maxX + gap / 2 - x0, height: y1 - y0)
-                    keys.append(KeyboardKey(kind: .globe, row: r, frame: half, hitFrame: halfHit, label: "globe"))
-                    if let kind {
-                        let rest = CGRect(x: half.maxX + gap, y: y, width: frame.maxX - half.maxX - gap, height: keyHeight)
-                        keys.append(KeyboardKey(kind: kind, row: r, frame: rest, hitFrame: CGRect(x: halfHit.maxX, y: y0, width: x1 - halfHit.maxX, height: y1 - y0), label: KeyboardNumberPad.separator))
+        for (side, columns) in pads.enumerated() {
+            // Two pads leave the middle to neither, as the split letters do, and so does the pad
+            // of an ordinary field in the right half. A number field's own reaches the left edge.
+            let reachesLeft = side == 0 && !(split && text && !bothSides)
+            let reachesRight = side == pads.count - 1
+            // iOS's own input-mode button lies over the one globe key, so only one pad has it.
+            let globe = showsGlobe && side == 0
+            for (r, row) in rows.enumerated() {
+                let y = top + CGFloat(r) * (keyHeight + gap)
+                let y0 = r == 0 ? hitTop : y - gap / 2
+                let y1 = r == 3 ? m.totalHeight : y + keyHeight + gap / 2
+                for (c, kind) in row.enumerated() {
+                    let col = columns[c]
+                    let x0 = c == 0 && reachesLeft ? 0 : col.x - gap / 2
+                    let x1 = c == columns.count - 1 && reachesRight ? width : col.x + col.w + gap / 2
+                    let frame = CGRect(x: col.x, y: y, width: col.w, height: keyHeight)
+                    let hit = CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+                    if globe, text ? kind == .character("-") : r == 3 && c == 0 {
+                        // The blank corner holds the globe, or it shares the separator's cell; an
+                        // ordinary field's pad pairs it with the hyphen, as ABC needs a whole one.
+                        let half = kind == nil ? frame : CGRect(x: frame.minX, y: y, width: (col.w - gap) / 2, height: keyHeight)
+                        let halfHit = kind == nil ? hit : CGRect(x: x0, y: y0, width: half.maxX + gap / 2 - x0, height: y1 - y0)
+                        keys.append(KeyboardKey(kind: .globe, row: r, frame: half, hitFrame: halfHit, label: "globe"))
+                        if let kind {
+                            let rest = CGRect(x: half.maxX + gap, y: y, width: frame.maxX - half.maxX - gap, height: keyHeight)
+                            let restHit = CGRect(x: halfHit.maxX, y: y0, width: x1 - halfHit.maxX, height: y1 - y0)
+                            keys.append(KeyboardKey(kind: kind, row: r, frame: rest, hitFrame: restHit, label: label(kind)))
+                        }
+                        continue
                     }
-                    continue
+                    guard let kind else { continue }
+                    keys.append(KeyboardKey(kind: kind, row: r, frame: frame, hitFrame: hit, label: label(kind)))
                 }
-                guard let kind else { continue }
-                let label: String = if case .character(let text) = kind { text } else { "delete" }
-                keys.append(KeyboardKey(kind: kind, row: r, frame: frame, hitFrame: hit, label: label))
             }
         }
         keys.append(stripHexKey(width: width, metrics: m, inset: inset, placement: hexPlacement == .stripLeading ? .stripLeading : .stripTrailing))

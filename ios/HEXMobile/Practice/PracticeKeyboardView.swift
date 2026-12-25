@@ -79,6 +79,7 @@ final class PracticeKeys: UIView {
             case .shift: title = String(localized: "Shift")
             case .space: title = String(localized: "Space")
             case .returnKey: title = String(localized: "Return")
+            case .layerSwitch(.keypad): title = String(localized: "Keypad")
             case .layerSwitch: title = key.label
             case .hex, .globe, .emoji, .dismiss: return nil
             }

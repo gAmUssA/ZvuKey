@@ -222,6 +222,16 @@ struct KeyboardSettingsPage: View {
                             detail: String(localized: "Keeps the keys together instead of splitting them"),
                             isOn: binding(\.joinsKeyboardWhenUnfolded)
                         )
+
+                        SettingsDivider()
+
+                        SettingsToggleRow(
+                            title: String(localized: "Keypad on both sides"),
+                            detail: String(localized: """
+                                Shows a full number pad under each thumb when the keyboard is split
+                                """),
+                            isOn: binding(\.keypadOnBothSides)
+                        )
                     }
                 }
             }
