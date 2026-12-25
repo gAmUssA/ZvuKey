@@ -182,6 +182,10 @@ final class FullKeyboardEngine {
     var joinsUnfoldedKeyboard = false {
         didSet { if joinsUnfoldedKeyboard != oldValue { rebuildLayout(cause: "join_unfolded") } }
     }
+    /// Settings › Keyboard › Keypad on both sides (off by default): the split Duo's number pads.
+    var keypadOnBothSides = false {
+        didSet { if keypadOnBothSides != oldValue { rebuildLayout(cause: "keypad_sides") } }
+    }
 
     var splitInLandscape = false {
         didSet { if splitInLandscape != oldValue { rebuildLayout(cause: "split_landscape") } }
@@ -1498,6 +1502,7 @@ final class FullKeyboardEngine {
             pad: pad,
             numberRow: hasNumberRow,
             joinsUnfoldedKeyboard: joinsUnfoldedKeyboard,
+            keypadOnBothSides: keypadOnBothSides,
             splitInLandscape: splitInLandscape,
             dvorakPunctuation: dvorakPunctuation,
             commaPeriodKeys: commaPeriodKeys,

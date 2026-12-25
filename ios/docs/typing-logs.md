@@ -65,7 +65,7 @@ Units and spaces:
 - A key id is the character itself for character keys (always one character:
   `"a"`, `"7"`, `"@"`; letters lowercase) and a word for the others: `shift`,
   `delete`, `space`, `return`, `hex`, `globe`, `layer:numbers`,
-  `layer:symbols`, `layer:letters`.
+  `layer:symbols`, `layer:letters`, `layer:keypad`.
 
 ## Events
 
@@ -130,7 +130,7 @@ Written when the key layout or shift changes, and when a session starts.
   slide, let go), `shift_key`, `typed` (a one-shot shift turned off), `auto`
   (auto-capitalization), `cancel`, `language` (the keyboard layout changed),
   `letters` (its letters' arrangement changed).
-- `layer` (`letters`/`numbers`/`symbols`), `shift` (`off`/`on`/`locked`),
+- `layer` (`letters`/`numbers`/`symbols`/`keypad`), `shift` (`off`/`on`/`locked`),
   `shiftHeld` (only when true), `field` (`text`/`url`/`email`), `orientation`,
   `width`, `height` (the keys' layout), `view` `[w, h]`, `safeArea`,
   `horizontalInset` (landscape), `globe`, `hexPlacement`, `language`

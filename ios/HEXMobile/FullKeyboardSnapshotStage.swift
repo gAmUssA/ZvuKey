@@ -430,6 +430,14 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                     view.engine.touchBegan(id: 901, at: center(of: kind, in: view))
                     view.engine.touchEnded(id: 901, at: center(of: kind, in: view))
                 }
+            case "keypad":
+                for kind in [KeyKind.layerSwitch(.numbers), .layerSwitch(.keypad)] {
+                    view.engine.touchBegan(id: 906, at: center(of: kind, in: view))
+                    view.engine.touchEnded(id: 906, at: center(of: kind, in: view))
+                }
+            case "keypad-page":
+                view.engine.touchBegan(id: 907, at: center(of: .layerSwitch(.numbers), in: view))
+                view.engine.touchEnded(id: 907, at: center(of: .layerSwitch(.numbers), in: view))
             case "capslock":
                 view.engine.touchBegan(id: 902, at: center(of: .shift, in: view))
                 view.engine.touchEnded(id: 902, at: center(of: .shift, in: view))

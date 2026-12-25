@@ -1626,9 +1626,30 @@ secure one (a PIN): it brings its own keyboard there, as it always did. `type="n
 asks for `.numbersAndPunctuation` and keeps the 123 page. The pad is a field kind of its own
 (`KeyboardFieldKind.numberPad`, `.decimalPad`) that takes no words: no suggestions,
 autocorrect, swipe, Learn how I type or Adaptive touch, and typing logs name the field as such.
-ZvuKey's keys have no VoiceOver elements anywhere yet, the pad's included. Unit tests
-(`KeyboardLayoutTests`, `FullKeyboardEngineTests`, `ShiftStateMachineTests`) and simulator
-screenshots beside Apple's; no physical iPhone run checks it.
+VoiceOver reads the pad's keys row by row (`makeKeypadElements`); ZvuKey's other pages have no
+VoiceOver elements yet. Unit tests (`KeyboardLayoutTests`, `FullKeyboardEngineTests`,
+`ShiftStateMachineTests`) and simulator screenshots beside Apple's; no physical iPhone run
+checks it.
+
+**Keypad in an ordinary field (ZvuKey).** The 123 and #+= pages of a text or web search field
+have a keypad key at the start of the space bar, a letter wide. It opens the pad as a page
+(`KeyboardLayer.keypad`), never as another kind of field, so suggestions, autocorrect and every
+field restriction stay as they were. A fourth column adds delete, space, a hyphen and return,
+and the bottom row is ABC, 0, the region's separator and return. The pad stays up after space
+and return. ABC goes back to the letters in the same language and arrangement, and another
+field starts on its own first page. The finger that opens or closes the pad can't slide onto a
+digit or letter. Where iOS needs a globe it shares the hyphen's cell. URL and email fields, whose
+bottom row is full, and iPads don't have the key. The letters page is unchanged. VoiceOver can
+read the pad but not reach it from the letters, whose keys it can't read yet.
+
+**Keypad on both sides (ZvuKey).** On the Duo unfolded upright with its keyboard split, Settings ›
+Keyboard › Keypad on both sides (off by default, `settings.keyboardKeypadOnBothSides`, App
+Group) draws a whole pad at each side instead of Apple's one on the right, in number fields and
+from the keypad key alike. Both read 1 2 3 from the top left. The gap between them is at least a
+fifth of the width and takes no touches. Each finger types its own digit, only the copy pressed
+greys, and iOS's one globe is on the left pad. Joined, folded and turned keyboards keep their
+one pad. `KeypadTests` and `KeypadRenderTests` check it; the unfolded pictures are drawn by the
+tests, as simctl can't unfold the simulator.
 
 ## Comma and period keys (full keyboard, iPhone)
 

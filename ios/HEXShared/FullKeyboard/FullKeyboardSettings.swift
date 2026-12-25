@@ -160,6 +160,7 @@ struct FullKeyboardSettings {
         static let wordSuggestionPlacement = "settings.keyboardWordSuggestionPlacement"
         static let numberRow = "settings.keyboardNumberRow"
         static let splitInLandscape = "settings.keyboardSplitInLandscape"
+        static let keypadOnBothSides = "settings.keyboardKeypadOnBothSides"
         static let keyFlicks = "settings.keyboardKeyFlicks"
         static let dictationBarAutoStart = "settings.dictationBarAutoStart"
         static let joinKeyboardWhenUnfolded = "experiments.joinKeyboardWhenUnfolded"
@@ -507,6 +508,13 @@ struct FullKeyboardSettings {
     var joinsKeyboardWhenUnfolded: Bool {
         get { defaults?.bool(forKey: Key.joinKeyboardWhenUnfolded) ?? false }
         nonmutating set { defaults?.set(newValue, forKey: Key.joinKeyboardWhenUnfolded) }
+    }
+
+    /// Settings › Keyboard › Keypad on both sides (off by default): the Duo unfolded upright,
+    /// with its keyboard split, shows a whole number pad in each half instead of the right one.
+    var keypadOnBothSides: Bool {
+        get { defaults?.bool(forKey: Key.keypadOnBothSides) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.keypadOnBothSides) }
     }
 
     /// Settings › Labs › Dvorak punctuation keys (off by default): English's Dvorak

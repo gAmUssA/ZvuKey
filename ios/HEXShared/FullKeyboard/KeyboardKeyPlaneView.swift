@@ -106,6 +106,19 @@ final class KeyboardKeyPlaneView: UIView {
             || (engine.startsTwoThumbSelection && (suggestionFrame ?? engine.layout.stripFrame).contains(point))
     }
 
+    /// VoiceOver's keys, built again when the layout is (`makeKeypadElements`).
+    private var keypadElements: (revision: Int, keys: [KeypadAccessibilityKey]?)?
+
+    override var accessibilityElements: [Any]? {
+        get {
+            if keypadElements?.revision != engine.layoutRevision {
+                keypadElements = (engine.layoutRevision, makeKeypadElements())
+            }
+            return keypadElements?.keys
+        }
+        set {}
+    }
+
     // MARK: - Drawing
 
     override func draw(_ rect: CGRect) {
@@ -144,8 +157,13 @@ final class KeyboardKeyPlaneView: UIView {
             let labelFrame = key.row == 3
                 ? CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height + layout.metrics.bottomRowTrim)
                 : frame
-            if layout.isNumberPad, key.kind != .hex, key.kind != .globe {
-                drawNumberPadKey(key, in: frame, pressed: pressed.contains(key.kind), landscape: layout.orientation == .landscape, context: context, radius: radius, showGlyphs: showGlyphs)
+            if layout.isNumberPad, layout.isTextKeypad ? key.isDigit : (key.character != nil || key.kind == .delete) {
+                // A digit can be on both pads: only the one under the finger greys.
+                let held = engine.touches.values.contains { $0.key == key }
+                drawNumberPadKey(
+                    key, in: frame, pressed: held, landscape: layout.orientation == .landscape,
+                    context: context, radius: radius, showGlyphs: showGlyphs
+                )
                 continue
             }
             switch key.kind {
@@ -185,7 +203,7 @@ final class KeyboardKeyPlaneView: UIView {
                     )
                 }
                 guard showGlyphs(), let spaceLabel else { continue }
-                if layout.split?.isLandscapePhone == true {
+                if layout.split?.isLandscapePhone == true || layout.isTextKeypad {
                     drawSplitSpaceLabel(spaceLabel, in: labelFrame)
                 } else {
                     drawText(
@@ -243,6 +261,13 @@ final class KeyboardKeyPlaneView: UIView {
                 let lit = pressed.contains(key.kind)
                 context.fillKeycap(frame, fill: lit ? palette.keyHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
                 guard showGlyphs() else { continue }
+                if key.kind == .layerSwitch(.keypad) {
+                    drawSymbol(
+                        "circle.grid.3x3.fill", in: labelFrame, color: palette.keyText,
+                        pointSize: isLandscape ? 15 : 17
+                    )
+                    continue
+                }
                 var style = isLandscape
                     ? (key.label == "123" && key.row == 3 ? LabelStyle(size: 15.5, weight: UIFont.Weight(rawValue: -0.05), yOffset: 0)
                         : key.row == 3 ? LabelStyle(size: 17.75, weight: UIFont.Weight(rawValue: 0.08), yOffset: -0.83)
@@ -309,6 +334,7 @@ final class KeyboardKeyPlaneView: UIView {
             .font: UIFont.systemFont(ofSize: 10, weight: .semibold), .kern: 2.0, .foregroundColor: ink,
         ]
         if landscape {
+            let letters = engine.layout.isTextKeypad ? nil : letters
             let digitSize = (text as NSString).size(withAttributes: [.font: digitFont])
             drawText(text, in: frame, font: digitFont, color: ink)
             if let letters {
@@ -888,6 +914,9 @@ final class KeyboardKeyPlaneView: UIView {
     /// and trackpad state are unchanged, avoiding 35-key full-plane CoreGraphics redraws on taps.
     func invalidateChanges() {
         let layout = engine.layout
+        if lastDrawnLayer != layout.layer, lastDrawnLayer == .keypad || layout.layer == .keypad {
+            UIAccessibility.post(notification: .layoutChanged, argument: nil)
+        }
         let hideGlyphs = engine.isTrackpadActive || (engine.isSelectionActive && !engine.selectionActionsShown)
         let hasActiveFlick = engine.touches.values.contains(where: \.isPulled)
         guard lastDrawnLayoutRevision == engine.layoutRevision,
@@ -896,6 +925,7 @@ final class KeyboardKeyPlaneView: UIView {
               lastDrawnShift == engine.shift,
               lastDrawnHideGlyphs == hideGlyphs,
               glyphFade == nil,
+              !layout.isNumberPad,
               !hasActiveFlick else {
             setNeedsDisplay()
             return

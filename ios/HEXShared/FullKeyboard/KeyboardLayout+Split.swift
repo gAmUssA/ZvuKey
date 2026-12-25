@@ -100,7 +100,8 @@ extension KeyboardLayout {
         switch layer {
         case .letters: add(.shift, row: 2, x: left, w: modifierWidth, label: "shift", rightHalf: false)
         case .numbers: add(.layerSwitch(.symbols), row: 2, x: left, w: modifierWidth, label: "#+=", rightHalf: false)
-        case .symbols: add(.layerSwitch(.numbers), row: 2, x: left, w: modifierWidth, label: "123", rightHalf: false)
+        case .symbols, .keypad:
+            add(.layerSwitch(.numbers), row: 2, x: left, w: modifierWidth, label: "123", rightHalf: false)
         }
         _ = addRow(rows[2], row: 2, leftStart: left + thirdInset, rightEnd: right - thirdInset)
         add(.delete, row: 2, x: right - modifierWidth, w: modifierWidth, label: "delete", rightHalf: true)
@@ -154,6 +155,7 @@ extension KeyboardLayout {
         // space bar and a period just right of the right half's, taking their width from the
         // bars, where each still holds a letter-wide key and a space besides it.
         if commaPeriodKeys { Self.addSplitCommaPeriodKeys(to: &drawn, keyWidth: keyWidth, gap: gap) }
+        if layer != .letters, field.takesWords { Self.addSplitKeypadKey(to: &drawn, keyWidth: keyWidth, gap: gap) }
 
         // Touch targets: each half tiles from its side to half a gap past its inner key; the
         // middle between the halves is no key's.
