@@ -1546,13 +1546,29 @@ reads the device's model, not its idiom), and Key flicks takes its place.
 **Key hints (ZvuKey).** On iPhone, [Placement](#placement) selects the top-left
 or top-right corner. The hint is 8.5 pt, with the ink 5.2 pt from the chosen
 edge and the top of a digit 3 pt down. The hints are 1 to 0 over row 1,
-@ # $ % & - ( ) : over row 2 and " ' , . ! ? / over row 3 (`KeyboardHints`). English on QWERTY
-only, the rows they were read on; other languages and layouts keep Apple's long presses. With
-Number row on, row 1 keeps none. Held, a key opens its callout on the hint, under the
+@ # $ % & - ( ) : over row 2 and " ' , . ! ? / over row 3 (`KeyboardHints`) in English on QWERTY,
+the rows they were read on. Russian on ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ has its own set by position:
+1 to 0 and № over row 1, @ # ₽ % & - ( ) : ; + over row 2 and " ' , . ! ? / … — over row 3.
+Транслит keeps its Cyrillic letter hints and has no symbols; other languages and layouts keep
+Apple's long presses. With Number row on, row 1 keeps none. An English key held opens its callout on the hint, under the
 finger, then its own letter and accents (Quick accents, when on, still opens on the main
 accent). Let go in place and the hint goes in as a typed character, as a flick does: a mark
 after a word corrects it, a digit is just a digit (typing logs: `insert` `src: hint`). The keys'
-frames don't change, so Spatial autocorrect and swipes see the same keyboard. The space bar
+frames don't change, so Spatial autocorrect and swipes see the same keyboard. A Russian hold
+is as it was without hints (its letters' own variants, ё and ъ among them).
+
+**Pulling a hint down (ZvuKey).** Settings › Keyboard › Key flicks (on by default, the iPad's
+`settings.keyboardKeyFlicks`): pull a letter down a little and let go, and its hint goes in
+(`flicksHint`, `insert` `src: flick`). It takes at least 20 pt down and 1.75 pt down for each
+point across, both from where the finger went down, and the key's pop-up shows the hint while
+letting go would type it. Pull back or aside and the key is a letter again. At one key's pitch
+(about 39 pt on a 402 pt iPhone) the touch becomes a swipe as before, so "in" and "от" still
+swipe; right after tapped letters that takes 1.65 pitches. A thumb low on row 3, less than 20 pt
+above the space bar, still slides onto space, and with Slide to delete on a pull that ends on
+delete is never a hint. A cancelled touch types nothing, and a rollover
+types the hint first. Off, Russian shows no hints (they have no hold) and English keeps its
+holds. VoiceOver turns the pull off, as it does swipe typing. The 20 pt and 1.75 are ZvuKey's
+choices, checked with synthetic touches and not yet with thumbs on an iPhone. The space bar
 names the keyboard's language when nothing else does (Gboard's "English"). The docked iPad keeps
 Apple's key flicks instead.
 
@@ -1728,7 +1744,7 @@ undo or redo key there, so ABC takes the room of Apple's undo and second ABC.
 German is QWERTZ without ü, ö and ä as Apple's iPad German is, holding them on u, o and a.
 Measured against Apple's iPad mini in English, German and French (every key within a point);
 the other languages' rows follow the same rule unmeasured. **Key flicks** (Settings ›
-Keyboard › Key flicks, on by default, shown only on an iPad; `settings.keyboardKeyFlicks`,
+Keyboard › Key flicks, on by default; an iPhone's are its corner hints, Pulling a hint down; `settings.keyboardKeyFlicks`,
 App Group): as on Apple's mini and 11-inch keyboards, every docked letter key carries a small
 grey character over its letter, and pulling the key down types it (`KeyboardFlicks`): 1 to 0
 over row 1, @ # $ & * ( ) ' " over row 2 and % - + = / ; : over row 3 in English and German,
@@ -1748,7 +1764,7 @@ as before, and the pull then moves through them. Apple's own switch (Settings �
 Keyboard › Enable Key Flicks) can't be read by a keyboard extension, hence ZvuKey's. Typing
 logs mark it `ui flick` and `insert` `src: flick`. On the simulator Apple's keys animate
 the pull the same way but synthetic touches never made one type its character, so where it
-commits is ZvuKey's choice, not a measurement. Never on the floating keyboard or an iPhone. Docked, a held key's accents open
+commits is ZvuKey's choice, not a measurement. Never on the floating keyboard. Docked, a held key's accents open
 in Apple's iPad cells (below). The sizes are Apple's iPad key sizes (`KeyboardPadSize`,
 `KeyboardPadPlacement`, `KeyboardMetrics.pad`), measured beside Apple's keyboard in the iPadOS 27.2 simulator:
 docked, Apple's key heights, row pitch, gaps and side inset for the iPad mini (under 800 pt

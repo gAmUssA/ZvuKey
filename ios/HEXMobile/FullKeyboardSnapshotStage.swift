@@ -398,6 +398,10 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 view.showAllowPasteHint()
             case "pressed":
                 view.debugPress("g")
+            case "flick":
+                let point = center(of: .character(FullKeyboardSnapshotStage.accentKey), in: view)
+                view.engine.touchBegan(id: 905, at: point)
+                view.engine.touchMoved(id: 905, to: CGPoint(x: point.x, y: point.y + KeyboardFlicks.hintPull + 2))
             case "accents":
                 let key = FullKeyboardSnapshotStage.accentKey
                 let serbian = FullKeyboardSnapshotStage.layout == .serbianLatin

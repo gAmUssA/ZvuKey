@@ -1155,7 +1155,7 @@ final class FullKeyboardView: UIView {
         let layout = engine.layout
         if engine.showsKeyPopups, let key = engine.previewKey, let balloon = layout.balloon(for: key) {
             endCalloutLinger()
-            let label = KeyboardKeyPlaneView.keycapLabel(engine.displayLabel(for: key))
+            let label = KeyboardKeyPlaneView.keycapLabel(engine.flickPreview ?? engine.displayLabel(for: key))
             callout.show(balloon, label: label, style: KeyCalloutView.style(for: label))
             shownPreviewKind = key.kind
         } else if engine.isSwiping {

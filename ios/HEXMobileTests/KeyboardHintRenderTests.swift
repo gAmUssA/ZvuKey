@@ -16,7 +16,7 @@ final class KeyboardHintRenderTests: XCTestCase {
     }
 
     func testMovingHintsChangesOnlyLayoutsThatDrawThemAndKeepsTapTargets() {
-        for language: KeyboardLanguage in [.english, .russian, .russianPhonetic, .russianTranslit] {
+        for language: KeyboardLanguage in [.english, .russian, .russianPhonetic, .russianTranslit, .german] {
             let engine = FullKeyboardEngine(target: FixtureTextTarget(), autocorrect: AutocorrectEngine())
             engine.width = 393
             engine.language = language
@@ -26,7 +26,7 @@ final class KeyboardHintRenderTests: XCTestCase {
             plane.frame = CGRect(x: 0, y: 0, width: 393, height: engine.layout.totalHeight)
             let original = render(plane)
             plane.keyHintsOnLeft = true
-            XCTAssertEqual(render(plane) != original, language == .english || language == .russianTranslit)
+            XCTAssertEqual(render(plane) != original, language != .german)
             XCTAssertEqual(engine.layout.keys, keys)
             plane.keyHintsOnLeft = false
             XCTAssertEqual(render(plane), original)

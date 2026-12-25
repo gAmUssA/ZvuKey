@@ -28,6 +28,8 @@ extension FullKeyboardView {
         let flicks = FullKeyboardSettings().keyFlicks
         if KeyboardFlicks.isEnabled != flicks {
             KeyboardFlicks.isEnabled = flicks
+            plane.cancelAllTouches()
+            engine.rebuildLayout()
             plane.setNeedsDisplay()
         }
         let shows = FullKeyboardSettings().numberRow
@@ -198,6 +200,7 @@ extension FullKeyboardView {
 
     func syncSwipeTyping(voiceOver: Bool = UIAccessibility.isVoiceOverRunning) {
         let settings = FullKeyboardSettings()
+        engine.flicksHints = settings.keyFlicks && !voiceOver
         let enabled = (swipeOverride ?? settings.swipeTyping) && !voiceOver
         let model = enabled ? settings.swipeModel(for: engine.language) : nil
         if plane.swipe?.model !== model {

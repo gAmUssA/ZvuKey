@@ -93,6 +93,8 @@ final class SwipeTyping {
 
     /// How far a letter touch travels before it is a swipe: a key's width and gap.
     var threshold: CGFloat { engine.layout.swipePitch }
+    /// A letter after tapped ones travels this many thresholds before it is a swipe.
+    static let midWordThreshold: CGFloat = 1.65
 
     var isSwiping: Bool { active != nil }
 
@@ -168,10 +170,10 @@ final class SwipeTyping {
             pending[id] = nil
             return false
         }
-        let promotionThreshold = stroke.wasMidWord ? threshold * 1.65 : threshold
+        let promotionThreshold = stroke.wasMidWord ? threshold * Self.midWordThreshold : threshold
         guard let first = stroke.points.first, hypot(point.x - first.x, point.y - first.y) > promotionThreshold,
               !touch.committed, engine.activeAccentMenu == nil,
-              touch.flick == nil, engine.allowsSwipes else { return false }
+              !touch.isPulled, engine.allowsSwipes else { return false }
         pending[id] = nil
         syncWords()
         engine.beginSwipe(touchID: id)

@@ -49,6 +49,11 @@ extension FullKeyboardEngine {
         /// A docked iPad key pulled down (`KeyboardFlicks`): how far its character has come, 0 to 1;
         /// nil until the finger goes down more than across.
         var flick: CGFloat?
+        /// The key a press went down on when it has a corner hint: a slide may leave the key.
+        var hintKey: KeyboardKey?
+
+        /// Pulled on a docked iPad, where the key keeps the touch from swiping or deleting.
+        var isPulled: Bool { flick != nil && key.flick != nil }
     }
 
     /// A press that types the character key it slides onto: 123, ABC and #+= (with a page to

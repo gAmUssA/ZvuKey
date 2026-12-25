@@ -79,7 +79,8 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   an iPad follows the same choice, where until build 117 it always showed the bar), with
   Auto-start (Never, On switch by default, or Always) below it while the dictation bar is
   chosen. Full offers Languages and dictation key controls. On a regular iPhone,
-  Number row and [Split in landscape](keyboard.md#split-in-landscape) both default to off. Under
+  Number row and [Split in landscape](keyboard.md#split-in-landscape) both default to off, and
+  Key flicks (pull a letter down to type its corner symbol) to on. Under
   **Typing**, only while Full is chosen, Auto-capitalization, Autocorrect (with Spatial
   autocorrect below it while it's on), Swipe typing, Incognito and Vocabulary (ZvuKey's
   custom vocabulary list, how many words it holds); under **Feedback**, Key pop-ups (Full
