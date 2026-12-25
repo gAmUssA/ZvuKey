@@ -15726,6 +15726,22 @@
           }
         }
       }
+    },
+    "Pull a letter down a little to type its corner symbol" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть потяните букву вниз, чтобы ввести символ из её угла"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将字母稍微向下拉，即可输入其角上的符号"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

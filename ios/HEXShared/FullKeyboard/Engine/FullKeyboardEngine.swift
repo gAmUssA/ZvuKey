@@ -169,6 +169,10 @@ final class FullKeyboardEngine {
     var hexPlacement: HexKeyPlacement = .stripTrailing {
         didSet { if hexPlacement != oldValue { rebuildLayout(cause: "hex_placement") } }
     }
+    /// Settings › Keyboard › Key flicks on an iPhone: a short pull down types a corner hint.
+    var flicksHints = true
+    /// Settings › Labs › Slide to delete: a letter pulled onto delete is that, never a flick.
+    var slidesToDelete = false
     /// Settings › Keyboard › Number row (off by default): 1 to 0 above row 1, on an iPhone.
     var showsNumberRow = false {
         didSet { if showsNumberRow != oldValue { rebuildLayout(cause: "number_row") } }
@@ -685,6 +689,7 @@ final class FullKeyboardEngine {
         touch.claimed = !key.takes(point)
         touch.claimReach = touch.claimed ? Self.distance(from: point, to: key.hitFrame) : 0
         touch.downPoint = downPoint
+        if touch.key.hint != nil { touch.hintKey = touch.key }
         // A claimed key is not where the finger went down: its tap would teach the journal an
         // offset toward a neighbour instead of this key's own grip.
         if recordsTap, key.character != nil, !touch.claimed {
@@ -729,7 +734,8 @@ final class FullKeyboardEngine {
         let accents = AccentCatalog.options(for: base, uppercase: isUppercase, language: layout.language, letters: layout.letters)
         // Jex: a key with a Gboard hint (`KeyboardHints`) offers it first, under the finger, then
         // its own letter and accents.
-        let hint = layerState.layer == .letters ? touch.key.hint : nil
+        // Russian holds stay the letters' own (ё, ъ): its hints only take a pull.
+        let hint = layerState.layer == .letters && layout.language == .english ? touch.key.hint : nil
         if let hint {
             activeAccentMenu = AccentMenu.build(
                 for: touch.key.frame,
@@ -860,7 +866,7 @@ final class FullKeyboardEngine {
             return
         }
 
-        if moveFlick(&touch, id: id, to: point) { return }
+        if moveFlick(&touch, id: id, to: point) || moveHintFlick(&touch, id: id, to: point) { return }
         // 3b. A thumb that lands low on row 2 and slides onto the space bar means the space.
         if let space = rowTwoSlideToSpace(touch, at: point) {
             touches[id] = space
@@ -959,6 +965,12 @@ final class FullKeyboardEngine {
 
         switch touch.key.kind {
         case .character:
+            if flicksHint(touch, at: point), let key = touch.hintKey {
+                touch.key = key
+                touch.flick = 1
+            } else if !touch.isPulled {
+                touch.flick = nil
+            }
             if !touch.committed, !commitFlick(touch) {
                 commitCharacter(touch.key, at: touch.startPoint, down: touch.downPoint)
             }

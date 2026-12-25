@@ -35,7 +35,10 @@ final class KeyboardKeyPlaneView: UIView {
     private var nextTouchID = 0
     private var deleteTimer: Timer?
     var slideToDelete = false {
-        didSet { if !slideToDelete { deleteCandidate = nil } }
+        didSet {
+            engine.slidesToDelete = slideToDelete
+            if !slideToDelete { deleteCandidate = nil }
+        }
     }
     private var deleteCandidate: DeleteRetarget?
     private var deleteStartedAt: TimeInterval = 0
@@ -834,8 +837,8 @@ final class KeyboardKeyPlaneView: UIView {
         let current = engine.touches[id]?.key
         typingLog?.touch(.moved, id: id, sample: sample, key: current, under: engine.layout.hitTest(sample.point))
         // A pulled key flicks: its hold opens no accents.
-        if engine.touches[id]?.flick != nil {
-            if deleteCandidate?.id == id { deleteCandidate = nil }
+        if let touch = engine.touches[id], touch.flick != nil {
+            if touch.isPulled, deleteCandidate?.id == id { deleteCandidate = nil }
             cancelAccentTimer(for: id)
         }
         if current?.kind != previousKey {
@@ -886,7 +889,7 @@ final class KeyboardKeyPlaneView: UIView {
     func invalidateChanges() {
         let layout = engine.layout
         let hideGlyphs = engine.isTrackpadActive || (engine.isSelectionActive && !engine.selectionActionsShown)
-        let hasActiveFlick = engine.touches.values.contains { $0.flick != nil }
+        let hasActiveFlick = engine.touches.values.contains(where: \.isPulled)
         guard lastDrawnLayoutRevision == engine.layoutRevision,
               lastDrawnLayer == layout.layer,
               lastDrawnUppercase == engine.keycapsUppercase,
@@ -1037,7 +1040,7 @@ final class KeyboardKeyPlaneView: UIView {
             swipe.cancelled(id: id)
         } else {
             guard let touch = engine.touches[id], !touch.committed, touch.key.character != nil,
-                  touch.flick == nil else { return false }
+                  !touch.isPulled else { return false }
             swipe?.forget(id)
             cancelAccentTimer(for: id)
             engine.touchCancelled(id: id)

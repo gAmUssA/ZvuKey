@@ -12,7 +12,6 @@ extension FullKeyboardEngineTests {
             XCTAssertEqual(keys.map { engine.keycapLabel(for: $0) }.joined(), letters)
             XCTAssertTrue(engine.translitHints.isEmpty)
             for key in keys {
-                XCTAssertNil(key.hint)
                 XCTAssertNil(engine.russianOutput(for: key, translitHints: ["в": "ж"]))
             }
             tap(.shift)

@@ -240,6 +240,9 @@ extension FullKeyboardEngine {
         guard touch.key.character != nil, !touch.committed, touch.key.row == 2,
               touch.downPoint.y >= touch.key.frame.midY,
               let space = layout.hitTest(point), space.kind == .space else { return nil }
+        // Higher on the key, the pull reaches its hint before the space bar.
+        if flicksHints, touch.hintKey != nil,
+           space.hitFrame.minY - touch.downPoint.y >= KeyboardFlicks.hintPull { return nil }
         let dx = point.x - touch.downPoint.x
         let dy = point.y - touch.downPoint.y
         let minDY: CGFloat = isMidTappedWord ? 14 : 8

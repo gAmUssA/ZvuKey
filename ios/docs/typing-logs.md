@@ -189,7 +189,7 @@ cursor, for every `edit` (and `dictation`) line remove `deleted` (a string;
 
 | `op` | fields |
 | --- | --- |
-| `insert` | `inserted`, `src`: `key` (a character or space), `accent` (long-press pick), `slide` (hold 123, slide, let go), `flick` (a docked iPad key pulled down: the character over its letter), `bar` (the dictation bar's space), `translit` (Russian combinations) or `hangul` (Korean syllables). Composition edits include `deleted` for the previous suffix they replace. |
+| `insert` | `inserted`, `src`: `key` (a character or space), `accent` (long-press pick), `slide` (hold 123, slide, let go), `flick` (a key pulled down: the character over its letter on a docked iPad, its corner hint on an iPhone), `bar` (the dictation bar's space), `translit` (Russian combinations) or `hangul` (Korean syllables). Composition edits include `deleted` for the previous suffix they replace. |
 | `delete` | `deleted` (the character), `src`: `key` (on press), `repeat` (held, 75 ms), `repeat_fast` (after 0.85 s, two at a time), `bar`, `selection` (Two-thumb selection's Delete), `selection_cut`, `selection_dictate` (its Dictate, when the dictation's words arrive and replace the range; `deletedCount` when the range is longer than 80 characters) |
 | `delete_word` | `deleted`, `src`: `repeat_word` (held past 1.4 s) |
 | `autocorrect` | `from`, `to`, `deleted` (= `from`), `inserted` (`to` + space). Applied on space (or `src: "context_model"` for retroactive neural repair). Forward edits also carry `lm_state` (`off`/`unloaded`/`word0`/`stale`/`not_ready`/`multi_token`/`hit`), `lm_ms` (prefetch ms, 2 decimals, when available), `lm_delta` (`ln P(to) - ln P(from)` in nats, 2 decimals, on `hit` when both have single-token odds), `lm_changed_pick` (bool), and `bigram_pick` (only when `lm_changed_pick` is true; `.hextm`'s own pick or `"<none>"`). Retroactive `context_model` edits also carry `lm_ms` (clause rescore ms) and `lm_delta` (raw clause `Δ log P` in nats). |
@@ -231,7 +231,7 @@ Taps that aren't text: `action`:
 - `accent_open` (`id`, `key`, `options`), `accent_pick` (`id`, `index`, `chosen`,
   `rollover` when another key committed it), `accent_cancel`;
 - `flick` (`key`, the pulled key's label; `chosen`, what went in): a docked iPad key let go
-  past half its pull (Settings › Keyboard › Key flicks), followed by an `insert` with `src: flick`;
+  past half its pull, or an iPhone key pulled to its corner hint (Settings › Keyboard › Key flicks), followed by an `insert` with `src: flick`;
 - `trackpad_start` (`id`; `hold: true`, as only holding the space bar starts it;
   older logs without it had a 10 pt slide start it), `trackpad_end` (`id`, `offset`: total
   UTF-16 units; with Two-thumb selection on, the space bar's own lift writes it even while the

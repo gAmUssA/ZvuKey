@@ -33,6 +33,11 @@ nonisolated enum KeyboardFlicks {
         min(1, max(0, (dy - start) / travel))
     }
 
+    /// iPhone: how far down (pt) a letter's corner hint takes, past what a tap drifts.
+    static let hintPull: CGFloat = 20
+    /// iPhone: at least this much down for each point across (about 30° off straight down).
+    static let hintSlope: CGFloat = 1.75
+
     private static let digits = "1234567890".map(String.init)
     private static let englishMiddle = ["@", "#", "$", "&", "*", "(", ")", "'", "\""]
     private static let englishBottom = ["%", "-", "+", "=", "/", ";", ":"]

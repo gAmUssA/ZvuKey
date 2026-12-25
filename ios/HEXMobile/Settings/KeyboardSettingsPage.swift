@@ -192,6 +192,14 @@ struct KeyboardSettingsPage: View {
                             detail: String(localized: "Shows 1 to 0 above the letters"),
                             isOn: binding(\.numberRow)
                         )
+
+                        SettingsDivider()
+
+                        SettingsToggleRow(
+                            title: String(localized: "Key flicks"),
+                            detail: String(localized: "Pull a letter down a little to type its corner symbol"),
+                            isOn: binding(\.keyFlicks)
+                        )
                         if !FullKeyboardView.isFoldable {
                             SettingsDivider()
 
