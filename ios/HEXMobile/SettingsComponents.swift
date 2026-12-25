@@ -435,11 +435,12 @@ enum SettingsSnapshotFixture {
     /// from `applyGigaAMFixture` or, without one, what this iPhone has.
     static var opensGigaAM: Bool { scene?.hasPrefix("settings-dictation-gigaam") == true }
 
+    /// The same states on Dictation itself, as `settings-dictation-speech-<state>`.
     static var gigaAMState: String? {
-        guard opensGigaAM, let state = scene?.dropFirst("settings-dictation-gigaam-".count), !state.isEmpty else {
-            return nil
+        for prefix in ["settings-dictation-gigaam-", "settings-dictation-speech-"] {
+            if let scene, scene.hasPrefix(prefix) { return String(scene.dropFirst(prefix.count)) }
         }
-        return String(state)
+        return nil
     }
 
     /// `settings-privacy-confirm`: Record typing logs' consent dialog, open.

@@ -1,51 +1,7 @@
 import SwiftUI
 
-/// Single choice for live dictation feedback on iOS 26+: off, preview in the keyboard bar,
-/// or typing live into the text field. Backed by `LiveDictationSettings`'s existing keys so
-/// existing preferences migrate without data loss.
-enum LiveDictationMode: String, CaseIterable {
-    case off
-    case preview
-    case typeIntoField
-
-    var label: String {
-        switch self {
-        case .off: String(localized: "Off")
-        case .preview: String(localized: "In bar")
-        case .typeIntoField: String(localized: "Into field")
-        }
-    }
-
-    var detail: String? {
-        switch self {
-        case .off, .preview: nil
-        case .typeIntoField: String(localized: "Words can change until you stop")
-        }
-    }
-
-    static func read(from settings: LiveDictationSettings = LiveDictationSettings()) -> LiveDictationMode {
-        if settings.typesIntoField { return .typeIntoField }
-        if settings.showsPreview { return .preview }
-        return .off
-    }
-
-    func write(to settings: LiveDictationSettings = LiveDictationSettings()) {
-        switch self {
-        case .off:
-            settings.showsPreview = false
-            settings.typesIntoField = false
-        case .preview:
-            settings.showsPreview = true
-            settings.typesIntoField = false
-        case .typeIntoField:
-            settings.showsPreview = false
-            settings.typesIntoField = true
-        }
-    }
-}
-
-/// Settings › Dictation: Style and Language first, then Formatting (hiding controls Verbatim
-/// ignores), live words, cleanup/vocabulary, and the speech model + microphone.
+/// Settings › Dictation: the speech model in use, Style and Language, Formatting (hiding controls
+/// Verbatim ignores), live words, cleanup/vocabulary and the microphone, then model downloads.
 struct DictationSettingsPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var dictation: DictationController
@@ -59,6 +15,7 @@ struct DictationSettingsPage: View {
     @State private var speechModel = SpeechModelChoice.current
     /// Keep mic warm stays on the page once picked, even Off where it would hide.
     @State private var keepsWarmRow = false
+    @State private var showsModels = SettingsSnapshotFixture.opensGigaAM
 
     private var showsStyleFormatting: Bool {
         dictation.style != .verbatim
@@ -135,6 +92,10 @@ struct DictationSettingsPage: View {
 
     var body: some View {
         SettingsPageScaffold(title: "Dictation", startsAt: opensAtSpeechModel ? Self.speechModelRow : nil) {
+            SettingsSectionHeader(title: "Speech model")
+            SpeechModelSummary(dictation: dictation, refresh: revision) { showsModels = true }
+
+            SettingsSectionHeader(title: "Style and language")
             SettingsCard {
                 HStack(spacing: 12) {
                     SettingsRowLabel(title: String(localized: "Style"))
@@ -162,9 +123,6 @@ struct DictationSettingsPage: View {
 
                 SettingsDivider()
                 EnglishOnlyRow(dictation: dictation)
-
-                SettingsDivider()
-                GigaAMSettingsRow(dictation: dictation)
 
                 SettingsDivider()
 
@@ -304,21 +262,6 @@ struct DictationSettingsPage: View {
                 HexWordsRows(isOn: customVocabularyOn)
             }
 
-            Group {
-                if dictation.speechDeferred {
-                    SpeechSetupPrompt { dictation.prepareModel() }
-                } else if dictation.englishOnly || dictation.engine.isGigaAM {
-                    SpeechModelNote(dictation: dictation)
-                } else {
-                    keyboardSpeechSettings
-                }
-            }
-            .id(Self.speechModelRow)
-
-            if CompactUltraModel.included {
-                CompactUltraRow(dictation: dictation)
-            }
-
             // Keep mic warm and the microphone itself, apart from the speech model.
             SettingsSectionHeader(title: "Microphone")
 
@@ -381,6 +324,26 @@ struct DictationSettingsPage: View {
                 .padding(.vertical, 10)
                 .frame(minHeight: 50)
             }
+
+            SettingsSectionHeader(title: "Models and downloads")
+
+            SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
+
+            Group {
+                if dictation.speechDeferred {
+                    SpeechSetupPrompt { dictation.prepareModel() }
+                } else if dictation.englishOnly || dictation.engine.isGigaAM {
+                    SpeechModelNote(dictation: dictation)
+                } else {
+                    keyboardSpeechSettings
+                }
+            }
+            .id(Self.speechModelRow)
+
+            if CompactUltraModel.included {
+                SettingsSectionHeader(title: "Experiments")
+                CompactUltraRow(dictation: dictation)
+            }
         }
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: customVocabularyOn)
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: showsStyleFormatting)
@@ -388,7 +351,9 @@ struct DictationSettingsPage: View {
             guard enabled != KeyboardParakeetSettings().isEnabled else { return }
             KeyboardParakeetSettings().isEnabled = enabled
             DictationController.shared.keyboardParakeetChanged()
+            revision += 1
         }
+        .onChange(of: speechModel) { revision += 1 }
         .onAppear {
             keyboardParakeet = KeyboardParakeetSettings().isOn
             speechModel = SpeechModelChoice.current

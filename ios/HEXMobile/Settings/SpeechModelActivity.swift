@@ -121,9 +121,10 @@ extension DictationController {
 }
 
 /// The model in use or getting ready, and why the choices below it may have to wait.
-struct SpeechModelStatusCard: View {
+struct SpeechModelStatusCard<Rows: View>: View {
     let activity: SpeechModelActivity
     let prepare: () -> Void
+    @ViewBuilder var rows: Rows
 
     private var prepareLabel: LocalizedStringKey? {
         switch activity {
@@ -166,6 +167,7 @@ struct SpeechModelStatusCard: View {
                 }
                 .padding(.horizontal, 16)
             }
+            rows
         }
         .onChange(of: activity.announcement) { _, text in
             AccessibilityNotification.Announcement(text).post()
@@ -184,5 +186,11 @@ struct SpeechModelStatusCard: View {
                 Image(systemName: "exclamationmark.circle").foregroundStyle(HexTheme.textMuted)
             }
         }
+    }
+}
+
+extension SpeechModelStatusCard where Rows == EmptyView {
+    init(activity: SpeechModelActivity, prepare: @escaping () -> Void) {
+        self.init(activity: activity, prepare: prepare) { EmptyView() }
     }
 }

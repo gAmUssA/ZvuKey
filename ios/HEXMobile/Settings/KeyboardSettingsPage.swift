@@ -221,12 +221,6 @@ struct KeyboardSettingsPage: View {
             SettingsCard { QuickFixSettingsRow() }
 
             if fullKeyboard {
-                KeyboardPlacementSection(
-                    dictationOnLeft: binding(\.hexKeyOnLeft),
-                    hintsOnLeft: binding(\.keyHintsOnLeft),
-                    suggestions: binding(\.wordSuggestionPlacement)
-                )
-
                 SettingsSectionHeader(title: "Typing")
 
                 SettingsCard {
@@ -254,21 +248,6 @@ struct KeyboardSettingsPage: View {
                     SettingsDivider()
 
                     SettingsToggleRow(
-                        title: String(localized: "Suggest swear words"),
-                        isOn: binding(\.suggestSwearWords)
-                    )
-
-                    SettingsDivider()
-
-                    SettingsToggleRow(
-                        title: String(localized: "Switch for passwords"),
-                        detail: String(localized: "Opens Apple's keyboard in login fields, for AutoFill. Only when ZvuKey and Apple's are your only keyboards (no Emoji)"),
-                        isOn: binding(\.switchForPasswords)
-                    )
-
-                    SettingsDivider()
-
-                    SettingsToggleRow(
                         title: String(localized: "Incognito"),
                         detail: String(localized: "Learns no words, keeps no typing logs or emoji history"),
                         isOn: binding(\.incognito)
@@ -277,53 +256,6 @@ struct KeyboardSettingsPage: View {
                     SettingsDivider()
 
                     KeyboardVocabularyRow()
-                }
-            }
-
-            // Keys: how the space-bar cursor and held keys feel.
-            if fullKeyboard {
-                SettingsSectionHeader(title: "Keys")
-
-                SettingsCard {
-                    let speed = { _ = revision; return settings.cursorSpeed }()
-                    SettingsAdaptiveRow(
-                        title: String(localized: "Cursor speed"),
-                        detail: String(localized: "Hold the space bar and slide")
-                    ) {
-                        SettingsSegments(
-                            items: SpaceCursorSpeed.allCases,
-                            selected: speed,
-                            label: \.label,
-                            onSelect: { choice in
-                                FullKeyboardSettings().cursorSpeed = choice
-                                revision += 1
-                            }
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 50)
-
-                    SettingsDivider()
-
-                    let delay = { _ = revision; return settings.longPressDelay }()
-                    SettingsAdaptiveRow(
-                        title: String(localized: "Long-press delay"),
-                        detail: String(localized: "Milliseconds before accents open")
-                    ) {
-                        SettingsSegments(
-                            items: LongPressDelay.allCases,
-                            selected: delay,
-                            label: \.label,
-                            onSelect: { choice in
-                                FullKeyboardSettings().longPressDelay = choice
-                                revision += 1
-                            }
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 50)
                 }
             }
 
@@ -414,6 +346,76 @@ struct KeyboardSettingsPage: View {
 
             if fullKeyboard || ClipboardHistorySettings().isEnabled {
                 ClipboardHistorySettingsSection(revision: $revision)
+            }
+
+            if fullKeyboard {
+                KeyboardPlacementSection(
+                    dictationOnLeft: binding(\.hexKeyOnLeft),
+                    hintsOnLeft: binding(\.keyHintsOnLeft),
+                    suggestions: binding(\.wordSuggestionPlacement)
+                )
+            }
+
+            // Set once, if ever.
+            if fullKeyboard {
+                SettingsSectionHeader(title: "Advanced")
+
+                SettingsCard {
+                    let speed = { _ = revision; return settings.cursorSpeed }()
+                    SettingsAdaptiveRow(
+                        title: String(localized: "Cursor speed"),
+                        detail: String(localized: "Hold the space bar and slide")
+                    ) {
+                        SettingsSegments(
+                            items: SpaceCursorSpeed.allCases,
+                            selected: speed,
+                            label: \.label,
+                            onSelect: { choice in
+                                FullKeyboardSettings().cursorSpeed = choice
+                                revision += 1
+                            }
+                        )
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 50)
+
+                    SettingsDivider()
+
+                    let delay = { _ = revision; return settings.longPressDelay }()
+                    SettingsAdaptiveRow(
+                        title: String(localized: "Long-press delay"),
+                        detail: String(localized: "Milliseconds before accents open")
+                    ) {
+                        SettingsSegments(
+                            items: LongPressDelay.allCases,
+                            selected: delay,
+                            label: \.label,
+                            onSelect: { choice in
+                                FullKeyboardSettings().longPressDelay = choice
+                                revision += 1
+                            }
+                        )
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 50)
+
+                    SettingsDivider()
+
+                    SettingsToggleRow(
+                        title: String(localized: "Suggest swear words"),
+                        isOn: binding(\.suggestSwearWords)
+                    )
+
+                    SettingsDivider()
+
+                    SettingsToggleRow(
+                        title: String(localized: "Switch for passwords"),
+                        detail: String(localized: "Opens Apple's keyboard in login fields, for AutoFill. Only when ZvuKey and Apple's are your only keyboards (no Emoji)"),
+                        isOn: binding(\.switchForPasswords)
+                    )
+                }
             }
 
             TextField("Test keyboard…", text: $practiceText, axis: .vertical)

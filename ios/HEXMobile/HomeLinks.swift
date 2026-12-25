@@ -23,6 +23,13 @@ struct HomeLinks: View {
     let showWhatsNew: (WhatsNewRelease) -> Void
     let replaySetup: () -> Void
 
+    private var speechLine: String {
+        let astra = AstraDictation()
+        return dictation.speechModelActivity().homeLine(
+            active: dictation.engineName, remote: astra.isEnabled ? astra.provider.name : nil
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SettingsCard {
@@ -50,7 +57,9 @@ struct HomeLinks: View {
                         SettingsDivider(leading: 50)
                     }
                     NavigationLink(value: page) {
-                        SettingsLinkLabel(title: page.title, icon: page.icon)
+                        SettingsLinkLabel(
+                            title: page.title, detail: page == .dictation ? speechLine : nil, icon: page.icon
+                        )
                     }
                     .buttonStyle(.plain)
                 }

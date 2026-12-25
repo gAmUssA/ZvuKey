@@ -38,12 +38,20 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 (`DictationSettingsPage`, `KeyboardSettingsPage`, `PrivacySettingsPage`,
 `ExperimentsSettingsPage`):
 
-- **Dictation** includes Style, Dictation language,
-  [English only](dictation.md#english-only),
-  [Russian and English](dictation.md#russian-and-english-on-device)
-  and Translate what I say. The Russian and English page (`settings-dictation-gigaam`,
+- **Dictation** starts with **Speech model** (`SpeechModelSummary`): the model the app
+  uses or is preparing, the one the keyboard uses, and **Change model**, a menu of
+  the standard models and the GigaAM models already on the iPhone. The keyboard row
+  names a downloaded model only after the keyboard reports it ready; it says
+  **Opens ZvuKey** when the app has to record. The line below says whether speech
+  stays on the iPhone. Home shows the model and where it runs under **Dictation**.
+  **Style and language** has Style, Dictation language,
+  [English only](dictation.md#english-only) and Translate what I say.
+  **Models and downloads**, after Microphone, has
+  [Russian and English](dictation.md#russian-and-english-on-device) and Speech
+  model in keyboard. Compact Ultra is last, under **Experiments**. The Russian and English page (`settings-dictation-gigaam`,
   or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
-  for each state its status card explains) offers two independent downloads. Selecting a GigaAM model preserves the
+  for each state its status card explains; `settings-dictation-speech-<state>` shows
+  the same states on Dictation) offers two independent downloads. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
   Under **Formatting**, [Dictation review](russian-dictation-review.md)
   (`settings-dictation-review`) offers **Review after dictation** for Russian
@@ -61,10 +69,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   switch while it's on: its list, then the **Word replacements** and **Words file** rows,
   and **Undo last import** while an import can still be undone; see
   [dictation.md](dictation.md#word-replacements-and-zvukey-words-files-settings--dictation--custom-vocabulary));
-  and last Speech model in keyboard, then **Model** with **Parakeet V2** (the
+  Keep mic warm and Microphone; and Speech model in keyboard, then **Model** with **Parakeet V2** (the
   default) or **Parakeet Ultra** (`SpeechModelChoice`, from Experiments until 2026-11-24, on
-  iPhones with 6 GB or more), with what the picked one means and its status below,
-  Keep mic warm and Microphone.
+  iPhones with 6 GB or more), with what the picked one means and its status below.
 - **Keyboard:** Keyboard, **Full** (the default) or **Dictation bar** (stored
   as `FullKeyboardSettings.isEnabled`, App Group key `experiments.fullKeyboard`
   from when the full keyboard was an experiment: unset or true is Full, false
@@ -74,13 +81,15 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   chosen. Full offers Languages and dictation key controls. On a regular iPhone,
   Number row and [Split in landscape](keyboard.md#split-in-landscape) both default to off. Under
   **Typing**, only while Full is chosen, Auto-capitalization, Autocorrect (with Spatial
-  autocorrect below it while it's on), Swipe typing, Suggest swear words and Vocabulary (ZvuKey's
+  autocorrect below it while it's on), Swipe typing, Incognito and Vocabulary (ZvuKey's
   custom vocabulary list, how many words it holds); under **Feedback**, Key pop-ups (Full
   only), Animate suggestions (Full only; off, the strip's words fade rather than spring into
   place), Haptics (the dictation bar uses it too; Strength below it while it's on: Light, the
   default until you choose, Medium or Strong; choosing one plays a key tick at it), Emoji key,
   Emoji suggestions (Full only; the strip's emoji, with or without the key) and Clear emoji
-  history while either is on, which asks first; and a field to try the keyboard in.
+  history while either is on, which asks first; the clipboard history; **Placement**;
+  **Advanced** with Cursor speed, Long-press delay, Suggest swear words and Switch for
+  passwords; and a field to try the keyboard in.
   **Keyboard › [Quick Fix](keyboard.md#russian-words-and-sentences)** includes
   practice examples, an editable field and controls to download, cancel or
   remove the optional Russian grammar pack. Choosing an example fills the
