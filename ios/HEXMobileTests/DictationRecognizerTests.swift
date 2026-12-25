@@ -145,9 +145,13 @@ struct DictationRecognizerTests {
             .gigaAM(.multilingual), .gigaAM(.developer)
         ]
         #expect(DictationEngine.undecided.recognizer == nil)
-        #expect(Set(engines.compactMap(\.recognizer)) == Set(DictationRecognizer.allCases))
-        for engine in engines {
+        let appModels = try engines.map { engine in
             let recognizer = try #require(engine.recognizer)
+            return (recognizer, engine.displayName)
+        }
+        let models = appModels + [(DictationRecognizer.compactUltra, "Compact Ultra")]
+        #expect(Set(models.map(\.0)) == Set(DictationRecognizer.allCases))
+        for (recognizer, displayName) in models {
             let result = KeyboardResult(
                 id: "1", transcript: "Привет", source: DictationSource(recognizer: recognizer), russianReview: options
             )
@@ -155,7 +159,7 @@ struct DictationRecognizerTests {
             let snapshot = try #require(phase.snapshot(now: 2, loudnessDB: -50))
             let data = try JSONEncoder().encode(snapshot)
             let received = try JSONDecoder().decode(KeyboardSnapshot.self, from: data)
-            #expect(received.resultRecognizer?.name == engine.displayName)
+            #expect(received.resultRecognizer?.name == displayName)
             #expect(received.resultAstraStatus == nil)
             #expect(received.russianReview == options)
             #expect(received == snapshot)

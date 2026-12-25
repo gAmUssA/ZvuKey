@@ -227,6 +227,13 @@ tapping **Paste dictation**. Recordings from older versions can lack
 the label. It clears after four seconds or when another recording starts.
 Undo remains available while the inserted text still matches.
 
+In the [Compact Ultra trial](compact-ultra.md), end any microphone
+session in the app, use the waveform in another app and look for
+**Compact Ultra** beside **Undo**. The trial waits until recording stops
+before decoding, so the live preview stays empty. **Parakeet Ultra**
+identifies the regular model. The **Compact Ultra** switch and the
+compact keyboard bar are independent.
+
 With remote dictation enabled, tap the cloud to see which provider
 transcribed the recording. A crossed-out cloud can appear beside
 the local recognizer if the relay was unavailable. The result keeps

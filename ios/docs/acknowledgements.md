@@ -137,6 +137,13 @@ The app shows these under Settings › Acknowledgements (`HEXMobile/Acknowledgem
   as FluidInference's [Core ML conversion](https://huggingface.co/FluidInference/parakeet-ultra-coreml)
   (CC BY 4.0: 8-bit integer encoder weights, decoder and joint re-exported), used
   unchanged.
+- **Compact Ultra** is an [optional keyboard experiment](compact-ultra.md).
+  Oleg Šelajev adapted the Moondream and NVIDIA model to a fixed five-second
+  input with grouped 8-bit palettes and precomputed position projections.
+  The [encoder](https://github.com/shelajev/ZvuKey/releases/tag/compact-ultra-v1)
+  carries [CC BY 4.0 attribution](../benchmark/compact-ultra/CompactUltra-v1.txt).
+  This configuration uses [his window and buffer changes](https://github.com/gAmUssA/ZvuKey/pull/22)
+  to FluidAudio 0.18.5.
 - **FluidAudio and fastcluster:** On-device Parakeet speech recognition runs through
   [FluidAudio](https://github.com/FluidInference/FluidAudio) by FluidInference (Apache License
   2.0, compiled with `traits: []` so TTS, G2P, diarization and `NemoTextProcessing` are omitted),

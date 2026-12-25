@@ -36,6 +36,10 @@ separate artwork. Keep the IPA and extracted images outside Git.
 
 ## Try the beta on an iPhone
 
+For build 12, run the [Compact Ultra phone comparison](compact-ultra.md)
+after checking ordinary typing and dictation. Only a result labelled
+**Compact Ultra** measures the experimental encoder.
+
 1. On a clean install, tap **Start typing** before adding a keyboard in iOS.
    Check that there’s no microphone prompt or speech download. Quit, relaunch
    and open **Try ZvuKey** from Home.

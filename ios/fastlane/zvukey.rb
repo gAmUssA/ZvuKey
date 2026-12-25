@@ -11,6 +11,7 @@ class ZvuKey
 
   ID = "io.gamov.zvukey"
   PROFILE = ".jex-personal/project.json"
+  COMPACT_NOTICE = "CompactUltra-v1.txt"
   PROJECT = %w[-project HEXMobile.xcodeproj -scheme HEXMobile
                -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution].freeze
   DEV_TEST = "HEXMobileTests/DictationControllerTests/testGigaAMDevOnlyKeyboardHandoff"
@@ -37,6 +38,7 @@ class ZvuKey
     args = ["test", *PROJECT, "-destination", "platform=iOS Simulator,id=#{device}",
             "-derivedDataPath", "build/DD", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
     env = { "SWIFT_DETERMINISTIC_HASHING" => "1", "TEST_RUNNER_SWIFT_DETERMINISTIC_HASHING" => "1" }
+    env["TEST_RUNNER_ZVUKEY_EXPECT_COMPACT"] = compact_ultra? ? "1" : "0"
     if dev_only
       Dir.mktmpdir("zvukey-speech-") do |dir|
         clip = File.join(dir, "mixed")
@@ -133,13 +135,24 @@ class ZvuKey
     raise Error, "Regenerate the invalid local project settings with scripts/personal-project.py."
   end
 
+  def compact_ultra?
+    case ENV.fetch("ZVUKEY_COMPACT_ULTRA", "0")
+    when "0" then false
+    when "1" then true
+    else raise Error, "Use 1 or 0 for ZVUKEY_COMPACT_ULTRA."
+    end
+  end
+
   def prepare!
+    python = %w[uv run --no-project --no-python-downloads --python >=3.12 python -B]
     if File.file?(File.join(@root, PROFILE))
-      run!("python3", "-B", "scripts/personal-project.py")
+      run!(*python, "scripts/personal-project.py", *(compact_ultra? ? ["--compact-ultra"] : []))
+    elsif compact_ultra?
+      raise Error, "Compact Ultra needs the shared personal project and staged FluidAudio."
     else
       run!("xcodegen", "generate")
     end
-    run!("python3", "-B", "scripts/check-jex-name.py", "source", ".")
+    run!(*python, "scripts/check-jex-name.py", "source", ".")
     run!("scripts/audit-ios-privacy.sh", "--source-only")
   end
 
@@ -163,6 +176,15 @@ class ZvuKey
     run!("codesign", "--verify", "--deep", "--strict", app) if team
     ids = [app, *plugins].map do |path|
       id = check_info!(path, options, app: path == app)
+      notice = File.join(path, COMPACT_NOTICE)
+      if compact_ultra? && id != "#{ID}.widgets"
+        source = File.join(@root, "benchmark", "compact-ultra", COMPACT_NOTICE)
+        unless File.file?(notice) && File.file?(source) && FileUtils.compare_file(source, notice)
+          raise Error, "Missing or stale Compact Ultra support in #{File.basename(path)}."
+        end
+      elsif File.exist?(notice)
+        raise Error, "Unexpected Compact Ultra support in #{File.basename(path)}."
+      end
       if unsigned && %w[_CodeSignature embedded.mobileprovision].any? { |item| File.exist?(File.join(path, item)) }
         raise Error, "Found signing data in the unsigned archive."
       end
@@ -170,7 +192,8 @@ class ZvuKey
       id
     end
     raise Error, "Duplicate extension." unless ids.uniq == ids
-    if Dir.glob(File.join(app, "**", "{*.gguf,jex-lm.bin,JexDictationRelay.plist}"), File::FNM_CASEFOLD).any?
+    forbidden = "{*.gguf,jex-lm.bin,JexDictationRelay.plist,Folded.mlmodelc,*.mlpackage,CompactUltra-Encoder.zip}"
+    if Dir.glob(File.join(app, "**", forbidden), File::FNM_CASEFOLD).any?
       raise Error, "Remove private configuration or model weights from the app."
     end
     run!("python3", "-B", "scripts/check-jex-name.py", "bundle", app)

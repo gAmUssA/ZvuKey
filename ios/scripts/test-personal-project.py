@@ -4,15 +4,17 @@ import contextlib
 import importlib.util
 import io
 import json
-from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import patch
 
-
 spec = importlib.util.spec_from_file_location("personal", Path(__file__).with_name("personal-project.py"))
+if spec is None or spec.loader is None:
+    raise ImportError("Cannot load personal-project.py")
 personal = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(personal)
 
@@ -20,7 +22,7 @@ spec.loader.exec_module(personal)
 class ProjectTests(unittest.TestCase):
     team = "TEST" + "0" * 6
     prefix = "net.example.windward"
-    args = ["--team", team, "--bundle-id", prefix]
+    args: ClassVar = ["--team", team, "--bundle-id", prefix]
 
     def setUp(self):
         directory = TemporaryDirectory()
@@ -51,6 +53,24 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(call.kwargs["env"]["JEX_TEAM"], self.team)
                 self.assertEqual(call.kwargs["env"]["JEX_BUNDLE_ID"], self.prefix)
             self.assertEqual(json.loads(self.profile.read_text())["shared"], not extra)
+
+    def test_compact_is_explicit_requires_staging_and_keeps_normal_profile(self):
+        with self.assertRaises(SystemExit):
+            self.invoke(*self.args, "--compact-ultra")
+        (personal.IOS / "compact-personal-group.yml").touch()
+        with self.assertRaises(SystemExit):
+            self.invoke(*self.args, "--no-app-group", "--compact-ultra")
+        self.generate.assert_not_called()
+        self.generate.side_effect = subprocess.CalledProcessError(1, "prepare.py")
+        with self.assertRaises(SystemExit):
+            self.invoke(*self.args, "--compact-ultra")
+        self.assertEqual(self.generate.call_args.args[0][-1], "--check")
+        self.assertFalse(self.profile.exists())
+        self.generate.side_effect = None
+        self.invoke(*self.args, "--compact-ultra")
+        self.assertEqual(self.generate.call_args.args[0][-1], "compact-personal-group.yml")
+        self.invoke()
+        self.assertEqual(self.generate.call_args.args[0][-1], "personal-group.yml")
 
     def test_invalid_inputs_never_reach_xcodegen(self):
         with self.assertRaises(SystemExit):

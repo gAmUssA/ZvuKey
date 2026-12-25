@@ -761,6 +761,13 @@ on an iPhone are unmeasured.
 
 ## Speech model in keyboard (Settings › Dictation › Speech model in keyboard, iOS 26+)
 
+**Build 12 experiment.** [Compact Ultra](compact-ultra.md) is a separate,
+optional download for a smaller keyboard memory budget. It still requires
+regular Ultra, iOS 26 or later and at least 6 GB of device RAM. It waits
+until you stop recording and uses overlapping five-second windows. Check
+the recognizer above the keys after each turn. The ordinary rules below
+apply when the experiment is off.
+
 On unless the person turns it off, and disabled (shown off) on iPhones under
 6 GB (`KeyboardParakeetSettings`, in the App Group; a value stored by hand wins, so a
 switch turned off stays off). Off, nothing of it loads and the keyboard dictates exactly

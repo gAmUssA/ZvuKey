@@ -46,6 +46,23 @@ final class KeyboardParakeetKillGuardTests: XCTestCase {
         XCTAssertFalse(setAside(build: "201"), "a new build tries again")
     }
 
+    func testInterruptedCompactLoadsDoNotDisableRegularUltra() {
+        let guardForCompact = KeyboardParakeetKillGuard.loads(
+            multilingual: true, compact: true, defaults: defaults, build: "200"
+        )
+        for _ in 0 ..< 2 {
+            guardForCompact.begin()
+            KeyboardParakeetKillGuard.noteLaunch(defaults: defaults, build: "200")
+        }
+        XCTAssertTrue(KeyboardParakeetKillGuard.isSetAside(
+            multilingual: true, compact: true, defaults: defaults, build: "200"
+        ))
+        XCTAssertFalse(setAside(true))
+        XCTAssertFalse(setAside(false))
+        KeyboardParakeetKillGuard.forget(defaults: defaults)
+        XCTAssertFalse(guardForCompact.lastLoadWasInterrupted)
+    }
+
     func testALoadOrTranscriptionThatReturnedIsNoStrike() {
         loads().begin()
         loads().end(loaded: false)

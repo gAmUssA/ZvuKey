@@ -1431,6 +1431,9 @@ final class KeyboardViewController: UIInputViewController {
             guard let self else { return }
             // Where the keyboard's memory is tight, the typing model makes room for dictation.
             KeyboardNeuralLM.shared.yieldForDictation()
+            if KeyboardParakeet.usesCompactUltra {
+                fullKeyboard?.handleMemoryWarning() // Drop rebuildable typing caches before capture.
+            }
             self.localDictation.start(
                 in: self.view,
                 microphone: self.bridge.microphone,

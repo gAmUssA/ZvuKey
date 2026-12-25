@@ -57,6 +57,16 @@ archive and delivery commands. They override the project defaults for that
 build only. Move a prior artifact aside to repeat the same version and build.
 Use a new build number for each upload.
 
+### Reproduce the optional build 12 configuration
+
+Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
+`verify`, `build_beta` and `upload_beta` in the same shell. The lanes
+check both bundle notices and reject packaged encoder weights. Set
+`TEST_RUNNER_ZVUKEY_EXPECT_COMPACT=1` for the simulator checks. The
+normal project does not expose the trial, even after a previous trial
+install. Leave these variables unset for ordinary builds.
+
 ### Exercise GigaAM Dev alone
 
 Check for the Russian Milena system voice with `say -v '?'`. With the same
@@ -219,6 +229,15 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### Upgrade from build 11 to build 12
+
+Open ZvuKey. **Try Compact Ultra** should appear once in **What's new**.
+Check the current model before changing any switches. The upgrade should
+leave the encoder absent, the experiment off and your old settings intact.
+Follow the [phone checklist and rollback](compact-ultra.md). Ask testers
+for the recognizer shown after Stop and their device model. A successful
+transcript alone could be an Apple Speech fallback.
 
 ### Upgrade from build 10 to build 11
 

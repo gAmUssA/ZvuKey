@@ -469,6 +469,7 @@ struct KeyboardParakeetStatus: View {
             isDownloaded: ParakeetUltraModel.isDownloaded(),
             takesLanguage: MultilingualParakeetSettings().language() != nil,
             fitsKeyboard: settings.keyboardLimit.map { $0 >= KeyboardParakeetBudget.requiredLimit } ?? true,
+            compact: CompactUltraSettings().encoder(for: .current()) != nil,
             keyboardState: settings.keyboardStateIsMultilingual ? settings.keyboardState : nil,
             reason: settings.keyboardStateIsMultilingual ? settings.unavailableReason : nil,
             keyboardLimit: settings.keyboardLimit,
@@ -491,6 +492,7 @@ struct KeyboardParakeetStatus: View {
         isDownloaded: Bool,
         takesLanguage: Bool,
         fitsKeyboard: Bool,
+        compact: Bool = false,
         keyboardState: (state: KeyboardParakeetSettings.KeyboardState, at: Date)?,
         reason: KeyboardParakeetSettings.UnavailableReason? = nil,
         keyboardLimit: Int? = nil,
@@ -500,6 +502,20 @@ struct KeyboardParakeetStatus: View {
         guard isDownloaded else { return nil }
         guard takesLanguage else {
             return String(localized: "Not for this dictation language, so the keyboard uses Apple's speech recognition.")
+        }
+        if compact {
+            switch keyboardState {
+            case (.unavailable, _)? where reason == .shortOfMemory:
+                return String(localized: """
+                Compact Ultra had too little free memory. The keyboard will try again after the next recording.
+                """)
+            case (.unavailable, _)?:
+                return unavailableLine(reason)
+            case let (.preparing, started)? where now.timeIntervalSince(started) < 90:
+                return String(localized: "Preparing Compact Ultra in the keyboard.")
+            default:
+                return String(localized: "Compact Ultra is on. Check the name above the keys after dictation.")
+            }
         }
         guard fitsKeyboard else { return tooSmallLine(keyboardLimit: keyboardLimit) }
         return keyboardLine(keyboardState, reason: reason, free: free, now: now)

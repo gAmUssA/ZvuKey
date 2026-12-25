@@ -315,6 +315,10 @@ struct DictationSettingsPage: View {
             }
             .id(Self.speechModelRow)
 
+            if CompactUltraModel.included {
+                CompactUltraRow(dictation: dictation)
+            }
+
             // Keep mic warm and the microphone itself, apart from the speech model.
             SettingsSectionHeader(title: "Microphone")
 

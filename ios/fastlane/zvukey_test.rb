@@ -75,13 +75,14 @@ class ZvuKeyTest < Minitest::Test
                                   "com.apple.developer.team-identifier" => TEAM,
                                   "com.apple.security.application-groups" => ["group.#{ID}"] }
     end
-    @environment = ENV.to_h.slice("SIM_UDID", "ZVUKEY_ASC_KEY_JSON")
+    @environment = ENV.to_h.slice("SIM_UDID", "ZVUKEY_ASC_KEY_JSON", "ZVUKEY_COMPACT_ULTRA")
+    ENV.delete("ZVUKEY_COMPACT_ULTRA")
     ENV["SIM_UDID"] = "00000000-0000-0000-0000-000000000000"
     ENV.delete("ZVUKEY_ASC_KEY_JSON")
   end
 
   def teardown
-    %w[SIM_UDID ZVUKEY_ASC_KEY_JSON].each { |key| ENV[key] = @environment[key] }
+    %w[SIM_UDID ZVUKEY_ASC_KEY_JSON ZVUKEY_COMPACT_ULTRA].each { |key| ENV[key] = @environment[key] }
     FileUtils.remove_entry(@temp)
   end
 
@@ -112,6 +113,45 @@ class ZvuKeyTest < Minitest::Test
     capture_io { assert_raises(ZvuKey::Error) { @app.test! } }
     ENV["SIM_UDID"] = "generic/platform=iOS"
     assert_raises(ZvuKey::Error) { @app.test! }
+  end
+
+  def test_compact_build_is_explicit_and_has_the_same_inputs_in_tests_and_archives
+    ENV["ZVUKEY_COMPACT_ULTRA"] = "1"
+    assert_raises(ZvuKey::Error) { capture_io { @app.test! } }
+    profile
+    capture_io { @app.test! }
+    install_notice("HEX.app")
+    install_notice("HEXKeyboard.appex")
+    archive
+    projects = @app.commands.select { |cmd| cmd.include?("scripts/personal-project.py") }
+    assert_equal 2, projects.size
+    projects.each { |cmd| assert_includes cmd, "--compact-ultra" }
+  end
+
+  def test_compact_artifact_rejects_missing_or_unexpected_support_and_bundled_weights
+    profile
+    ENV["ZVUKEY_COMPACT_ULTRA"] = "true"
+    assert_raises(ZvuKey::Error) { capture_io { @app.test! } }
+    ENV["ZVUKEY_COMPACT_ULTRA"] = "1"
+    install_notice("HEX.app")
+    assert_match(/Missing or stale/, assert_raises(ZvuKey::Error) { archive }.message)
+    FileUtils.remove_entry(File.join(@root, "build", "testflight", "unsigned"))
+    ENV["ZVUKEY_COMPACT_ULTRA"] = "0"
+    assert_match(/Unexpected Compact/, assert_raises(ZvuKey::Error) { archive }.message)
+    FileUtils.remove_entry(File.join(@root, "build", "testflight", "unsigned"))
+    install_notice("HEXKeyboard.appex")
+    ENV["ZVUKEY_COMPACT_ULTRA"] = "1"
+    FileUtils.mkdir_p(File.join(bundle("HEXKeyboard.appex"), "Folded.mlmodelc"))
+    error = assert_raises(ZvuKey::Error) { archive }
+    assert_match(/model weights/, error.message)
+  end
+
+  def install_notice(name)
+    file = "CompactUltra-v1.txt"
+    source = File.join(@root, "benchmark", "compact-ultra", file)
+    FileUtils.mkdir_p(File.dirname(source))
+    File.write(source, "Test credit")
+    FileUtils.cp(source, File.join(bundle(name), file))
   end
 
   def test_dev_only_fails_on_skip_or_extra_tests

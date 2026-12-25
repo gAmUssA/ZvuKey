@@ -39,7 +39,7 @@ struct WhatsNewMoment: Equatable {
 /// once it has shown. Home's What's new row opens it any time.
 @MainActor
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = [
+    static let releases: [WhatsNewRelease] = (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
             WhatsNewItem(
@@ -291,6 +291,33 @@ enum WhatsNew {
 }
 
 private extension WhatsNew {
+    static let compactTrial = WhatsNewRelease(version: "1.0.0", minimumBuild: 12, items: [
+        WhatsNewItem(
+            symbol: "waveform",
+            title: "Try Compact Ultra",
+            detail: """
+            Open Settings → Dictation → Compact Ultra. This keyboard experiment is off by default. \
+            It needs iOS 26 or later and at least 6 GB of RAM.
+            """
+        ),
+        WhatsNewItem(
+            symbol: "arrow.down.circle",
+            title: "An optional 605 MB download",
+            detail: """
+            Keep Parakeet Ultra installed. The extra encoder processes five seconds at a time to \
+            reduce peak memory use.
+            """
+        ),
+        WhatsNewItem(
+            symbol: "text.bubble",
+            title: "Check the name above the keys",
+            detail: """
+            Look for Compact Ultra after you stop speaking. There’s no live preview. Check for \
+            missing or repeated words. Apple Speech may take over.
+            """
+        )
+    ])
+
     static let reviewUpdate = WhatsNewRelease(version: "1.0.0", minimumBuild: 11, items: [
         WhatsNewItem(
             symbol: "text.badge.minus",
