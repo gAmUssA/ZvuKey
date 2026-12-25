@@ -4375,6 +4375,12 @@
             "state" : "translated",
             "value" : "正在检查设备端语音识别"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка распознавания речи на устройстве"
+          }
         }
       }
     },
@@ -4384,6 +4390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请允许语音识别。识别全程在这台 iPhone 上进行。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите распознавание речи. Оно работает только на этом iPhone."
           }
         }
       }
@@ -4517,6 +4529,12 @@
             "state" : "translated",
             "value" : "正在下载语音模型"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка модели речи"
+          }
         }
       }
     },
@@ -4552,6 +4570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在加载语音模型"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи открывается"
           }
         }
       }
@@ -4669,6 +4693,12 @@
             "state" : "translated",
             "value" : "正在为这台 iPhone 优化，约需一分钟"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оптимизация для этого iPhone, около минуты"
+          }
         }
       }
     },
@@ -4688,6 +4718,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仍在优化，首次可能需要几分钟。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оптимизация продолжается. В первый раз она может занять несколько минут."
           }
         }
       }
@@ -9768,6 +9804,12 @@
             "state" : "translated",
             "value" : "语音模型尚未就绪。请重试。"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи не готова. Попробуйте ещё раз."
+          }
         }
       }
     },
@@ -14773,6 +14815,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键盘中无法使用麦克风"
+          }
+        }
+      }
+    },
+    "No speech model is ready" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи ещё не готова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚无可用的语音模型"
+          }
+        }
+      }
+    },
+    "Preparing %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: подготовка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备 %@"
+          }
+        }
+      }
+    },
+    "Preparing the standard speech model" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка стандартной модели речи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备标准语音模型"
+          }
+        }
+      }
+    },
+    "Waiting for microphone access" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание доступа к микрофону"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待麦克风权限"
+          }
+        }
+      }
+    },
+    "Recording in progress" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт запись"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在录音"
+          }
+        }
+      }
+    },
+    "Transcribing your recording" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расшифровка записи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在转写录音"
+          }
+        }
+      }
+    },
+    "Verifying the keyboard’s copy of GigaAM Dev" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка копии GigaAM Dev для клавиатуры"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证键盘的 GigaAM Dev 副本"
+          }
+        }
+      }
+    },
+    "The speech model didn’t load" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить модель речи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音模型未能加载"
+          }
+        }
+      }
+    },
+    "Ready to dictate in the app" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готова к диктовке в приложении"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以在 App 中听写"
+          }
+        }
+      }
+    },
+    "Tap Set up to get it ready." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Настроить», чтобы подготовить её."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点“开始设置”以开始准备。"
+          }
+        }
+      }
+    },
+    "You can choose another installed model while this one gets ready." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока она готовится, можно выбрать другую установленную модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备期间，你可以选择其他已安装的模型。"
+          }
+        }
+      }
+    },
+    "Answer the microphone request to change models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сменить модель, ответьте на запрос доступа к микрофону."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先回应麦克风请求，然后再更换模型。"
+          }
+        }
+      }
+    },
+    "Finish or cancel the recording to change models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сменить модель, завершите или отмените запись."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先完成或取消录音，然后再更换模型。"
+          }
+        }
+      }
+    },
+    "You can change models when this finishes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить модель можно будет после завершения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成后即可更换模型。"
+          }
+        }
+      }
+    },
+    "%@ is ready" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: модель готова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已就绪"
           }
         }
       }

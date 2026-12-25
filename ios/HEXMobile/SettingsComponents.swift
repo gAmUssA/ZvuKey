@@ -431,6 +431,17 @@ enum SettingsSnapshotFixture {
         scene?.hasPrefix("setup-sheet") == true
     }
 
+    /// `settings-dictation-gigaam[-<state>]`: Dictation › Russian and English, with a state
+    /// from `applyGigaAMFixture` or, without one, what this iPhone has.
+    static var opensGigaAM: Bool { scene?.hasPrefix("settings-dictation-gigaam") == true }
+
+    static var gigaAMState: String? {
+        guard opensGigaAM, let state = scene?.dropFirst("settings-dictation-gigaam-".count), !state.isEmpty else {
+            return nil
+        }
+        return String(state)
+    }
+
     /// `settings-privacy-confirm`: Record typing logs' consent dialog, open.
     static var confirmsTypingLogs: Bool {
         scene?.hasSuffix("-confirm") == true

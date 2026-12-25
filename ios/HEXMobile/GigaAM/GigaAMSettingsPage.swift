@@ -2,7 +2,7 @@ import SwiftUI
 
 struct GigaAMSettingsRow: View {
     let dictation: DictationController
-    @State private var isOpen = SettingsSnapshotFixture.scene == "settings-dictation-gigaam"
+    @State private var isOpen = SettingsSnapshotFixture.opensGigaAM
 
     var body: some View {
         Button {
@@ -40,12 +40,15 @@ private struct GigaAMSettingsPage: View {
     @State private var removing: GigaAMModel?
     @State private var requesting: GigaAMModel?
 
-    private var busy: Bool { dictation.phase.isBusy || dictation.isRecording || downloads.preparingKeyboard }
+    private var activity: SpeechModelActivity {
+        dictation.speechModelActivity(verifyingCopy: downloads.preparingKeyboard)
+    }
 
     private var usesStandardModels: Bool { !dictation.englishOnly && dictation.selectedGigaAM == nil }
 
     var body: some View {
         SettingsPageScaffold(title: "Russian and English") {
+            SpeechModelStatusCard(activity: activity) { dictation.prepareModel() }
             note("""
                 GigaAM recognizes both languages in the same sentence. Download a model, then choose Use. \
                 Other languages keep their usual models.
@@ -74,7 +77,7 @@ private struct GigaAMSettingsPage: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(busy)
+                .disabled(!activity.allowsSelection)
                 .accessibilityAddTraits(usesStandardModels ? .isSelected : [])
             }
             ForEach(GigaAMModel.allCases, id: \.self) { model in
@@ -104,7 +107,12 @@ private struct GigaAMSettingsPage: View {
             }
             note("Downloads come from Hugging Face. Select Standard speech models before removing the active model.")
         }
-        .onAppear { downloads.refresh() }
+        .onAppear {
+            if SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
+        }
+        .onChange(of: downloads.errorMessage ?? dictation.gigaAMNotice) { _, message in
+            if let message { AccessibilityNotification.Announcement(message).post() }
+        }
         .confirmationDialog(
             "Download GigaAM?",
             isPresented: Binding(get: { requesting != nil }, set: { if !$0 { requesting = nil } }),
@@ -148,10 +156,7 @@ private struct GigaAMSettingsPage: View {
             .padding(.vertical, 12)
             .accessibilityIdentifier("keyboard-gigaam-dev")
             .tint(HexTheme.success)
-            .disabled(busy || downloads.downloading != nil)
-        }
-        if downloads.preparingKeyboard {
-            ProgressView("Verifying GigaAM")
+            .disabled(!activity.allowsRemoval || downloads.downloading != nil)
         }
         note("""
             Select GigaAM Dev and enable Full Access to dictate without leaving your text field. \
@@ -200,7 +205,7 @@ private struct GigaAMSettingsPage: View {
 
     private func useButton(_ model: GigaAMModel) -> some View {
         Button { dictation.selectGigaAM(model) } label: {
-            Text("Use").foregroundStyle(HexTheme.textContrast).frame(minWidth: 44)
+            Text("Use").foregroundStyle(HexTheme.textContrast).lineLimit(1).fixedSize().frame(minWidth: 44)
         }
         .accessibilityLabel(Text("Use \(model.name)"))
         .buttonStyle(.borderedProminent)
@@ -228,11 +233,7 @@ private struct GigaAMSettingsPage: View {
                 Text(size).foregroundStyle(HexTheme.textMuted)
                 if !stacked { Spacer() }
                 if selected {
-                    if dictation.phase == .preparingModel {
-                        ProgressView()
-                    } else {
-                        Text("Selected").foregroundStyle(HexTheme.success)
-                    }
+                    Text("Selected").foregroundStyle(HexTheme.success)
                 } else if dictation.selectedGigaAM == model {
                     useButton(model)
                 } else {
@@ -240,6 +241,7 @@ private struct GigaAMSettingsPage: View {
                         Text("Remove").frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text("Remove \(model.name)"))
+                    .disabled(!activity.allowsRemoval)
                     useButton(model)
                 }
             } else {
@@ -255,6 +257,6 @@ private struct GigaAMSettingsPage: View {
             }
         }
         .frame(minHeight: 44)
-        .disabled(busy && downloads.downloading != model)
+        .disabled(!activity.allowsSelection && downloads.downloading != model)
     }
 }

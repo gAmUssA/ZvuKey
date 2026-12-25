@@ -41,8 +41,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 - **Dictation** includes Style, Dictation language,
   [English only](dictation.md#english-only),
   [Russian and English](dictation.md#russian-and-english-on-device)
-  and Translate what I say. The Russian and English page (`settings-dictation-gigaam`)
-  offers two independent downloads. Selecting a GigaAM model preserves the
+  and Translate what I say. The Russian and English page (`settings-dictation-gigaam`,
+  or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
+  for each state its status card explains) offers two independent downloads. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
   Under **Formatting**, [Dictation review](russian-dictation-review.md)
   (`settings-dictation-review`) offers **Review after dictation** for Russian
