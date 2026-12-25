@@ -13,7 +13,9 @@ class ProjectTests(unittest.TestCase):
 
     def test_only_the_intended_targets_receive_the_notice(self):
         extra = "  Other:\n    path: Other\n"
-        spec = prepare.trial_project(self.project.replace("\nsettings:", "\n" + extra + "settings:"))
+        spec = prepare.trial_project(
+            self.project.replace("\nsettings:", "\n" + extra + "settings:")
+        )
         self.assertIn(extra, spec)
         self.assertNotIn("FluidInference/FluidAudio.git", spec)
         self.assertIn("path: build/compact-ultra/FluidAudio", spec)

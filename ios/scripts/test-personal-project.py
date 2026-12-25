@@ -12,7 +12,9 @@ from tempfile import TemporaryDirectory
 from typing import ClassVar
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location("personal", Path(__file__).with_name("personal-project.py"))
+spec = importlib.util.spec_from_file_location(
+    "personal", Path(__file__).with_name("personal-project.py")
+)
 if spec is None or spec.loader is None:
     raise ImportError("Cannot load personal-project.py")
 personal = importlib.util.module_from_spec(spec)
@@ -39,17 +41,25 @@ class ProjectTests(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def invoke(self, *args):
-        with patch.object(sys, "argv", ["personal-project.py", *args]), \
-                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+        with (
+            patch.object(sys, "argv", ["personal-project.py", *args]),
+            contextlib.redirect_stderr(io.StringIO()),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             personal.main()
 
     def test_shared_and_standalone_regenerate_with_saved_choices(self):
-        for extra, overlay in [([], "personal-group.yml"), (["--no-app-group"], "personal.yml")]:
+        for extra, overlay in [
+            ([], "personal-group.yml"),
+            (["--no-app-group"], "personal.yml"),
+        ]:
             self.invoke(*self.args, *extra)
             self.assertEqual(self.profile.stat().st_mode & 0o777, 0o600)
             self.invoke()
             for call in self.generate.call_args_list[-2:]:
-                self.assertEqual(call.args[0], ["xcodegen", "generate", "--spec", overlay])
+                self.assertEqual(
+                    call.args[0], ["xcodegen", "generate", "--spec", overlay]
+                )
                 self.assertEqual(call.kwargs["env"]["JEX_TEAM"], self.team)
                 self.assertEqual(call.kwargs["env"]["JEX_BUNDLE_ID"], self.prefix)
             self.assertEqual(json.loads(self.profile.read_text())["shared"], not extra)
@@ -68,16 +78,29 @@ class ProjectTests(unittest.TestCase):
         self.assertFalse(self.profile.exists())
         self.generate.side_effect = None
         self.invoke(*self.args, "--compact-ultra")
-        self.assertEqual(self.generate.call_args.args[0][-1], "compact-personal-group.yml")
+        self.assertEqual(
+            self.generate.call_args.args[0][-1], "compact-personal-group.yml"
+        )
         self.invoke()
         self.assertEqual(self.generate.call_args.args[0][-1], "personal-group.yml")
 
     def test_invalid_inputs_never_reach_xcodegen(self):
         with self.assertRaises(SystemExit):
             self.invoke()
-        for invalid in ["com.example.jex", "group.net.sample", "com.apple.jex", "bad", "x..y",
-                        "a" * 64 + ".app", "net." + "x" * 64, "net-.example.app",
-                        "net.example.-app", "io.invalid.", "net.example.$(ID)", "test/ios.jex"]:
+        for invalid in [
+            "com.example.jex",
+            "group.net.sample",
+            "com.apple.jex",
+            "bad",
+            "x..y",
+            "a" * 64 + ".app",
+            "net." + "x" * 64,
+            "net-.example.app",
+            "net.example.-app",
+            "io.invalid.",
+            "net.example.$(ID)",
+            "test/ios.jex",
+        ]:
             with self.assertRaises(SystemExit):
                 self.invoke("--team", self.team, "--bundle-id", invalid)
         with self.assertRaises(SystemExit):

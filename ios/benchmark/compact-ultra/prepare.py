@@ -1,4 +1,5 @@
 """Stage the optional compact Ultra project from local, pinned inputs."""
+
 import argparse
 import hashlib
 import json
@@ -30,10 +31,18 @@ def fingerprint(folder):
 def dependency(source, dest):
     # Work from Git objects so uncommitted changes never enter the package.
     with tempfile.TemporaryDirectory() as tmp:
+
         def git(*args):
             subprocess.run(["git", *args], cwd=tmp, check=True)
 
-        git("clone", "--quiet", "--no-checkout", "--no-hardlinks", str(source.resolve(strict=True)), ".")
+        git(
+            "clone",
+            "--quiet",
+            "--no-checkout",
+            "--no-hardlinks",
+            str(source.resolve(strict=True)),
+            ".",
+        )
         git("checkout", "--quiet", "--detach", PIN)
         for patch in ("01-window.patch", "02-buffers.patch"):
             git("apply", "--check", str(HERE / patch))
@@ -47,24 +56,32 @@ def dependency(source, dest):
 def trial_project(spec: str) -> str:
     block = re.compile(r"^  FluidAudio:\n(?:    .*\n)+", re.MULTILINE)
     matches = block.findall(spec)
-    if len(matches) != 1 or [line for line in matches[0].splitlines() if not line.strip().startswith("#")] != [
+    if len(matches) != 1 or [
+        line for line in matches[0].splitlines() if not line.strip().startswith("#")
+    ] != [
         "  FluidAudio:",
         "    url: https://github.com/FluidInference/FluidAudio.git",
         "    exactVersion: 0.18.5",
         "    traits: []",
     ]:
-        raise ValueError("Check the FluidAudio source, version and traits before staging the trial.")
+        raise ValueError(
+            "Check the FluidAudio source, version and traits before staging the trial."
+        )
     spec = block.sub("  FluidAudio:\n    path: build/compact-ultra/FluidAudio\n", spec)
     base = "\nsettings:\n  base:\n"
     if spec.count(base) != 1:
         raise ValueError("Check the project build settings before staging the trial.")
     spec = spec.replace(base, base + "    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES\n")
     for target in ("HEXMobile", "HEXKeyboard"):
-        pattern = re.compile(rf"^  {target}:\n    type: .*\n(?:    .*\n|\n)*", re.MULTILINE)
+        pattern = re.compile(
+            rf"^  {target}:\n    type: .*\n(?:    .*\n|\n)*", re.MULTILINE
+        )
         matches = pattern.findall(spec)
         anchor = "      - HEXShared\n"
         if len(matches) != 1 or matches[0].count(anchor) != 1 or NOTICE in matches[0]:
-            raise ValueError(f"Check the source list for {target} before staging the trial.")
+            raise ValueError(
+                f"Check the source list for {target} before staging the trial."
+            )
         entry = f"      - path: benchmark/compact-ultra/{NOTICE}\n        buildPhase: resources\n"
         spec = spec.replace(matches[0], matches[0].replace(anchor, entry + anchor))
     return spec
@@ -84,8 +101,14 @@ def specs():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--fluid", type=Path, help="Local FluidAudio Git checkout with v0.18.5")
-    mode.add_argument("--check", action="store_true", help="Verify the staged sources and project specs")
+    mode.add_argument(
+        "--fluid", type=Path, help="Local FluidAudio Git checkout with v0.18.5"
+    )
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify the staged sources and project specs",
+    )
     args = parser.parse_args()
     projects = [(IOS / f"compact-{name}.yml", text) for name, text in specs()]
     if not (HERE / NOTICE).is_file():
@@ -106,7 +129,9 @@ def main():
                 parser.error("Unexpected Compact Ultra source digest")
             if OUTPUT.exists():
                 if not package.is_dir() or fingerprint(package) != PACKAGE_SHA256:
-                    parser.error("Move the previous ios/build/compact-ultra aside before replacing it.")
+                    parser.error(
+                        "Move the previous ios/build/compact-ultra aside before replacing it."
+                    )
             else:
                 stage.rename(OUTPUT)
         for path, text in projects:

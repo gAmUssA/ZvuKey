@@ -28,7 +28,9 @@ class MockMLMultiArray:
         else:
             self.strides = tuple(strides)
         itemsize = {"float32": 4, "int32": 4, "float16": 2}[data_type]
-        alloc_count = count if backing_elements is None else max(count, backing_elements)
+        alloc_count = (
+            count if backing_elements is None else max(count, backing_elements)
+        )
         self.buffer = bytearray(alloc_count * itemsize)
 
     def as_float32_bytes(self, n):
@@ -67,7 +69,9 @@ def make_signal(n, offset=0.0):
     return to_f32_array(((i % 251) - 125.0) * 0.004 + offset for i in range(n))
 
 
-def prepare_preprocessor_input_reference(audio_samples, actual_length=None, padded_count=None):
+def prepare_preprocessor_input_reference(
+    audio_samples, actual_length=None, padded_count=None
+):
     if padded_count is not None and padded_count < 0:
         raise ValueError(f"paddedCount must be non-negative (got {padded_count})")
 
@@ -84,7 +88,9 @@ def prepare_preprocessor_input_reference(audio_samples, actual_length=None, padd
         padded = to_f32_array(audio_samples)
 
     actual_audio_length = (
-        target_length if actual_length is None else min(max(0, actual_length), target_length)
+        target_length
+        if actual_length is None
+        else min(max(0, actual_length), target_length)
     )
 
     audio_array = MockMLMultiArray(shape=(1, target_length), data_type="float32")
@@ -132,7 +138,9 @@ def prepare_preprocessor_input_direct(
     if target_length > 0:
         copy_count = min(len(audio_samples), target_length)
         if copy_count > 0:
-            src_bytes = memoryview(audio_samples).cast("B")[: copy_count * FLOAT32_STRIDE]
+            src_bytes = memoryview(audio_samples).cast("B")[
+                : copy_count * FLOAT32_STRIDE
+            ]
             audio_array.buffer[: copy_count * FLOAT32_STRIDE] = src_bytes
             copied = copy_count
 
@@ -247,7 +255,9 @@ class TestPreparePreprocessorInputParity(unittest.TestCase):
         cache = MockMLArrayCache()
         for bucket in (SAMPLES_3S, SAMPLES_5S, SAMPLES_FULL):
             cached = cache.get_array(shape=(1, bucket), data_type="float32")
-            dirty_pattern = struct.pack("<4I", 0x3F800000, 0x80000000, 0x7F800000, 0x7FC00001)
+            dirty_pattern = struct.pack(
+                "<4I", 0x3F800000, 0x80000000, 0x7F800000, 0x7FC00001
+            )
             repeats = (bucket + 3) // 4
             cached.buffer[: bucket * FLOAT32_STRIDE] = (dirty_pattern * repeats)[
                 : bucket * FLOAT32_STRIDE
@@ -294,7 +304,9 @@ class TestPreparePreprocessorInputParity(unittest.TestCase):
         self.assertEqual(out_zero["audio_length"].get_scalar_int32(), 0)
         self.assertEqual(metrics_zero["copied_floats"], 0)
         self.assertEqual(metrics_zero["zeroed_floats"], SAMPLES_3S)
-        self.assertEqual(dirty.as_float32_bytes(SAMPLES_3S), bytes(SAMPLES_3S * FLOAT32_STRIDE))
+        self.assertEqual(
+            dirty.as_float32_bytes(SAMPLES_3S), bytes(SAMPLES_3S * FLOAT32_STRIDE)
+        )
 
         out_nil, _ = self.assert_parity(
             cache, empty, actual_length=None, padded_count=SAMPLES_3S
@@ -372,7 +384,9 @@ class TestPreparePreprocessorInputParity(unittest.TestCase):
             prepare_preprocessor_input_direct(cache, samples, padded_count=-1)
 
         with self.assertRaises(ValueError):
-            prepare_preprocessor_input_direct(cache, samples, padded_count=INT32_MAX + 1)
+            prepare_preprocessor_input_direct(
+                cache, samples, padded_count=INT32_MAX + 1
+            )
 
         non_contig = MockMLMultiArray(
             shape=(1, 16), data_type="float32", strides=(32, 2), backing_elements=32

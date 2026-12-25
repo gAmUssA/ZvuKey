@@ -22,7 +22,9 @@ class WindowTests(unittest.TestCase):
                     for start in range(0, count, stride):
                         self.assertLessEqual(start, end)
                         end = min(count, start + chunk)
-                        self.assertLessEqual(end - start + (context if start else 0), capacity)
+                        self.assertLessEqual(
+                            end - start + (context if start else 0), capacity
+                        )
                         if end == count:
                             break
                     self.assertEqual(end, count)
