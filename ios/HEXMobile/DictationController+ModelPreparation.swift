@@ -8,14 +8,14 @@ extension DictationController {
     /// current engine dictating while downloading or compiling; unloads cleanly when turned off or
     /// removed while active.
     func cohereNanoChanged() {
-        let settings = CohereNanoSettings()
-        CohereNanoDownload.shared.onInstalled = { [weak self] in
+        let settings = models.cohereNano
+        models.cohereNanoDownload.onInstalled = { [weak self] in
             self?.syncCohereNano()
         }
         if settings.isEnabled {
-            ParakeetLoadGuard(model: CohereNanoTranscriber.loadGuardModel).forget()
-            if CohereNanoModelStore.isInstalled() {
-                CohereNanoDownload.shared.settle()
+            models.cohereNanoGuard.forget()
+            if models.isCohereNanoInstalled() {
+                models.cohereNanoDownload.settle()
                 if isModelReady || phase == .preparingModel {
                     syncCohereNano()
                     return
@@ -33,7 +33,7 @@ extension DictationController {
         case .recording, .transcribing, .requestingPermission:
             pendingLanguagePreparation = true
         case .modelRequired, .preparingModel, .ready, .failed:
-            if engine == .cohereNano, (!settings.isEnabled || !CohereNanoModelStore.isInstalled()) {
+            if engine == .cohereNano, (!settings.isEnabled || !models.isCohereNanoInstalled()) {
                 transcriber = ParakeetTranscriber()
                 isModelReady = false
             }
@@ -44,9 +44,9 @@ extension DictationController {
     /// Keep dictating during an Ultra download. Switching to English cancels a
     /// partial download and replaces Ultra once the active dictation finishes.
     func multilingualParakeetChanged() {
-        let settings = MultilingualParakeetSettings()
+        let settings = models.multilingual
         if settings.isEnabled {
-            ParakeetLoadGuard(model: ParakeetUltraTranscriber.loadGuardModel).forget()
+            models.ultraGuard.forget()
             multilingualDownload.settle()
             if isModelReady || phase == .preparingModel {
                 syncMultilingualParakeet()
@@ -54,10 +54,11 @@ extension DictationController {
             }
         } else {
             let download = multilingualDownload
+            let models = models
             Task {
                 // Nothing writes to the folder any more once `stop` returns.
                 await download.stop()
-                ParakeetUltraModel.removeUnlessComplete()
+                models.removeUltraUnlessComplete()
             }
             if engine != .parakeetUltra, isModelReady, phase != .preparingModel {
                 // Ultra wasn't dictating: drop a load of it beside the engine that is.
@@ -152,7 +153,7 @@ extension DictationController {
                 // This only differs from Parakeet's cache in one case: a re-preparation that
                 // fails after an earlier success, where the engine that prepared before is still
                 // loaded and can dictate. A first failure on Apple Speech has no model to keep.
-                self.keyboardBridge.setModelInstalled(self.isModelReady || ParakeetTranscriber.hasCachedModel)
+                self.keyboardBridge.setModelInstalled(self.isModelReady || models.hasEnglish)
                 self.pendingHandoff = nil
                 self.failModel(UserFacingError.message(for: error, context: .model))
                 self.publishKeyboardSnapshot()
@@ -166,7 +167,7 @@ extension DictationController {
     private func setAsideOptionalModel(after error: Error) -> Bool {
         guard !(error is CancellationError) else { return false }
         if englishOnly, engine == .parakeetV2 {
-            ParakeetLoadGuard().setAside()
+            models.loadGuard().setAside()
         } else if engine.isGigaAM {
             setAsideGigaAM(error)
         } else if preparingCohereNano {
@@ -208,7 +209,7 @@ extension DictationController {
                 self.preparationTask = nil
                 self.preparationFailedInBackground = self.isInBackground
                 self.pendingHandoff = nil
-                self.keyboardBridge.setModelInstalled(self.isModelReady || ParakeetTranscriber.hasCachedModel)
+                self.keyboardBridge.setModelInstalled(self.isModelReady || models.hasEnglish)
                 self.failModel(String(localized: "The speech model isn't ready. Try again."))
                 self.publishKeyboardSnapshot()
                 return
@@ -227,8 +228,8 @@ extension DictationController {
         guard modelPrepGeneration == generation else { throw CancellationError() }
         try Task.checkCancellation()
         engine = candidate.engine
-        preparingMultilingualParakeet = candidate is ParakeetUltraTranscriber
-        preparingCohereNano = candidate is CohereNanoTranscriber
+        preparingMultilingualParakeet = candidate.engine == .parakeetUltra
+        preparingCohereNano = candidate.engine == .cohereNano
         try await candidate.prepare { [weak self] progress in
             Task { @MainActor [weak self] in
                 guard let self, self.modelPrepGeneration == generation else { return }
@@ -251,7 +252,7 @@ extension DictationController {
               phase != .preparingModel else { return false }
         transcriber = ParakeetTranscriber()
         isModelReady = false
-        prepareModel(candidate: CohereNanoTranscriber(language: language, tokenID: tokenID))
+        prepareModel(candidate: models.makeCohereNano(language, tokenID))
         return true
     }
 
@@ -262,14 +263,14 @@ extension DictationController {
         let backgroundTime = BackgroundTime("Prepare the 14-language speech model")
         Task {
             defer { backgroundTime.end() }
-            let candidate = CohereNanoTranscriber(language: language, tokenID: tokenID)
+            let candidate = models.makeCohereNano(language, tokenID)
             do {
                 try await candidate.prepare { _ in }
                 guard self.modelPrepGeneration == prepGen else { return }
                 self.transcriber = candidate
                 self.engine = candidate.engine
                 self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = candidate.languageIdentifier
+                self.transcriptionLanguageID = await candidate.languageIdentifier
                 self.languageOffer = nil
                 self.isModelReady = true
                 self.keyboardBridge.setModelInstalled(true)
@@ -287,7 +288,7 @@ extension DictationController {
         guard transcriber is ParakeetTranscriber, phase != .preparingModel else { return false }
         transcriber = ParakeetTranscriber()
         isModelReady = false
-        prepareModel(candidate: ParakeetUltraTranscriber(language: language))
+        prepareModel(candidate: models.makeUltra(language))
         return true
     }
 
@@ -302,14 +303,14 @@ extension DictationController {
         let backgroundTime = BackgroundTime("Prepare the multilingual model")
         Task {
             defer { backgroundTime.end() }
-            let candidate = ParakeetUltraTranscriber(language: language)
+            let candidate = models.makeUltra(language)
             do {
                 try await candidate.prepare { _ in }
                 guard self.modelPrepGeneration == prepGen else { return }
                 self.transcriber = candidate
                 self.engine = candidate.engine
                 self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = candidate.languageIdentifier
+                self.transcriptionLanguageID = await candidate.languageIdentifier
                 self.languageOffer = nil
                 self.isModelReady = true
                 self.keyboardBridge.setModelInstalled(true)

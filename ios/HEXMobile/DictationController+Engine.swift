@@ -8,7 +8,7 @@ extension DictationController {
     /// itself, or it would end the same way at every launch: from iOS 26 Apple Speech takes
     /// over where it has the language, before it the on-device recognizer always does.
     func prepareAtLaunch(hasCachedModel: Bool) {
-        let parakeetLoads = ParakeetLoadGuard()
+        let parakeetLoads = models.loadGuard()
         parakeetLoads.noteLaunch()
         if !englishOnly, prepareOptionalEngineAtLaunch() { return }
         guard #available(iOS 26.0, *) else {
@@ -24,7 +24,7 @@ extension DictationController {
             prepareModel()
             return
         }
-        let fits = SpeechEngineChoice.current.parakeetFitsBesideAppleSpeech
+        let fits = models.engineChoice.parakeetFitsBesideAppleSpeech
         Task { [weak self] in
             guard let self else { return }
             if await Self.appleSpeechLanguage(picked: AppleSpeechTranscriber.preferredLanguage(), parakeetFits: fits) != nil {
@@ -41,7 +41,7 @@ extension DictationController {
 
     private func prepareOptionalEngineAtLaunch() -> Bool {
         if let model = selectedGigaAM {
-            ParakeetLoadGuard(model: model.rawValue).noteLaunch()
+            models.loadGuard(model.rawValue).noteLaunch()
             if languageSettings.gigaAMChoice() != nil {
                 engine = .gigaAM(model)
                 prepareModel()
@@ -55,22 +55,22 @@ extension DictationController {
     /// installed, compiled, and language-compatible. Otherwise the usual engine prepares while
     /// any download or first load runs beside it.
     private func prepareCohereNanoAtLaunch() -> Bool {
-        let loads = ParakeetLoadGuard(model: CohereNanoTranscriber.loadGuardModel)
+        let loads = models.cohereNanoGuard
         loads.noteLaunch()
-        let settings = CohereNanoSettings()
+        let settings = models.cohereNano
         guard settings.isEnabled else {
             if settings.isTurnedOff {
-                CohereNanoInstaller.removePartial()
+                models.removePartialCohereNano()
             }
             return false
         }
-        if loads.lastLoadWasInterrupted, CohereNanoSettings.resolvedLanguage() != nil {
-            CohereNanoDownload.shared.fail(CohereNanoTranscriber.setAsideMessage)
+        if loads.lastLoadWasInterrupted, CohereNanoSettings.resolvedLanguage(settings: languageSettings) != nil {
+            models.cohereNanoDownload.fail(CohereNanoTranscriber.setAsideMessage)
         }
-        guard CohereNanoTranscriber.chosenLanguage() != nil,
-              CohereNanoModelStore.isInstalled(),
-              CohereNanoTranscriber.isCompiled else {
-            CohereNanoDownload.shared.startAutomaticallyIfNeeded()
+        guard models.chosenCohereNanoLanguage(languageSettings) != nil,
+              models.isCohereNanoInstalled(),
+              models.isCohereNanoCompiled else {
+            models.cohereNanoDownload.startAutomaticallyIfNeeded()
             return false
         }
         engine = .cohereNano
@@ -82,28 +82,28 @@ extension DictationController {
     /// active engine when enabled and supported.
     func syncCohereNano() {
         guard languageSettings.gigaAMChoice() == nil else { return }
-        guard CohereNanoSettings().isEnabled else {
-            CohereNanoDownload.shared.settle()
+        guard models.cohereNano.isEnabled else {
+            models.cohereNanoDownload.settle()
             return
         }
-        guard let wanted = CohereNanoTranscriber.chosenLanguage(availableMemory: 0) else {
-            if !CohereNanoDownload.shared.isFailed { CohereNanoDownload.shared.settle() }
+        guard let wanted = models.chosenCohereNanoLanguage(languageSettings, ignoringMemory: true) else {
+            if !models.cohereNanoDownload.isFailed { models.cohereNanoDownload.settle() }
             return
         }
-        guard CohereNanoModelStore.isInstalled() else {
-            CohereNanoDownload.shared.startAutomaticallyIfNeeded()
+        guard models.isCohereNanoInstalled() else {
+            models.cohereNanoDownload.startAutomaticallyIfNeeded()
             return
         }
         if engine == .cohereNano, isModelReady {
-            CohereNanoDownload.shared.settle()
+            models.cohereNanoDownload.settle()
             return
         }
-        if let choice = CohereNanoTranscriber.chosenLanguage() {
+        if let choice = models.chosenCohereNanoLanguage(languageSettings) {
             loadCohereNanoBeside(language: choice.identifier, tokenID: choice.tokenID)
         } else if replaceParakeetWithCohereNano(language: wanted.identifier, tokenID: wanted.tokenID) {
             return
         } else {
-            CohereNanoDownload.shared.fail(
+            models.cohereNanoDownload.fail(
                 String(localized: """
                     Not enough memory for the 14-language speech model. ZvuKey is using its usual model.
                     """)
@@ -112,45 +112,45 @@ extension DictationController {
     }
 
     func cohereNanoLoaded() {
-        CohereNanoDownload.shared.settle()
+        models.cohereNanoDownload.settle()
     }
 
     func cohereNanoFailedToLoad(_ error: Error) {
-        guard CohereNanoSettings().isEnabled, !(error is CancellationError) else {
-            CohereNanoDownload.shared.settle()
+        guard models.cohereNano.isEnabled, !(error is CancellationError) else {
+            models.cohereNanoDownload.settle()
             return
         }
         if (error as? CohereNanoTranscriber.TranscriberError) == .notDownloaded
-            || !CohereNanoModelStore.isInstalled() {
-            CohereNanoDownload.shared.settle()
-            CohereNanoDownload.shared.startAutomaticallyIfNeeded()
+            || !models.isCohereNanoInstalled() {
+            models.cohereNanoDownload.settle()
+            models.cohereNanoDownload.startAutomaticallyIfNeeded()
             return
         }
-        ParakeetLoadGuard(model: CohereNanoTranscriber.loadGuardModel).setAside()
-        CohereNanoDownload.shared.fail(
+        models.cohereNanoGuard.setAside()
+        models.cohereNanoDownload.fail(
             Self.switchNotice(for: error) ?? UserFacingError.message(for: error, context: .model)
         )
     }
 
     /// Until Ultra is compiled for this iOS version, its first load runs beside the current engine.
     private func prepareMultilingualParakeetAtLaunch() -> Bool {
-        let loads = ParakeetLoadGuard(model: ParakeetUltraTranscriber.loadGuardModel)
+        let loads = models.ultraGuard
         loads.noteLaunch()
-        let settings = MultilingualParakeetSettings()
+        let settings = models.multilingual
         guard settings.isEnabled else {
             // English picked: a download left part-way goes; a complete one stays for a switch back.
             if settings.isTurnedOff {
-                ParakeetUltraModel.removeUnlessComplete()
+                models.removeUltraUnlessComplete()
             }
             return false
         }
-        if loads.lastLoadWasInterrupted, settings.language() != nil {
+        if loads.lastLoadWasInterrupted, models.ultraLanguage(languageSettings) != nil {
             multilingualDownload.fail(ParakeetUltraTranscriber.setAsideMessage)
         }
         guard Self.multilingualStep(
-            language: ParakeetUltraTranscriber.chosenLanguage(),
-            downloaded: ParakeetUltraModel.isDownloaded(),
-            compiled: ParakeetUltraTranscriber.isCompiled
+            language: models.chosenUltraLanguage(languageSettings),
+            downloaded: models.isUltraDownloaded,
+            compiled: models.isUltraCompiled
         ) == .dictate else {
             // A first load waits for the engine Hex gets ready meanwhile (its end syncs).
             startMultilingualDownloadIfWanted()
@@ -183,8 +183,8 @@ extension DictationController {
     func startMultilingualDownloadIfWanted() {
         guard languageSettings.gigaAMChoice() == nil else { return }
         // Memory left only matters for a load, not a download.
-        guard ParakeetUltraTranscriber.chosenLanguage(availableMemory: 0) != nil,
-              !ParakeetUltraModel.isDownloaded() else { return }
+        guard models.chosenUltraLanguage(languageSettings, ignoringMemory: true) != nil,
+              !models.isUltraDownloaded else { return }
         downloadNetwork.watch()
         multilingualDownload.start()
     }
@@ -201,19 +201,17 @@ extension DictationController {
     /// one dictating already.
     func syncMultilingualParakeet() {
         guard languageSettings.gigaAMChoice() == nil else { return }
-        guard MultilingualParakeetSettings().isEnabled else {
+        guard models.multilingual.isEnabled else {
             multilingualDownload.settle()
             return
         }
-        if engine == .cohereNano
-            || (CohereNanoTranscriber.chosenLanguage(availableMemory: 0) != nil && CohereNanoModelStore.isInstalled()) {
-            return
-        }
-        let language = ParakeetUltraTranscriber.chosenLanguage()
-        let wanted = ParakeetUltraTranscriber.chosenLanguage(availableMemory: 0)
+        let wantsCohereNano = models.chosenCohereNanoLanguage(languageSettings, ignoringMemory: true) != nil
+        if engine == .cohereNano || (wantsCohereNano && models.isCohereNanoInstalled()) { return }
+        let language = models.chosenUltraLanguage(languageSettings)
+        let wanted = models.chosenUltraLanguage(languageSettings, ignoringMemory: true)
         switch Self.multilingualStep(
             language: wanted,
-            downloaded: ParakeetUltraModel.isDownloaded(),
+            downloaded: models.isUltraDownloaded,
             compiled: true
         ) {
         case .none:
@@ -248,26 +246,25 @@ extension DictationController {
     /// next load. Whenever Hex comes to the front (launch included) and once Ultra loaded here.
     func keepOnlyThePickedSpeechModel() {
         guard !languageSettings.englishOnly else { return }
-        let keyboard = KeyboardParakeetSettings()
+        let keyboard = models.keyboard
         let hexModel: KeyboardParakeetPlan.Model? = switch engine {
         case .parakeetV2: .parakeetV2
         case .parakeetUltra: .parakeetUltra
         case .undecided, .appleSpeech, .onDeviceRecognizer, .cohereNano, .gigaAM: nil
         }
         guard let removed = SpeechModelChoice.unpicked(
-            picked: .current,
-            englishDownloaded: KeyboardParakeetDownload.shared.isDownloaded,
+            picked: models.pickedModel,
+            englishDownloaded: models.isEnglishComplete,
             englishLoaded: keyboard.hasLoadedOnce(multilingual: false) || (engine == .parakeetV2 && isModelReady),
-            multilingualDownloaded: ParakeetUltraModel.isDownloaded(),
-            multilingualLoaded: keyboard.hasLoadedOnce(multilingual: true) || ParakeetUltraTranscriber.isCompiled,
+            multilingualDownloaded: models.isUltraDownloaded,
+            multilingualLoaded: keyboard.hasLoadedOnce(multilingual: true) || models.isUltraCompiled,
             hexDictatesWith: hexModel
         ) else { return }
         switch removed {
         case .parakeetV2:
-            try? FileManager.default.removeItem(at: ParakeetTranscriber.cacheDirectory)
-            ParakeetCompileRecord().forget()
+            models.removeEnglish()
         case .parakeetUltra:
-            ParakeetUltraModel.remove()
+            models.removeUltra()
         }
         keyboard.setLoadedOnce(false, multilingual: removed.isMultilingual)
         if keyboard.keyboardState != nil, keyboard.keyboardStateIsMultilingual == removed.isMultilingual {
@@ -280,18 +277,18 @@ extension DictationController {
     /// Parakeet Ultra didn't load. Missing files download again; anything else sets it aside
     /// (`ParakeetLoadGuard`) until Try again, so Hex doesn't try at every launch.
     func multilingualParakeetFailedToLoad(_ error: Error) {
-        guard MultilingualParakeetSettings().isEnabled, !(error is CancellationError) else {
+        guard models.multilingual.isEnabled, !(error is CancellationError) else {
             multilingualDownload.settle()
             return
         }
         if (error as? ParakeetUltraTranscriber.TranscriberError) == .notDownloaded
-            || !ParakeetUltraModel.isDownloaded() {
-            SpeechModelStore.clearComplete(ParakeetUltraModel.directory)
+            || !models.isUltraDownloaded {
+            SpeechModelStore.clearComplete(models.ultraDirectory)
             multilingualDownload.settle()
             startMultilingualDownloadIfWanted()
             return
         }
-        ParakeetLoadGuard(model: ParakeetUltraTranscriber.loadGuardModel).setAside()
+        models.ultraGuard.setAside()
         multilingualDownload.fail(
             Self.switchNotice(for: error) ?? UserFacingError.message(for: error, context: .model)
         )
@@ -300,11 +297,11 @@ extension DictationController {
     /// Try again beside the multilingual model's status: lets a set-aside load try again, and
     /// picks up the download from what's on disk.
     func retryMultilingualParakeet() {
-        ParakeetLoadGuard(model: ParakeetUltraTranscriber.loadGuardModel).forget()
+        models.ultraGuard.forget()
         multilingualDownload.settle()
-        if ParakeetUltraModel.isDownloaded() {
+        if models.isUltraDownloaded {
             syncMultilingualParakeet()
-        } else if ParakeetUltraTranscriber.chosenLanguage(availableMemory: 0) != nil {
+        } else if models.chosenUltraLanguage(languageSettings, ignoringMemory: true) != nil {
             downloadNetwork.watch()
             multilingualDownload.restart()
         }
@@ -312,7 +309,7 @@ extension DictationController {
 
     /// Use English beside the multilingual model's status, as Settings › Dictation › Model does.
     func turnOffMultilingualParakeet() {
-        MultilingualParakeetSettings().isEnabled = false
+        models.multilingual.isEnabled = false
         multilingualParakeetChanged()
     }
 
@@ -320,7 +317,7 @@ extension DictationController {
     /// ready at launch only once Speech Recognition is allowed; otherwise setup asks for it
     /// (onboarding's first page, or Set up on home), never a launch by itself.
     private func prepareBeforeAppleSpeechAtLaunch(hasCachedModel: Bool) {
-        let choice = SpeechEngineChoice.current
+        let choice = models.engineChoice
         let wanted = Self.wantedLanguage()
         let selected = englishOnly ? choice.englishOnlyEngine(v2Cached: hasCachedModel)
             : choice.engine(for: wanted, appleSpeechPicks: false)
@@ -350,30 +347,33 @@ extension DictationController {
         settings.wantedDictationLanguage()
     }
 
-    static func defaultTranscriber(settings: LanguageSettings = LanguageSettings()) async -> any LocalTranscribing {
+    static func defaultTranscriber(
+        settings: LanguageSettings = LanguageSettings(),
+        models: SpeechModelEnvironment = SpeechModelEnvironment()
+    ) async -> any LocalTranscribing {
         if settings.englishOnly {
-            return await englishTranscriber(settings: settings)
+            return await englishTranscriber(settings: settings, models: models)
         }
         if let choice = settings.gigaAMChoice() {
             return GigaAMTranscriber(choice: choice)
         }
         // Settings › Labs › 14-language speech model takes precedence while enabled and ready.
-        if let choice = CohereNanoTranscriber.chosenLanguage(),
-           CohereNanoModelStore.isInstalled(),
-           CohereNanoTranscriber.isCompiled {
-            return CohereNanoTranscriber(language: choice.identifier, tokenID: choice.tokenID)
+        if let choice = models.chosenCohereNanoLanguage(settings),
+           models.isCohereNanoInstalled(),
+           models.isCohereNanoCompiled {
+            return models.makeCohereNano(choice.identifier, choice.tokenID)
         }
         // Settings › Dictation › Model: Multilingual, for its languages once it's downloaded and
         // compiled; until then (and off) the engine Hex uses without it.
-        if let language = ParakeetUltraTranscriber.chosenLanguage(),
+        if let language = models.chosenUltraLanguage(settings),
            multilingualStep(
                language: language,
-               downloaded: ParakeetUltraModel.isDownloaded(),
-               compiled: ParakeetUltraTranscriber.isCompiled
+               downloaded: models.isUltraDownloaded,
+               compiled: models.isUltraCompiled
            ) == .dictate {
-            return ParakeetUltraTranscriber(language: language)
+            return models.makeUltra(language)
         }
-        let choice = SpeechEngineChoice.current
+        let choice = models.engineChoice
         guard #available(iOS 26.0, *) else {
             return transcriberBeforeAppleSpeech(choice: choice)
         }
@@ -401,8 +401,11 @@ extension DictationController {
         return next
     }
 
-    private static func englishTranscriber(settings: LanguageSettings) async -> any LocalTranscribing {
-        let selected = SpeechEngineChoice.current.englishOnlyEngine(v2Cached: ParakeetTranscriber.hasCachedModel)
+    private static func englishTranscriber(
+        settings: LanguageSettings,
+        models: SpeechModelEnvironment
+    ) async -> any LocalTranscribing {
+        let selected = models.engineChoice.englishOnlyEngine(v2Cached: models.hasEnglish)
         if selected == .parakeet { return ParakeetTranscriber(cachedOnly: true) }
         if #available(iOS 26.0, *) {
             let language = await AppleSpeechLanguages.english()

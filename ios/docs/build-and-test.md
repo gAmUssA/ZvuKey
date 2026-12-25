@@ -26,6 +26,13 @@ xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=
 For the same simulator suite under Fastlane and an unsigned Release archive,
 see [ZvuKey TestFlight builds](testflight.md).
 
+Tests that build a `DictationController` pass the preferences, model folders
+and download stubs in
+[`IsolatedSpeechModels`](../HEXMobileTests/IsolatedSpeechModels.swift). They
+can run on a simulator where you have set up a speech model. They leave its
+model settings and files alone and start no model download. New controller tests
+need the same fixture.
+
 ## Check the app icon before a beta
 
 Build from a clean checkout with the [waveform artwork](../AppIcon.icon/).
