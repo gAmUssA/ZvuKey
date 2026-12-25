@@ -157,9 +157,11 @@ final class KeyboardKeyPlaneView: UIView {
             let labelFrame = key.row == 3
                 ? CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height + layout.metrics.bottomRowTrim)
                 : frame
+            // With a pad on each side, only the copy under the finger greys.
+            let held = layout.isNumberPad && engine.touches.values.contains { $0.key == key }
+            let twin = layout.isNumberPad && layout.keys.contains { $0.kind == key.kind && $0 != key }
+            let pressed = twin && !held ? pressed.subtracting([key.kind]) : pressed
             if layout.isNumberPad, layout.isTextKeypad ? key.isDigit : (key.character != nil || key.kind == .delete) {
-                // A digit can be on both pads: only the one under the finger greys.
-                let held = engine.touches.values.contains { $0.key == key }
                 drawNumberPadKey(
                     key, in: frame, pressed: held, landscape: layout.orientation == .landscape,
                     context: context, radius: radius, showGlyphs: showGlyphs

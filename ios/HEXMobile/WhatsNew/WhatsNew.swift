@@ -39,7 +39,7 @@ struct WhatsNewMoment: Equatable {
 /// once it has shown. Home's What's new row opens it any time.
 @MainActor
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = (CompactUltraModel.included ? [compactTrial] : []) + [
+    static let releases: [WhatsNewRelease] = [keypadUpdate] + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
             WhatsNewItem(
@@ -291,6 +291,32 @@ enum WhatsNew {
 }
 
 private extension WhatsNew {
+    static let keypadUpdate = WhatsNewRelease(version: "1.0.0", minimumBuild: 13, items: [
+        WhatsNewItem(
+            symbol: "hand.draw",
+            title: "Pull down for symbols",
+            detail: """
+                Pull a letter down a little to type the symbol in its corner. Russian layouts have symbols too. \
+                To turn this off, open Keyboard → Key flicks.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "circle.grid.3x3.fill",
+            title: "A keypad for longer numbers",
+            detail: """
+                Tap 123, then the key with dots. Tap ABC to go back to letters.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "waveform",
+            title: "See which model you’re using",
+            detail: """
+                Dictation now starts with your speech model and where it runs. If you can’t change it yet, \
+                the page says why.
+                """
+        )
+    ])
+
     static let compactTrial = WhatsNewRelease(version: "1.0.0", minimumBuild: 12, items: [
         WhatsNewItem(
             symbol: "waveform",

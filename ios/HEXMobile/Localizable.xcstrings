@@ -15796,6 +15796,102 @@
           }
         }
       }
+    },
+    "Pull down for symbols" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Символы движением вниз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下拉输入符号"
+          }
+        }
+      }
+    },
+    "Pull a letter down a little to type the symbol in its corner. Russian layouts have symbols too. To turn this off, open Keyboard → Key flicks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть потяните букву вниз, чтобы ввести символ из её угла. Символы есть и в русских раскладках. Отключить: «Клавиатура» → «Смахивание по клавише»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将字母键轻轻下拉，即可输入角落里的符号。俄语布局现在也有符号。如需关闭，请前往“键盘”→“按键轻扫”。"
+          }
+        }
+      }
+    },
+    "A keypad for longer numbers" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифровая клавиатура для длинных чисел"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入长数字的数字键盘"
+          }
+        }
+      }
+    },
+    "Tap 123, then the key with dots. Tap ABC to go back to letters." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите 123, затем клавишу с точками. Чтобы вернуться к буквам, нажмите ABC."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按 123，再点按带圆点的键。点按 ABC 返回字母。"
+          }
+        }
+      }
+    },
+    "See which model you’re using" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видно, какая модель работает"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看正在使用的模型"
+          }
+        }
+      }
+    },
+    "Dictation now starts with your speech model and where it runs. If you can’t change it yet, the page says why." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздел «Диктовка» теперь начинается с текущей модели и места, где она работает. Если сменить её пока нельзя, там написано почему."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“听写”页面现在首先显示语音模型及其运行位置。如果暂时无法更改，页面会说明原因。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
