@@ -10,6 +10,7 @@ extension DictationComparisonTests {
         let group: String
         let frames: Int
         let reference: String
+        let englishReview: Bool?
     }
 
     private struct Measurement: Encodable {
@@ -62,6 +63,7 @@ extension DictationComparisonTests {
         var results: [Measurement] = []
         for sample in samples {
             try #require(sample.file == URL(filePath: sample.file).lastPathComponent)
+            try #require(sample.file.hasSuffix(".wav") && sample.frames > 0)
             let seconds = Double(sample.frames) / 16000
             let accepted = CompactUltraBudget.accepts(seconds)
             var score = DictationComparisonScores()
@@ -70,7 +72,12 @@ extension DictationComparisonTests {
                 let result = try await KeyboardParakeetLoader.transcribe(
                     manager, file: cases.appendingPathComponent(sample.file), seconds: seconds, compact: compact
                 )
-                score.add(reference: sample.reference, transcript: result.text)
+                if sample.englishReview == true {
+                    let text = await EnglishReviewReplayTests.format(result.text, language: "en-US").text
+                    score.add(reference: sample.reference, transcript: text, lettersOnly: true)
+                } else {
+                    score.add(reference: sample.reference, transcript: result.text)
+                }
                 #expect(score.empty == 0)
             }
             results.append(Measurement(

@@ -8,7 +8,7 @@ A tester can install Dev alone. Neither model belongs in the archive.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 11 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 12 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -140,17 +140,17 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 11 have shipped
-   to both TestFlight groups. The examples use build 12. Confirm that number
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 12 have shipped
+   to both TestFlight groups. The examples use build 13. Confirm that number
    is unused or substitute the next unused number throughout.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:12
+   bundle exec fastlane ios build_beta version:1.0.0 build:13
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-12.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-13.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -161,7 +161,7 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
-For builds 6 through 11, Xcode created an `AWAITING_UPLOAD` record during
+For builds 6 through 12, Xcode created an `AWAITING_UPLOAD` record during
 each local export. The record had no upload date or files. Fastlane
 then filled that same record. If you see this state, compare the upload ID with
 Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
@@ -177,7 +177,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:12
+bundle exec fastlane ios upload_beta version:1.0.0 build:13
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -191,7 +191,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-12
+release=build/testflight/signed/ZvuKey-1.0.0-13
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&

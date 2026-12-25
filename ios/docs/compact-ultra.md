@@ -15,11 +15,13 @@ have 4 GB. They cannot run this trial. The app checks the RAM reported by
 iOS against a 5 GiB floor. The keyboard also has its own, much smaller
 memory allowance. Even an eligible phone can run out of room.
 
-Regular Ultra expects a keyboard limit of at least 131 MiB. The trial
-checks free memory again after recording stops. A fresh model load needs
-48 MiB free. With a 77 MiB limit, that leaves 29 MiB for everything else
-at load time. The keyboard releases the model unless at least 40 MiB
-remain free after a successful result. A second turn may still be slow.
+Regular Ultra expects a keyboard limit of at least 131 MiB. When iOS
+reports available memory, starting a fresh capture requires 32 MiB free.
+The trial releases the recorder after Stop and checks memory again.
+A fresh model load needs 48 MiB free. With a 77 MiB limit, that leaves
+29 MiB for everything else at load time. The keyboard releases the model
+unless at least 40 MiB remain free after a successful result. A second
+turn may still be slow.
 
 “Compact” refers to the amount of speech the encoder processes at once.
 The goal is to lower peak memory use. Storage use **increases**. Keep
@@ -105,9 +107,29 @@ and substitutions. The subset rows overlap the total.
 The app-hosted test used the same file loader and decoder as the keyboard
 without capture, hints, fallback or device memory and Neural Engine gates.
 Both models returned text for every accepted clip. Compact used the
-windowed path for 26. One additional clip, a sample over 90 seconds, was
-rejected by the duration check. No conclusion about phone speed, memory
-safety or recognition of a particular accent follows from this test.
+windowed path for 26. Across the 76 clips it made more errors on seven,
+fewer on three and the same number on 66. All seven regressions occurred
+on windowed clips. One additional clip, a sample over 90 seconds, was
+rejected by the duration check. These results cannot establish speed or
+memory use on a phone.
+
+### English spoken by a synthetic Russian voice
+
+We replayed 36 requests and 144 other English sentences read by the
+Milena voice. We scored formatted English text before accepting any
+spelling suggestion. These short clips tested the encoder without the
+window joins. Each model returned text on all 180 clips and repeated
+the same per-clip scores on all three runs.
+
+| Metric | Regular Ultra | Compact Ultra |
+| --- | ---: | ---: |
+| Word errors in 1,215 reference words | 223 | 219 |
+| Sentences matching every word | 105 | 104 |
+| Sentences containing Cyrillic | 28 | 27 |
+
+Compact made fewer word errors on eight clips, more on ten and the same
+number on 162. There is no clear advantage here for accented English.
+Please include a full English sentence in your phone comparison.
 
 ## Build the trial
 
@@ -141,12 +163,17 @@ identifies this build. The encoder stays outside the IPA.
 For decoder replay, point `TEST_RUNNER_ZVUKEY_COMPACT_CASES` to a directory
 of synthetic 16 kHz mono WAVs and a `fixture.json` array. Each item gives a
 local filename in `file`, a `group`, the `frames` count and a `reference`
-string. Include a recording longer than 4.8 seconds. Set
-`TEST_RUNNER_ZVUKEY_ULTRA_FILES` to the complete regular model directory.
+string. Leave `englishReview` absent for raw scoring. Set it to `true`
+only for the English replay to score formatted insertion text before
+any spelling suggestion, using letters as in the English review suite.
+Include a recording longer than 4.8 seconds and no longer than 90 seconds.
+Point `TEST_RUNNER_ZVUKEY_ULTRA_FILES` to the complete regular model directory.
 Run the `HEXMobileTests/DictationComparisonTests` suite once without
 `TEST_RUNNER_ZVUKEY_COMPACT_ARCHIVE` and once with it pointing to the pinned
 ZIP. Compare `standard.json` and `compact.json`. Check the result count and
-scores. Keep all local fixtures and measurements out of Git.
+scores. Keep all local fixtures and measurements out of Git. Avoid exporting
+a variable named `ZIP` for the fixture. The system zip tool reads it as
+arguments and can append binaries to the fixture during an upload.
 
 To build the ordinary configuration, unset both flags, regenerate without
 `--compact-ultra` and run the checks again. The opt-in is never saved to the

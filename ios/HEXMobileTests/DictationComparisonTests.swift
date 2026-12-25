@@ -199,9 +199,7 @@ struct DictationComparisonTests {
                 byLength[clip.group] = elapsed
             }
             let text = english ? await EnglishReviewReplayTests.format(raw, language: "en-US").text : raw
-            scores[clip.group, default: DictationComparisonScores()].add(
-                reference: clip.reference, transcript: text, lettersOnly: english
-            )
+            scores[clip.group, default: .init()].add(reference: clip.reference, transcript: text, lettersOnly: english)
         }
         try #require(scores.values.allSatisfy { $0.empty < $0.clips })
         let sorted = times.sorted()
