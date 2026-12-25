@@ -79,6 +79,11 @@ eligible local engines. It leaves the speech model and language unchanged.
    orange iOS microphone indicator remains visible. Selecting GigaAM alone
    leaves warming off unless you already chose a duration.
 
+With **Switch dictation too** enabled, you can start speaking right after
+switching between English and either Russian keyboard. In the app, the
+loaded GigaAM model stays ready. Only the language used to format the
+next result changes.
+
 **Try Dev without opening the app**
 
 On iOS 26 or later, download and select **GigaAM Dev**. Turn on **GigaAM
@@ -756,6 +761,13 @@ on an iPhone are unmeasured.
 
 ## Speech model in keyboard (Settings › Dictation › Speech model in keyboard, iOS 26+)
 
+**Build 12 experiment.** [Compact Ultra](compact-ultra.md) is a separate,
+optional download for a smaller keyboard memory budget. It still requires
+regular Ultra, iOS 26 or later and at least 6 GB of device RAM. It waits
+until you stop recording and uses overlapping five-second windows. Check
+the recognizer above the keys after each turn. The ordinary rules below
+apply when the experiment is off.
+
 On unless the person turns it off, and disabled (shown off) on iPhones under
 6 GB (`KeyboardParakeetSettings`, in the App Group; a value stored by hand wins, so a
 switch turned off stays off). Off, nothing of it loads and the keyboard dictates exactly
@@ -1204,7 +1216,7 @@ transcript goes in as spoken and the keyboard says so for 8 s:
 "Couldn't translate, pasted as spoken" over the fix ("Download Chinese in
 Settings"), with **Open ZvuKey**, the only part that opens anything, and ✕, which
 puts it away, in both keyboards; Open ZvuKey opens Settings ›
-Dictation (`hex-dictation://keyboard/translation`). Settings keeps the
+Dictation (`io.gamov.zvukey.dictation://keyboard/translation`). Settings keeps the
 last failure (`experiments.translateDictation.lastFailure`, with Apple's
 error code, never the text) beside the download until a dictation
 translates. With Hinglish on, Hindi going into another language is

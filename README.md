@@ -227,7 +227,12 @@ App Group. See the [signing guide](ios/Signing/README.md) for both modes,
 manual profiles and troubleshooting.
 
 To regenerate with the same settings, run `python3 ios/scripts/personal-project.py`.
-Plain `xcodegen generate` restores the placeholder project.
+Plain `xcodegen generate` uses ZvuKey's default `io.gamov.zvukey` prefix
+with no team selected.
+
+For a local simulator run or an unsigned iPhone archive, follow the
+[ZvuKey TestFlight guide](ios/docs/testflight.md). It includes a check for
+GigaAM Dev on its own. Signing and uploading each have a separate command.
 
 ### 3. Optional: neural language model (`jex-lm.bin`)
 

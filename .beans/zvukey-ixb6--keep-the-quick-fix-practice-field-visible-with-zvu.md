@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-22T00:39:08Z
-updated_at: 2026-12-22T00:51:16Z
+updated_at: 2026-12-25T16:49:58Z
+parent: zvukey-nfny
 ---
 
 The actual keyboard is taller than the Apple keyboard. Switching to ZvuKey covered part of the practice text. Installing the pack while editing pushed the field and some examples below the keyboard. Fix this before build 6 goes to testers.

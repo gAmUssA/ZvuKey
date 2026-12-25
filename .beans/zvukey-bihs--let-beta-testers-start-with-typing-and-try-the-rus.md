@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-20T14:34:25Z
-updated_at: 2026-12-20T15:45:32Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 Help new and returning ZvuKey testers discover Russian typing and send a report they control.

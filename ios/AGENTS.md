@@ -8,6 +8,20 @@ This file covers the ZvuKey iOS keyboard fork in `ios/`. Read [`PRINCIPLES.md`](
 - **Canonical upstream:** `anomalyco/hex` on branch `dev` (there is no upstream `main`). Use the [iOS import guide](docs/upstream.md) to bring in individual changes.
 - **No weights or secrets in Git:** `ios/NeuralLM/*.bin` is gitignored. Never commit `jex-lm.bin`, downloaded APKs/packs, private typing fixtures, Apple Team IDs, provisioning profiles, or personal hostnames/paths.
 
+## TestFlight releases
+
+Keep Fastlane, build milestones and app changes on the same history. Merge
+short-lived branches into `main` before distribution. Build from the verified
+`main` commit and record its SHA in the [build milestone](docs/testflight.md#plan-a-build-in-beans).
+
+Use Fastlane with the App Store Connect API first. Before the next TestFlight
+delivery, check `ZVUKEY_ASC_KEY_JSON` and run the [read-only build list](docs/testflight.md#configure-fastlane-for-testflight).
+If access is missing, ask the owner to set up the API key and environment
+variable locally. Ask only for confirmation when ready. Keep private keys
+and JSON out of chat, logs and Git. Use a browser or Xcode upload only if
+the owner chooses that fallback. After uploading, check the exact build and
+its tester groups separately.
+
 ## Included skills
 
 Load the matching skill in `skills/` before running its workflow:

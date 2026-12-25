@@ -187,6 +187,7 @@ final class KeyboardLocalDictation {
         }
     }
 
+    static var microphoneInUse: Bool { !activeAudioHolders.isEmpty }
     private static var activeAudioHolders: Set<Int> = []
     private static var pendingOtherAudioResume = false
     static let pendingStopGrace: TimeInterval = 0.75
@@ -372,6 +373,9 @@ final class KeyboardLocalDictation {
         if capture?.isTornDown == true { capture = nil }
         if Self.sharedCapture?.isTornDown == true { Self.sharedCapture = nil }
         if Self.pendingOtherAudioResume { releaseAudioSession() }
+        guard !KeyboardParakeet.shared.compactBusy else { return }
+        // Keep the capability recheck after an earlier WebKit failure.
+        if KeyboardParakeet.usesCompactUltra, !KeyboardCaptureAvailability().isUnavailable { return }
         guard Self.isSupported, capture == nil, !isActive, Self.ownership.canAcquire(by: ownerID) else { return }
         let headroom = os_proc_available_memory()
         let needed = Self.sharedCapture == nil ? Self.startHeadroomNeeded : Self.restartHeadroomNeeded
@@ -615,6 +619,15 @@ final class KeyboardLocalDictation {
     private func begin(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval?,
                        armed: Bool, automatic: Bool) -> String? {
         let log = KeyboardProbeLog.shared
+        guard !KeyboardParakeet.shared.compactBusy else { return nil }
+        if KeyboardParakeet.usesCompactUltra {
+            guard !Self.microphoneInUse else { return nil }
+            guard hasMemoryToStart else {
+                KeyboardParakeet.shared.releaseForOtherModel()
+                fail(UserFacingError.Context.microphone.fallback)
+                return nil
+            }
+        }
         let appAllowed = KeyboardBridge().appMicrophoneAllowed
         guard Self.microphoneAllowed else {
             log.write("start(web\(armed ? ", touch-down" : "")): mic=\(Self.describe(AVAudioApplication.shared.recordPermission)) app=no")
@@ -815,7 +828,7 @@ final class KeyboardLocalDictation {
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
                     // Dev produces one result after Stop. Running a second live
                     // recognizer can insert competing text and exhaust the budget.
-                    let live = state.job.devLanguage == nil
+                    let live = state.job.devLanguage == nil && !KeyboardParakeet.usesCompactUltra
                         ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
                     state.resources = .awaitingFirstAudio(
                         sink: AudioSink(pcmFile: pcmFile, live: live),
@@ -835,6 +848,7 @@ final class KeyboardLocalDictation {
                 fail(UserFacingError.Context.microphone.fallback, detail: "Could not create audio file: \(Self.describe(openError))")
             }
         case .samples(let data, let peak):
+            KeyboardParakeet.shared.shedCompactModelIfNeeded()
             guard !data.isEmpty else { return }
             let now = Date().timeIntervalSince1970
             var stopAfterFirstChunk = false
@@ -1010,7 +1024,8 @@ final class KeyboardLocalDictation {
             job.astraStatus = .afterStop
             streamAudio(for: job, url: sink.pcmFile.url)
         }
-        sink.live = KeyboardLiveDictation.start(sampleRate: old.inputSampleRate, text: liveText)
+        sink.live = KeyboardParakeet.usesCompactUltra
+            ? nil : KeyboardLiveDictation.start(sampleRate: old.inputSampleRate, text: liveText)
         let restartedAt = Date().timeIntervalSince1970
         KeyboardProbeLog.shared.write("sent after \(String(format: "%.1f", restartedAt - startedAt)) s, frames=\(frames): a new dictation from the next chunk \(KeyboardProbeLog.memory())")
         return restartedAt
@@ -1190,6 +1205,22 @@ final class KeyboardLocalDictation {
         ).save()
     }
 
+    /// Detach only our own idle view. Tear it down outside the WebKit message callback.
+    private func retireCompactCapture() {
+        guard let current = capture else { return }
+        capture = nil
+        if current === Self.sharedCapture {
+            guard Self.ownership.evictForMemoryWarning(by: ownerID) else { return }
+            Self.sharedCapture = nil
+        } else {
+            Self.dedicatedCaptures.removeValue(forKey: ownerID)
+        }
+        current.onEvent = nil
+        current.afterStopped {
+            DispatchQueue.main.async { current.tearDown() }
+        }
+    }
+
     private func finishRecording(jobID: String) {
         releaseSend(sent: false)
         guard case .active(let state) = session, state.job.id == jobID else { return }
@@ -1200,10 +1231,12 @@ final class KeyboardLocalDictation {
         sink.stopLive()
         endCaptureOwnership()
         releaseAudioSession()
+        let compact = KeyboardParakeet.usesCompactUltra
+        if compact { retireCompactCapture() }
         let job = state.job
         job.stream?.freeze()
         let file = sink.pcmFile
-        let seconds = Date().timeIntervalSince1970 - startedAt
+        let wallSeconds = Date().timeIntervalSince1970 - startedAt
         let frames: AVAudioFramePosition
         do {
             frames = try file.finish()
@@ -1215,6 +1248,7 @@ final class KeyboardLocalDictation {
             )
             return
         }
+        let seconds = compact ? Double(frames) / file.outputSampleRate : wallSeconds
         KeyboardProbeLog.shared.write("stopped after \(String(format: "%.1f", seconds)) s, frames=\(frames) \(KeyboardProbeLog.memory())")
         #if targetEnvironment(simulator)
         Self.keepForSimulator(file.url)

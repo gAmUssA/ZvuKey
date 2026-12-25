@@ -4,6 +4,21 @@ import Testing
 import UIKit
 
 struct DictationPresetTests {
+    @MainActor @Test func buildTwelveDescribesOnlyTheStagedTrial() throws {
+        let current = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 12))
+        guard CompactUltraModel.included else {
+            #expect(current.id == "1.0.0+11")
+            return
+        }
+        #expect(current.id == "1.0.0+12")
+        #expect(current.items.count == 3)
+        for item in current.items { #expect(UIImage(systemName: item.symbol) != nil) }
+        let copy = current.items.map { String(localized: $0.detail) + String(localized: $0.title) }.joined()
+        for term in ["Compact Ultra", "iOS 26", "605", "Parakeet Ultra", "Apple Speech"] {
+            #expect(copy.contains(term))
+        }
+    }
+
     @MainActor @Test func nextBetaExplainsRewriteAndRussianReview() throws {
         let next = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 11))
         #expect(next.id == "1.0.0+11")

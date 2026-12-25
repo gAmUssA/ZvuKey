@@ -22,11 +22,17 @@ including a dictation handoff, clears the choice. People who had already
 finished setup keep their previous dictation behavior. A saved setup page
 resumes in place.
 
-**Set up dictation** starts the optional voice flow. It prepares the selected
-speech model, shows a demo and explains microphone permission and Full
-Access. The microphone prompt follows a tap on **Continue**. **Almost ready**
-shows while the model downloads. The user can continue without a model after
-a failure or 30 seconds without progress.
+**Set up dictation** starts the optional voice flow. **Setting up ZvuKey**
+prepares the selected speech model. The five bars fill from left to right.
+If Parakeet stopped mid-load on the previous launch, tap **Try again**.
+**With ZvuKey** shows the five bars on the dictation key. The demo moves
+on automatically.
+
+**Let ZvuKey hear you** explains microphone permission and Full Access.
+The iOS microphone prompt follows a tap on **Continue**. Open Settings
+takes you to ZvuKey’s keyboard controls. You can continue without granting
+microphone access. **Almost ready** shows while the model downloads. You
+can continue without a model after a failure or 30 seconds without progress.
 
 **Your turn** keeps the keyboard up (in a wide window its field spans the
 keyboard's width) and counts once a dictation arrives or
@@ -106,7 +112,7 @@ chosen (the dictation bar types only spaces and line breaks). Dictation needs
 Full Access (ZvuKey's App Group and the microphone): tapping the dictation key, or
 sliding for its menu, shows for 8 s in the suggestion strip "Allow Full
 Access to dictate" and "Settings › Apps › ZvuKey › Keyboards", with an **Open
-ZvuKey** chip (`hex-dictation://keyboard/setup`) that opens the app's setup
+ZvuKey** chip (`io.gamov.zvukey.dictation://keyboard/setup`) that opens the app's setup
 sheet. Nothing else opens ZvuKey without Full Access, and the strip shows no
 notice until the dictation key is tapped.
 
@@ -139,7 +145,7 @@ the `UIApplication` at the end of its responder chain
 ## Cold start (before iOS 26)
 
 Tapping **Dictate** opens the containing app
-(`hex-dictation://keyboard/record?...`) with a 10-second
+(`io.gamov.zvukey.dictation://keyboard/record?...`) with a 10-second
 handoff window and starts recording. ZvuKey never opens another app: the
 handoff screen shows a quiet "Swipe bar to return" cue over the home
 indicator, and you swipe back to the app you were typing in. The text goes in

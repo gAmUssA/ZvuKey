@@ -6,6 +6,11 @@ for the components and data used by the iPhone build.
 
 - [App acknowledgements](ios/docs/acknowledgements.md) cover the typing models,
   speech engines, dictionaries and data sources shown in Settings.
+- [Compact Ultra credits](ios/benchmark/compact-ultra/CompactUltra-v1.txt)
+  identify the optional encoder and its CC BY 4.0 source. Oleg Šelajev contributed
+  the five-second keyboard path and the FluidAudio 0.18.5 window and buffer
+  patches in [PR 22](https://github.com/gAmUssA/ZvuKey/pull/22). FluidAudio
+  retains its [Apache 2.0 license](https://github.com/FluidInference/FluidAudio/blob/v0.18.5/LICENSE).
 - [GigaAM and transcribe.cpp notices](ios/HEXMobile/GigaAM/GigaAMNotices.txt)
   credit the app and keyboard decoders, their dependencies and the optional speech models.
 - [Unicode terms](ios/HEXShared/FullKeyboard/Emoji/LICENSE-Unicode.txt) cover

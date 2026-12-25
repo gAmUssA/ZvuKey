@@ -9,17 +9,22 @@ import Foundation
 /// Apple's speech recognition and says `.loadFailed`, and Settings' Try again (`purgesCompiled`)
 /// forgets the record.
 nonisolated enum KeyboardParakeetKillGuard {
-    static func model(multilingual: Bool) -> String {
-        multilingual ? "keyboardParakeetUltra" : "keyboardParakeet"
+    static func model(multilingual: Bool, compact: Bool = false) -> String {
+        if multilingual, compact { return "keyboardCompactUltraV1" }
+        return multilingual ? "keyboardParakeetUltra" : "keyboardParakeet"
     }
 
     static func loads(
         multilingual: Bool,
+        compact: Bool = false,
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
         build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
         now: @escaping () -> Date = Date.init
     ) -> ParakeetLoadGuard {
-        ParakeetLoadGuard(model: model(multilingual: multilingual), defaults: defaults ?? .standard, build: build, now: now)
+        ParakeetLoadGuard(
+            model: model(multilingual: multilingual, compact: compact),
+            defaults: defaults ?? .standard, build: build, now: now
+        )
     }
 
     /// Once per keyboard process: counts a load or transcription the last process left running.
@@ -30,22 +35,27 @@ nonisolated enum KeyboardParakeetKillGuard {
         for multilingual in [false, true] {
             loads(multilingual: multilingual, defaults: defaults, build: build).noteLaunch()
         }
+        loads(multilingual: true, compact: true, defaults: defaults, build: build).noteLaunch()
     }
 
     /// Whether the keyboard keeps this model out: it ended the keyboard twice in a row.
     static func isSetAside(
         multilingual: Bool,
+        compact: Bool = false,
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
         build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
         now: @escaping () -> Date = Date.init
     ) -> Bool {
-        loads(multilingual: multilingual, defaults: defaults, build: build, now: now).lastLoadWasInterrupted
+        loads(
+            multilingual: multilingual, compact: compact, defaults: defaults, build: build, now: now
+        ).lastLoadWasInterrupted
     }
 
-    /// Settings' Try again: both models get another try.
+    /// Settings' Try again clears each model's independent record.
     static func forget(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) {
         for multilingual in [false, true] {
             loads(multilingual: multilingual, defaults: defaults).forget()
         }
+        loads(multilingual: true, compact: true, defaults: defaults).forget()
     }
 }

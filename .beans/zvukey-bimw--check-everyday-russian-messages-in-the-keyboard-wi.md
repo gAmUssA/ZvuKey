@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: high
 created_at: 2026-12-22T05:21:01Z
-updated_at: 2026-12-22T06:17:58Z
+updated_at: 2026-12-25T16:50:00Z
+parent: zvukey-skif
 ---
 
 Follow up on zvukey-shei and zvukey-cm2z. A short Russian message without final punctuation got no suggestion in the keyboard. Preserve preview, Apply and Undo. Use only synthetic fixtures.

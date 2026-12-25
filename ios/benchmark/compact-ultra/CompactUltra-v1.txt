@@ -1,0 +1,12 @@
+Compact Ultra for ZvuKey
+
+Oleg Šelajev (shelajev) adapted Moondream Parakeet Ultra, derived from
+NVIDIA Parakeet TDT 0.6B v3. The Core ML conversion uses grouped 8-bit
+palettes, precomputed relative position projections and a fixed 501-frame
+input. The encoder is an optional download. No endorsement is implied.
+
+Source model by Moondream and NVIDIA, CC BY 4.0
+https://huggingface.co/moondream/parakeet-ultra/tree/73175eb7aeb0d82f1e2a6b53b3aabc10a90bcd0b
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/shelajev/ZvuKey/releases/tag/compact-ultra-v1
+https://github.com/gAmUssA/ZvuKey/pull/22

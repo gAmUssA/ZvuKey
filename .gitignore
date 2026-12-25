@@ -6,3 +6,13 @@ __pycache__/
 node_modules/
 /logs/
 /captures/
+
+# Apple credentials and local release settings
+/.env
+/.env.*
+!/.env.example
+*.p8
+*.p12
+*.mobileprovision
+AuthKey_*.json
+asc-key*.json

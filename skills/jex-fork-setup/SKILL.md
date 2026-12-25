@@ -54,7 +54,7 @@ ignored and present in the app and keyboard after building.
 
 ## Step 4. Regenerate after adding optional resources and build
 
-Use the saved choices. Plain `xcodegen generate` would restore the placeholders.
+Use the saved choices. Plain `xcodegen generate` restores the default `io.gamov.zvukey` project with no team.
 
 ```sh
 python3 ios/scripts/personal-project.py

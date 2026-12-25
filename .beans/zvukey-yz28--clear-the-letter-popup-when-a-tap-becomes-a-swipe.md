@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-20T07:03:22Z
-updated_at: 2026-12-20T07:06:22Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 While checking zvukey-9x6n in the app, a screenshot showed a stray д popup and pressed key during the школа swipe. A sliding letter never landed as a tap. Hide its callout as soon as the gesture becomes a swipe. Preserve the usual brief popup after an ordinary tap.

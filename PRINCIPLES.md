@@ -49,4 +49,4 @@ These principles guide every feature, upstream merge, and tuning decision in Zvu
 ## 7. Keep personal signing and secrets out of public repos
 
 - Never commit Apple Developer Team IDs, provisioning profiles, signing certificates, private hostnames, device UDIDs, or personal typing logs to a public fork.
-- Keep `ios/project.yml` parameterized with placeholder bundle IDs and Automatic signing defaults. If you want your real Team ID, bundle IDs, and profiles checked in for one-command builds, keep that personal fork private.
+- Keep `ios/project.yml` configurable. The public prefix is `io.gamov.zvukey`. Leave the team empty and signing automatic. Personal builds override the prefix and team in the ignored local project.

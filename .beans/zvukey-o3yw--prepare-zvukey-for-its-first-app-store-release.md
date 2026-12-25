@@ -2,10 +2,11 @@
 # zvukey-o3yw
 title: Prepare ZvuKey for its first App Store release
 status: todo
-type: milestone
+type: task
 priority: normal
 created_at: 2026-12-24T07:15:20Z
-updated_at: 2026-12-24T07:15:20Z
+updated_at: 2026-12-25T16:54:52Z
+parent: zvukey-bl0x
 ---
 
 Keep the public beta available through launch preparation. A production submission is a separate decision.

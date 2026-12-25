@@ -23,6 +23,9 @@ fi
 xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile -destination "id=<SIM_UDID>"
 ```
 
+For the same simulator suite under Fastlane and an unsigned Release archive,
+see [ZvuKey TestFlight builds](testflight.md).
+
 ## Check the app icon before a beta
 
 Build from a clean checkout with the [waveform artwork](../AppIcon.icon/).
@@ -32,6 +35,10 @@ comparing them. The app icon and the keyboard’s dictation button have
 separate artwork. Keep the IPA and extracted images outside Git.
 
 ## Try the beta on an iPhone
+
+For build 12, run the [Compact Ultra phone comparison](compact-ultra.md)
+after checking ordinary typing and dictation. Only a result labelled
+**Compact Ultra** measures the experimental encoder.
 
 1. On a clean install, tap **Start typing** before adding a keyboard in iOS.
    Check that there’s no microphone prompt or speech download. Quit, relaunch
@@ -183,7 +190,13 @@ are optional. The normal test suite exercises
 routing, silence, cancellation, corruption and local fallback without
 downloading either file.
 
-For real decoding and a keyboard handoff, run the following from `ios/` on
+To try the smaller model by itself, follow the [Fastlane setup](testflight.md#local-checks)
+and run `bundle exec fastlane ios gigaam_dev` from `ios/`. This downloads
+only Dev (255 MB), dictates a synthetic Russian sentence with English
+programming terms through the keyboard bridge, then removes the temporary
+model and sound files. A skipped test fails this lane.
+
+For real decoding with both models and a keyboard handoff, run the following from `ios/` on
 a Mac with the Milena system voice available (`say -v '?'`). Set `SIM_UDID`
 to your own disposable iPhone simulator. The two files total about 1.08 GB.
 All output stays in the ignored build directory. Both voice commands write

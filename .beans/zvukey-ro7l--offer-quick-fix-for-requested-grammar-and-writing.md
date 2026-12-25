@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: low
 created_at: 2026-12-20T14:34:25Z
-updated_at: 2026-12-21T17:06:58Z
+updated_at: 2026-12-25T16:49:56Z
+parent: zvukey-sgj1
 ---
 
 Give the writer a small Quick Fix button to request an AI grammar correction or rewrite. Keep it entirely opt-in. Never change text as the person types.

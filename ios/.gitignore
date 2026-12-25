@@ -31,3 +31,21 @@ __pycache__/
 *.mobileprovision
 *.xcarchive/
 *.ipa
+
+# Fastlane, local gems and private delivery credentials
+/.bundle/
+/vendor/bundle/
+/fastlane/report.xml
+/fastlane/README.md
+/fastlane/test_output/
+/fastlane/*.json
+/.env*
+/fastlane/.env*
+!/fastlane/.env.example
+*.dSYM.zip
+
+# Locally generated Compact Ultra projects and encoder
+/compact-*.yml
+CompactUltra-Encoder.zip
+Folded.mlpackage/
+Folded.mlmodelc/

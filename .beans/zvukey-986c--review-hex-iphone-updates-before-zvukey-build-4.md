@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-20T19:17:22Z
-updated_at: 2026-12-20T19:34:56Z
+updated_at: 2026-12-25T16:49:52Z
+parent: zvukey-q5ly
 ---
 
 Review the Hex dev range from the documented iPhone checkpoint. Import compatible fixes only. Preserve Russian typing, placement preferences, private fields, local speech and the personal build configuration.

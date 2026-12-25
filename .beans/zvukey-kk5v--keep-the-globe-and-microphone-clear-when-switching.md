@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-20T07:38:01Z
-updated_at: 2026-12-20T07:50:46Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 On the iPhone Duo simulator, opening ZvuKey from the globe menu lays out a full-width bottom row underneath the system globe and microphone. Reopening the field clears it. Reproduce with the Russian swipe layouts, correct the layout during a keyboard switch, and verify swiping and the bottom row on both keyboard widths.

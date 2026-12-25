@@ -131,9 +131,13 @@ private actor SilentTranscriber: LocalTranscribing {
 }
 
 private actor ControlledTranscriber: LocalTranscribing {
-    nonisolated let engine: DictationEngine = .appleSpeech
+    nonisolated let engine: DictationEngine
     nonisolated let displayName = "Controlled Speech"
     let languageName = "English"
+
+    init(engine: DictationEngine = .appleSpeech) {
+        self.engine = engine
+    }
 
     private var gate: CheckedContinuation<String, Error>?
     private var pendingResume: String?
@@ -239,6 +243,55 @@ final class DictationControllerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
+    func testWarmGigaAMStartsInTheSamePollAsAKeyboardLanguageChange() async throws {
+        for model in GigaAMModel.allCases {
+            let audio = FakeAudioManager()
+            let bridge = KeyboardBridge(defaults: defaults)
+            let languages = LanguageSettings(defaults: defaults)
+            languages.keyboardLanguages = [.english, .russianPhonetic, .russian]
+            languages.currentKeyboardLanguage = .english
+            languages.dictationFollowsKeyboard = true
+            languages.gigaAMModel = model
+            var loads = 0
+            let controller = DictationController(
+                audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+                transcriberFactory: {
+                    loads += 1
+                    return ControlledTranscriber(engine: .gigaAM(model))
+                },
+                autoPrepareOnInit: false, languageSettings: languages
+            )
+            controller.prepareModel()
+            try await waitUntil { controller.phase == .ready }
+            controller.selectWarmDuration(.fifteenMinutes)
+            defer { controller.selectWarmDuration(.off) }
+            try await waitUntil { bridge.snapshot().isAvailable }
+            controller.appMovedToBackground()
+
+            for layout in [KeyboardLanguage.russianPhonetic, .english, .russian] {
+                let job = UUID().uuidString
+                languages.currentKeyboardLanguage = layout
+                bridge.send(.start, jobID: job, allowsAstra: false)
+                // Match the warm loop's ordering, with no suspension between these calls.
+                controller.followDictationLanguageSetting()
+                controller.processPendingKeyboardCommandForTesting()
+                guard bridge.snapshot().jobID == job else {
+                    return XCTFail("Lost Start on a switch to \(layout)")
+                }
+                let language = try XCTUnwrap(languages.gigaAMChoice()?.language)
+                XCTAssertEqual(controller.transcriptionLanguageID, language)
+                XCTAssertEqual(controller.transcriptionLanguage, SpeechLanguagePicker.displayName(for: language))
+                try await waitUntil { controller.isRecording }
+                bridge.send(.cancel, jobID: job)
+                controller.processPendingKeyboardCommandForTesting()
+                try await waitUntil { controller.phase == .ready && bridge.snapshot().isAvailable }
+                XCTAssertFalse(bridge.snapshot().hasDeliverableResult())
+            }
+            XCTAssertEqual(loads, 1)
+            XCTAssertEqual(audio.createdCaptures.count, 3)
+        }
+    }
+
     func testTypingOnlyWaitsForAnExplicitSpeechRequest() async throws {
         let languages = LanguageSettings(defaults: defaults)
         let normal = ControlledTranscriber()
@@ -339,6 +392,55 @@ final class DictationControllerTests: XCTestCase {
             throw XCTSkip("Set ZVUKEY_GIGAAM_FIXTURES for the offline keyboard handoff.")
         }
         let directory = URL(fileURLWithPath: path, isDirectory: true)
+        try await checkGigaAMHandoff(
+            .multilingual,
+            files: GigaAMFiles(directory: directory),
+            clip: directory.appending(path: "mixed.wav")
+        )
+    }
+
+    func testGigaAMDevOnlyKeyboardHandoff() async throws {
+        guard let path = ProcessInfo.processInfo.environment["ZVUKEY_GIGAAM_DEV_CLIP"] else {
+            throw XCTSkip("Run the gigaam_dev lane to download Dev and dictate synthetic Russian.")
+        }
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let files = GigaAMFiles(directory: directory)
+        try await GigaAMInstaller(files: files).download(.developer, cellular: false) { _ in }
+        XCTAssertTrue(files.contains(.developer))
+        XCTAssertFalse(files.contains(.multilingual))
+        let clip = URL(fileURLWithPath: path)
+        try await checkGigaAMHandoff(.developer, files: files, clip: clip)
+        try await checkDevInKeyboard(files: files, clip: clip)
+        XCTAssertFalse(files.contains(.multilingual))
+    }
+
+    private func checkDevInKeyboard(files: GigaAMFiles, clip: URL) async throws {
+        let keyboard = GigaAMFiles(directory: files.directory.appending(path: "keyboard"))
+        let settings = LanguageSettings(defaults: defaults)
+        settings.gigaAMModel = .developer
+        settings.dictationLanguage = "ru-RU"
+        let store = GigaAMDownloads(files: files, keyboard: keyboard, settings: settings)
+        let key = "TestFlightDev.\(UUID().uuidString)"
+        let decoder = KeyboardGigaAM(guardName: key)
+        defer { ParakeetLoadGuard(model: key).forget() }
+        let route = KeyboardSelfDictation(defaults: defaults)
+        XCTAssertEqual(route.handoffReason(osMajorVersion: 26, devReady: true), .gigaAM)
+        await store.setKeyboardDev(true)
+        XCTAssertTrue(settings.keyboardDevEnabled)
+        XCTAssertFalse(keyboard.contains(.multilingual))
+        XCTAssertNil(route.handoffReason(osMajorVersion: 26, devReady: decoder.canStart(files: keyboard)))
+        let text = try await decoder.transcribe(clip, files: keyboard).lowercased()
+        for token in ["открой", "github", "сервер"] { XCTAssertTrue(text.contains(token), token) }
+        await store.setKeyboardDev(false)
+        XCTAssertFalse(keyboard.contains(.developer))
+        XCTAssertTrue(files.contains(.developer))
+        XCTAssertEqual(route.handoffReason(osMajorVersion: 26, devReady: true), .gigaAM)
+    }
+
+    private func checkGigaAMHandoff(
+        _ model: GigaAMModel, files: GigaAMFiles, clip: URL
+    ) async throws {
         let audio = FakeAudioManager()
         let bridge = KeyboardBridge(defaults: defaults)
         let languages = LanguageSettings(defaults: defaults)
@@ -352,13 +454,14 @@ final class DictationControllerTests: XCTestCase {
             transcriberFactory: {
                 loads += 1
                 guard let choice = languages.gigaAMChoice() else { return normal }
-                return GigaAMTranscriber(choice: choice, files: GigaAMFiles(directory: directory))
+                return GigaAMTranscriber(choice: choice, files: files)
             },
             autoPrepareOnInit: false, languageSettings: languages
         )
-        controller.selectGigaAM(.multilingual)
+        controller.selectGigaAM(model)
         try await waitUntil(seconds: 30) { controller.phase == .ready }
-        XCTAssertEqual(controller.engine, .gigaAM(.multilingual))
+        XCTAssertEqual(controller.engine, .gigaAM(model))
+        XCTAssertFalse(AstraDictation(defaults: defaults).isEnabled)
         XCTAssertTrue(controller.transcriptionLanguageID.hasPrefix("en"))
         XCTAssertEqual(controller.warmDuration, .off)
         languages.currentKeyboardLanguage = .russianPhonetic
@@ -371,11 +474,14 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(loads, 1, "A swipe between Russian and English reuses the same local decoder")
         XCTAssertEqual(bridge.snapshot().jobID, job)
         let capture = try XCTUnwrap(audio.createdCaptures.last)
-        try Data(contentsOf: directory.appending(path: "mixed.wav")).write(to: capture.url)
+        try Data(contentsOf: clip).write(to: capture.url)
         capture.currentTime = 4.1
         bridge.send(.stop, jobID: job, sentAt: Date().timeIntervalSince1970)
         try await waitUntil(seconds: 20) { bridge.snapshot().hasDeliverableResult() }
         try checkGigaAMResult(controller: controller, audio: audio, capture: capture, bridge: bridge)
+        let expected: DictationRecognizer = model == .developer ? .gigaAMDev : .gigaAM
+        XCTAssertEqual(bridge.snapshot().resultRecognizer, expected)
+        XCTAssertEqual(controller.transcriptRecognizer, expected)
         controller.selectGigaAM(nil)
         try await waitUntil { controller.phase == .ready }
         XCTAssertEqual(controller.engine, .appleSpeech)
@@ -388,7 +494,11 @@ final class DictationControllerTests: XCTestCase {
         let result = try XCTUnwrap(bridge.snapshot().transcript).lowercased()
         XCTAssertTrue(result.contains("открой"))
         XCTAssertTrue(result.contains("github"))
-        XCTAssertTrue(result.contains("docker"))
+        if controller.engine == .gigaAM(.developer) {
+            XCTAssertTrue(result.contains("docker") || result.contains("докер"))
+        } else {
+            XCTAssertTrue(result.contains("docker"))
+        }
         XCTAssertTrue(result.contains("сервер"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: capture.url.path))
         XCTAssertFalse(audio.isKeepaliveRunning)
@@ -397,8 +507,6 @@ final class DictationControllerTests: XCTestCase {
         let delivery = try XCTUnwrap(bridge.snapshot().resultID)
         controller.publishKeyboardSnapshot()
         XCTAssertEqual(bridge.snapshot().resultID, delivery)
-        XCTAssertEqual(bridge.snapshot().resultRecognizer, .gigaAM)
-        XCTAssertEqual(controller.transcriptRecognizer, .gigaAM)
     }
 
     func testTurningMicOffWhilePermissionIsPendingDoesNotOpenTheRecorder() async throws {

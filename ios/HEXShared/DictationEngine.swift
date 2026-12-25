@@ -5,6 +5,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Sendable {
     case appleSpeech
     case parakeetV2
     case parakeetUltra
+    case compactUltra
     case cohereNano
     case gigaAM
     case gigaAMDev
@@ -14,6 +15,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Sendable {
         case .appleSpeech: "Apple Speech"
         case .parakeetV2: "Parakeet V2"
         case .parakeetUltra: "Parakeet Ultra"
+        case .compactUltra: "Compact Ultra"
         case .cohereNano: "Cohere Nano"
         case .gigaAM: GigaAMModel.multilingual.name
         case .gigaAMDev: GigaAMModel.developer.name

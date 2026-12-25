@@ -231,6 +231,18 @@ extension AcknowledgementsView {
             """
         ),
         Entry(
+            title: "Compact Ultra",
+            body: """
+            Oleg Šelajev (shelajev) adapted Moondream Parakeet Ultra from NVIDIA Parakeet \
+            TDT 0.6B v3 for a fixed 501-frame Core ML input with grouped 8-bit palettes and \
+            precomputed relative position projections. CC BY 4.0 (creativecommons.org/licenses/by/4.0/). \
+            Source model at huggingface.co/moondream/parakeet-ultra. Optional encoder at \
+            github.com/shelajev/ZvuKey/releases/tag/compact-ultra-v1. Experimental builds use the \
+            window and buffer changes to FluidAudio from github.com/gAmUssA/ZvuKey/pull/22. \
+            No endorsement is implied.
+            """
+        ),
+        Entry(
             title: "FluidAudio and fastcluster",
             body: """
             On-device Parakeet speech recognition runs through FluidAudio by FluidInference \

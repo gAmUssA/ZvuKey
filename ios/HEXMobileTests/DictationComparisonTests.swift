@@ -38,7 +38,7 @@ struct DictationComparisonTests {
     }
 
     @Test func scoringCountsWholeWordsAndIgnoresCaseAndPunctuation() {
-        var result = Scores()
+        var result = DictationComparisonScores()
         result.add(reference: "Ещё раз, открой GitHub и Docker.", transcript: "еще раз открой github и докер")
         result.add(reference: "one two three", transcript: "one four two")
         #expect(result.words == 9)
@@ -185,7 +185,7 @@ struct DictationComparisonTests {
         let decode = try await Self.recognizer(selected, folder: models, guardName: guardName)
         let startup = milliseconds(start.duration(to: .now))
         var checkpoints = try ["before": baseline, "ready": memory()]
-        var scores: [String: Scores] = [:]
+        var scores: [String: DictationComparisonScores] = [:]
         var times: [Double] = []
         var byLength: [String: Double] = [:]
         for (file, clip) in clips {
@@ -199,7 +199,7 @@ struct DictationComparisonTests {
                 byLength[clip.group] = elapsed
             }
             let text = english ? await EnglishReviewReplayTests.format(raw, language: "en-US").text : raw
-            scores[clip.group, default: Scores()].add(reference: clip.reference, transcript: text, lettersOnly: english)
+            scores[clip.group, default: .init()].add(reference: clip.reference, transcript: text, lettersOnly: english)
         }
         try #require(scores.values.allSatisfy { $0.empty < $0.clips })
         let sorted = times.sorted()
@@ -296,7 +296,7 @@ extension DictationComparisonTests {
     }
 
     private struct Report: Encodable {
-        let scores: [String: Scores]
+        let scores: [String: DictationComparisonScores]
         let startupMS: Double
         let firstMS: Double
         let medianMS: Double
@@ -307,7 +307,7 @@ extension DictationComparisonTests {
     }
 }
 
-private struct Scores: Encodable {
+struct DictationComparisonScores: Encodable {
     var clips = 0
     var empty = 0
     var cyrillicClips = 0

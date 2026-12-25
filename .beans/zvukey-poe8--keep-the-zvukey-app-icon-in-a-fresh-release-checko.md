@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-23T02:14:29Z
-updated_at: 2026-12-24T13:30:46Z
+updated_at: 2026-12-25T16:50:07Z
+parent: zvukey-ge22
 ---
 
 The unsigned app built from PR #16 uses the original Hex app icon. The release checkout has the newer ZvuKey waveform artwork as local edits, so a fresh checkout may lose it. The keyboard waveform button is separate and already uses the requested design.

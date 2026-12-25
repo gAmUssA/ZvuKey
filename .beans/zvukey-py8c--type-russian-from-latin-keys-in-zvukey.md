@@ -5,7 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-20T04:32:51Z
-updated_at: 2026-12-20T05:14:47Z
+updated_at: 2026-12-25T16:49:50Z
+parent: zvukey-vybv
 ---
 
 Align the iPhone phonetic typing experience with the live bilingual demo. Preserve English, standard Russian, both existing phonetic layouts, protected fields and on-device typing.

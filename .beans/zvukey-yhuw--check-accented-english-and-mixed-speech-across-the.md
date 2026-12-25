@@ -5,7 +5,8 @@ status: completed
 type: task
 priority: high
 created_at: 2026-12-24T07:16:16Z
-updated_at: 2026-12-24T08:08:43Z
+updated_at: 2026-12-25T16:50:07Z
+parent: zvukey-ge22
 ---
 
 Use synthetic regressions and correct Russian controls. Keep all wording changes optional and avoid collecting personal recordings.

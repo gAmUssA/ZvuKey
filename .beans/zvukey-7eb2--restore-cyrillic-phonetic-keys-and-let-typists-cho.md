@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: normal
 created_at: 2026-12-20T17:44:13Z
-updated_at: 2026-12-20T18:27:34Z
+updated_at: 2026-12-25T16:49:52Z
+parent: zvukey-q5ly
 ---
 
 Compare the released iPhone phonetic maps against their pre-transliteration behavior. Keep each mapping, swipe and transliteration distinct. Make the dictation control and hints comfortable for left-handed users.

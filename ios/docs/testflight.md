@@ -1,0 +1,408 @@
+# ZvuKey TestFlight builds
+
+Use one public `HEXMobile` scheme for the app, keyboard and widgets.
+GigaAM Dev and Multilingual v2 are optional downloads in that same app.
+A tester can install Dev alone. Neither model belongs in the archive.
+
+## Plan a build in Beans
+
+Each TestFlight build has one milestone. Run `beans roadmap` from the
+repository root to see upcoming builds, or `beans roadmap --include-done`
+for the full history. Draft build numbers are provisional.
+
+Merge app, Fastlane and tracker changes into `main` through short-lived
+pull requests. For distribution, start from a clean checkout of the
+tested commit on `main`. Record the output of `git rev-parse HEAD` and
+any optional build flags in the milestone so the next tester can reproduce
+that build. Keep personal signing settings local and the API key outside
+the checkout.
+
+Use `beans list -t milestone` to find the target. Assign each item directly
+to its build with `--parent <milestone-id>` on `beans create` or `beans update`.
+Run `beans list --parent <milestone-id>` to review that build. Move unfinished
+items to their next target. Mark the milestone complete once App Store
+Connect shows the exact build in the intended tester groups.
+
+## Local checks
+
+Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
+and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
+Build 12 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+After an Xcode update, finish installing its components and check the
+[Metal toolchain](build-and-test.md) before starting the tests.
+For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
+
+Run from the repository root, then stay in `ios/` for the rest of this guide.
+Use a clean checkout with no personal settings for the simplest rehearsal.
+The simulator and archive need network access on the first run for the pinned
+Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech)
+and [ONNX Runtime](russian-grammar.md#building-the-app). The optional
+[Russian grammar pack](russian-grammar.md#verification) has a separate
+GitHub release. For [dictation review](russian-dictation-review.md#verification),
+check the two pinned RUPunct files as well. Run the live installer tests
+with `TEST_RUNNER_ZVUKEY_TEST_RUSSIAN_DOWNLOAD=1` and
+`TEST_RUNNER_ZVUKEY_TEST_PUNCTUATION_DOWNLOAD=1`. Keep downloads and
+unpacked weights out of the IPA.
+The following steps need no Apple account.
+
+```sh
+cd ios
+bundle config set --local path vendor/bundle
+bundle install
+bundle exec ruby fastlane/zvukey_test.rb
+xcrun simctl list devices available
+export SIM_UDID='<your iPhone simulator UUID>'
+bundle exec fastlane ios verify
+bundle exec fastlane ios archive_unsigned version:1.0.0 build:1
+```
+
+- `verify` regenerates the project, checks the public sources and privacy
+  manifests, and runs the iPhone suite with deterministic hashing. Some
+  tests require optional assets. Look for the pass and skip counts, log
+  and `.xcresult` path in the output.
+- `archive_unsigned` builds for a generic iPhone in Release with code signing
+  disabled. It checks all three bundle IDs, extension types, version, build,
+  keyboard URL, branding, privacy and absence of private resources. Inspect
+  `build/testflight/unsigned/ZvuKey-1.0.0-1.xcarchive` locally. Installing
+  or uploading requires a separate signed build.
+- Both archive lanes reject a personal relay plist, local feedback override
+  or private typing model. Leave these in the personal checkout and build
+  the beta in a clean one. A saved personal project must use the shared
+  ZvuKey identity below for either archive lane. The simulator suite can
+  use other personal identifiers.
+
+Supply a three-part numeric version and a positive integer build to the
+archive and delivery commands. They override the project defaults for that
+build only. Move a prior artifact aside to repeat the same version and build.
+Use a new build number for each upload.
+
+### Reproduce the optional build 12 configuration
+
+Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
+`verify`, `build_beta` and `upload_beta` in the same shell. The lanes
+check both bundle notices and reject packaged encoder weights. Set
+`TEST_RUNNER_ZVUKEY_EXPECT_COMPACT=1` for the simulator checks. The
+normal project does not expose the trial, even after a previous trial
+install. Leave these variables unset for ordinary builds.
+
+### Exercise GigaAM Dev alone
+
+Check for the Russian Milena system voice with `say -v '?'`. With the same
+`SIM_UDID`, run the optional download check.
+
+```sh
+bundle exec fastlane ios gigaam_dev
+```
+
+The lane synthesizes a Russian sentence with GitHub and Docker to a file,
+downloads and verifies Dev (255 MB) through the app installer in an empty
+test directory, and sends Stop through the keyboard bridge. It checks that
+the app delivers one result and removes the recording. It then exercises
+the optional keyboard decoder with a verified copy in a temporary folder,
+turns the experiment back off and checks that the app still has Dev.
+Multilingual stays absent. The check requires one pass and zero skips. It uses a
+simulated microphone and plays no sound. See [both-model tests](build-and-test.md#check-gigaam-with-synthetic-speech)
+to compare the recognizers.
+
+## Configure Fastlane for TestFlight
+
+Use the App Store Connect API through Fastlane for TestFlight delivery.
+Local builds and signing can run without an API key. If the key is missing
+or access fails, ask the owner to complete the setup below and confirm when
+ready. Keep credentials out of chat, logs and Git.
+
+1. Create or reuse an [App Store Connect API key](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)
+   with access to ZvuKey. Developer access covers upload. For tester groups
+   and release notes, use [App Manager access](https://docs.fastlane.tools/actions/pilot/#role-for-app-store-connect-user).
+   An individual key inherits the user’s app access. A team key applies across the team’s apps.
+2. Save a [Fastlane API key JSON file](https://docs.fastlane.tools/app-store-connect-api/#using-fastlane-api-key-json-file)
+   outside the checkout with owner-only permissions. Set `key_id` and put
+   the contents of the downloaded `.p8` in `key`. Include `issuer_id` for a
+   team key. Omit it for an individual key.
+3. Export `ZVUKEY_ASC_KEY_JSON` as the absolute path to that file in the
+   environment running Fastlane. This is the only API variable the lane reads.
+   From `ios/`, verify access and check the build numbers without uploading.
+
+   ```sh
+   bundle exec fastlane pilot builds --app_identifier io.gamov.zvukey \
+     --api_key_path "${ZVUKEY_ASC_KEY_JSON:?Set the path to the private Fastlane JSON file}"
+   ```
+
+## Sign a beta
+
+The ZvuKey team has registered the three bundle IDs and the App Group below.
+The handoff scheme is local to the app. For a separate fork, follow
+[personal signing](../Signing/README.md) with your own prefix. It creates
+a separate installation and data container.
+
+| Item | Identifier |
+| --- | --- |
+| App | `io.gamov.zvukey` |
+| Keyboard | `io.gamov.zvukey.keyboard` |
+| Widgets | `io.gamov.zvukey.widgets` |
+| App Group for app and keyboard | `group.io.gamov.zvukey` |
+| Handoff scheme | `io.gamov.zvukey.dictation` |
+
+1. Open the existing **ZvuKey** iOS app in App Store Connect. Its bundle ID
+   and SKU are both `io.gamov.zvukey`. TestFlight builds go to this one
+   record. The keyboard and widgets ship with the app. Only the app and
+   keyboard share the App Group.
+2. Generate the shared project with your actual Team ID. Keep the ignored
+   `.jex-personal/` directory private.
+
+   ```sh
+   python3 scripts/personal-project.py --team YOURTEAMID --bundle-id io.gamov.zvukey
+   ```
+
+3. Open `HEXMobile.xcodeproj` and check Signing & Capabilities for all three
+   targets. Use Xcode to prepare the development and App Store distribution
+   signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
+   and cannot register identifiers or repair missing profiles for you.
+4. Check the build list above. ZvuKey 1.0.0 builds 1 through 12 have shipped
+   to both TestFlight groups. The examples use build 13. Confirm that number
+   is unused or substitute the next unused number throughout.
+
+   ```sh
+   bundle exec fastlane ios build_beta version:1.0.0 build:13
+   ```
+
+   This signs a new archive and exports it locally using
+   [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
+   `build/testflight/signed/ZvuKey-1.0.0-13.ipa`. The export must have valid
+   signatures, matching team and application identifiers, the app's
+   [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
+   and the shared App Group. Keep the archive for symbolication.
+
+## Upload to TestFlight
+
+Check [automatic tester access](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
+before sending a build. If an upload times out, repeat the API build list
+above and check the exact version and build before retrying.
+
+For builds 6 through 12, Xcode created an `AWAITING_UPLOAD` record during
+each local export. The record had no upload date or files. Fastlane
+then filled that same record. If you see this state, compare the upload ID with
+Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
+and the uploaded date. If delivery has started, check its status and the
+processed builds before sending anything again. For build 11, the build
+list showed `VALID` before the upload record linked to the build. Wait for
+the existing upload to show `COMPLETE` and confirm the link to the expected
+version and build before assigning testers.
+
+### Fastlane with an API key
+
+Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.tools/actions/upload_to_testflight/).
+Use the API configuration verified above.
+
+```sh
+bundle exec fastlane ios upload_beta version:1.0.0 build:13
+```
+
+The command rechecks the named signed IPA, uploads it and returns before
+processing finishes. It requests no tester distribution or beta review.
+
+### Optional Xcode fallback
+
+Use this only if the owner chooses Xcode for the upload. Xcode exports
+again from the verified archive. Fastlane sends the exact IPA file.
+Sign in to the owning team in Xcode, verify the app ID and build number
+in the archive, and keep the checked-in export settings unchanged.
+
+```sh
+release=build/testflight/signed/ZvuKey-1.0.0-13
+archive="$release.xcarchive"
+upload_plist="$release-upload.plist"
+plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
+  plutil -insert testFlightInternalTestingOnly -bool NO "$upload_plist" &&
+  xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$upload_plist" \
+    -exportPath "$release-delivery" -allowProvisioningUpdates
+```
+
+The last command contacts Apple and can update signing profiles. It
+keeps the archive’s build number and allows external testing.
+
+### Assign testers
+
+Confirm [processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+with the API build list. For an authorized distribution, use the same API
+key with [Fastlane Pilot](https://docs.fastlane.tools/actions/pilot/) or the
+App Store Connect API. Pin both `--app_version` and `--build_number` when
+using `pilot distribute`. Check existing assignments first.
+
+Set **What to Test** in English and Russian. Use “tap the checkmark” and
+«нажмите на галочку» because Apple rejected the checkmark symbol in the
+build 4 notes. Read both localizations back from Apple and verify that
+**ZvuKey Internal** has access.
+
+For the public beta, add the same build to **ZvuKey Public Beta** if needed
+and submit it for Beta App Review if required. Check the notification
+setting. Verify that the exact build is **Testing** in both groups before
+announcing it. Check the [public link and 1,000-tester limit](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/).
+Open the invitation after approval to confirm that new testers can join.
+
+Keep the archive and its dSYMs. The prebuilt CTranscribe framework in
+[transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
+has no matching dSYM. Apple accepted builds 1 through 3 with a symbol warning
+for that framework. Check the app, keyboard and widget dSYMs separately.
+The upstream [Hex release scripts](releasing.md) belong to a separate team.
+
+## Check on an iPhone
+
+### Upgrade from build 11 to build 12
+
+Open ZvuKey. **Try Compact Ultra** should appear once in **What's new**.
+Check the current model before changing any switches. The upgrade should
+leave the encoder absent, the experiment off and your old settings intact.
+Follow the [phone checklist and rollback](compact-ultra.md). Ask testers
+for the recognizer shown after Stop and their device model. A successful
+transcript alone could be an Apple Speech fallback.
+
+### Upgrade from build 10 to build 11
+
+After completing onboarding on build 10, install build 11 and open ZvuKey
+from the Home Screen. Look for **Shorten a message**, **Russian chat
+messages** and **Questions and requests** in **What’s new**. Close the
+sheet and relaunch. It should appear only once. Check that layouts,
+downloaded packs and review settings are intact.
+
+In Notes, use the ZvuKey keyboard with Incognito off. Leave Full Access
+off for these typing checks. Use a blank note for each example.
+
+1. Type `вчера дети гулял в парк` with no period and tap **Quick Fix**.
+   Expect `вчера дети гуляли в парке` even without a grammar pack.
+   Apply, then undo. Check that `Дети идут в парк` stays unchanged.
+2. Type `В данный момент я проверяю GitHub.` Tap **Quick Fix**, then
+   **Rewrite**. Look for `Сейчас я проверяю GitHub.` and a word count
+   of six becoming four. Scroll the preview to see the count. **Back**
+   should restore the grammar review without changing the note. On a
+   narrow screen, tap the blue checkmark to apply a suggestion.
+3. [Try Rewrite on a selection](build-and-test.md#check-rewrite-in-another-app).
+   Check the source label, meaning, surrounding sentences and Undo.
+   A limited set of built-in phrases works when the device or language
+   lacks Apple’s model. Some sentences have no shorter suggestion.
+
+To [test punctuation after dictation](build-and-test.md#check-dictation-review),
+turn on **Review after dictation** and keep remote dictation off.
+Say “Когда закончишь напиши в Slack”. If the comma is missing, tap
+**Review** and look for one after “закончишь”. For feedback, include the
+iPhone model, iOS version, step and suggestion label. Use the sample text
+and keep recordings private.
+
+### Earlier builds and regression checks
+
+When upgrading from build 9 to build 10, open ZvuKey from the Home
+Screen. Check that **What’s new** appears once with **English spelling
+suggestions**, **Turn off the mic during startup** and **Long GigaAM
+recordings**. The update should preserve keyboard layouts, downloaded
+packs and review settings. On a fresh install, **English spelling**
+starts off.
+
+[Compare builds 9 and 10](build-and-test.md#compare-builds-9-and-10-on-a-phone)
+using a blank draft and the same sample sentences. Check that dismissing
+a suggestion leaves the dictated text intact. Test **Apply** and **Undo**
+on a second suggestion. Cancel a warm start and check that the mic stays
+off. Compare long Russian recordings with and without pauses.
+
+For an upgrade from build 8, also check the language shortcut.
+
+1. With remote dictation off, use Notes to dictate “Please send me the
+   meeting notes by Friday.” Tap the model name beside **Undo**. Check
+   whether any words came out in Cyrillic. Tap **Undo**.
+2. Turn on [English only](dictation.md#english-only) in **Dictation**.
+   On iOS 26 or later with Full Access, also test it by sliding from
+   the waveform to **Language**. Repeat the sentence. Look for a ready
+   Parakeet V2 or Apple Speech and check the spelling again.
+3. Turn the shortcut off. Check the previous model, language and keyboard
+   layout. With GigaAM selected, try “Отправь ссылку на GitHub завтра.”
+   Record the iPhone model, iOS version, recognizer and sample words that
+   changed. Keep private messages and recordings out of feedback.
+
+On a fresh install, open **Try ZvuKey** before granting any permissions.
+On ЯШЕРТЫ and ЯВЕРТЫ, tap the Cyrillic keys for `привет`. Look for в on
+the bottom row of ЯШЕРТЫ and the top row of ЯВЕРТЫ. On Транслит, type
+`shchuka` for `щука` and swipe across
+`s-h-k-o-l-a` for `школа`. Add the layouts and repeat in Notes with
+Full Access off.
+
+In **Keyboard → Quick Fix**, tap `малако` and check it on the ZvuKey
+keyboard. Choose `молоко`, apply and undo. Select `чесный` inside a
+sentence in Notes. Look for `честный` and check that the original and all
+the alternatives fit on a narrow screen. Move the cursor before applying
+and check that the stale preview cannot overwrite the new selection.
+
+In an unsent draft outside ZvuKey, try `Дети играет в парк` with no
+period. The built-in check should offer `Дети играют в парке` without a
+download or Full Access. Apply and undo it. Check that `Дети идут в парк`
+stays unchanged. Try `Мне нужно три билет.` for `Мне нужно три билета.`
+
+Download [Russian grammar](russian-grammar.md) in the app. Turn off the
+network and check that the suggestion preserves the original case and
+final punctuation. Try both a chat draft and a selection in Notes.
+
+| Example | Expected suggestion | Label |
+| --- | --- | --- |
+| `мама купил хлеб` | `мама купила хлеб` | Russian grammar · Proofbird |
+| `Я купил красивая машина.` | `Я купил красивую машину.` | Russian word forms |
+
+Report the device model, iOS version and exact fallback label if the
+keyboard is short on memory. Remove the pack, confirm that spelling still
+works and check that the download button returns.
+
+Try [Quick Fix](build-and-test.md#check-quick-fix-in-a-text-editor) in Notes.
+Select `Они идет домой.` in a longer message and tap **Quick Fix** or the
+checkmark beside the waveform. The preview should suggest `Они идут домой.`
+Apply the correction, then tap **Undo** within 20 seconds. Verify that the
+surrounding words stay intact and the microphone stays off. Repeat with
+`My old phone have a scratched screen.` where the English model is available.
+Record whether the preview says **On-device model** or **Basic check on
+this device**. Use only made-up examples in feedback.
+
+In **Keyboard**, select **Full**. Under **Placement**, set **Dictation key**
+to **Left**. Try opposite sides for **Corner hints** and **Word suggestions**.
+Check persistence across app switches, portrait and split landscape.
+
+For optional dictation, allow Full Access for the ZvuKey keyboard and
+grant microphone access to the app. Keep remote dictation off. In **Dictation
+→ Russian and English**, download only **GigaAM Dev** and tap **Use**.
+Switch to airplane mode. In Notes, try English, ЙЦУКЕН and both phonetic
+layouts. Enable the landscape split, dictate a short Russian sentence, and
+check for a responsive meter and one insertion on Stop. Cancel a second
+recording and confirm nothing is inserted. Repeat after opening the host
+app from a cold keyboard and returning to Notes. Check that the microphone
+stops when the session ends. Repeat with Multilingual if comparing accuracy.
+
+In **Dictation → [Dictation review](russian-dictation-review.md)**, turn
+on **Review after dictation** and **English spelling**. Check the example
+before trying the keyboard in Notes. Say “I need this by Friday” in
+your normal voice. If some or all words come out in Cyrillic, look for
+a blue checkmark. For `Ай нид зис бай фрайдей.`, expect a preview of
+`I need this by Friday.` Tap **Review** within 20 seconds. Try **×** to keep
+the original. Repeat with **Apply**, then **Undo**. An accurate English
+transcript needs no spelling suggestion. Uncertain spellings can stay
+unchanged. Try `В пятницу будет митинг.` and check that the Russian words
+stay in Cyrillic. Compare both GigaAM models and report the model and
+a made-up example if you see a problem.
+
+Switch **English spelling** off and **Developer terms** on. Dictate
+`Я думаю что пора обновить докер` from the keyboard. If the transcript
+needs a comma or the English spelling of Docker, tap **Review** within
+20 seconds. Check that dismissal leaves the transcript unchanged.
+Try **Apply**, then **Undo**. Disable review and confirm that manual
+Quick Fix still works.
+
+On iOS 26 or later, turn on **GigaAM Dev in keyboard (experimental)**.
+The shared copy can use another 255 MB. End the mic session and return to
+Notes. With enough memory, the waveform starts recording in place.
+Say “Открой GitHub и проверь логи на сервере” and tap ✓. Check for one
+insertion, then record again and cancel with ×. Check that no partial
+text appears after a failure, and that the next attempt offers the app.
+Turning the experiment off should remove just the keyboard copy. On
+iOS 18 or with Multilingual, expect the usual app handoff.
+
+For the waveform key, start with **Keep mic warm** set to **Off**.
+The five bars should have no outline. Choose **15m** and start a recording.
+After finishing it, check for the red tile with white bars and the orange
+iOS microphone indicator. Switch languages and immediately dictate again in
+a different app that allows ZvuKey. End the session from the timer. Check
+that the tile and the iOS indicator disappear and the five bars remain.

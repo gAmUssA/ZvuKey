@@ -5,7 +5,8 @@ status: completed
 type: bug
 priority: high
 created_at: 2026-12-23T00:16:14Z
-updated_at: 2026-12-23T02:02:56Z
+updated_at: 2026-12-25T16:50:03Z
+parent: zvukey-k593
 ---
 
 Testers report English words appearing as Cyrillic during dictation. Check whether the recognition, language selection or text cleanup chooses that spelling. Use only synthetic data.

@@ -1,6 +1,726 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Free up 2 GB and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请腾出 2 GB 空间后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободите 2 ГБ и повторите попытку."
+          }
+        }
+      }
+    },
+    "The encoder failed verification. Download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编码器验证失败，请重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энкодер не прошёл проверку. Загрузите его заново."
+          }
+        }
+      }
+    },
+    "Download interrupted. Check your connection and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载中断。请检查网络连接后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка прервалась. Проверьте подключение к интернету и повторите попытку."
+          }
+        }
+      }
+    },
+    "This iPhone couldn’t prepare Compact Ultra. Standard dictation is unchanged." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 无法准备好 Compact Ultra。标准听写不受影响。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подготовить Compact Ultra на этом iPhone. Обычная диктовка работает как раньше."
+          }
+        }
+      }
+    },
+    "Couldn’t remove Compact Ultra. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除 Compact Ultra，请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить Compact Ultra. Повторите попытку."
+          }
+        }
+      }
+    },
+    "Compact Ultra" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra"
+          }
+        }
+      }
+    },
+    "Experiment on" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验功能已开启"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперимент включён"
+          }
+        }
+      }
+    },
+    "Experimental" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验功能"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментальная функция"
+          }
+        }
+      }
+    },
+    "Requires iOS 26 or later and an iPhone with at least 6 GB of RAM." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要搭载 iOS 26 或更高版本且运行内存至少为 6 GB 的 iPhone。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен iPhone с iOS 26 или новее и как минимум 6 ГБ оперативной памяти."
+          }
+        }
+      }
+    },
+    "The app and keyboard need a shared App Group." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用和键盘需要共享 App Group。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для приложения и клавиатуры нужна общая группа приложений (App Group)."
+          }
+        }
+      }
+    },
+    "Finish speech setup in Dictation first." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在“听写”中完成语音设置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала завершите настройку речи в разделе «Диктовка»."
+          }
+        }
+      }
+    },
+    "Turn off English only in Dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写”中关闭“仅英语”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключите «Только английский» в разделе «Диктовка»."
+          }
+        }
+      }
+    },
+    "In Dictation → Russian and English, choose Standard speech models." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写”→“俄语和英语”中选择“标准语音模型”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» → «Русский и английский» выберите «Стандартные модели речи»."
+          }
+        }
+      }
+    },
+    "Compact Ultra can’t run alongside two-language dictation, Cohere or remote dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra 无法与双语听写、Cohere 或远程听写同时使用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra несовместима с двуязычной диктовкой, Cohere и удалённой диктовкой."
+          }
+        }
+      }
+    },
+    "In Dictation, turn on Speech model in keyboard and choose Parakeet Ultra." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写”中开启“键盘内语音模型”并选择 Parakeet Ultra。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» включите «Модель речи в клавиатуре» и выберите Parakeet Ultra."
+          }
+        }
+      }
+    },
+    "Choose a language supported by Parakeet Ultra, such as Russian or English." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择 Parakeet Ultra 支持的语言，例如俄语或英语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите один из языков Parakeet Ultra, например русский или английский."
+          }
+        }
+      }
+    },
+    "Wait for the regular Parakeet Ultra download to finish in Dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待“听写”中的标准 Parakeet Ultra 模型下载完成。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» дождитесь окончания загрузки обычной модели Parakeet Ultra."
+          }
+        }
+      }
+    },
+    "Compact Ultra splits speech into overlapping five-second windows to fit a smaller keyboard memory limit." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra 将语音分成相互重叠的五秒片段，以适应较低的键盘内存上限。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы уложиться в лимит памяти клавиатуры, Compact Ultra делит речь на перекрывающиеся фрагменты по пять секунд."
+          }
+        }
+      }
+    },
+    "Use Compact Ultra" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Compact Ultra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать Compact Ultra"
+          }
+        }
+      }
+    },
+    "Remove encoder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除编码器"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить энкодер"
+          }
+        }
+      }
+    },
+    "Remove Compact Ultra?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 Compact Ultra？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить Compact Ultra?"
+          }
+        }
+      }
+    },
+    "This turns off the experiment and keeps the regular Parakeet Ultra model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这将关闭实验功能，保留标准 Parakeet Ultra 模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперимент отключится. Обычная модель Parakeet Ultra останется на устройстве."
+          }
+        }
+      }
+    },
+    "How to test" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试方法"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как проверить"
+          }
+        }
+      }
+    },
+    "Allow Full Access, microphone and speech recognition. End any active mic session in ZvuKey, then dictate in another app." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许完全访问、麦克风和语音识别。结束 ZvuKey 的麦克风会话，然后在其他应用中听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите полный доступ, использование микрофона и распознавание речи. Завершите сеанс микрофона в ZvuKey и попробуйте диктовку в другом приложении."
+          }
+        }
+      }
+    },
+    "After you stop, look for Compact Ultra above the keys. Apple Speech means the keyboard used its fallback." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止听写后，查看按键上方是否显示 Compact Ultra。若显示 Apple Speech，则键盘使用了备用识别方式。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После остановки диктовки найдите над клавишами надпись Compact Ultra. Если там Apple Speech, сработало резервное распознавание."
+          }
+        }
+      }
+    },
+    "Limits" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限制"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ограничения"
+          }
+        }
+      }
+    },
+    "No live words. The first result can take several seconds. Check for missed or repeated words, especially when switching languages." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说话时不显示文字。首次识别可能需要几秒钟。请检查有无漏词或重复，尤其是切换语言时。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст появляется только после остановки. Первый результат может занять несколько секунд. Проверьте, нет ли пропусков и повторов, особенно при смене языка."
+          }
+        }
+      }
+    },
+    "Apple Speech can take over after 90 seconds, when memory is low or if the Neural Engine is unavailable. The keyboard may restart or ask you to open ZvuKey." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音超过 90 秒、内存不足或神经网络引擎不可用时，键盘可能改用 Apple Speech、重新启动或提示你打开 ZvuKey。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если запись длиннее 90 секунд, мало памяти или недоступен Neural Engine, клавиатура может перейти на Apple Speech, перезапуститься или попросить открыть ZvuKey."
+          }
+        }
+      }
+    },
+    "Downloading encoder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载编码器"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка энкодера"
+          }
+        }
+      }
+    },
+    "Verifying and preparing the encoder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证并准备编码器"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка и подготовка энкодера"
+          }
+        }
+      }
+    },
+    "End the active microphone session in ZvuKey to test the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请结束 ZvuKey 中的麦克风会话以测试键盘。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы проверить клавиатуру, завершите сеанс микрофона в ZvuKey."
+          }
+        }
+      }
+    },
+    "The keyboard will try Compact Ultra after you stop speaking, even where regular Ultra fits." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止说话后，键盘会尝试使用 Compact Ultra，即使内存足够运行标准 Ultra。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После остановки диктовки клавиатура попробует использовать Compact Ultra, даже если хватает памяти для обычной Ultra."
+          }
+        }
+      }
+    },
+    "Keyboard memory limit of %lld MiB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘内存上限为 %lld MiB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит памяти клавиатуры — %lld МиБ"
+          }
+        }
+      }
+    },
+    "The encoder is installed. Turn on the switch to try it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编码器已安装。打开开关即可试用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энкодер установлен. Включите переключатель, чтобы попробовать модель."
+          }
+        }
+      }
+    },
+    "Keep Parakeet Ultra (632 MB). The extra encoder downloads from GitHub. Leave 2 GB free for setup and keep ZvuKey open." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保留 Parakeet Ultra（632 MB）。附加编码器将从 GitHub 下载。请预留 2 GB 安装空间，并保持 ZvuKey 打开。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраните Parakeet Ultra (632 МБ). Дополнительный энкодер загрузится с GitHub. Для установки нужно 2 ГБ свободного места. Оставьте ZvuKey открытой."
+          }
+        }
+      }
+    },
+    "Download on Wi-Fi (605 MB)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Wi-Fi 下载（605 MB）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по Wi-Fi (605 МБ)"
+          }
+        }
+      }
+    },
+    "Try Compact Ultra" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用 Compact Ultra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте Compact Ultra"
+          }
+        }
+      }
+    },
+    "Open Settings → Dictation → Compact Ultra. This keyboard experiment is off by default. It needs iOS 26 or later and at least 6 GB of RAM." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“设置”→“听写”→ Compact Ultra。该键盘实验功能默认关闭，需要 iOS 26 或更高版本以及至少 6 GB 运行内存。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Настройки» → «Диктовка» → Compact Ultra. Эксперимент по умолчанию выключен. Нужны iOS 26 или новее и не менее 6 ГБ оперативной памяти."
+          }
+        }
+      }
+    },
+    "An optional 605 MB download" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选下载，605 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дополнительная загрузка 605 МБ"
+          }
+        }
+      }
+    },
+    "Keep Parakeet Ultra installed. The extra encoder processes five seconds at a time to reduce peak memory use." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保留 Parakeet Ultra。附加编码器每次处理五秒语音，以减少内存峰值。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставьте Parakeet Ultra на устройстве. Дополнительный энкодер обрабатывает речь по пять секунд, чтобы снизить пиковое потребление памяти."
+          }
+        }
+      }
+    },
+    "Check the name above the keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看按键上方的名称"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте название над клавишами"
+          }
+        }
+      }
+    },
+    "Look for Compact Ultra after you stop speaking. There’s no live preview. Check for missing or repeated words. Apple Speech may take over." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止说话后，查看是否显示 Compact Ultra。没有实时预览，请检查有无漏词或重复。有时会改用 Apple Speech。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После диктовки найдите надпись Compact Ultra. Текст появится только после остановки. Проверьте пропуски и повторы. Иногда распознавание берёт на себя Apple Speech."
+          }
+        }
+      }
+    },
+    "Compact Ultra had too little free memory. The keyboard will try again after the next recording." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用内存不足，无法运行 Compact Ultra。键盘将在下次录音后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для Compact Ultra не хватило свободной памяти. Клавиатура повторит попытку после следующей записи."
+          }
+        }
+      }
+    },
+    "Preparing Compact Ultra in the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在键盘中准备 Compact Ultra。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка Compact Ultra в клавиатуре."
+          }
+        }
+      }
+    },
+    "Compact Ultra is on. Check the name above the keys after dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra 已开启。听写后请查看按键上方的名称。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact Ultra включена. После диктовки проверьте название над клавишами."
+          }
+        }
+      }
+    },
     "Dictated text" : {
       "localizations" : {
         "zh-Hans" : {
