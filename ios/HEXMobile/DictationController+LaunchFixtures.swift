@@ -26,6 +26,7 @@ extension DictationController {
             controller.setWarmSession(.cold)
             if scene.hasPrefix("model-card-") { KeyboardParakeetDownload.shared.applyFixture(scene) }
             if scene.hasPrefix("settings-dictation-model-") { controller.applySpeechModelFixture(scene) }
+            if let state = SettingsSnapshotFixture.gigaAMState { controller.applyGigaAMFixture(state) }
 
         case "language-unavailable":
             // Russian picked by hand on an iPhone whose Apple Speech can't install it.
@@ -249,6 +250,32 @@ extension DictationController {
     /// and toosmall, a keyboard limit of 118 MB, under KeyboardParakeetBudget.requiredLimit;
     /// toosmalldownloaded has English's model on the iPhone all the same (a sparse file of its
     /// size), as a switch turned on by hand used to download it, for Remove.
+    /// Dev on this iPhone and one thing the page explains; `preparing` has said no share yet.
+    private func applyGigaAMFixture(_ state: String) {
+        GigaAMDownloads.shared.applyFixture(verifyingCopy: state == "verifying")
+        let chosen: GigaAMModel? = ["preparing", "standard"].contains(state) ? nil : .developer
+        applyFixtureGigaAM(chosen)
+        engine = chosen.map(DictationEngine.gigaAM) ?? .parakeetUltra
+        preparingEngine = engine
+        modelPreparation = ModelPreparationProgress(
+            fractionCompleted: state == "loading" ? 0.8 : 0,
+            detail: state == "loading"
+                ? String(localized: "Loading GigaAM")
+                : String(localized: "Checking the speech model")
+        )
+        switch state {
+        case "preparing", "loading": applyFixturePhase(.preparingModel)
+        case "permission": applyFixturePhase(.requestingPermission)
+        case "recording": applyFixturePhase(.recording)
+        case "transcribing": applyFixturePhase(.transcribing)
+        case "failed":
+            let message = String(localized: "The speech model isn't ready. Try again.")
+            failModel(message)
+            applyFixturePhase(.failed(message))
+        default: applyFixturePhase(.ready)
+        }
+    }
+
     private func applySpeechModelFixture(_ scene: String) {
         let multilingual = scene.contains("-multilingual-")
         let step = scene.split(separator: "-").last.map(String.init) ?? "waiting"

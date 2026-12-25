@@ -157,6 +157,8 @@ final class DictationController {
     private(set) var microphone: MicrophoneChoice
     var handoffNotice: String?
     var engine: DictationEngine = .undecided
+    /// Named once a preparation has picked its engine, for the settings pages to explain the wait.
+    var preparingEngine: DictationEngine?
     private(set) var speechDeferred: Bool
     private let onboardingDefaults: UserDefaults
     var engineName: String { engine.displayName }
@@ -387,6 +389,11 @@ final class DictationController {
     func applyFixtureDictationLanguage() {
         dictationLanguage = languageSettings.dictationLanguage
         englishOnly = languageSettings.englishOnly
+    }
+
+    /// Snapshot scenes: a GigaAM selection that loads and stores nothing.
+    func applyFixtureGigaAM(_ model: GigaAMModel?) {
+        selectedGigaAM = model
     }
 
     func setWarmSession(_ newSession: Session, remaining explicitRemaining: TimeInterval? = nil) {

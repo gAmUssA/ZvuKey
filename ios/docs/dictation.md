@@ -40,6 +40,15 @@ Open **ZvuKey → Dictation → Russian and English**. Choose a download,
 confirm Wi-Fi only or mobile data, then tap **Use**. The existing recognizer
 keeps working during a download. Downloading alone never switches engines.
 
+The card at the top of the page names the model in use or getting ready, with
+its current step and a progress bar once the engine reports a share. You can
+choose another installed model while one loads: ZvuKey cancels the first load
+and downloads nothing again. **Remove** and the keyboard switch wait for that
+load. Changing models waits during a microphone request, a recording, a
+transcription or verification of the keyboard's copy, and the card says which.
+After a failed load it offers **Try again**. VoiceOver reads each change once.
+The keyboard's copy of Dev and its switch don't follow the app's selection.
+
 | Model | Download | When to try it |
 | --- | ---: | --- |
 | GigaAM Multilingual v2 | 828 MB | Everyday Russian and English, including switches within a sentence |

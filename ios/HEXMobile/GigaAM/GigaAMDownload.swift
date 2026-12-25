@@ -59,6 +59,15 @@ final class GigaAMDownloads {
         keyboardDevEnabled = settings.keyboardDevEnabled && keyboard?.contains(.developer) == true
     }
 
+    #if DEBUG
+    /// Snapshot scenes: Dev on this iPhone, without its files.
+    func applyFixture(verifyingCopy: Bool) {
+        installed = [.developer]
+        keyboardDevEnabled = true
+        preparingKeyboard = verifyingCopy
+    }
+    #endif
+
     func setKeyboardDev(_ enabled: Bool) async {
         guard !preparingKeyboard, downloading == nil, let keyboard else { return }
         preparingKeyboard = true

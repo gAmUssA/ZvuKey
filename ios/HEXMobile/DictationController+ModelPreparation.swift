@@ -88,6 +88,7 @@ extension DictationController {
         // A load beside the engine this replaces is dropped; the end of this one decides again.
         multilingualDownload.dropLoad()
         startMultilingualDownloadIfWanted()
+        preparingEngine = nil
         transition(model: .preparing)
         copied = false
         preparingMultilingualParakeet = false
@@ -228,6 +229,7 @@ extension DictationController {
         guard modelPrepGeneration == generation else { throw CancellationError() }
         try Task.checkCancellation()
         engine = candidate.engine
+        preparingEngine = candidate.engine
         preparingMultilingualParakeet = candidate.engine == .parakeetUltra
         preparingCohereNano = candidate.engine == .cohereNano
         try await candidate.prepare { [weak self] progress in
