@@ -3717,16 +3717,6 @@
         }
       }
     },
-    "Phrase transcription unavailable" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分段转写不可用"
-          }
-        }
-      }
-    },
     "iOS supplied no field ID at start" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3947,16 +3937,6 @@
         }
       }
     },
-    "Check Tailscale and the phone allowlist, then try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 和手机访问许可名单，然后重试。"
-          }
-        }
-      }
-    },
     "No transcript" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4107,16 +4087,6 @@
         }
       }
     },
-    "Streaming unavailable" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法实时上传"
-          }
-        }
-      }
-    },
     "Astra" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4143,16 +4113,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在检查私人服务器…"
-          }
-        }
-      }
-    },
-    "Can’t reach your private server" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法连接到你的私人服务器"
           }
         }
       }
@@ -4193,46 +4153,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "听写时"
-          }
-        }
-      }
-    },
-    "Do nothing" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不做任何操作"
-          }
-        }
-      }
-    },
-    "Lower audio" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降低音量"
-          }
-        }
-      }
-    },
-    "Pause media" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂停媒体"
-          }
-        }
-      }
-    },
-    "Controls other apps’ audio when ZvuKey records in the app, with the Action Button, or with Keep mic warm on. Without Keep mic warm, in-keyboard dictation may pause other audio." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "控制 ZvuKey 在应用内、通过操作按钮或开启“保持麦克风预热”时录音期间其他应用的音频。未开启麦克风预热时，键盘内听写可能会暂停其他音频。"
           }
         }
       }
@@ -4880,16 +4800,6 @@
         }
       }
     },
-    "5 minutes" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 分钟"
-          }
-        }
-      }
-    },
     "5m" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4900,32 +4810,12 @@
         }
       }
     },
-    "15 minutes" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15 分钟"
-          }
-        }
-      }
-    },
     "15m" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "15分钟"
-          }
-        }
-      }
-    },
-    "100% on device" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% 设备端处理"
           }
         }
       }
@@ -4955,16 +4845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加词语或短语"
-          }
-        }
-      }
-    },
-    "Add ZvuKey and Allow Full Access" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加 ZvuKey 并允许完全访问"
           }
         }
       }
@@ -5654,16 +5534,6 @@
         }
       }
     },
-    "Dictate right in the keyboard" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直接在键盘里听写"
-          }
-        }
-      }
-    },
     "Dictate with ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5856,16 +5726,6 @@
         }
       }
     },
-    "Holding a letter selects its main accent, so letting go types it. Slide to pick another." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住字母会选中它的主要变音符号，松开即输入。滑动可选择其他变音符号。"
-          }
-        }
-      }
-    },
     "Emoji shortcodes" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5938,22 +5798,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键入数据保留在此 iPhone 上"
-          }
-        }
-      }
-    },
-    "Exact words from the model" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型识别出的原话"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Точная расшифровка модели"
           }
         }
       }
@@ -6074,16 +5918,6 @@
         }
       }
     },
-    "Free, and nothing leaves your iPhone" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费，所有内容都不会离开你的 iPhone"
-          }
-        }
-      }
-    },
     "Full" : {
       "localizations" : {
         "zh-Hans" : {
@@ -6120,38 +5954,12 @@
         }
       }
     },
-    "Full sentences, fillers trimmed" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完整句子，去掉口头禅"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Полные предложения без слов-паразитов"
-          }
-        }
-      }
-    },
     "General  ›  Keyboard  ›  Keyboards  ›  Add New Keyboard  ›  ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "通用  ›  键盘  ›  键盘  ›  添加新键盘  ›  ZvuKey"
-          }
-        }
-      }
-    },
-    "Get started" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始使用"
           }
         }
       }
@@ -6601,16 +6409,6 @@
         }
       }
     },
-    "No capital letters" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不使用大写字母"
-          }
-        }
-      }
-    },
     "End with a period" : {
       "localizations" : {
         "zh-Hans" : {
@@ -6846,16 +6644,6 @@
         }
       }
     },
-    "Needs the full keyboard" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要使用全键盘"
-          }
-        }
-      }
-    },
     "Nice — send the time once it's ready." : {
       "shouldTranslate" : false
     },
@@ -6875,16 +6663,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未添加"
-          }
-        }
-      }
-    },
-    "Not allowed yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未允许"
           }
         }
       }
@@ -7009,16 +6787,6 @@
         }
       }
     },
-    "One shot" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "单次"
-          }
-        }
-      }
-    },
     "Open ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7115,16 +6883,6 @@
         }
       }
     },
-    "Paste as spoken" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按原话粘贴"
-          }
-        }
-      }
-    },
     "Ask" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7187,16 +6945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从其他App粘贴 › 允许"
-          }
-        }
-      }
-    },
-    "Checks a second keyboard language and keeps the better match" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同时识别另一种键盘语言，并保留更准确的结果"
           }
         }
       }
@@ -7301,16 +7049,6 @@
         }
       }
     },
-    "Learns where you tap each key" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学习你点击每个按键的位置"
-          }
-        }
-      }
-    },
     "Shift key targets" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7321,32 +7059,12 @@
         }
       }
     },
-    "Moves each key's tap area slightly to match where your thumbs land" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "根据你拇指的落点微调每个按键的点击区域"
-          }
-        }
-      }
-    },
     "Smart context autocorrect" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "智能语境自动纠错"
-          }
-        }
-      }
-    },
-    "Understands the sentence to catch wrong words across languages" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "理解整句语境，在多种语言中纠正用错的词"
           }
         }
       }
@@ -7501,32 +7219,12 @@
         }
       }
     },
-    "Settings › Apps › ZvuKey › Paste from Other Apps › Allow" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置 › App › ZvuKey › 从其他App粘贴 › 允许"
-          }
-        }
-      }
-    },
     "To paste without being asked, go to Settings, Apps, ZvuKey, Paste from Other Apps, and choose Allow." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "若要粘贴时不再询问，请前往“设置”>“App”>“ZvuKey”>“从其他App粘贴”，然后选择“允许”。"
-          }
-        }
-      }
-    },
-    "Paste in %@" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以%@粘贴"
           }
         }
       }
@@ -7753,16 +7451,6 @@
         }
       }
     },
-    "Instead of the whole word at once" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "而不是一次删除整个词语"
-          }
-        }
-      }
-    },
     "right" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7871,22 +7559,6 @@
         }
       }
     },
-    "Short lines, a list for several items" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "简短分行，多项内容列成清单"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Короткие строки, перечисления в виде списка"
-          }
-        }
-      }
-    },
     "Shows 1 to 0 above the letters" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7913,26 +7585,6 @@
         }
       }
     },
-    "Skip for now" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时跳过"
-          }
-        }
-      }
-    },
-    "Slurs are never suggested" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "绝不会建议歧视性词语"
-          }
-        }
-      }
-    },
     "Add to vocabulary" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7949,16 +7601,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不会被自动更正"
-          }
-        }
-      }
-    },
-    "So ZvuKey can hear you dictate" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让 ZvuKey 能听到你的听写"
           }
         }
       }
@@ -8159,16 +7801,6 @@
         }
       }
     },
-    "Talk instead of type,\nin any app." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在任何 App 中，\n用说话代替打字。"
-          }
-        }
-      }
-    },
     "Tap here, then switch to ZvuKey with %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8213,22 +7845,6 @@
     },
     "Testing the full-width Dot Scope bar right now." : {
       "shouldTranslate" : false
-    },
-    "Texting: lowercase start, no final period" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聊天风格：句首小写，句末不加句号"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для чатов, со строчной буквы и без точки в конце"
-          }
-        }
-      }
     },
     "The download stopped. Check your connection and try again." : {
       "localizations" : {
@@ -8418,16 +8034,6 @@
         }
       }
     },
-    "English, Spanish, French and Polish only" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅限英语、西班牙语、法语和波兰语"
-          }
-        }
-      }
-    },
     "Slide through letters in English, Spanish or Russian" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8513,36 +8119,6 @@
         }
       }
     },
-    "You're all set" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一切就绪"
-          }
-        }
-      }
-    },
-    "Your music keeps playing" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音乐不会中断"
-          }
-        }
-      }
-    },
-    "Your words show up here" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的文字会显示在这里"
-          }
-        }
-      }
-    },
     "Hinglish (Hindi in Latin letters)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8553,42 +8129,12 @@
         }
       }
     },
-    "Adds Hinglish to dictation languages" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在听写语言中加入 Hinglish"
-          }
-        }
-      }
-    },
     "Greeklish (Greek in Latin letters)" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Greeklish（用拉丁字母书写希腊语）"
-          }
-        }
-      }
-    },
-    "Adds Greeklish to dictation languages" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在听写语言中加入 Greeklish"
-          }
-        }
-      }
-    },
-    "Adds comma, period and semicolon keys to the English Dvorak keyboard" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为英文 Dvorak 键盘添加逗号、句号和分号键"
           }
         }
       }
@@ -8931,16 +8477,6 @@
         }
       }
     },
-    "Learns on this iPhone where you tap each key. Stores no text." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 iPhone 上学习你轻点每个按键的位置。不存储文字。"
-          }
-        }
-      }
-    },
     "Without Full Access, resets when the keyboard closes" : {
       "localizations" : {
         "zh-Hans" : {
@@ -9031,16 +8567,6 @@
         }
       }
     },
-    "Needs Spatial autocorrect" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需开启“按触点自动改正”"
-          }
-        }
-      }
-    },
     "Swipe typing in more languages" : {
       "localizations" : {
         "zh-Hans" : {
@@ -9051,52 +8577,12 @@
         }
       }
     },
-    "English, Spanish, French and Polish" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "英语、西班牙语、法语和波兰语"
-          }
-        }
-      }
-    },
-    "English, Spanish, French, Polish and German" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "英语、西班牙语、法语、波兰语和德语"
-          }
-        }
-      }
-    },
-    "French and Polish, and German with German spatial autocorrect" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "法语和波兰语；德语需开启“德语按触点自动改正”"
-          }
-        }
-      }
-    },
     "ABC under the emoji key" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "表情符号键下方的 ABC"
-          }
-        }
-      }
-    },
-    "In the emoji panel, ABC takes the emoji key's place" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在表情符号面板中，ABC 位于原来表情符号键的位置"
           }
         }
       }
@@ -9133,16 +8619,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分别学习每种语言"
-          }
-        }
-      }
-    },
-    "Learned words and fixes stay with their language" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学到的词语和修正按语言分开保存"
           }
         }
       }
@@ -9427,16 +8903,6 @@
         }
       }
     },
-    "On the space bar trackpad, a second thumb selects text" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空格键作为触控板时，用第二根拇指选择文本"
-          }
-        }
-      }
-    },
     "Cut" : {
       "localizations" : {
         "zh-Hans" : {
@@ -9477,32 +8943,12 @@
         }
       }
     },
-    "Autocorrect still works" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动改正仍然有效"
-          }
-        }
-      }
-    },
     "Join the keyboard when unfolded" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "展开时合并键盘"
-          }
-        }
-      }
-    },
-    "On the iPhone Duo unfolded, keeps the keys on one keyboard instead of splitting them" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 iPhone Duo 展开时让按键保持在一个键盘上，而不是分开"
           }
         }
       }
@@ -9759,16 +9205,6 @@
         }
       }
     },
-    "Also reads dictation in another of your keyboard languages, when its Apple Speech model is downloaded, and keeps the better one for each phrase." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当另一种键盘语言的 Apple 语音模型已下载时，也会用它听写，并为每个短语保留更准确的那一种。"
-          }
-        }
-      }
-    },
     "Black" : {
       "localizations" : {
         "en" : {
@@ -9781,22 +9217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "黑色"
-          }
-        }
-      }
-    },
-    "Choose a color for the full keyboard" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a color for the full keyboard"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为全键盘选择颜色"
           }
         }
       }
@@ -11651,16 +11071,6 @@
         }
       }
     },
-    "Adds 한국어, composing syllables as you type" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加 한국어，输入时自动组合音节"
-          }
-        }
-      }
-    },
     "What's new in ZvuKey" : {
       "localizations" : {
         "zh-Hans" : {
@@ -11683,156 +11093,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Что нового"
-          }
-        }
-      }
-    },
-    "Dutch, Swedish and Slovak" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "荷兰语、瑞典语和斯洛伐克语"
-          }
-        }
-      }
-    },
-    "Add one in Keyboard › Languages to type with its own letters, like å, ä and ö." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“键盘”›“语言”中添加，就能用它自己的字母打字，比如 å、ä 和 ö。"
-          }
-        }
-      }
-    },
-    "ZvuKey's Swedish keyboard, with the keys å, ä and ö." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZvuKey 的瑞典语键盘，带有 å、ä 和 ö 键。"
-          }
-        }
-      }
-    },
-    "Emoji as you type" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "边打字边出表情符号"
-          }
-        }
-      }
-    },
-    "Type a word like “smile” and tap the 😊 above the keys to put it in its place." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入“smile”这样的词，轻点按键上方的 😊，就能用它替换这个词。"
-          }
-        }
-      }
-    },
-    "The keyboard offering 😊 above the keys while “smile” is typed." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入“smile”时，键盘在按键上方推荐 😊。"
-          }
-        }
-      }
-    },
-    "In Dictation › Custom vocabulary, tell ZvuKey to write “GitHub” when it hears “jet hub”, and share your list as a file." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“听写”›“自定词汇”中，让 ZvuKey 听到“jet hub”时写成“GitHub”，还能把列表分享为文件。"
-          }
-        }
-      }
-    },
-    "Word replacements, with “jet hub” written as “GitHub”." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "词语替换：“jet hub”写成“GitHub”。"
-          }
-        }
-      }
-    },
-    "Kept when the screen locks" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "锁屏也不会丢"
-          }
-        }
-      }
-    },
-    "If your iPhone locks mid-dictation, what you said is kept: tap Paste in the keyboard to put it in." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "听写中途 iPhone 锁屏时，你说过的话会被保留：在键盘上轻点“粘贴”即可放进去。"
-          }
-        }
-      }
-    },
-    "The keyboard saying the dictation stopped at 0:44, with Paste." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "键盘提示听写在 0:44 处停止，并提供“粘贴”。"
-          }
-        }
-      }
-    },
-    "Turn on Key colors in Labs, which used to be Experiments, and pick a color for the keys." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“实验室”（原“实验”）中打开“按键颜色”，为按键选一种颜色。"
-          }
-        }
-      }
-    },
-    "ZvuKey's keyboard with burgundy keys." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按键为勃艮第红的 ZvuKey 键盘。"
-          }
-        }
-      }
-    },
-    "Tap Send feedback at the bottom of Home to tell us what to fix or add, with a screenshot if it helps." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在主页底部轻点“发送反馈”，告诉我们哪里要修、想加什么，需要时可附上截图。"
-          }
-        }
-      }
-    },
-    "The Send feedback form." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“发送反馈”表单。"
           }
         }
       }
@@ -11993,16 +11253,6 @@
         }
       }
     },
-    "On the space bar trackpad, ticks at words, lines, and edges" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在空格键触控板上经过词、行和边缘时轻震"
-          }
-        }
-      }
-    },
     "Steadier key haptics" : {
       "localizations" : {
         "zh-Hans" : {
@@ -12049,16 +11299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "14 种语言语音模型"
-          }
-        }
-      }
-    },
-    "On-device speech model for 14 languages including Arabic, Chinese, Japanese, Korean, Vietnamese, and Greek, with automatic language detection (~418 MB on Wi-Fi)." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持阿拉伯语、中文、日语、韩语、越南语、希腊语等 14 种语言的设备端语音模型，支持自动语言检测（通过 Wi-Fi 下载，约 418 MB）。"
           }
         }
       }
@@ -13177,56 +12417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅音频 · 不支持工作上下文"
-          }
-        }
-      }
-    },
-    "Can’t load providers. Check Tailscale, Incognito and access to your relay." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法加载服务提供方。请检查 Tailscale、隐身模式和中继服务器的访问权限。"
-          }
-        }
-      }
-    },
-    "Check Tailscale and choose an available provider. Dictation is still on this iPhone." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 并选择可用的服务提供方。听写仍在此 iPhone 上进行。"
-          }
-        }
-      }
-    },
-    "Check Tailscale and the work profile on your relay. Dictation still works without a profile." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 和中继服务器上的工作资料。没有工作资料也可以听写。"
-          }
-        }
-      }
-    },
-    "Check Tailscale and your relay version. ZvuKey will still try after you stop." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查 Tailscale 和中继服务器版本。停止录音后，ZvuKey 仍会尝试转写。"
-          }
-        }
-      }
-    },
-    "Check the relay connection and work profile." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请检查中继服务器连接和工作资料。"
           }
         }
       }
