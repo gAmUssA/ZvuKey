@@ -290,10 +290,23 @@ nonisolated enum TranscriptFormatter {
 
     private static func stripStandaloneFillers(in text: String, fillers: String?) -> String {
         guard let fillers else { return collapseHorizontalSpaces(in: text) }
-        let pattern = #"(?i)(?:^|(?<=[\s,]))(?:"# + fillers + #")(?=(?:[\s,.!?]|$)),?\s*"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return text }
-        let range = NSRange(text.startIndex..<text.endIndex, in: text)
-        let stripped = regex.stringByReplacingMatches(in: text, range: range, withTemplate: " ")
+        let filler = "(?:" + fillers + ")"
+        let run = filler + #"(?:[\h,]+"# + filler + ")*"
+        let steps = [
+            // A line of nothing else goes with its line break.
+            (#"^\h*"# + run + #"[,.!?]*\h*\n"#, ""),
+            // "Um. Hello": a sentence of its own goes with its mark.
+            (#"(?:^|(?<=[.!?]\h))"# + run + #"[.!?]+(?:\h+|$)"#, ""),
+            // "See you, uh.": at the end of a sentence or line, with the comma before it.
+            (#"(?:\h*,\h*|\h+)"# + run + #"(?=[.!?]+(?:\s|$)|,?\h*$)"#, ""),
+            (#"(?:^|(?<=[\s,]))"# + filler + #"(?=[\s,.!?]|$),?\h*"#, " "),
+        ]
+        var stripped = text
+        for (pattern, replacement) in steps {
+            stripped = stripped.replacingOccurrences(
+                of: "(?im)" + pattern, with: replacement, options: .regularExpression
+            )
+        }
         return collapseHorizontalSpaces(in: stripped)
     }
 

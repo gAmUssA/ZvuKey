@@ -1125,7 +1125,8 @@ Intelligence runs only when the on-device model supports the language; the
 styles trim English fillers (um, uh, er, ah) only in English, Nordic ones (eh,
 ehm, øh, hm) in Norwegian, Danish and Swedish, Spanish ones (eh, em, mmm) in
 Spanish, German ones (äh, ähm, öhm) in German, and none elsewhere (Norwegian
-"er" is "is", Portuguese "um" is "a"); translation's source is the dictation
+"er" is "is", Portuguese "um" is "a"), and a trimmed filler takes its own comma or
+full stop with it and keeps line breaks; translation's source is the dictation
 language rather than a guess. Custom vocabulary works in any language.
 
 ## Voice isolation (Settings › Labs › Voice isolation)
