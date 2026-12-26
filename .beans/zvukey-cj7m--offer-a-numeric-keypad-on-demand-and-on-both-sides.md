@@ -5,8 +5,8 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-25T15:24:36Z
-updated_at: 2026-12-25T20:02:34Z
-parent: zvukey-3tgm
+updated_at: 2026-12-26T04:13:36Z
+parent: zvukey-x0ts
 ---
 
 Build 12 TestFlight triage in zvukey-scbj. A numeric field on an upright unfolded Duo currently gets a right-side keypad. The joined keyboard centers it but also joins letters. The 123 layer in ordinary fields is a different layout.
@@ -22,3 +22,9 @@ Build 12 TestFlight triage in zvukey-scbj. A numeric field on an upright unfolde
 - `KeypadTests` covers typing, the return to letters, field changes, moving fingers, two pads in both widths, the globe, simultaneous copies of a digit, folding with a finger down, delete and VoiceOver order. `KeypadRenderTests` checks that only the pressed copy greys.
 - The folded Duo was checked in a running app. The unfolded one was only drawn by the tests, because simctl can't unfold the simulator.
 - Item 3 stays open for a physical Duo: folding mid-press, both thumbs at once, and VoiceOver by ear. VoiceOver still can't reach the pad from the letters, whose keys it can't read.
+
+## Phone follow-up
+
+The keypad shipped in build 13. Keep the device checks open for the next typing reliability build.
+
+- [ ] Check split typing in both English and Russian on a phone.
