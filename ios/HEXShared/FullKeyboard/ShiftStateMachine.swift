@@ -21,10 +21,6 @@ nonisolated struct ShiftStateMachine: Equatable, Sendable {
     /// Auto-capitalization turned this shift on, rather than a press of yours or caps lock.
     private var isAutomatic = false
 
-    init(state: ShiftState = .off) {
-        self.state = state
-    }
-
     var isUppercase: Bool { state != .off || isHeld }
 
     /// Whether shift is yours (a press or caps lock) rather than auto-capitalization's. Letters
@@ -178,11 +174,7 @@ nonisolated enum DoubleSpacePeriod {
 /// Which key page shows. 123 and #+= are transient: space or return goes back to letters. The
 /// keypad stays until its ABC key or another field.
 nonisolated struct KeyboardLayerState: Equatable, Sendable {
-    private(set) var layer: KeyboardLayer
-
-    init(layer: KeyboardLayer = .letters) {
-        self.layer = layer
-    }
+    private(set) var layer: KeyboardLayer = .letters
 
     mutating func switchTo(_ next: KeyboardLayer) {
         layer = next

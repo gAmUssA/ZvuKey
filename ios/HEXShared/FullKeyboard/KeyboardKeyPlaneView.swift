@@ -153,10 +153,6 @@ final class KeyboardKeyPlaneView: UIView {
             context.setAlpha(keycapAlpha)
             // Keycaps on whole device pixels, as Apple draws them: crisp edges, not half-covered ones.
             let frame = pixelAligned(key.frame)
-            // Row 4's labels sit where they would on Apple's taller row 4 (`bottomRowTrim`).
-            let labelFrame = key.row == 3
-                ? CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height + layout.metrics.bottomRowTrim)
-                : frame
             // With a pad on each side, only the copy under the finger greys.
             let held = layout.isNumberPad && engine.touches.values.contains { $0.key == key }
             let twin = layout.isNumberPad && layout.keys.contains { $0.kind == key.kind && $0 != key }
@@ -174,25 +170,25 @@ final class KeyboardKeyPlaneView: UIView {
             case .character:
                 // The pressed key stays in place, grey, under iOS 27's floating pop-up.
                 let fill = pressed.contains(key.kind) ? palette.keyHeldFill : palette.keyFill
-                context.fillKeycap(frame, fill: fill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: fill, radius: radius)
                 guard showGlyphs() else { continue }
                 if let upper = key.shifted, let lower = key.character, layout.metrics.pad?.isDocked == true {
                     // The docked iPad's two-symbol keys: the shifted one over the one typed, as Apple's.
                     let font = UIFont.systemFont(ofSize: 18, weight: .regular)
-                    let half = labelFrame.height / 2
-                    drawText(upper, in: CGRect(x: labelFrame.minX, y: labelFrame.minY + 0.2 * half, width: labelFrame.width, height: half), font: font, color: palette.keyText)
-                    drawText(lower, in: CGRect(x: labelFrame.minX, y: labelFrame.midY - 0.2 * half, width: labelFrame.width, height: half), font: font, color: palette.keyText)
+                    let half = frame.height / 2
+                    drawText(upper, in: CGRect(x: frame.minX, y: frame.minY + 0.2 * half, width: frame.width, height: half), font: font, color: palette.keyText)
+                    drawText(lower, in: CGRect(x: frame.minX, y: frame.midY - 0.2 * half, width: frame.width, height: half), font: font, color: palette.keyText)
                     continue
                 }
                 if KeyboardFlicks.isEnabled, let flick = key.flick, layout.metrics.pad?.isDocked == true {
-                    drawFlickKey(key, flick: flick, in: labelFrame)
+                    drawFlickKey(key, flick: flick, in: frame)
                     continue
                 }
-                drawCharacterLabel(key, in: labelFrame, frame: frame, isLandscape: isLandscape)
+                drawCharacterLabel(key, in: frame, frame: frame, isLandscape: isLandscape)
             case .space:
                 // Apple's space bar unshades as it becomes the trackpad.
                 let fill = pressed.contains(.space) && !hideGlyphs ? palette.spaceHeldFill : palette.keyFill
-                context.fillKeycap(frame, fill: fill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: fill, radius: radius)
                 if showsIncognito, showGlyphs() {
                     let side = min(frame.height, 22)
                     drawSymbol(
@@ -206,11 +202,11 @@ final class KeyboardKeyPlaneView: UIView {
                 }
                 guard showGlyphs(), let spaceLabel else { continue }
                 if layout.split?.isLandscapePhone == true || layout.isTextKeypad {
-                    drawSplitSpaceLabel(spaceLabel, in: labelFrame)
+                    drawSplitSpaceLabel(spaceLabel, in: frame)
                 } else {
                     drawText(
                         spaceLabel,
-                        in: labelFrame,
+                        in: frame,
                         font: .systemFont(ofSize: isLandscape ? 13 : 14.5, weight: .regular),
                         color: palette.keyTextMuted
                     )
@@ -233,11 +229,11 @@ final class KeyboardKeyPlaneView: UIView {
                 } else {
                     palette.keyText
                 }
-                context.fillKeycap(frame, fill: fill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: fill, radius: radius)
                 guard showGlyphs() else { continue }
                 drawSymbol(
                     returnStyle.symbol,
-                    in: labelFrame,
+                    in: frame,
                     color: ink,
                     pointSize: isLandscape ? 18 : 19,
                     weight: activeAction ? .medium : .regular,
@@ -246,26 +242,26 @@ final class KeyboardKeyPlaneView: UIView {
             case .shift:
                 let shift = engine.shift
                 let isPressed = pressed.contains(.shift)
-                context.fillKeycap(frame, fill: isPressed ? palette.functionHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: isPressed ? palette.functionHeldFill : palette.keyFill, radius: radius)
                 guard showGlyphs() else { continue }
                 let symbol = switch shift.state {
                 case .off: shift.isHeld ? "shift.fill" : "shift"
                 case .on: "shift.fill"
                 case .locked: "capslock.fill"
                 }
-                drawSymbol(symbol, in: labelFrame, color: palette.keyText, pointSize: isLandscape ? 18 : 19, yOffset: isLandscape ? -0.16 : 0.67)
+                drawSymbol(symbol, in: frame, color: palette.keyText, pointSize: isLandscape ? 18 : 19, yOffset: isLandscape ? -0.16 : 0.67)
             case .delete:
                 let lit = pressed.contains(.delete)
-                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, radius: radius)
                 guard showGlyphs() else { continue }
-                drawSymbol(lit ? "delete.left.fill" : "delete.left", in: labelFrame, color: palette.keyText, pointSize: isLandscape ? 18.5 : 19, yOffset: isLandscape ? -0.16 : 0.33)
+                drawSymbol(lit ? "delete.left.fill" : "delete.left", in: frame, color: palette.keyText, pointSize: isLandscape ? 18.5 : 19, yOffset: isLandscape ? -0.16 : 0.33)
             case .layerSwitch:
                 let lit = pressed.contains(key.kind)
-                context.fillKeycap(frame, fill: lit ? palette.keyHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: lit ? palette.keyHeldFill : palette.keyFill, radius: radius)
                 guard showGlyphs() else { continue }
                 if key.kind == .layerSwitch(.keypad) {
                     drawSymbol(
-                        "circle.grid.3x3.fill", in: labelFrame, color: palette.keyText,
+                        "circle.grid.3x3.fill", in: frame, color: palette.keyText,
                         pointSize: isLandscape ? 15 : 17
                     )
                     continue
@@ -279,23 +275,23 @@ final class KeyboardKeyPlaneView: UIView {
                     : key.label == "#+=" ? LabelStyle.symbolsPageKey
                     : LabelStyle(size: 15.5, yOffset: 0)
                 style = style.scaled(by: labelScale)
-                drawText(key.label, in: labelFrame, font: style.font, color: palette.keyText, yOffset: style.yOffset)
+                drawText(key.label, in: frame, font: style.font, color: palette.keyText, yOffset: style.yOffset)
             case .globe:
                 let lit = pressed.contains(.globe)
-                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, radius: radius)
                 guard showGlyphs() else { continue }
-                drawSymbol("globe", in: labelFrame, color: palette.keyText, pointSize: isLandscape ? 16 : 19, yOffset: isLandscape ? 0 : -1)
+                drawSymbol("globe", in: frame, color: palette.keyText, pointSize: isLandscape ? 16 : 19, yOffset: isLandscape ? 0 : -1)
             case .emoji:
                 let lit = pressed.contains(.emoji)
                 let fill = lit ? palette.functionHeldFill : palette.keyFill
-                context.fillKeycap(frame, fill: fill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: fill, radius: radius)
                 guard showGlyphs() else { continue }
-                drawEmojiFace(in: labelFrame, diameter: isLandscape ? 18 : 19, context: context, keyFill: fill)
+                drawEmojiFace(in: frame, diameter: isLandscape ? 18 : 19, context: context, keyFill: fill)
             case .dismiss:
                 let lit = pressed.contains(.dismiss)
-                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+                context.fillKeycap(frame, fill: lit ? palette.functionHeldFill : palette.keyFill, radius: radius)
                 guard showGlyphs() else { continue }
-                drawSymbol("keyboard.chevron.compact.down", in: labelFrame, color: palette.keyText, pointSize: 19, yOffset: 0)
+                drawSymbol("keyboard.chevron.compact.down", in: frame, color: palette.keyText, pointSize: 19, yOffset: 0)
             }
         }
     }
@@ -318,9 +314,9 @@ final class KeyboardKeyPlaneView: UIView {
         // The digits are keys and take a theme; delete and the separator stand on iOS's glass,
         // so they keep the system's grey and ink even pressed.
         if digit {
-            context.fillKeycap(frame, fill: pressed ? palette.keyHeldFill : palette.keyFill, shadow: palette.keyShadow, radius: radius)
+            context.fillKeycap(frame, fill: pressed ? palette.keyHeldFill : palette.keyFill, radius: radius)
         } else if pressed {
-            context.fillKeycap(frame, fill: palette.systemHeldFill, shadow: .clear, radius: radius)
+            context.fillKeycap(frame, fill: palette.systemHeldFill, radius: radius)
         }
         let ink = digit ? palette.keyText : palette.textBase
         guard showGlyphs() else { return }
@@ -489,7 +485,6 @@ final class KeyboardKeyPlaneView: UIView {
             withAttributes: attributes
         )
     }
-
 
     /// Apple's emoji key shows a grinning face that no public SF Symbol has (iOS 27.2: an open
     /// mouth with a band of teeth; Hex drew face.smiling, a closed smile, at 16 pt turned).

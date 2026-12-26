@@ -287,11 +287,6 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
         dispatch { [self] in runtime = nil }
     }
 
-    /// For tests: returns once everything asked so far has run.
-    func waitUntilIdle() {
-        queue.sync {}
-    }
-
     // MARK: - TypingLMScoring
 
     func prefetchBoundary(leftContext: String) {
@@ -523,11 +518,8 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
             pendingKey = nil
             guard let odds else { return }
             cachedPrefetchMS = elapsedMS
-            cached = TypingLMSnapshot(
-                contextKey: odds.contextKey, prefetchMS: elapsedMS, topWords: odds.topWords(limit: Self.stripWords)
-            ) { word, rarity in
-                odds.logProb(of: word, rarity: rarity)
-            }
+            cached = odds
+            cached?.prefetchMS = elapsedMS
             ready = odds.contextKey
         }
         // Outside the lock: the keyboard asks the snapshot a question as it hears.

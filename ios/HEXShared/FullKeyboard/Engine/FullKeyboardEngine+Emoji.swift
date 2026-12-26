@@ -23,9 +23,7 @@ extension FullKeyboardEngine {
         if let token {
             rememberShadowDelete(before: typingContext, count: token.count)
             withOwnEdit {
-                for _ in 0..<token.count {
-                    target.deleteBackward()
-                }
+                target.deleteBackward(token.count)
             }
         }
         insertPicked(suggestion.replacement)

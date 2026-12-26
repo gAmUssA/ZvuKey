@@ -360,7 +360,7 @@ final class FullKeyboardEngine {
         finishedWord = nil
         stagedOwnWord = nil
         LearnedWordsStore.beginSession()
-        retroactiveRepair.resetForField()
+        retroactiveRepair.cursorMoved()
         autocorrect.forgetCorrection()
         adaptiveTouch?.beginSession()
         syncAdaptiveField()
@@ -608,9 +608,7 @@ final class FullKeyboardEngine {
             )
             rememberShadowDelete(before: before, count: token.count)
             withOwnEdit {
-                for _ in 0..<token.count {
-                    target.deleteBackward()
-                }
+                target.deleteBackward(token.count)
             }
             if suggestion.kind == .keepLiteral {
                 autocorrect.suppressAndKeep(token)
@@ -1153,9 +1151,7 @@ final class FullKeyboardEngine {
             TypingLogField("decode_us", .int(decodeUs)),
         ] + correctionFeatures(from: replaced.typed, to: replaced.replacement))
         withOwnEdit {
-            for _ in 0..<replaced.typed.count {
-                target.deleteBackward()
-            }
+            target.deleteBackward(replaced.typed.count)
             target.insertText(rendered)
         }
         tokenTaps.removeAll()
@@ -1218,9 +1214,7 @@ final class FullKeyboardEngine {
                 TypingLogField("decode_us", .int(decodeUs)),
             ] + correctionFeatures(from: original, to: merged))
             withOwnEdit {
-                for _ in 0..<original.count {
-                    target.deleteBackward()
-                }
+                target.deleteBackward(original.count)
                 target.insertText(rendered)
             }
             learning?.record(.autocorrected, typed: token, final: merged, language: autocorrect.language.rawValue)
@@ -1264,9 +1258,7 @@ final class FullKeyboardEngine {
         if ending != " " { fields.append(TypingLogField("ending", .string(ending))) }
         typingLog?.edit("autocorrect", fields)
         withOwnEdit {
-            for _ in 0..<fix.original.count {
-                target.deleteBackward()
-            }
+            target.deleteBackward(fix.original.count)
             target.insertText(rendered)
         }
         let changes: [AutocorrectEngine.AppliedCorrection.Change] = [.init(from: fix.original, to: word, language: fixLanguage)]

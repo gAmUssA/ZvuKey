@@ -13,19 +13,15 @@ extension FullKeyboardEngine {
     /// space keeps anyway), while the cursor is right after the latest autocorrection or
     /// retroactive `t-1` repair.
     func offeringRevert(_ suggestions: [KeyboardSuggestion]) -> [KeyboardSuggestion] {
-        if let live = activeRetroactiveUndo {
-            let revert = KeyboardSuggestion(displayText: live.restoredPlain, replacement: live.restoredPlain, kind: .revert)
+        func leading(with original: String) -> [KeyboardSuggestion] {
             let others = suggestions.filter {
-                $0.kind != .keepLiteral && $0.replacement.caseInsensitiveCompare(live.restoredPlain) != .orderedSame
+                $0.kind != .keepLiteral && $0.replacement.caseInsensitiveCompare(original) != .orderedSame
             }
-            return [revert] + others.prefix(2)
+            return [KeyboardSuggestion(displayText: original, replacement: original, kind: .revert)] + others.prefix(2)
         }
+        if let live = activeRetroactiveUndo { return leading(with: live.restoredPlain) }
         if !spacePending, let correction = autocorrect.revertibleCorrection(before: typingContext) {
-            let revert = KeyboardSuggestion(displayText: correction.original, replacement: correction.original, kind: .revert)
-            let others = suggestions.filter {
-                $0.kind != .keepLiteral && $0.replacement.caseInsensitiveCompare(correction.original) != .orderedSame
-            }
-            return [revert] + others.prefix(2)
+            return leading(with: correction.original)
         }
         if let reapply = activeRetroactiveReapply {
             let chip = KeyboardSuggestion(displayText: reapply.correctedPlain, replacement: reapply.correctedPlain, kind: .secondary)
@@ -83,9 +79,7 @@ extension FullKeyboardEngine {
         finishedWord = nil
         adaptiveLearning?.forget()
         withOwnEdit {
-            for _ in 0..<(correction.corrected.count + ending.count) {
-                target.deleteBackward()
-            }
+            target.deleteBackward(correction.corrected.count + ending.count)
             target.insertText(rendered)
         }
         for change in correction.changes {

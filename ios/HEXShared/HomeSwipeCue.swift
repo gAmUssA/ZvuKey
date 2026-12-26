@@ -68,15 +68,7 @@ final class DotSwipeCueHostView: UIView {
         isUserInteractionEnabled = false
 
         if let gpu = DotScopeMetalPipeline.shared {
-            metalLayer.device = gpu.device
-            metalLayer.pixelFormat = .bgra8Unorm
-            metalLayer.isOpaque = false
-            metalLayer.framebufferOnly = true
-            metalLayer.presentsWithTransaction = false
-            metalLayer.allowsNextDrawableTimeout = false
-            metalLayer.hidesDeveloperHUD()
-            metalLayer.maximumDrawableCount = 3
-            metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+            metalLayer.configureForDots(device: gpu.device)
         }
 
         proxy.tickHandler = { [weak self] link in
@@ -126,14 +118,7 @@ final class DotSwipeCueHostView: UIView {
     }
 
     private func ensureDisplayLink() {
-        guard displayLink == nil else { return }
-        let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.tick(_:)))
-        // `minimum: 60` lets both 60 Hz displays/Simulators and 120 Hz ProMotion panels lock
-        // cleanly to hardware vsync without CoreAnimation pacing stalls.
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-        link.isPaused = true
-        link.add(to: .main, forMode: .common)
-        displayLink = link
+        if displayLink == nil { displayLink = proxy.pausedLink() }
     }
 
     private var wantsAnimationFrames: Bool {

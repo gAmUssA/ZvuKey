@@ -605,7 +605,6 @@ final class SwipeDecoderTests: XCTestCase {
 
         let lm = KeyboardNeuralLM(execution: .immediate, locate: { installed }, shared: nil, local: defaults, requiresNeuralEngine: false)
         lm.warmUp()
-        lm.waitUntilIdle()
         XCTAssertEqual(lm.status, .ready, "model status: \(lm.status)")
 
         let checker = SystemTextChecker(language: "en_US")

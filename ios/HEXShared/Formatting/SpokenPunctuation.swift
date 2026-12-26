@@ -61,7 +61,7 @@ nonisolated enum SpokenPunctuation {
 
     // MARK: Words
 
-    fileprivate struct Token {
+    struct Token {
         let text: String
         let isWord: Bool
         /// Lowercased, accents folded, curly apostrophes straight: "D’Interrogation" reads
@@ -69,13 +69,13 @@ nonisolated enum SpokenPunctuation {
         let folded: String
     }
 
-    fileprivate static func fold(_ text: String) -> String {
+    static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .replacingOccurrences(of: "’", with: "'")
     }
 
     /// Alternating words (letters, digits, apostrophes) and the separators between them.
-    private static func tokenize(_ text: String) -> [Token] {
+    static func tokenize(_ text: String, fold: (String) -> String = SpokenPunctuation.fold) -> [Token] {
         var tokens: [Token] = []
         var current = ""
         var currentIsWord: Bool?

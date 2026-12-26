@@ -507,7 +507,7 @@ final class EmojiSuggesterTests: XCTestCase {
             let begin = CACurrentMediaTime()
             for sentence in sentences {
                 let context = EmojiContext(before: sentence.text + " ", stopwords: library.stopwords)
-                let top = EmojiSuggester.suggestions(context: context, library: library, neighbors: nil, limit: 5, fill: false)
+                let top = EmojiSuggester.suggestions(context: context, library: library, limit: 5, fill: false)
                     .map { Self.plain(library.entries[$0].emoji) }
                 let accepted = Set(sentence.accept.map(Self.plain))
                 if top.contains(where: accepted.contains) { hits += 1 }

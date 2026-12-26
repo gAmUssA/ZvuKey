@@ -841,7 +841,6 @@ final class FullKeyboardView: UIView {
         let next = FullKeyboardPalette(isDark: isDark, theme: keyboardTheme)
         // iOS's glass is the background, with or without a theme: a theme colours the keys.
         backgroundColor = drawsBackdrop ? next.backdrop : .clear
-        stripView.inSystemPlatter = !drawsBackdrop
         guard next != palette || !didApplyPalette else { return }
         didApplyPalette = true
         palette = next

@@ -328,7 +328,7 @@ final class KeyboardClipboardTests: XCTestCase {
 
         let clip = try XCTUnwrap(store.addClip("Unpinned copy"))
         let pinned = try XCTUnwrap(store.addClip("Pinned copy"))
-        store.setPinned(true, id: pinned.id)
+        store.togglePin(id: pinned.id)
         let dictation = try XCTUnwrap(store.addDictation("Spoken note"))
         XCTAssertEqual(store.entries.count, 3)
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
@@ -387,9 +387,9 @@ final class KeyboardClipboardTests: XCTestCase {
         let t2 = t0.addingTimeInterval(90)
 
         let first = try XCTUnwrap(store.addClip("Alpha", now: t0))
-        store.setPinned(true, id: first.id, now: t0)
+        store.togglePin(id: first.id, now: t0)
         let second = try XCTUnwrap(store.addClip("Beta", now: t1))
-        store.setPinned(true, id: second.id, now: t1)
+        store.togglePin(id: second.id, now: t1)
         XCTAssertEqual(store.entries.map(\.text), ["Beta", "Alpha"])
 
         let bumped = try XCTUnwrap(store.addClip("Alpha", fromUniversalClipboard: true, now: t2))
@@ -416,7 +416,7 @@ final class KeyboardClipboardTests: XCTestCase {
         settings.retention = .forever
         let store = ClipboardHistoryStore(fileURL: url, settings: settings, writesSynchronously: true)
         let pinnedOld = try XCTUnwrap(store.addClip("Pinned 30d", now: now.addingTimeInterval(-30 * 86_400)))
-        store.setPinned(true, id: pinnedOld.id, now: now)
+        store.togglePin(id: pinnedOld.id, now: now)
         _ = store.addDictation("Dictation 30d", now: now.addingTimeInterval(-30 * 86_400))
         _ = store.addClip("Clip 30m", now: now.addingTimeInterval(-30 * 60))
         _ = store.addClip("Clip 2h", now: now.addingTimeInterval(-2 * 3600))
@@ -453,7 +453,7 @@ final class KeyboardClipboardTests: XCTestCase {
 
         for i in 0..<35 {
             let entry = try XCTUnwrap(store.addClip("pin-\(i)", now: base.addingTimeInterval(Double(i))))
-            store.setPinned(true, id: entry.id, now: base.addingTimeInterval(Double(i)))
+            store.togglePin(id: entry.id, now: base.addingTimeInterval(Double(i)))
         }
         for i in 0..<50 {
             _ = store.addClip("clip-\(i)", now: base.addingTimeInterval(Double(100 + i)))
@@ -550,7 +550,7 @@ final class KeyboardClipboardTests: XCTestCase {
         let store = ClipboardHistoryStore(fileURL: makeTempStoreURL(), settings: settings, writesSynchronously: true)
 
         let pinned = try XCTUnwrap(store.addClip("Pinned snippet", now: now.addingTimeInterval(-4 * 86_400)))
-        store.setPinned(true, id: pinned.id, now: now)
+        store.togglePin(id: pinned.id, now: now)
         _ = store.addClip("Just copied", now: now.addingTimeInterval(-90))
         _ = store.addClip("https://github.com/anomalyco/hex", now: now.addingTimeInterval(-2 * 3600))
         _ = store.addDictation("Voice note from yesterday", now: now.addingTimeInterval(-24 * 3600))

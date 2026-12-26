@@ -244,15 +244,6 @@ final class ClipboardHistoryStore {
         return result
     }
 
-    func setPinned(_ pinned: Bool, id: UUID, now: Date = Date()) {
-        reload(now: now)
-        guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
-        guard entries[index].pinned != pinned else { return }
-        entries[index].pinned = pinned
-        entries = Self.normalize(entries, retention: settings.retention, now: now)
-        persist()
-    }
-
     func togglePin(id: UUID, now: Date = Date()) {
         reload(now: now)
         guard let index = entries.firstIndex(where: { $0.id == id }) else { return }

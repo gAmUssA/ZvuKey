@@ -76,9 +76,7 @@ extension FullKeyboardEngine {
         ])
         rememberShadowDelete(before: before, count: deleteCount)
         withOwnEdit {
-            for _ in 0..<deleteCount {
-                target.deleteBackward()
-            }
+            target.deleteBackward(deleteCount)
         }
         autocorrect.noteDeleteAcrossCorrection(beforeDelete: before, afterDelete: typingContext)
         lastSpaceAt = nil

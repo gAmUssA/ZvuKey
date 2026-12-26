@@ -189,11 +189,6 @@ extension FullKeyboardEngine {
         }
     }
 
-    /// Marks that go against a suggestion's word, taking the space it typed, as on Apple's
-    /// keyboard (black box, iOS 27.2: "Hello" picked, then "," types "Hello,"; a quote, a bracket
-    /// or @ keeps the space), whatever the field's `smartInsertDeleteType`.
-    static let suggestionJoiners: Set<Character> = SmartPunctuation.clauseClosing
-
     /// Whether `mark` attaches directly to a preceding swiped or held-space word (no space
     /// inserted before it): any mark in `swipeJoiners`, or `"` when closing an open quote.
     static func attachesAfterWord(_ mark: Character, before plainBefore: String?) -> Bool {
@@ -202,12 +197,14 @@ extension FullKeyboardEngine {
         return false
     }
 
-    /// Deletes a suggestion's space before `text`, one of `suggestionJoiners`, typed right
-    /// after it. True when it did: the mark then goes in as typed.
+    /// Deletes a suggestion's space before `text`, a clause-closing mark typed right after it.
+    /// True when it did: the mark then goes in as typed. As on Apple's keyboard (black box,
+    /// iOS 27.2: "Hello" picked, then "," types "Hello,"; a quote, a bracket or @ keeps the
+    /// space), whatever the field's `smartInsertDeleteType`.
     func dropsSuggestionSpace(before text: String) -> Bool {
         // A held space (`spacePending`) has nothing to delete, and the word is finished already.
-        if spacePending, text.count == 1, let mark = text.first, Self.suggestionJoiners.contains(mark) { return true }
-        guard text.count == 1, let mark = text.first, Self.suggestionJoiners.contains(mark),
+        if spacePending, text.count == 1, let mark = text.first, SmartPunctuation.clauseClosing.contains(mark) { return true }
+        guard text.count == 1, let mark = text.first, SmartPunctuation.clauseClosing.contains(mark),
               let spaced = suggestionSpaceBefore, spaced.last == " ", spaced == typingContext else { return false }
         typingLog?.edit("delete", [TypingLogField("deleted", .string(" ")), TypingLogField("src", .string("suggestion_space"))])
         rememberShadowDelete(before: spaced, count: 1)

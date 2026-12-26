@@ -12,14 +12,6 @@ import UIKit
 @MainActor
 final class KeyboardStripView: UIView {
     var palette = FullKeyboardPalette(isDark: false) { didSet { if palette != oldValue { applyPalette() } } }
-    /// Hosted in iOS's platter (not a snapshot scene's own backdrop).
-    var inSystemPlatter = true {
-        didSet {
-            guard inSystemPlatter != oldValue else { return }
-            for button in slotButtons { button.inSystemPlatter = inSystemPlatter }
-            setNeedsLayout()
-        }
-    }
     /// Each slot's frame in this view, from `KeyboardLayout.stripSlotFrames`; thirds of the
     /// view until the keyboard lays it out.
     var slotFrames: [CGRect]? { didSet { if slotFrames != oldValue { setNeedsLayout(); setNeedsDisplay() } } }
@@ -101,7 +93,7 @@ final class KeyboardStripView: UIView {
     var placement: WordSuggestionPlacement = .automatic {
         didSet {
             guard placement != oldValue, slotButtons.contains(where: { $0.suggestion != nil }) else { return }
-            configureWords(animated: false)
+            configureWords()
             setNeedsLayout()
         }
     }
@@ -309,9 +301,14 @@ final class KeyboardStripView: UIView {
         showsFullAccessHint = fullAccessHint
         self.notice = notice
 
-        if fullAccessHint, fullAccessHintView == nil { _ = makeFullAccessHintView() }
+        if fullAccessHint, fullAccessHintView == nil {
+            fullAccessHintView = makeHintView { [weak self] in self?.onOpenHexFromHint?() }
+        }
         if let hint = fullAccessHintView { show(hint, fullAccessHint) }
-        if notice != nil, noticeView == nil { _ = makeNoticeView() }
+        if notice != nil, noticeView == nil {
+            noticeView = makeHintView { [weak self] in self?.onOpenNotice?() }
+            noticeView?.onDismiss = { [weak self] in self?.onDismissNotice?() }
+        }
         if let notice { noticeView?.show(notice) }
         if let noticeView { show(noticeView, notice != nil && !fullAccessHint) }
         let showsHint = fullAccessHint || notice != nil
@@ -349,20 +346,19 @@ final class KeyboardStripView: UIView {
         case (false, true): String(localized: "Shows your keyboards: pick Apple's, where iOS offers codes from Messages and Mail")
         case (false, false): String(localized: "Switches to the next keyboard, where iOS offers codes from Messages and Mail")
         }
-        let animated = animates
         if showsHint || showsUndo || showsClipboard {
             show(statusLabel, false)
-            slotButtons.forEach { $0.configure(with: nil, palette: palette, animated: animated) }
+            slotButtons.forEach { $0.configure(with: nil, palette: palette) }
         } else if let statusText, suggestions.isEmpty {
             statusLabel.text = statusText
             show(statusLabel, true)
-            slotButtons.forEach { $0.configure(with: nil, palette: palette, animated: animated) }
+            slotButtons.forEach { $0.configure(with: nil, palette: palette) }
         } else {
             show(statusLabel, false)
-            configureWords(animated: animated)
+            configureWords()
         }
         setNeedsLayout()
-        updateDividers(animated: animated)
+        updateDividers(animated: animates)
     }
 
     /// Shows or hides a chip in place, on the same frame the words roll out or in: it grows
@@ -400,11 +396,11 @@ final class KeyboardStripView: UIView {
     /// How small a chip is as it arrives and leaves (Kit's motion: in-place enters from 0.96).
     private static let chipScale: CGFloat = 0.96
 
-    private func configureWords(animated: Bool) {
+    private func configureWords() {
         let slots = Self.slots(for: currentSuggestions, placement: placement)
         for (index, button) in slotButtons.enumerated() {
             let item = slots.firstIndex(of: index).map { currentSuggestions[$0] }
-            button.configure(with: item, palette: palette, animated: animated)
+            button.configure(with: item, palette: palette)
         }
     }
 
@@ -474,29 +470,15 @@ final class KeyboardStripView: UIView {
         onKeyboardListTouch?(sender, event)
     }
 
-    private func makeFullAccessHintView() -> FullAccessHintView {
+    private func makeHintView(onOpen: @escaping () -> Void) -> FullAccessHintView {
         let hint = FullAccessHintView()
         hint.chipLeads = hexOnLeading
-        hint.onOpenHex = { [weak self] in self?.onOpenHexFromHint?() }
+        hint.onOpenHex = onOpen
+        hint.palette = palette
         hint.isHidden = true
         addSubview(hint)
-        fullAccessHintView = hint
-        applyPalette()
         setNeedsLayout()
         return hint
-    }
-
-    private func makeNoticeView() -> FullAccessHintView {
-        let view = FullAccessHintView()
-        view.chipLeads = hexOnLeading
-        view.onOpenHex = { [weak self] in self?.onOpenNotice?() }
-        view.onDismiss = { [weak self] in self?.onDismissNotice?() }
-        view.isHidden = true
-        addSubview(view)
-        noticeView = view
-        applyPalette()
-        setNeedsLayout()
-        return view
     }
 
     private func configureQuickFix(_ action: QuickFixAction?, titled: Bool) {
@@ -554,7 +536,7 @@ final class KeyboardStripView: UIView {
         fullAccessHintView?.palette = palette
         noticeView?.palette = palette
         for button in slotButtons {
-            button.configure(with: button.suggestion, palette: palette, animated: false)
+            button.configure(with: button.suggestion, palette: palette)
         }
         updateDividers(animated: false)
     }
@@ -652,7 +634,6 @@ final class KeyboardStripView: UIView {
         noticeView?.chipHeight = chipH
         let slots = currentSlotFrames
         for (idx, button) in slotButtons.enumerated() {
-            button.inSystemPlatter = inSystemPlatter
             button.frame = slots[idx]
         }
         updateDividers(animated: false)
@@ -757,9 +738,7 @@ final class KeyboardStripView: UIView {
             "undoScale": Double((undoChip.layer.presentation() ?? undoChip.layer).transform.m11),
         ]
         for (i, button) in slotButtons.enumerated() {
-            let (progress, x) = button.debugSample()
-            s["slot\(i)"] = progress
-            s["slot\(i)X"] = x
+            s["slot\(i)X"] = button.debugLabelX
         }
         return s
     }
@@ -857,7 +836,6 @@ final class KeyboardStripView: UIView {
     /// One suggestion slot backed by a crisp static `UILabel` and capsule `UIView` (zero
     /// `CADisplayLink`s or per-frame CoreGraphics glyph layout).
     private final class SlotButton: UIControl {
-        var inSystemPlatter = true { didSet { if inSystemPlatter != oldValue { updateVisuals() } } }
         var pillInset: CGFloat = 0.5 { didSet { if pillInset != oldValue { setNeedsLayout() } } }
         var textCenterY: CGFloat? { didSet { if textCenterY != oldValue { setNeedsLayout() } } }
         var chipHeight: CGFloat? { didSet { if chipHeight != oldValue { setNeedsLayout() } } }
@@ -914,7 +892,7 @@ final class KeyboardStripView: UIView {
             }
         }
 
-        func configure(with suggestion: KeyboardSuggestion?, palette: FullKeyboardPalette, animated _: Bool) {
+        func configure(with suggestion: KeyboardSuggestion?, palette: FullKeyboardPalette) {
             self.suggestion = suggestion
             self.palette = palette
             isAccessibilityElement = suggestion != nil
@@ -1001,10 +979,7 @@ final class KeyboardStripView: UIView {
             }
         }
 
-        func debugSample() -> (Double, Double) {
-            let x = suggestion == nil ? -1 : Double(label.frame.minX + frame.minX)
-            return (1, x)
-        }
+        var debugLabelX: Double { suggestion == nil ? -1 : Double(label.frame.minX + frame.minX) }
     }
 }
 /// A two-line message with a chip that replaces the strip for a few seconds, in the Full Access

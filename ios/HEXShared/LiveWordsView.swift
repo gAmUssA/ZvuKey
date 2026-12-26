@@ -42,10 +42,6 @@ final class LiveWordsView: UIView {
     private var trimWork: DispatchWorkItem?
     /// Changes with every new layout, so a trim begun before it never lands after it.
     private var generation = 0
-    /// The main thread's share of each update (laying out and drawing), for the probe log.
-    private var updates = 0
-    private var updateTime: CFTimeInterval = 0
-    private var slowestUpdate: CFTimeInterval = 0
     private let reduceMotion = UIAccessibility.isReduceMotionEnabled
 
     var lineHeight: CGFloat { (font.lineHeight * 1.08).rounded(.up) }
@@ -72,22 +68,10 @@ final class LiveWordsView: UIView {
     var scrollOffset: CGFloat { scroller.bounds.origin.y }
     var drawnHeight: CGFloat { canvas.bounds.height }
 
-    func takeCost() -> (updates: Int, averageMS: Double, slowestMS: Double) {
-        defer { updates = 0; updateTime = 0; slowestUpdate = 0 }
-        return (updates, updates > 0 ? updateTime / Double(updates) * 1000 : 0, slowestUpdate * 1000)
-    }
-
     func show(text: String, settled: Int) {
         guard text != self.text || settled != self.settled else { return }
-        let started = CACurrentMediaTime()
-        defer {
-            // The drawing it asked for happens before the frame is shown: counted with it.
-            canvas.layer.displayIfNeeded()
-            let took = CACurrentMediaTime() - started
-            updates += 1
-            updateTime += took
-            slowestUpdate = max(slowestUpdate, took)
-        }
+        // The drawing it asked for happens before the frame is shown.
+        defer { canvas.layer.displayIfNeeded() }
         if !text.hasPrefix(String(self.text.prefix(dropped))) || text.count < dropped { dropped = 0 }
         self.text = text
         self.settled = settled

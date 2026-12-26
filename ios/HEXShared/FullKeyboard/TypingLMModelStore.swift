@@ -64,15 +64,7 @@ nonisolated enum TypingLMModelStore {
         return nil
     }
 
-    /// `Library/Application Support/models` in the App Group, beside the speech models
-    /// (`SpeechModelStore.root`); the process's own Application Support where there is no
-    /// App Group (an unsigned simulator build).
-    static var modelsRoot: URL {
-        let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup)?
-            .appendingPathComponent("Library/Application Support", isDirectory: true)
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("models", isDirectory: true)
-    }
+    static var modelsRoot: URL { SpeechModelStore.root }
 
     static var directory: URL {
         overrideDirectory ?? modelsRoot.appendingPathComponent(folderName, isDirectory: true)

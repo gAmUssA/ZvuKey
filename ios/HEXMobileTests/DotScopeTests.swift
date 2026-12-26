@@ -36,7 +36,7 @@ final class DotScopeTests: XCTestCase {
     }
 
     func testSimulationLightsBraidedDotsDuringRecordingAndCoolsDuringProcessing() {
-        let sim = DotScopeSimulation(tuning: .keyboard)
+        let sim = DotScopeSimulation(tuning: .hud)
         sim.restart(reduceMotion: false)
 
         for _ in 0..<60 {
@@ -91,7 +91,7 @@ final class DotScopeTests: XCTestCase {
     }
 
     func testIdleStageSettlesForZeroIdlePower() {
-        let sim = DotScopeSimulation(tuning: .keyboard)
+        let sim = DotScopeSimulation(tuning: .hud)
         sim.restart(reduceMotion: false)
         XCTAssertFalse(sim.isIdleSettled)
 
@@ -100,7 +100,7 @@ final class DotScopeTests: XCTestCase {
         }
         XCTAssertTrue(sim.isIdleSettled)
         XCTAssertGreaterThan(sim.pose.opacity, 0.99)
-        XCTAssertEqual(sim.pose.width, DotScopeTuning.keyboard.idleWidth, accuracy: 0.25)
+        XCTAssertEqual(sim.pose.width, DotScopeTuning.hud.idleWidth, accuracy: 0.25)
     }
 
     func testBarTuningFitsFullWidthDrawableWithPixelSnappedPitchAndOddRows() {
@@ -266,7 +266,7 @@ final class DotScopeTests: XCTestCase {
 
     func testStartingStageStaysCalmAndBloomsContinuouslyIntoRecording() {
         let sim = DotScopeSimulation(tuning: .bar(leadingInset: 45, trailingInset: 77))
-        sim.restart(reduceMotion: false, shown: true)
+        sim.restart(reduceMotion: false)
 
         // Even if loud audio were passed during .starting, the scope stays calm and uncooled.
         for _ in 0..<24 {

@@ -1,5 +1,4 @@
 import Combine
-import os
 import UIKit
 
 /// The words so far in place of the full keyboard's keys while it records (Settings ›
@@ -158,7 +157,7 @@ private final class GlobeKeycapView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
-        context.fillKeycap(bounds, fill: palette.keyFill, shadow: palette.keyShadow, radius: cornerRadius)
+        context.fillKeycap(bounds, fill: palette.keyFill, radius: cornerRadius)
         let config = UIImage.SymbolConfiguration(pointSize: isLandscape ? 16 : 19, weight: .regular)
         guard let image = UIImage(systemName: "globe", withConfiguration: config)?
             .withTintColor(palette.keyText, renderingMode: .alwaysOriginal) else { return }
@@ -249,10 +248,6 @@ final class LiveDictationPreviewHost {
         guard let preview, let keyboard else { return }
         self.preview = nil
         preview.isUserInteractionEnabled = false
-        let cost = preview.words.takeCost()
-        if cost.updates > 0 {
-            Self.log.notice("live: preview drew \(cost.updates, privacy: .public) updates, \(String(format: "%.2f", cost.averageMS), privacy: .public) ms on average, \(String(format: "%.2f", cost.slowestMS), privacy: .public) at most")
-        }
         guard keyboard.window != nil else {
             keyboard.plane.alpha = 1
             preview.removeFromSuperview()
@@ -269,8 +264,6 @@ final class LiveDictationPreviewHost {
             keyboard.plane.alpha = 1
         }
     }
-
-    private static let log = Logger(subsystem: "anomaly.hex.mobile.keyboard", category: "capture-probe")
 
     private static func spring(_ duration: TimeInterval, _ changes: @escaping () -> Void, completion: (() -> Void)? = nil) {
         UIView.animate(
