@@ -29,6 +29,8 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
     private var converter: AVAudioConverter?
     private var pending: [Data] = []
     private var pendingBytes = 0
+    /// The held audio is all fed, so new audio may go straight to the analyzer.
+    private var isCaughtUp = false
     private let input: AsyncStream<AnalyzerInput>
     private let continuation: AsyncStream<AnalyzerInput>.Continuation
     private var analyzer: SpeechAnalyzer?
@@ -129,23 +131,25 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
             }
             self.readyAfter = Date().timeIntervalSince(self.createdAt)
             self.log("live: \(module.rawValue) \(locale.identifier) ready in \(Int((self.readyAfter ?? 0) * 1000)) ms, \(Int(format.sampleRate)) Hz")
-            let held = self.pending
-            self.pending = []
-            self.pendingBytes = 0
-            for (index, chunk) in held.enumerated() {
-                guard !self.stopped else { break }
+            // Audio that arrives during a yield joins the end of `pending`, so it stays in order.
+            var fed = 0
+            while !self.stopped, !self.pending.isEmpty {
+                let chunk = self.pending.removeFirst()
+                self.pendingBytes -= chunk.count
                 self.feed(chunk)
-                if index.isMultiple(of: 8), index + 1 < held.count {
+                fed += 1
+                if fed.isMultiple(of: 8), !self.pending.isEmpty {
                     await Task.yield()
                 }
             }
+            self.isCaughtUp = true
         }
     }
 
     func append(_ pcm: Data) {
         guard !stopped, !pcm.isEmpty else { return }
         if firstChunkAt == nil { firstChunkAt = Date() }
-        guard analyzerFormat != nil else {
+        guard isCaughtUp else {
             pending.append(pcm)
             pendingBytes += pcm.count
             if Double(pendingBytes / 2) / inputFormat.sampleRate > Self.maximumPendingSeconds {
