@@ -615,7 +615,6 @@ final class TrackpadHapticsTests: XCTestCase {
             let engine = FullKeyboardEngine(suggestionExecution: .immediate, target: field, autocorrect: ac)
             engine.width = 393
             engine.clock = { [unowned self] in self.now }
-        engine.trackpad2D = true
             engine.trackpad2D = true
             engine.trackpadSelectionState.hapticsEnabled = true
             var events: [TrackpadHapticEvent.Kind] = []

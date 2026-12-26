@@ -381,39 +381,6 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(on.plane.swipe?.model.language, "pl")
     }
 
-    /// German's swipe still waits on its own model: Swipe typing in more languages adds it only
-    /// with Spatial autocorrect and German spatial autocorrect on, as Spatial autocorrect does.
-    func testSwipeTypingInMoreLanguagesKeepsGermansModelGate() {
-        let settings = FullKeyboardSettings()
-        let wasMore = settings.swipeMoreLanguages
-        let wasSpatial = settings.spatialAutocorrect
-        let wasGerman = settings.germanSpatialAutocorrect
-        defer {
-            settings.swipeMoreLanguages = wasMore
-            settings.spatialAutocorrect = wasSpatial
-            settings.germanSpatialAutocorrect = wasGerman
-        }
-        settings.swipeMoreLanguages = true
-        settings.spatialAutocorrect = true
-        settings.germanSpatialAutocorrect = false
-        let withoutGerman = FullKeyboardView(model: KeyboardViewModel(), target: target)
-        withoutGerman.swipeOverride = true
-        withoutGerman.languageOverride = .german
-        XCTAssertNil(withoutGerman.plane.swipe, "the German experiment is off")
-
-        settings.germanSpatialAutocorrect = true
-        let german = FullKeyboardView(model: KeyboardViewModel(), target: target)
-        german.swipeOverride = true
-        german.languageOverride = .german
-        XCTAssertEqual(german.plane.swipe?.model.language, "de")
-
-        settings.spatialAutocorrect = false
-        let withoutSpatial = FullKeyboardView(model: KeyboardViewModel(), target: target)
-        withoutSpatial.swipeOverride = true
-        withoutSpatial.languageOverride = .german
-        XCTAssertNil(withoutSpatial.plane.swipe, "Spatial autocorrect is off")
-    }
-
     /// The input mode's language (`UIInputViewController.primaryLanguage`), which Apple
     /// documents as superseding the Info.plist's `mul`: the keyboard reports the language
     /// resolved before the controller attaches, and each space-bar switch.

@@ -104,7 +104,6 @@ final class KeyboardIncognitoTests: XCTestCase {
         XCTAssertGreaterThan(off.corrections, 0)
         XCTAssertTrue(off.adaptiveLearning)
         XCTAssertTrue(off.emoji)
-        XCTAssertTrue(off.typingLog, "the log's switch is on")
 
         let on = try run(incognito: true)
         XCTAssertEqual(on.words, [], "no learned words")

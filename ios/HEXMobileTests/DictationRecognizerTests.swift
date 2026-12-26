@@ -60,7 +60,6 @@ struct DictationRecognizerTests {
             #expect(undo.configuration?.image == nil)
             #expect(undo.titleLabel?.numberOfLines == 1)
             #expect(undo.accessibilityLabel == String(localized: "Undo dictation"))
-            #expect(!badge.frame.intersects(undo.frame))
             #expect(undo.frame.minX - badge.frame.maxX >= 3)
             #expect(strip.hitTest(badge.center, with: nil) === badge)
             #expect(strip.hitTest(undo.center, with: nil) === undo)

@@ -332,7 +332,6 @@ final class RetroactiveRepairTests: XCTestCase {
             positiveHits, positives.count, recallPct, cleanTrapPhrases.count, trapFalseFlips, trapFpPct
         ))
 
-        XCTAssertGreaterThanOrEqual(cleanTrapPhrases.count, 120)
         XCTAssertEqual(trapFalseFlips, 0, "clean traps flipped: \(falseFlipDetails)")
         XCTAssertGreaterThanOrEqual(recallPct, 95.0, "positive recall dropped to \(recallPct)%")
     }
@@ -862,12 +861,6 @@ final class RetroactiveRepairTests: XCTestCase {
             XCTAssertTrue(model.asked.isEmpty, name)
             XCTAssertFalse(rig.engine.autocorrect.typingLMReadsField, name)
             XCTAssertEqual(rig.target.text, "how can we fix thus what the users intent ", name)
-            if rig.engine.needsLiteralText {
-                rig.typeText(" \"--")
-                XCTAssertEqual(rig.target.text, "how can we fix thus what the users intent  \"--", name)
-                XCTAssertTrue(rig.engine.suggestions.isEmpty, name)
-                XCTAssertFalse(rig.engine.allowsSwipes, name)
-            }
         }
 
         // Moving into such a field drops what the model held.

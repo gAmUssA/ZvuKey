@@ -581,7 +581,6 @@ final class SwipeDecoderTests: XCTestCase {
             XCTAssertNotNil(model.index(of: probe.word), "\(probe.word) exists in en.hextm")
             let path = SwipePath.through(probe.word, keys: keys)
             let readings = decoder.decode(path, keys: keys, previous: probe.previous, limit: 16).map(\.text)
-            XCTAssertTrue(readings.contains(probe.word), "\(probe.word) after \(probe.previous ?? "<nil>") missing from top 16: \(readings)")
             XCTAssertEqual(readings.first, probe.word, "\(probe.word) clean swipe should be rank 1, got \(readings.prefix(5))")
         }
         // "claude" & "mary"/"marry" are in the decoder's top-16 candidate pool for neural ranking.

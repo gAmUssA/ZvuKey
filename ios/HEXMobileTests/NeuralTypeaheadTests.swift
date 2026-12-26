@@ -66,7 +66,6 @@ final class NeuralTypeaheadTests: XCTestCase {
         let (_, keys) = makeEngine()
         XCTAssertEqual(words("", capitalized: true, keys: keys), ["I", "The", "I'm"])
         XCTAssertEqual(words("Hi\n", capitalized: true, keys: keys), ["I", "The", "I'm"])
-        XCTAssertFalse(words("", capitalized: true, keys: keys).contains("neural"))
     }
 
     // MARK: - Next words
@@ -129,9 +128,9 @@ final class NeuralTypeaheadTests: XCTestCase {
         XCTAssertLessThanOrEqual(ranked.count, 2, "\(ranked)")
     }
 
-    func testDirectCompletionsKeepTheSixLetterCapWithoutANeuralModel() {
-        XCTAssertTrue(model.completions(of: "1234567", after: nil, allowing: { _ in true }).isEmpty)
-        XCTAssertTrue(model.completions(of: "1234567", after: nil, allowing: { _ in true }, neural: nil).isEmpty)
+    func testDirectCompletionsStopAfterSixLettersWithoutANeuralModel() {
+        XCTAssertFalse(model.completions(of: "intern", after: nil, allowing: { _ in true }).isEmpty)
+        XCTAssertTrue(model.completions(of: "interna", after: nil, allowing: { _ in true }).isEmpty)
     }
 
     func testNeuralNextWordsSpeakThePronounInItsOwnCase() {

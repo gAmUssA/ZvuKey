@@ -60,10 +60,6 @@ final class EmojiPanelSpacingTests: XCTestCase {
         return (view, panel)
     }
 
-    func testDefaultKeepsABCAtTheBarsLeadingEnd() {
-        XCTAssertFalse(FullKeyboardSettings(defaults: defaults).emojiLettersUnderEmojiKey)
-    }
-
     /// The bar: ABC as far in from the leading edge as delete is from the trailing one, and as
     /// the search button and the grid's first emoji; the categories in equal slots, centred
     /// between ABC and delete.

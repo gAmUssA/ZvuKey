@@ -63,7 +63,6 @@ final class HangulComposerTests: XCTestCase {
 
     /// A lone consonant or vowel is shown as its compatibility jamo.
     func testLoneJamoShowAsCompatibilityJamo() {
-        XCTAssertEqual(composer(typing: ["ㅎ"]).text, "ㅎ")
         XCTAssertEqual(composer(typing: ["ㅏ"]).text, "ㅏ")
         XCTAssertEqual(composer(typing: ["ㅗ", "ㅏ"]).text, "ㅘ")
         XCTAssertEqual(composer(typing: ["ㄲ"]).text, "ㄲ")

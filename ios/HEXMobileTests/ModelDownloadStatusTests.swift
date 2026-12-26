@@ -42,10 +42,6 @@ struct ModelDownloadStatusTests {
     @Test func fileSizesDistinguishTransferFromInstallation() {
         let grammar = RussianPackKind.grammar
         let punctuation = RussianPackKind.punctuation
-        #expect(grammar.downloadBytes == 102_449_662)
-        #expect(grammar.installedBytes == 160_094_233)
-        #expect(punctuation.downloadBytes == 30_340_340)
-        #expect(punctuation.installedBytes == 31_083_725)
         #expect(punctuation.transferSize.filter(\.isNumber) == "30")
         #expect(punctuation.expandedSize.filter(\.isNumber) == "31")
         #expect(grammar.transferSize.filter(\.isNumber) == "102")

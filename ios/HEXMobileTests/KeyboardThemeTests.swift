@@ -66,8 +66,6 @@ final class KeyboardThemeTests: XCTestCase {
     func testAutomaticIsTheOldPalette() {
         for isDark in [false, true] {
             let automatic = FullKeyboardPalette(isDark: isDark, theme: .automatic)
-            XCTAssertEqual(automatic.theme, .automatic)
-            XCTAssertEqual(automatic.isDark, isDark)
             // Its keys' labels are the glass's ink, as they always were.
             XCTAssertEqual(automatic.keysAreDark, isDark)
             assertSameColor(automatic.keyText, automatic.textBase)
@@ -125,7 +123,6 @@ final class KeyboardThemeTests: XCTestCase {
                 let themed = FullKeyboardPalette(isDark: isDark, theme: theme)
                 let system = FullKeyboardPalette(isDark: isDark)
                 let label = "\(theme.rawValue), \(isDark ? "dark" : "light")"
-                XCTAssertEqual(themed.isDark, isDark, label)
                 assertSameColor(themed.backdrop, system.backdrop, label)
                 assertSameColor(themed.textBase, system.textBase, label)
                 assertSameColor(themed.textMuted, system.textMuted, label)

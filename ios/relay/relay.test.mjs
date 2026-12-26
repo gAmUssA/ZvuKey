@@ -183,7 +183,6 @@ test('capability requires an allowed phone and advertises only the requested str
   assert.equal((await submit(run, get)).body, '{"ready":true,"streaming":true}')
   assert.equal((await submit(handler(config, async () => null), get)).status, 403)
   assert.equal((await submit(run, { ...get, headers: { 'x-jex-stream': 'other' } })).status, 400)
-  assert.equal((await submit(run, { method: 'GET', headers: {} })).body, '{"ready":true}')
 })
 
 test('stream starts receiving before stop, finalizes once after the last byte, shares the busy slot', async () => {

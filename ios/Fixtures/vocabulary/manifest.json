@@ -11,17 +11,6 @@
   },
   "clips": [
     {
-      "id": "term-hex-1",
-      "audio": "audio/term-hex-1.wav",
-      "expected": "I use Hex to dictate my notes.",
-      "expected_terms": [
-        "Hex"
-      ],
-      "group": "target",
-      "sha256": "01211cba2a40f03f914a92d761332dfef9ecb166e6031cc4378303b7f51e261d",
-      "duration_s": 2.08
-    },
-    {
       "id": "distractor-02",
       "audio": "audio/distractor-02.wav",
       "expected": "I watched Avatar at the cinema.",

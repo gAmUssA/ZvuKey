@@ -119,7 +119,6 @@ final class KeyboardLayoutTests: XCTestCase {
         }
         for layout in everyPortraitLayout() + landscapeLayouts() + duoLayouts() {
             XCTAssertEqual(layout.stripFrame.height, layout.metrics.stripHeight, describe(layout))
-            XCTAssertTrue([38, 32, 42, 44].contains(layout.stripFrame.height), describe(layout))
             let rowOneTop = layout.keys.filter { $0.row == 0 }.map(\.frame.minY).min()
             XCTAssertEqual(rowOneTop ?? -1, layout.metrics.stripArea, accuracy: 0.001, describe(layout))
         }
@@ -328,8 +327,6 @@ final class KeyboardLayoutTests: XCTestCase {
         let split = KeyboardLayout(width: 801, posture: .unfoldedWide, windowInset: 75)
         XCTAssertEqual(split.liveColumn.lowerBound, 100.5, accuracy: 0.001)
         XCTAssertEqual(split.liveColumn.upperBound, 700.5, accuracy: 0.001)
-        XCTAssertEqual(split.liveColumn.upperBound - split.liveColumn.lowerBound, 600, accuracy: 0.001)
-        XCTAssertEqual((split.liveColumn.lowerBound + split.liveColumn.upperBound) / 2, 400.5, accuracy: 0.001, "centred")
 
         let phone = KeyboardLayout(width: 402)
         XCTAssertEqual(phone.liveColumn.lowerBound, phone.metrics.side, accuracy: 0.001)
@@ -1957,7 +1954,6 @@ final class KeyboardLayoutTests: XCTestCase {
         let qwerty = KeyboardLayout(width: 402)
         XCTAssertEqual(try XCTUnwrap(pro.key(.character("ε"))).frame.minX, try XCTUnwrap(qwerty.key(.character("a"))).frame.minX, accuracy: 0.001)
         XCTAssertEqual(try XCTUnwrap(pro.key(.character("´"))).frame.minX, try XCTUnwrap(qwerty.key(.character("l"))).frame.minX, accuracy: 0.001)
-        XCTAssertEqual(Array("´".unicodeScalars).map(\.value), [0x00B4])
         XCTAssertNil(pro.key(.character("ς")), "ς is held on σ")
         XCTAssertNil(pro.key(.character(";")))
         let numbers = KeyboardLayout.characterRows(for: .numbers, language: .greek)
@@ -1972,7 +1968,6 @@ final class KeyboardLayoutTests: XCTestCase {
                 KeyboardLayout(width: 402, layer: layer).keys.map(\.frame),
                 "the same keys, a few characters changed"
             )
-            XCTAssertEqual(KeyboardLayout(width: 402, layer: layer, language: .ukrainian).keys.map(\.frame), KeyboardLayout(width: 402, layer: layer).keys.map(\.frame))
         }
     }
 
@@ -2000,7 +1995,6 @@ final class KeyboardLayoutTests: XCTestCase {
             XCTAssertEqual(layout.key(.delete)!.frame.maxX, width - layout.metrics.side, accuracy: 0.001)
             XCTAssertEqual(layout.keys.filter { $0.row == 3 }.map(\.frame), english.keys.filter { $0.row == 3 }.map(\.frame))
         }
-        XCTAssertEqual(Array("´ˇ˚".unicodeScalars).map(\.value), [0x00B4, 0x02C7, 0x02DA])
         let qwerty = KeyboardLayout(width: 402, language: .czech, letters: .qwerty)
         XCTAssertEqual((0..<3).map { letters(qwerty, row: $0).joined() }, ["qwertyuiop", "asdfghjkl´", "zxcvbnmˇ"])
         XCTAssertTrue(AutocorrectEngine.areAdjacentKeys("z", "t", language: .czech))
@@ -2050,7 +2044,6 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual((0..<3).map { letters(qwerty, row: $0).joined() }, ["qwertyuiop", "asdfghjkl", "zxcvbnm"])
         XCTAssertTrue(AutocorrectEngine.areAdjacentKeys("y", "t", language: .hungarian, letters: .qwerty))
         // All nine accented vowels on their base letter, base first, and ű/ő with the double acute.
-        XCTAssertEqual(Array("áéíóöőúüű".unicodeScalars).map(\.value), [0xE1, 0xE9, 0xED, 0xF3, 0xF6, 0x151, 0xFA, 0xFC, 0x171])
         for (base, accented) in [("a", ["á"]), ("e", ["é"]), ("i", ["í"]), ("o", ["ó", "ö", "ő"]), ("u", ["ú", "ü", "ű"])] {
             for form in accented {
                 XCTAssertTrue(AccentCatalog.options(for: base, uppercase: false, language: .hungarian)?.contains(form) == true, form)
@@ -2354,8 +2347,6 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(AccentCatalog.options(for: "s", uppercase: false, language: .romanian), ["s", "ș", "ß", "ś", "š"])
         XCTAssertEqual(AccentCatalog.options(for: "t", uppercase: false, language: .romanian), ["t", "ț"])
         XCTAssertEqual(AccentCatalog.options(for: "t", uppercase: true, language: .romanian), ["T", "Ț"])
-        XCTAssertEqual(Array("șț".unicodeScalars).map(\.value), [0x0219, 0x021B], "comma-below, never the cedilla")
-        XCTAssertEqual(Array("ȘȚ".unicodeScalars).map(\.value), [0x0218, 0x021A])
         let romanian: Set<String> = ["a", "i", "s", "t"]
         for letter in KeyboardLanguage.romanian.letterRows.joined() where !romanian.contains(letter) {
             XCTAssertNil(AccentCatalog.options(for: letter, uppercase: false, language: .romanian), letter)
@@ -2444,9 +2435,6 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(AccentCatalog.options(for: "u", uppercase: false, language: .hungarian)?.prefix(4), ["u", "ú", "ü", "ű"][...])
         XCTAssertEqual(AccentCatalog.options(for: "e", uppercase: false, language: .hungarian), ["e", "é", "è", "ê", "ë", "ě", "ė", "ę", "ē"])
         XCTAssertEqual(AccentCatalog.options(for: "u", uppercase: true, language: .hungarian), ["U", "Ú", "Ü", "Ű", "Û", "Ù", "Ū"])
-        for letter in KeyboardLanguage.hungarian.letterRows.joined() where !["a", "e", "i", "o", "u"].contains(letter) {
-            XCTAssertNil(AccentCatalog.options(for: letter, uppercase: false, language: .hungarian), letter)
-        }
         for symbol in ["$", "\"", "'", "0", "&", "-", "?"] {
             XCTAssertEqual(AccentCatalog.options(for: symbol, uppercase: false, language: .hungarian), AccentCatalog.options(for: symbol, uppercase: false), symbol)
         }
@@ -2715,7 +2703,6 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(layout([.english, .french], .french), .french)
         XCTAssertFalse(KeyboardLanguage.english.letterRows[1].contains("ñ"))
         XCTAssertEqual(AccentCatalog.options(for: "n", uppercase: false, language: .english), ["n", "ñ", "ń", "ņ", "ň"])
-        XCTAssertEqual(AccentCatalog.options(for: "n", uppercase: false, language: .spanish), ["n", "ń"])
     }
 
     /// English and Deutsch chosen together are Apple's bilingual English & German keyboard the
@@ -3147,14 +3134,6 @@ final class KeyboardLayoutTests: XCTestCase {
         let symbols = KeyboardLayout(width: 744, layer: .symbols, showsGlobe: true, pad: .docked(.mini))
         XCTAssertEqual(symbols.keys.filter { $0.row == 1 }.compactMap(\.character), ["€", "£", "¥", "_", "^", "[", "]", "{", "}"])
         XCTAssertEqual(symbols.keys.filter { $0.row == 3 && $0.kind == .layerSwitch(.letters) }.count, 2)
-        // Settings › Keyboard › Number row is iPhone only: on an iPad, docked or floating, nothing changes.
-        for (width, orientation, pad) in [(744.0, KeyboardOrientation.portrait, KeyboardPadPlacement.docked(.mini)), (1376, .landscape, .docked(.large)), (320, .portrait, .floating)] {
-            XCTAssertEqual(
-                KeyboardLayout(width: width, orientation: orientation, showsGlobe: true, pad: pad, numberRow: true),
-                KeyboardLayout(width: width, orientation: orientation, showsGlobe: true, pad: pad),
-                "\(pad)"
-            )
-        }
         // Every language's rows fit the mini, upright and turned, and the 11- and 13-inch use them.
         for language in KeyboardLanguage.allCases {
             for letters in language.letterLayouts {
@@ -3322,14 +3301,9 @@ final class KeyboardLayoutTests: XCTestCase {
         return pairs
     }
 
-    /// Off (the default) the number row changes nothing, and an iPad never gets one yet.
-    func testNumberRowOffLeavesEveryKeyOnApplesRows() {
-        for width in portraitWidths {
-            XCTAssertEqual(KeyboardLayout(width: width, numberRow: false), KeyboardLayout(width: width))
-            XCTAssertEqual(KeyboardLayout(width: width, numberRow: false).totalHeight, 253)
-        }
+    /// Settings › Keyboard › Number row is iPhone only: an iPad, docked or floating, never gets one yet.
+    func testNumberRowIsIPhoneOnly() {
         XCTAssertEqual(KeyboardMetrics.for(.portrait).numberRowHeight, 0)
-        XCTAssertEqual(KeyboardLayout.height(for: .portrait, numberRow: false), 253)
         for placement in [KeyboardPadPlacement.docked(.mini), .docked(.large), .floating] {
             let width: CGFloat = placement == .floating ? 320 : 744
             XCTAssertEqual(

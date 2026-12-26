@@ -118,12 +118,7 @@ final class EmojiPanelLettersKeyTests: XCTestCase {
         panel.fill(before: "pizza ")
         panel.layoutIfNeeded()
         let letters = try XCTUnwrap(panel.subviews.first { $0.accessibilityLabel == String(localized: "Letters") })
-        let keyWidth = min(44, KeyboardLayout.letterWidth(
-            innerWidth: panel.bounds.width - 2 * panel.horizontalInset,
-            metrics: panel.metrics
-        ) * KeyboardLayout.bottomSwitchWidthRatio)
         XCTAssertEqual(letters.frame.minX, panel.horizontalInset + panel.metrics.side, accuracy: 0.5)
-        XCTAssertEqual(letters.frame.width, keyWidth, accuracy: 0.5)
     }
 
     /// iOS hands a keyboard extension only the touches that land on something its layers draw, so

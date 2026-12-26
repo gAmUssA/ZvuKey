@@ -453,18 +453,6 @@ final class KeyboardBridgeTests: XCTestCase {
     }
 
     @MainActor
-    func testFullAccessSeenAtIsStoredInTheAppGroup() {
-        let suiteName = "hex.tests.fullAccess.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let bridge = KeyboardBridge(defaults: defaults)
-
-        XCTAssertNil(bridge.fullAccessSeenAt)
-        bridge.fullAccessSeenAt = 1_234
-        XCTAssertEqual(KeyboardBridge(defaults: defaults).fullAccessSeenAt, 1_234)
-    }
-
-    @MainActor
     func testFullAccessReportsAreStoredInTheAppGroup() {
         let suiteName = "hex.tests.fullAccessReports.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!

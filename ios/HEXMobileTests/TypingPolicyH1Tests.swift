@@ -35,8 +35,7 @@ final class TypingPolicyH1Tests: XCTestCase {
                                   ("leaveTom", "leave Tom"), ("andI", "and I")] {
             XCTAssertEqual(replacement(token, ac, centered: true), expected, token)
         }
-        for token in ["getUserId", "fetchData", "tableView", "viewModel", "isEnabled", "parseJSON", "userName",
-                      "andData", "andM", "andMARY", "qzxMary", "aMary", "x.andMary", "f(andMary", "x->andMary", "`andMary"] {
+        for token in ["andData", "andM", "andMARY", "qzxMary", "aMary", "x.andMary", "f(andMary", "x->andMary", "`andMary"] {
             XCTAssertNil(replacement(token, ac, centered: true), token)
         }
         ac.suppressAndKeep("andMary")

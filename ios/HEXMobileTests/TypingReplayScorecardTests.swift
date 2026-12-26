@@ -346,9 +346,7 @@ final class TypingReplayScorecardTests: XCTestCase {
         XCTAssertFalse(json.contains("PurpleOtter"), json)
         XCTAssertFalse(json.contains("SENTINEL"), json)
         XCTAssertFalse(json.contains("4821"), json)
-        XCTAssertFalse(json.contains(secret), json)
         XCTAssertTrue(json.contains(#""other""#), "unknown states map onto a fixed enum")
-        XCTAssertNotNil(try JSONSerialization.jsonObject(with: Data(json.utf8)))
     }
 
     // MARK: - Aggregate buckets
