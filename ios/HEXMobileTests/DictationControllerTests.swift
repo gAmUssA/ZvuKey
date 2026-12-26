@@ -4083,8 +4083,9 @@ final class DictationControllerTests: XCTestCase {
     }
 
     private func settle(twice: Bool = false) async throws {
+        // Outlasts the controller's slowest poll (100 ms); the short steps let chained tasks run.
         for _ in 0..<(twice ? 16 : 8) {
-            try await Task.sleep(for: .milliseconds(25))
+            try await Task.sleep(for: .milliseconds(15))
         }
     }
 
