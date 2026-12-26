@@ -1153,18 +1153,18 @@
         }
       }
     },
-    "30 MB download from Hugging Face. The installed pack uses 31 MB." : {
+    "%@ download from Hugging Face. The installed pack uses %@." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 Hugging Face 下载 30 MB，安装后占用 31 MB。"
+            "value" : "从 Hugging Face 下载 %@，安装后占用 %@。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С Hugging Face загрузится 30 МБ. После установки понадобится 31 МБ."
+            "value" : "С Hugging Face загрузится %@. После установки понадобится %@."
           }
         }
       }
@@ -1197,54 +1197,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этой сборке нельзя передать настройки и модели клавиатуре."
-          }
-        }
-      }
-    },
-    "Verifying punctuation pack…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在验证标点包…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверка пакета пунктуации…"
-          }
-        }
-      }
-    },
-    "Installed · 31 MB" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已安装 · 31 MB"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установлено · 31 МБ"
-          }
-        }
-      }
-    },
-    "Download · 30 MB" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下载 · 30 MB"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загрузить · 30 МБ"
           }
         }
       }
@@ -1665,18 +1617,18 @@
         }
       }
     },
-    "102 MB download from GitHub. The installed pack uses 160 MB." : {
+    "%@ download from GitHub. The installed pack uses %@." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 GitHub 下载 102 MB。安装后占用 160 MB。"
+            "value" : "从 GitHub 下载 %@。安装后占用 %@。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузка с GitHub — 102 МБ. После установки пакет займёт 160 МБ."
+            "value" : "Загрузка с GitHub — %@. После установки пакет займёт %@."
           }
         }
       }
@@ -1729,38 +1681,6 @@
         }
       }
     },
-    "Verifying grammar pack…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在验证语法包…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверка пакета…"
-          }
-        }
-      }
-    },
-    "Installed · 160 MB" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已安装 · 160 MB"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установлено · 160 МБ"
-          }
-        }
-      }
-    },
     "This pack is incomplete. Remove it and download it again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1773,22 +1693,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пакет установлен не полностью. Удалите его и загрузите заново."
-          }
-        }
-      }
-    },
-    "Download · 102 MB" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下载 · 102 MB"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загрузить · 102 МБ"
           }
         }
       }
@@ -3329,22 +3233,6 @@
         }
       }
     },
-    "Downloads come from Hugging Face. Select Standard speech models before removing the active model." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型从 Hugging Face 下载。移除正在使用的模型前，请先选择“标准语音模型”。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модели загружаются с Hugging Face. Чтобы удалить активную модель, сначала выберите «Стандартные модели речи»."
-          }
-        }
-      }
-    },
     "Standard speech models" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3462,7 +3350,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузить %@, %@"
+            "value" : "Загрузить «%@», %@"
           }
         }
       }
@@ -7003,6 +6891,12 @@
     },
     "Not available on this iPhone" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно на этом iPhone"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16017,6 +15911,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在验证键盘副本…"
+          }
+        }
+      }
+    },
+    "Downloads" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
+        }
+      }
+    },
+    "Needs attention" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Требуется действие"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要处理"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装"
+          }
+        }
+      }
+    },
+    "Available to download" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно загрузить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可下载"
+          }
+        }
+      }
+    },
+    "Verifying %@…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка «%@»…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证 %@…"
+          }
+        }
+      }
+    },
+    "Cancel %@ download" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить загрузку «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下载 %@"
+          }
+        }
+      }
+    },
+    "Installed · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · %@"
+          }
+        }
+      }
+    },
+    "Uses %@ after installation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После установки займёт %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装后占用 %@"
+          }
+        }
+      }
+    },
+    "GigaAM downloads come from Hugging Face. Switch models before removing the selected one." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели GigaAM загружаются с Hugging Face. Чтобы удалить выбранную модель, сначала выберите другую."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 模型从 Hugging Face 下载。移除所选模型前请先切换到其他模型。"
+          }
+        }
+      }
+    },
+    "Quick Fix checks agreement and word endings with Proofbird." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proofbird проверяет согласование и окончания слов по кнопке «Проверить»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速校对使用 Proofbird 检查语法一致性和词尾。"
+          }
+        }
+      }
+    },
+    "Dictation review finds more missing punctuation with RUPunct." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При проверке диктовки RUPunct находит пропущенные знаки препинания."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写校对使用 RUPunct 查找更多遗漏的标点符号。"
+          }
+        }
+      }
+    },
+    "Remove “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除“%@”"
           }
         }
       }

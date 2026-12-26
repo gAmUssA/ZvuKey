@@ -55,7 +55,8 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   model in keyboard. Compact Ultra is last, under **Experiments**. The Russian and English page (`settings-dictation-gigaam`,
   or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
   for each state its status card explains; `settings-dictation-speech-<state>` shows
-  the same states on Dictation) offers two independent downloads. Selecting a GigaAM model preserves the
+  the same states on Dictation) groups both speech models and the optional
+  Russian grammar and punctuation packs by installation status. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
   Under **Formatting**, [Dictation review](russian-dictation-review.md)
   (`settings-dictation-review`) offers **Review after dictation** for Russian

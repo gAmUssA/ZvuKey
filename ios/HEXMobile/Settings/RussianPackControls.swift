@@ -29,10 +29,11 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
             Button("Allow mobile data") { downloads.start(cellular: true) }
             Button("Cancel", role: .cancel) {}
         } message: {
+            let kind = downloads.kind
             if grammar {
-                Text("102 MB download from GitHub. The installed pack uses 160 MB.")
+                Text("\(kind.transferSize) download from GitHub. The installed pack uses \(kind.expandedSize).")
             } else {
-                Text("30 MB download from Hugging Face. The installed pack uses 31 MB.")
+                Text("\(kind.transferSize) download from Hugging Face. The installed pack uses \(kind.expandedSize).")
             }
         }
         .confirmationDialog(removalTitle, isPresented: $confirmRemoval, titleVisibility: .visible) {
@@ -48,24 +49,17 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
     }
 
     @ViewBuilder private var controls: some View {
-        if !downloads.available {
+        let kind = downloads.kind
+        let size = kind.expandedSize
+        switch downloads.status {
+        case .unavailable:
             info(grammar ? "This installation can’t share a grammar pack with the keyboard."
                          : "This installation can’t share settings or models with the keyboard.")
-        } else if let progress = downloads.progress {
-            ProgressView(value: progress)
-                .accessibilityLabel(grammar ? "Russian grammar" : "Russian punctuation")
-            HStack {
-                if progress == 1 {
-                    Text(grammar ? "Verifying grammar pack…" : "Verifying punctuation pack…")
-                } else {
-                    Text(progress, format: .percent.precision(.fractionLength(0)))
-                }
-                Spacer(minLength: 8)
-                Button("Cancel", action: downloads.cancel).frame(minHeight: 44)
-            }
-        } else if downloads.hasFiles {
+        case .downloading, .verifying:
+            ModelTransferProgress(name: kind.name, status: downloads.status, cancel: downloads.cancel)
+        case .installed, .incomplete:
             if downloads.installed {
-                Label(grammar ? "Installed · 160 MB" : "Installed · 31 MB", systemImage: "checkmark.circle.fill")
+                Label("Installed · \(size)", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(HexTheme.success)
             } else {
                 info("This pack is incomplete. Remove it and download it again.")
@@ -75,17 +69,20 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
             } label: {
                 Text("Remove").foregroundStyle(HexTheme.danger).frame(minHeight: 44)
             }
+            .accessibilityLabel(Text("Remove “\(kind.name)”"))
             .accessibilityIdentifier(prefix + ".remove")
-        } else {
-            Button {
-                confirmDownload = true
-            } label: {
-                Text(grammar ? "Download · 102 MB" : "Download · 30 MB").foregroundStyle(HexTheme.textContrast)
+        case .available, .failed:
+            let transfer = kind.transferSize
+            SettingsAdaptiveRow {
+                Text("Uses \(size) after installation")
+                    .font(.subheadline)
+                    .foregroundStyle(HexTheme.textMuted)
+            } control: {
+                ModelDownloadButton(name: kind.name, size: transfer, retry: downloads.status == .failed) {
+                    confirmDownload = true
+                }
+                .accessibilityIdentifier(prefix + ".download")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(HexTheme.bgContrast)
-            .controlSize(.large)
-            .accessibilityIdentifier(prefix + ".download")
         }
     }
 

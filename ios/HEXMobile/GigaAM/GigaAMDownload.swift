@@ -37,6 +37,7 @@ final class GigaAMDownloads {
     private(set) var installed = Set<GigaAMModel>()
     private(set) var downloading: GigaAMModel?
     private(set) var progress = 0.0
+    private(set) var failedDownload: GigaAMModel?
     private(set) var errorMessage: String?
     private(set) var preparingKeyboard = false
     private(set) var keyboardDevEnabled = false
@@ -76,6 +77,7 @@ final class GigaAMDownloads {
             refresh()
         }
         errorMessage = nil
+        failedDownload = nil
         do {
             if enabled {
                 try await installer.publishDeveloper(to: keyboard)
@@ -99,6 +101,7 @@ final class GigaAMDownloads {
     func start(_ model: GigaAMModel, cellular: Bool) {
         guard task == nil, !preparingKeyboard, !files.contains(model) else { return }
         errorMessage = nil
+        failedDownload = nil
         downloading = model
         progress = 0
         task = Task { [self] in
@@ -116,6 +119,7 @@ final class GigaAMDownloads {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
+                failedDownload = model
                 errorMessage = (error as? GigaAMError)?.errorDescription ?? GigaAMError.download.errorDescription
             }
         }
@@ -127,6 +131,7 @@ final class GigaAMDownloads {
 
     func remove(_ model: GigaAMModel) {
         guard !preparingKeyboard else { return }
+        failedDownload = nil
         do {
             if model == .developer { try disableKeyboardDev() }
             try files.remove(model)

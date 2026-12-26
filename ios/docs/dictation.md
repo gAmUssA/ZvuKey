@@ -36,9 +36,17 @@ is a separate text suggestion you can apply or dismiss after dictation.
 
 ## Russian and English on device
 
-Open **ZvuKey → Dictation → Russian and English**. Choose a download,
-confirm Wi-Fi only or mobile data, then tap **Use**. The existing recognizer
-keeps working during a download. Downloading alone never switches engines.
+Open **ZvuKey → Dictation → Russian and English** or expand **Change model**
+and tap **Download or remove models**. The list groups installed and available
+downloads. Choose Wi-Fi only or allow mobile data. You can cancel while the
+files download or during verification. A failed transfer offers **Try again**.
+After verification, tap **Use** on a speech model to switch to it. Downloading
+alone never switches engines.
+
+The same list includes [Russian grammar](russian-grammar.md) for Quick Fix
+and [Russian punctuation](russian-dictation-review.md) for Dictation review.
+Each pack shows its download and installed sizes. Installing a pack keeps your
+review settings intact. An incomplete pack needs removal before you retry.
 
 The card at the top of the page names the model in use or getting ready, with
 its current step and a progress bar once the engine reports a share. You can
