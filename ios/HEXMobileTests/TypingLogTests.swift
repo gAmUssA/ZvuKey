@@ -461,11 +461,6 @@ final class TypingLogTests: XCTestCase {
         let space = try XCTUnwrap(keys.first { $0["id"] as? String == "space" })
         XCTAssertNotNil(space["gapHitFrame"] as? [Double], "the space bar's gap band is logged")
         XCTAssertEqual((fullLayout["slots"] as? [Any])?.count, 3)
-
-        let text = try String(contentsOf: url, encoding: .utf8)
-        print("TYPING-LOG-SAMPLE \(url.path)")
-        print(text, terminator: "")
-        print("TYPING-LOG-SAMPLE-END")
     }
 
     func testSwipeLogsScoresAndPartnerWithoutAddingWordFields() throws {
@@ -661,7 +656,6 @@ final class TypingLogTests: XCTestCase {
         store.waitUntilWritten()
 
         let url = try XCTUnwrap(TypingLogStore.days(in: directory).first).url
-        let rawLines = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
         let start = try XCTUnwrap(lines(url).first { $0["type"] as? String == "session_start" })
         let settings = try XCTUnwrap(start["settings"] as? [String: Any])
         XCTAssertEqual(settings["adaptiveTouch"] as? Bool, true)
@@ -687,7 +681,6 @@ final class TypingLogTests: XCTestCase {
             smartContextEligible: false, smartContextStatus: .unloaded, keyboardAvailMB: 48
         )
         XCTAssertTrue(ineligible.contains(TypingLogField("smartContextState", .string("ineligible"))))
-        print("SAMPLE-SESSION-START \(rawLines.first ?? "")")
     }
 
     func testForwardAutocorrectLogsLMStateWithoutChangingDecision() throws {
@@ -747,7 +740,6 @@ final class TypingLogTests: XCTestCase {
         onRig.logger?.endSession(reason: "test")
         onRig.store?.waitUntilWritten()
         let url = try XCTUnwrap(TypingLogStore.days(in: onRig.store?.directory).first).url
-        let rawLines = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
         let edits = try lines(url).filter { $0["op"] as? String == "autocorrect" }
 
         let word0 = try XCTUnwrap(edits.first { $0["from"] as? String == "dont" })
@@ -824,10 +816,6 @@ final class TypingLogTests: XCTestCase {
         XCTAssertNil(plainDecision.neuralDiagnostic)
         XCTAssertNil(diagDecision.neuralDiagnostic?.bigramPick)
         XCTAssertEqual(diagDecision.neuralDiagnostic?.scored, true)
-
-        if let sampleLine = rawLines.first(where: { $0.contains("\"from\":\"thus\"") }) {
-            print("SAMPLE-AUTOCORRECT-FORWARD \(sampleLine)")
-        }
     }
 
     func testRetroactiveContextModelLogsDeltaAndDuration() throws {
@@ -846,15 +834,11 @@ final class TypingLogTests: XCTestCase {
         rig.logger?.endSession(reason: "test")
         rig.store?.waitUntilWritten()
         let url = try XCTUnwrap(TypingLogStore.days(in: rig.store?.directory).first).url
-        let rawLines = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
         let repair = try XCTUnwrap(lines(url).first { $0["op"] as? String == "autocorrect" && $0["src"] as? String == "context_model" })
         XCTAssertEqual(repair["from"] as? String, "users")
         XCTAssertEqual(repair["to"] as? String, "user's")
         XCTAssertEqual(repair["lm_delta"] as? Double, 20)
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(repair["lm_ms"] as? Double), 0)
-        if let sampleLine = rawLines.first(where: { $0.contains("\"src\":\"context_model\"") }) {
-            print("SAMPLE-AUTOCORRECT-RETRO \(sampleLine)")
-        }
     }
 
     func testTypingModelLifecycleObserverLogsEventsAndRespectsSkippedFields() throws {
@@ -883,16 +867,11 @@ final class TypingLogTests: XCTestCase {
         store.waitUntilWritten()
 
         let url = try XCTUnwrap(TypingLogStore.days(in: directory).first).url
-        let rawLines = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
         let event = try XCTUnwrap(lines(url).first { $0["type"] as? String == "ui" && $0["action"] as? String == "typing_model" })
         XCTAssertEqual(event["state"] as? String, "not_loaded")
         XCTAssertEqual(event["reason"] as? String, "notInstalled")
         XCTAssertEqual(event["avail_mb"] as? Int, 64)
         XCTAssertNil(event["load_ms"])
-        if let sampleLine = rawLines.first(where: { $0.contains("\"action\":\"typing_model\"") }) {
-            print("SAMPLE-TYPING-MODEL \(sampleLine)")
-        }
-
         // Skipped password field must clear observer and log nothing beyond `skipped`.
         let skipDir = directory.appendingPathComponent("skip")
         let skipStore = TypingLogStore(directory: skipDir)

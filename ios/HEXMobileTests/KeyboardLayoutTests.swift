@@ -185,7 +185,6 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(land.totalHeight, 198)
     }
 
-
     /// Apple's rows on the unfolded Duo, read off #3683's screenshots beside Apple's keyboard in
     /// the same field (iOS 27.3, the unfolded screen 951 pt tall and 669 pt turned): where q, a, z
     /// and space start, their keycap height, and the side inset and gap. Hex's rows landed 14 and
@@ -3028,7 +3027,6 @@ final class KeyboardLayoutTests: XCTestCase {
         }
     }
 
-
     /// The 44 pt above a docked iPad's strip is the room iPadOS 26's shortcut bar needed where an
     /// app drew it over the keyboard's top (Notes on an iPad mini, iPadOS 26.6, TestFlight). On
     /// iPadOS 27 the bar sits in the platter's own band above the keyboard: in #3744's screenshots
@@ -3977,77 +3975,31 @@ final class FullKeyboardSettingsTests: XCTestCase {
         XCTAssertNil(view.withTypedWordEmoji([literal]), "and no emoji in the strip")
     }
 
-    /// Settings › Keyboard › Number row is off by default, and `--number-row on|off` sets it.
-    func testNumberRowIsOffByDefault() throws {
-        let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = FullKeyboardSettings(defaults: defaults)
-        XCTAssertFalse(settings.numberRow)
-        XCTAssertFalse(FullKeyboardSettings(defaults: nil).numberRow, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.numberRowLaunchArgument, "on"])
-        XCTAssertTrue(settings.numberRow)
-        XCTAssertEqual(defaults.object(forKey: "settings.keyboardNumberRow") as? Bool, true)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.numberRowLaunchArgument, "off"])
-        XCTAssertFalse(settings.numberRow)
-    }
-
-    /// Settings › Labs › Join the keyboard when unfolded is off by default, keeps its
-    /// App Group key, and `--join-unfolded-keyboard on|off` sets it.
-    func testJoinUnfoldedKeyboardIsOffByDefault() throws {
-        let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = FullKeyboardSettings(defaults: defaults)
-        XCTAssertFalse(settings.joinsKeyboardWhenUnfolded)
-        XCTAssertFalse(FullKeyboardSettings(defaults: nil).joinsKeyboardWhenUnfolded, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "on"])
-        XCTAssertTrue(settings.joinsKeyboardWhenUnfolded)
-        XCTAssertEqual(defaults.object(forKey: "experiments.joinKeyboardWhenUnfolded") as? Bool, true)
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, "off"])
-        XCTAssertFalse(settings.joinsKeyboardWhenUnfolded)
-    }
-
-    /// Settings › Labs › Dvorak punctuation keys is off by default, keeps its App Group
-    /// key, and `--experiment-dvorak-punctuation` turns it on.
-    func testDvorakPunctuationIsOffByDefault() throws {
-        let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = FullKeyboardSettings(defaults: defaults)
-        XCTAssertFalse(settings.dvorakPunctuation)
-        XCTAssertFalse(FullKeyboardSettings(defaults: nil).dvorakPunctuation, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.dvorakPunctuationLaunchArgument])
-        XCTAssertTrue(settings.dvorakPunctuation)
-        XCTAssertEqual(defaults.object(forKey: "experiments.dvorakPunctuation") as? Bool, true)
-    }
-
-    /// Settings › Labs › Comma and period keys is off by default, keeps its App Group
-    /// key, and `--experiment-comma-period-keys` turns it on.
-    func testCommaAndPeriodKeysAreOffByDefault() throws {
-        let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = FullKeyboardSettings(defaults: defaults)
-        XCTAssertFalse(settings.commaPeriodKeys)
-        XCTAssertFalse(FullKeyboardSettings(defaults: nil).commaPeriodKeys, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.commaPeriodKeysLaunchArgument])
-        XCTAssertTrue(settings.commaPeriodKeys)
-        XCTAssertEqual(defaults.object(forKey: "experiments.commaPeriodKeys") as? Bool, true)
-    }
-
-    /// Settings › Labs › Quick accents is off by default, keeps its App Group key
-    /// (`experiments.quickAccents`), and `--experiment-quick-accents` turns it on.
-    func testQuickAccentsIsOffByDefault() throws {
-        let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = FullKeyboardSettings(defaults: defaults)
-        XCTAssertFalse(settings.quickAccents)
-        XCTAssertFalse(FullKeyboardSettings(defaults: nil).quickAccents, "without the App Group")
-        settings.applyLaunchArguments(["HEX", FullKeyboardSettings.quickAccentsLaunchArgument])
-        XCTAssertTrue(settings.quickAccents)
-        XCTAssertEqual(defaults.object(forKey: "experiments.quickAccents") as? Bool, true)
+    /// Number row and the Labs switches are off by default, without the App Group too, keep
+    /// their App Group keys, and their launch arguments turn them on (the first two off again).
+    func testOptInSwitchesAreOffByDefaultAndKeepTheirKeys() throws {
+        let switches: [(KeyPath<FullKeyboardSettings, Bool>, key: String, argument: String, takesOff: Bool)] = [
+            (\.numberRow, "settings.keyboardNumberRow", FullKeyboardSettings.numberRowLaunchArgument, true),
+            (\.joinsKeyboardWhenUnfolded, "experiments.joinKeyboardWhenUnfolded", FullKeyboardSettings.joinUnfoldedKeyboardLaunchArgument, true),
+            (\.dvorakPunctuation, "experiments.dvorakPunctuation", FullKeyboardSettings.dvorakPunctuationLaunchArgument, false),
+            (\.commaPeriodKeys, "experiments.commaPeriodKeys", FullKeyboardSettings.commaPeriodKeysLaunchArgument, false),
+            (\.quickAccents, "experiments.quickAccents", FullKeyboardSettings.quickAccentsLaunchArgument, false),
+        ]
+        for (isOn, key, argument, takesOff) in switches {
+            let suite = "FullKeyboardSettingsTests-\(UUID().uuidString)"
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let settings = FullKeyboardSettings(defaults: defaults)
+            XCTAssertFalse(settings[keyPath: isOn], key)
+            XCTAssertFalse(FullKeyboardSettings(defaults: nil)[keyPath: isOn], "\(key) without the App Group")
+            settings.applyLaunchArguments(takesOff ? ["HEX", argument, "on"] : ["HEX", argument])
+            XCTAssertTrue(settings[keyPath: isOn], key)
+            XCTAssertEqual(defaults.object(forKey: key) as? Bool, true, key)
+            if takesOff {
+                settings.applyLaunchArguments(["HEX", argument, "off"])
+                XCTAssertFalse(settings[keyPath: isOn], key)
+            }
+        }
     }
 
     /// Hex's number pad sits on Apple's columns (iOS 26.5 and 27.2 simulators: 4.67, 126.33, 6,

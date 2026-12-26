@@ -147,18 +147,7 @@ nonisolated enum CleanupV3DeveloperITN {
     }
 
     private static func spokenOnesNonzero(_ word: String) -> UInt32? {
-        switch word.lowercased() {
-        case "one": 1
-        case "two": 2
-        case "three": 3
-        case "four": 4
-        case "five": 5
-        case "six": 6
-        case "seven": 7
-        case "eight": 8
-        case "nine": 9
-        default: nil
-        }
+        spokenCardinal(word).flatMap { (1...9).contains($0.0) ? $0.0 : nil }
     }
 
     private static func spokenCardinal(_ word: String) -> (UInt32, Bool)? {

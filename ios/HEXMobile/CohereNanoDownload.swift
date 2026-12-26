@@ -54,7 +54,8 @@ final class CohereNanoDownload {
         install: @escaping InstallRunner = { onProgress, onPreparing in
             try await CohereNanoInstaller.install(
                 fetch: { partial in
-                    try await CohereNanoInstaller.fetchArchive(to: partial, progress: onProgress)
+                    let archive = CohereNanoInstaller.archive()
+                    try await archive.fetch(to: partial) { onProgress($0, archive.bytes) }
                 },
                 preparing: onPreparing
             )
@@ -313,135 +314,5 @@ final class CohereNanoDownload {
         task = nil
         startedAutomatically = false
         running.cancel()
-    }
-}
-
-/// Inline status and action row under Settings › Labs › 14-language speech model.
-struct CohereNanoStatus: View {
-    let download: CohereNanoDownload
-    var onChanged: () -> Void = {}
-
-    var body: some View {
-        let installed = download.isInstalled
-        let bytes = installed ? download.installedBytes : 0
-        let settings = CohereNanoSettings()
-        VStack(alignment: .leading, spacing: 8) {
-            Text(Self.line(
-                state: download.state,
-                installed: installed,
-                enabled: settings.isEnabled,
-                keyboardEligible: CohereNanoModelStore.isKeyboardEligible(),
-                keyboardState: settings.keyboardState?.state
-            ))
-            .font(.footnote)
-            .foregroundStyle(HexTheme.textMuted)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("multilingual-14-status")
-
-            if case .downloading(let received, let total) = download.state {
-                let share = total > 0 ? min(1, max(0, Double(received) / Double(total))) : 0
-                ProgressView(value: share)
-                    .tint(HexTheme.textBase)
-                    .accessibilityLabel(String(localized: "Download progress"))
-                    .accessibilityValue("\(Int((share * 100).rounded()))%")
-            }
-
-            HStack(spacing: 12) {
-                action(installed: installed, bytes: bytes)
-            }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(HexTheme.textBase)
-            .buttonStyle(MultilingualStatusButtonStyle())
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
-    }
-
-    @ViewBuilder
-    private func action(installed: Bool, bytes: Int64) -> some View {
-        switch download.state {
-        case .waitingForWiFi:
-            Button("Use mobile data") {
-                download.useMobileData()
-            }
-            .accessibilityLabel(String(localized: "Use mobile data to download the 14-language speech model"))
-            .accessibilityIdentifier("multilingual-14-mobile-data")
-        case .downloading:
-            Button("Cancel") {
-                download.cancel()
-            }
-            .accessibilityLabel(String(localized: "Cancel 14-language speech model download"))
-            .accessibilityIdentifier("multilingual-14-cancel")
-        case .preparing:
-            EmptyView()
-        case .failed:
-            Button("Try again") {
-                download.retry()
-                onChanged()
-            }
-            .accessibilityLabel(String(localized: "Try getting the 14-language speech model ready again"))
-            .accessibilityIdentifier("multilingual-14-try-again")
-            if installed {
-                removeButton(bytes: bytes)
-            }
-        case .ready where installed, .idle where installed:
-            removeButton(bytes: bytes)
-        case .ready, .idle:
-            Button("Download") {
-                download.start()
-            }
-            .accessibilityLabel(String(localized: "Download 14-language speech model"))
-            .accessibilityIdentifier("multilingual-14-download")
-        }
-    }
-
-    private func removeButton(bytes: Int64) -> some View {
-        Button {
-            download.remove()
-            onChanged()
-        } label: {
-            if bytes > 0 {
-                Text("Remove (\(KeyboardParakeetDownload.wholeMegabytes(bytes)))")
-            } else {
-                Text("Remove")
-            }
-        }
-        .accessibilityLabel(String(localized: "Remove 14-language speech model"))
-        .accessibilityIdentifier("multilingual-14-remove")
-    }
-
-    static func line(
-        state: CohereNanoDownload.State,
-        installed: Bool,
-        enabled: Bool,
-        keyboardEligible: Bool,
-        keyboardState: CohereNanoSettings.KeyboardState?,
-        downloadBytes: Int64 = CohereNanoModelStore.release.bytes
-    ) -> String {
-        switch state {
-        case .waitingForWiFi:
-            return String(localized: "Waiting for Wi-Fi")
-        case .downloading:
-            return String(localized: "Downloading…")
-        case .preparing:
-            return String(localized: "Getting ready…")
-        case .failed(let message):
-            return message
-        case .ready where installed, .idle where installed:
-            if enabled && keyboardEligible {
-                switch keyboardState {
-                case .ready:
-                    return String(localized: "Ready in app and keyboard")
-                case .preparing:
-                    return String(localized: "Getting ready in keyboard…")
-                case .unavailable, .none:
-                    return String(localized: "Ready in app")
-                }
-            }
-            return String(localized: "Ready in app")
-        case .ready, .idle:
-            return String(localized: "Not downloaded · \(KeyboardParakeetDownload.wholeMegabytes(downloadBytes))")
-        }
     }
 }

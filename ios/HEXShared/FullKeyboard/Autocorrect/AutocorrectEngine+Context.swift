@@ -28,7 +28,6 @@ extension AutocorrectEngine {
 
     static let contextMargin = (previous: 3.0, retroactive: 3.0)
     static let contextLetterMargin = (previous: 6.0, retroactive: 3.0)
-    private static let contextUnknownCost = 15.0
     private static let contextSentenceStart = 3.0
     private static let contextMissingFollower = 5.0
     private static let contextRichFollowers: Set<String> = ["will", "would", "had", "us"]
@@ -68,19 +67,15 @@ extension AutocorrectEngine {
         return AutoCapitalization.shouldCapitalize(mode: .sentences, before: rest, hasText: true)
     }
 
-    private static func calibratedPairCost(of word: String, after previous: String?, model: TypingDecoderModel) -> Double {
-        model.calibratedPairCost(of: word, after: previous, unknownCost: contextUnknownCost)
-    }
-
     /// Forward (single-word, `next == nil`) context cost with internal contraction bigram `u2 | u1`.
     private func forwardContextCost(_ word: String, previous: String?, startsSentence: Bool, model: TypingDecoderModel) -> Double {
         let lower = word.lowercased()
         let expanded = Self.contractionWords[lower]
         var best = Double.infinity
         for words in expanded ?? [[lower]] {
-            var cost = Self.calibratedPairCost(of: words[0], after: previous, model: model)
+            var cost = model.calibratedPairCost(of: words[0], after: previous)
             for k in words.indices.dropFirst() {
-                cost += Self.calibratedPairCost(of: words[k], after: words[k - 1], model: model)
+                cost += model.calibratedPairCost(of: words[k], after: words[k - 1])
             }
             best = min(best, cost)
         }
@@ -101,8 +96,8 @@ extension AutocorrectEngine {
     ) -> Double? {
         let cl = candidate.lowercased()
         guard let expanded = Self.contractionWords[cl] else {
-            let cost = Self.calibratedPairCost(of: cl, after: previous, model: model)
-                + Self.calibratedPairCost(of: next, after: cl, model: model)
+            let cost = model.calibratedPairCost(of: cl, after: previous)
+                + model.calibratedPairCost(of: next, after: cl)
             if !isLiteral, !sameLetters {
                 let hasBoundary = model.hasPair(cl, next) || (previous.map { model.hasPair($0, cl) } ?? false)
                 guard hasBoundary else { return nil }
@@ -125,18 +120,18 @@ extension AutocorrectEngine {
                 let leftOK = startsSentence || (previous.map { model.hasPair($0, u1) } ?? false)
                 let rightOK = model.hasPair(u2, next)
                     || (!Self.contextRichFollowers.contains(u2)
-                        && Self.calibratedPairCost(of: next, after: u2, model: model) < Self.calibratedPairCost(of: next, after: literalLower, model: model))
+                        && model.calibratedPairCost(of: next, after: u2) < model.calibratedPairCost(of: next, after: literalLower))
                 guard (leftOK && rightOK) || trustsYou else { continue }
                 if literalLower == "well" || literalLower == "hell" {
-                    let rightGain = Self.calibratedPairCost(of: next, after: literalLower, model: model)
-                        - Self.calibratedPairCost(of: next, after: u2, model: model)
+                    let rightGain = model.calibratedPairCost(of: next, after: literalLower)
+                        - model.calibratedPairCost(of: next, after: u2)
                     guard rightGain >= 1.35 else { continue }
                 }
             }
-            var cost = Self.calibratedPairCost(of: u1, after: previous, model: model)
-                + Self.calibratedPairCost(of: next, after: u2, model: model)
+            var cost = model.calibratedPairCost(of: u1, after: previous)
+                + model.calibratedPairCost(of: next, after: u2)
             if isLiteral || !sameLetters {
-                cost += Self.calibratedPairCost(of: u2, after: u1, model: model)
+                cost += model.calibratedPairCost(of: u2, after: u1)
             }
             if Self.contextRichFollowers.contains(u2), !model.hasPair(u2, next) {
                 cost += Self.contextMissingFollower

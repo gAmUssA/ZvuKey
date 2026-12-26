@@ -287,11 +287,6 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
         dispatch { [self] in runtime = nil }
     }
 
-    /// For tests: returns once everything asked so far has run.
-    func waitUntilIdle() {
-        queue.sync {}
-    }
-
     // MARK: - TypingLMScoring
 
     func prefetchBoundary(leftContext: String) {
@@ -502,30 +497,11 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
         let share = LockedValue(0.0)
         let done = DispatchSemaphore(value: 0)
         Task.detached(priority: .userInitiated) {
-            share.set(await neuralEngineShare(url))
+            share.set(await NeuralEngine.share(of: url))
             done.signal()
         }
         done.wait()
         return share.get() >= TypingLMBudget.neuralEngineShare
-    }
-
-    private static func neuralEngineShare(_ url: URL) async -> Double {
-        let configuration = MLModelConfiguration()
-        configuration.computeUnits = .cpuAndNeuralEngine
-        guard let plan = try? await MLComputePlan.load(contentsOf: url, configuration: configuration),
-              case .program(let program) = plan.modelStructure else { return 0 }
-        var neural = 0.0
-        var total = 0.0
-        func walk(_ block: MLModelStructure.Program.Block) {
-            for operation in block.operations {
-                let weight = plan.estimatedCost(of: operation)?.weight ?? 0
-                total += weight
-                if case .neuralEngine = plan.deviceUsage(for: operation)?.preferred { neural += weight }
-                operation.blocks.forEach(walk)
-            }
-        }
-        program.functions.values.forEach { walk($0.block) }
-        return total > 0 ? neural / total : 0
     }
 
     // MARK: - Predictions (on `queue`)
@@ -542,11 +518,8 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
             pendingKey = nil
             guard let odds else { return }
             cachedPrefetchMS = elapsedMS
-            cached = TypingLMSnapshot(
-                contextKey: odds.contextKey, prefetchMS: elapsedMS, topWords: odds.topWords(limit: Self.stripWords)
-            ) { word, rarity in
-                odds.logProb(of: word, rarity: rarity)
-            }
+            cached = odds
+            cached?.prefetchMS = elapsedMS
             ready = odds.contextKey
         }
         // Outside the lock: the keyboard asks the snapshot a question as it hears.

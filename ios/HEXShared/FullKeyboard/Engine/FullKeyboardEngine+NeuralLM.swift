@@ -268,7 +268,7 @@ extension FullKeyboardEngine {
         }
         replaceRetroactiveSpan(
             from: verified.oldRawSpan + raw.suffix(ending.count), to: renderedCorrectedFull,
-            plainInserted: correctedPlain + ending, prefixPlain: prefixPlain,
+            prefixPlain: prefixPlain,
             prefixCap: min(finished.text.count, replacement.count)
         )
         let language = autocorrect.language
@@ -286,13 +286,13 @@ extension FullKeyboardEngine {
             swipedWord = swiped
         }
         retroactiveRepair.liveUndo = RetroactiveWordRepair.UndoUnit(
-            wrong: finished.text, right: replacement, next: word,
+            wrong: finished.text, right: replacement,
             restoredPlain: original, correctedPlain: correctedPlain, ending: ending,
             renderedCorrectedFull: renderedCorrectedFull, renderedRestoredFull: renderedRestoredFull,
             prefixPlain: prefixPlain,
             expectedBefore: expectedBefore,
             restoredExpectedBefore: prefixPlain + SmartPunctuation.plain(renderedRestoredFull),
-            charBeforeSpan: verified.charBeforeSpan, after: target.documentContextAfterInput,
+            after: target.documentContextAfterInput,
             document: target.documentIdentifier, holdsSpace: shouldHoldSpace, language: language
         )
         // The word just finished is read again from the text as it stands, so the next word

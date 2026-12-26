@@ -259,31 +259,10 @@ extension DictationController {
     }
 
     func loadCohereNanoBeside(language: String, tokenID: Int32) {
-        guard phase != .preparingModel else { return }
-        modelPrepGeneration &+= 1
-        let prepGen = modelPrepGeneration
-        let backgroundTime = BackgroundTime("Prepare the 14-language speech model")
-        Task {
-            defer { backgroundTime.end() }
-            let candidate = models.makeCohereNano(language, tokenID)
-            do {
-                try await candidate.prepare { _ in }
-                guard self.modelPrepGeneration == prepGen else { return }
-                self.transcriber = candidate
-                self.engine = candidate.engine
-                self.transcriptionLanguage = await candidate.languageName
-                self.transcriptionLanguageID = await candidate.languageIdentifier
-                self.languageOffer = nil
-                self.isModelReady = true
-                self.keyboardBridge.setModelInstalled(true)
-                self.transition(model: .ready)
-                self.cohereNanoLoaded()
-                self.publishKeyboardSnapshot()
-            } catch {
-                guard self.modelPrepGeneration == prepGen else { return }
-                self.cohereNanoFailedToLoad(error)
-            }
-        }
+        loadBeside(
+            "Prepare the 14-language speech model", candidate: { $0.makeCohereNano(language, tokenID) },
+            loaded: { $0.cohereNanoLoaded() }, failed: { $0.cohereNanoFailedToLoad($1) }
+        )
     }
 
     func replaceParakeetWithMultilingual(language: String) -> Bool {
@@ -294,18 +273,31 @@ extension DictationController {
         return true
     }
 
-    /// Loads Parakeet Ultra while the engine Hex has keeps dictating, and switches to it once
+    func loadMultilingualParakeetBeside(language: String) {
+        guard phase != .preparingModel else { return }
+        multilingualDownload.loading()
+        loadBeside(
+            "Prepare the multilingual model", candidate: { $0.makeUltra(language) },
+            loaded: { $0.multilingualParakeetLoaded() }, failed: { $0.multilingualParakeetFailedToLoad($1) }
+        )
+    }
+
+    /// Loads another engine while the one Hex has keeps dictating, and switches to it once
     /// it's loaded; a dictation in flight isn't interrupted. A failure keeps that engine and
     /// says why. Only while no other preparation runs.
-    func loadMultilingualParakeetBeside(language: String) {
+    private func loadBeside(
+        _ task: String,
+        candidate make: @escaping (SpeechModelEnvironment) -> any LocalTranscribing,
+        loaded: @escaping (DictationController) -> Void,
+        failed: @escaping (DictationController, Error) -> Void
+    ) {
         guard phase != .preparingModel else { return }
         modelPrepGeneration &+= 1
         let prepGen = modelPrepGeneration
-        multilingualDownload.loading()
-        let backgroundTime = BackgroundTime("Prepare the multilingual model")
+        let backgroundTime = BackgroundTime(task)
         Task {
             defer { backgroundTime.end() }
-            let candidate = models.makeUltra(language)
+            let candidate = make(models)
             do {
                 try await candidate.prepare { _ in }
                 guard self.modelPrepGeneration == prepGen else { return }
@@ -317,11 +309,11 @@ extension DictationController {
                 self.isModelReady = true
                 self.keyboardBridge.setModelInstalled(true)
                 self.transition(model: .ready)
-                self.multilingualParakeetLoaded()
+                loaded(self)
                 self.publishKeyboardSnapshot()
             } catch {
                 guard self.modelPrepGeneration == prepGen else { return }
-                self.multilingualParakeetFailedToLoad(error)
+                failed(self, error)
             }
         }
     }

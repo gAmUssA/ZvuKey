@@ -291,11 +291,6 @@ extension FullKeyboardEngineTests {
             let key = layout.keys.first { $0.label == label && ($0.frame.midX > split.middle) == right }!
             return CGPoint(x: key.frame.midX, y: key.frame.midY)
         }
-        func tapAt(_ point: CGPoint) {
-            engine.touchBegan(id: 1, at: point)
-            engine.touchEnded(id: 1, at: point)
-            now += 0.5
-        }
         for (label, right) in [("g", false), ("o", true), ("t", false), ("space", false), ("g", true), ("o", true)] {
             tapAt(at(label, right: right))
         }
@@ -388,8 +383,6 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(engine.layout.key(.character(","))?.row, 3)
     }
 
-    // MARK: - One space per space press
-
     /// Key haptics come from the same calls whatever the layout (a TestFlight tester felt
     /// none on the Portuguese one): every layout asks for a tap per key going down and a tick
     /// per accent step, the same number of times.
@@ -448,6 +441,4 @@ extension FullKeyboardEngineTests {
             XCTAssertEqual(clicks, index + 1, "\(kind) doesn't click again coming up")
         }
     }
-
-    // MARK: - Delete swipe
 }

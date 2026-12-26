@@ -151,7 +151,7 @@ nonisolated struct DictationPipeline: Sendable {
     /// in every style but Verbatim.
     var numbersAsDigits = false
     /// Settings › Dictation › Clean up what I say (`CleanupTaggerSettings`).
-    var cleanupTagger = true
+    var cleanupTagger = CleanupTaggerSettings().isEnabled
     /// Labs › Hinglish: Hindi is written in Latin letters before every other step, so
     /// learned fixes, vocabulary and the style see the Latin words.
     var hinglish = false
@@ -215,61 +215,6 @@ nonisolated struct DictationPipeline: Sendable {
                 russianReview: review.mode
             )
         }
-    }
-
-    init(
-        style: DictationStyle,
-        language: String,
-        vocabulary: [String] = [],
-        corrections: [DictationCorrection] = [],
-        replacements: [DictationCorrection] = [],
-        lowercase: Bool = false,
-        formatLists: Bool = false,
-        spokenPunctuation: Bool = false,
-        numbersAsDigits: Bool = false,
-        cleanupTagger: Bool = CleanupTaggerSettings().isEnabled,
-        hinglish: Bool = false,
-        greeklish: Bool = false,
-        endsWithPeriod: Bool = true,
-        translationEngine: TranslationEngine? = nil
-    ) {
-        self.style = style
-        self.language = language
-        self.vocabulary = vocabulary
-        self.corrections = corrections
-        self.replacements = replacements
-        self.lowercase = lowercase
-        self.formatLists = formatLists
-        self.spokenPunctuation = spokenPunctuation
-        self.numbersAsDigits = numbersAsDigits
-        self.cleanupTagger = cleanupTagger
-        self.hinglish = hinglish
-        self.greeklish = greeklish
-        self.endsWithPeriod = endsWithPeriod
-        self.translationEngine = translationEngine
-    }
-
-    init(
-        preferences: Preferences,
-        language: String,
-        translationEngine: TranslationEngine? = nil
-    ) {
-        self.init(
-            style: preferences.style,
-            language: language,
-            vocabulary: preferences.vocabulary,
-            corrections: preferences.corrections,
-            replacements: preferences.replacements,
-            lowercase: preferences.lowercase,
-            formatLists: preferences.formatLists,
-            spokenPunctuation: preferences.spokenPunctuation,
-            numbersAsDigits: preferences.numbersAsDigits,
-            cleanupTagger: preferences.cleanupTagger,
-            hinglish: preferences.hinglish,
-            greeklish: preferences.greeklish,
-            endsWithPeriod: preferences.endsWithPeriod,
-            translationEngine: translationEngine
-        )
     }
 
     /// Each step's text, for Record typing logs.
@@ -400,5 +345,31 @@ nonisolated struct DictationPipeline: Sendable {
         let spelled = VocabularySpelling.apply(vocabulary + DictationCorrections.spellings(corrections), to: styled)
         let cased = lowercase ? spelled.lowercased(with: nil) : spelled
         return style == .verbatim ? cased : FrenchSpacing.apply(cased, language: language)
+    }
+}
+
+/// In an extension so the memberwise initializer stays.
+extension DictationPipeline {
+    nonisolated init(
+        preferences: Preferences,
+        language: String,
+        translationEngine: TranslationEngine? = nil
+    ) {
+        self.init(
+            style: preferences.style,
+            language: language,
+            vocabulary: preferences.vocabulary,
+            corrections: preferences.corrections,
+            replacements: preferences.replacements,
+            lowercase: preferences.lowercase,
+            formatLists: preferences.formatLists,
+            spokenPunctuation: preferences.spokenPunctuation,
+            numbersAsDigits: preferences.numbersAsDigits,
+            cleanupTagger: preferences.cleanupTagger,
+            hinglish: preferences.hinglish,
+            greeklish: preferences.greeklish,
+            endsWithPeriod: preferences.endsWithPeriod,
+            translationEngine: translationEngine
+        )
     }
 }

@@ -86,7 +86,7 @@ extension KeyboardLayout {
         let g = m.gap, pitch = lw + g
         let left = inset + m.side, right = width - inset - m.side
 
-        func rowY(_ row: Int) -> CGFloat { m.stripArea + m.keysTop + CGFloat(row) * (m.keyHeight + m.rowGap) }
+        func rowY(_ row: Int) -> CGFloat { m.stripArea + CGFloat(row) * (m.keyHeight + m.rowGap) }
         var drawn: [(kind: KeyKind, row: Int, frame: CGRect, label: String, shifted: String?)] = []
         func add(_ kind: KeyKind, _ row: Int, _ x: CGFloat, _ w: CGFloat, _ label: String, shifted: String? = nil) {
             drawn.append((kind, row, CGRect(x: x, y: rowY(row), width: w, height: m.keyHeight), label, shifted))

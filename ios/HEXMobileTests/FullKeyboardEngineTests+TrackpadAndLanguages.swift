@@ -215,38 +215,19 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(view.engine.autocorrect.decoder?.model.language, "pl", "Polish reads its own typing model")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "pl-PL")
         XCTAssertEqual(picked, [], "Automatic already follows")
-        var id = 400
-        func press(_ character: String) {
-            let key = view.engine.layout.key(.character(character))!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        press("z")
-        press("a")
+        let typist = LanguageTypist(engine: view.engine, id: 400)
+        typist.press("z")
+        typist.press("a")
         for (key, letter) in [("z", "ż"), ("o", "ó"), ("l", "ł"), ("c", "ć"), ("e", "ę"), ("s", "ś"), ("a", "ą"), ("n", "ń"), ("z", "ź")] {
-            hold(key, pick: letter)
+            typist.hold(key, pick: letter)
         }
         XCTAssertEqual(field.text, "zażółćęśąńź")
         for letter in ["u", "i", "y"] {
             let key = view.engine.layout.key(.character(letter))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertFalse(view.engine.openAccentMenuIfEligible(forTouch: id), "\(letter) has no long-press options")
-            view.engine.touchEnded(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
+            typist.id += 1
+            view.engine.touchBegan(id: typist.id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
+            XCTAssertFalse(view.engine.openAccentMenuIfEligible(forTouch: typist.id), "\(letter) has no long-press options")
+            view.engine.touchEnded(id: typist.id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
         }
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .english)
@@ -278,28 +259,9 @@ extension FullKeyboardEngineTests {
         XCTAssertNil(view.engine.autocorrect.decoder, "no Ukrainian typing model: the dictionary engine")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "uk-UA")
         XCTAssertEqual(picked, [], "Automatic already follows")
-        var id = 300
-        func press(_ character: String) {
-            let key = view.engine.layout.key(.character(character))!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        for character in ["с", "і", "м", "ʼ", "я", "ґ", "ї"] { press(character) }
-        hold("ʼ", pick: "’")
+        let typist = LanguageTypist(engine: view.engine, id: 300)
+        for character in ["с", "і", "м", "ʼ", "я", "ґ", "ї"] { typist.press(character) }
+        typist.hold("ʼ", pick: "’")
         XCTAssertEqual(field.text, "сімʼяґї’")
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .english)
@@ -328,34 +290,15 @@ extension FullKeyboardEngineTests {
         for key in russian.keys where key.character != nil && key.character != "ы" && key.character != "э" {
             XCTAssertEqual(view.engine.layout.key(key.kind)?.frame, key.frame, key.label)
         }
-        var id = 300
-        func tap(_ kind: KeyKind) {
-            let key = view.engine.layout.key(kind)!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        tap(.character("п"))
-        tap(.layerSwitch(.numbers))
-        tap(.character("\u{02BC}"))
+        let typist = LanguageTypist(engine: view.engine, id: 300)
+        typist.tap(.character("п"))
+        typist.tap(.layerSwitch(.numbers))
+        typist.tap(.character("\u{02BC}"))
         XCTAssertEqual(view.engine.layout.layer, .letters, "back to the letters after ʼ")
-        for character in ["я", "т", "ь"] { tap(.character(character)) }
-        tap(.space)
-        hold("і", pick: "ї")
-        hold("г", pick: "ґ")
+        for character in ["я", "т", "ь"] { typist.tap(.character(character)) }
+        typist.tap(.space)
+        typist.hold("і", pick: "ї")
+        typist.hold("г", pick: "ґ")
         XCTAssertEqual(field.text, "пʼять їґ")
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .russian)
@@ -388,46 +331,27 @@ extension FullKeyboardEngineTests {
         XCTAssertNil(view.engine.autocorrect.decoder, "no Greek typing model: the dictionary engine")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "el-GR")
         XCTAssertEqual(picked, [], "Automatic already follows")
-        var id = 500
-        func press(_ character: String) {
-            let key = view.engine.layout.key(.character(character))!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        for character in ["κ", "α", "λ", "η", "μ", "ε", "´", "ρ", "α"] { press(character) }
+        let typist = LanguageTypist(engine: view.engine, id: 500)
+        for character in ["κ", "α", "λ", "η", "μ", "ε", "´", "ρ", "α"] { typist.press(character) }
         XCTAssertEqual(field.text, "καλημέρα")
-        for character in ["λ", "ο", "´", "γ", "ο", "σ"] { press(character) }
+        for character in ["λ", "ο", "´", "γ", "ο", "σ"] { typist.press(character) }
         XCTAssertEqual(field.text, "καλημέραλόγος", "final sigma")
-        press("ι")
+        typist.press("ι")
         XCTAssertEqual(field.text, "καλημέραλόγοσι", "σ again once a letter follows")
-        hold("ι", pick: "ϊ")
-        press("´")
+        typist.hold("ι", pick: "ϊ")
+        typist.press("´")
         XCTAssertEqual(field.text, "καλημέραλόγοσιΐ")
-        press("´")
+        typist.press("´")
         XCTAssertEqual(field.text, "καλημέραλόγοσιΐ´", "an accented vowel takes no second tonos")
-        press("ρ")
-        press("´")
-        hold("σ", pick: "ς")
+        typist.press("ρ")
+        typist.press("´")
+        typist.hold("σ", pick: "ς")
         XCTAssertEqual(field.text, "καλημέραλόγοσιΐ´ρ´ς")
         XCTAssertEqual(Array(field.text.unicodeScalars.suffix(4)).map(\.value), [0x00B4, 0x03C1, 0x00B4, 0x03C2])
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .english)
         XCTAssertEqual(view.plane.spaceLabel, "English")
-        press("s")
+        typist.press("s")
         XCTAssertEqual(field.text, "καλημέραλόγοσιΐ´ρ´ςs", "English's s is never a final sigma")
         // Greek's ; ends a sentence: the strip offers sentence starters after it, not clause ones.
         XCTAssertTrue(AutocorrectEngine.isSentenceStart("Τι κάνεις; ", language: .greek))
@@ -461,50 +385,28 @@ extension FullKeyboardEngineTests {
         XCTAssertNil(view.engine.autocorrect.decoder, "no Czech typing model: the dictionary engine")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "cs-CZ")
         XCTAssertEqual(picked, [], "Automatic already follows")
-        var id = 600
-        func tap(_ kind: KeyKind) {
-            let key = view.engine.layout.key(kind)!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func type(_ keys: String) {
-            for character in keys { tap(character == " " ? .space : .character(String(character))) }
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        tap(.shift)
-        type("prˇi´lisˇ zˇlutˇoucˇky´ ku")
-        hold("ˇ", pick: "˚")
-        type("nˇ")
+        let typist = LanguageTypist(engine: view.engine, id: 600)
+        typist.tap(.shift)
+        typist.type("prˇi´lisˇ zˇlutˇoucˇky´ ku")
+        typist.hold("ˇ", pick: "˚")
+        typist.type("nˇ")
         XCTAssertEqual(field.text, "Příliš žluťoučký kůň")
         XCTAssertEqual(field.text.unicodeScalars.count, field.text.count, "precomposed letters, no combining marks")
-        tap(.delete)
+        typist.tap(.delete)
         XCTAssertEqual(field.text, "Příliš žluťoučký ků", "delete takes ň whole")
-        while field.hasText { tap(.delete) }
-        type("´ x´ aˇ e´´ ")
+        while field.hasText { typist.tap(.delete) }
+        typist.type("´ x´ aˇ e´´ ")
         XCTAssertEqual(field.text, "´ x´ aˇ é´ ", "a mark with nothing to accent types itself")
-        type("a")
-        hold("ˇ", pick: "˚")
-        type("c")
-        hold("ˇ", pick: "ˇ")
-        type(" uˇ")
+        typist.type("a")
+        typist.hold("ˇ", pick: "˚")
+        typist.type("c")
+        typist.hold("ˇ", pick: "ˇ")
+        typist.type(" uˇ")
         XCTAssertEqual(field.text, "´ x´ aˇ é´ åč ů")
-        tap(.shift)
-        type("a´")
-        tap(.shift)
-        type("uˇ")
+        typist.tap(.shift)
+        typist.type("a´")
+        typist.tap(.shift)
+        typist.type("uˇ")
         XCTAssertTrue(field.text.hasSuffix("ÁŮ"), field.text)
         // Apple's other Czech layout, "QWERTY – Czech/Slovak", keeps both keys and their rules.
         XCTAssertEqual(KeyboardLanguage.czech.letterRows(.qwerty)[2].last, "ˇ")
@@ -536,50 +438,28 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(view.plane.spaceLabel, "Slovenčina")
         XCTAssertNil(view.engine.autocorrect.decoder, "no Slovak typing model")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "sk-SK")
-        var id = 700
-        func tap(_ kind: KeyKind) {
-            let key = view.engine.layout.key(kind)!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func type(_ keys: String) {
-            for character in keys { tap(character == " " ? .space : .character(String(character))) }
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        tap(.shift)
-        type("dˇakujem lˇudia ")
+        let typist = LanguageTypist(engine: view.engine, id: 700)
+        typist.tap(.shift)
+        typist.type("dˇakujem lˇudia ")
         XCTAssertEqual(field.text, "Ďakujem ľudia ")
-        type("k")
-        hold("o", pick: "ô")
-        type("nˇ pa´ c´ lˇ l´ ")
-        hold("a", pick: "ä")
+        typist.type("k")
+        typist.hold("o", pick: "ô")
+        typist.type("nˇ pa´ c´ lˇ l´ ")
+        typist.hold("a", pick: "ä")
         XCTAssertEqual(field.text, "Ďakujem ľudia kôň pá ć ľ ĺ ä")
         XCTAssertEqual(field.text.unicodeScalars.count, field.text.count, "precomposed letters, no combining marks")
-        while field.hasText { tap(.delete) }
-        type("uˇ oˇ aˇ ˇ ")
+        while field.hasText { typist.tap(.delete) }
+        typist.type("uˇ oˇ aˇ ˇ ")
         XCTAssertEqual(field.text, "uˇ oˇ aˇ ˇ ", "no ů, ô or ä from ˇ")
         let caron = view.engine.layout.key(.character("ˇ"))!
-        id += 1
-        view.engine.touchBegan(id: id, at: CGPoint(x: caron.frame.midX, y: caron.frame.midY))
-        XCTAssertFalse(view.engine.openAccentMenuIfEligible(forTouch: id), "a held ˇ offers nothing")
-        view.engine.touchEnded(id: id, at: CGPoint(x: caron.frame.midX, y: caron.frame.midY))
-        tap(.shift)
-        type("a´")
-        tap(.shift)
-        type("tˇ")
+        typist.id += 1
+        view.engine.touchBegan(id: typist.id, at: CGPoint(x: caron.frame.midX, y: caron.frame.midY))
+        XCTAssertFalse(view.engine.openAccentMenuIfEligible(forTouch: typist.id), "a held ˇ offers nothing")
+        view.engine.touchEnded(id: typist.id, at: CGPoint(x: caron.frame.midX, y: caron.frame.midY))
+        typist.tap(.shift)
+        typist.type("a´")
+        typist.tap(.shift)
+        typist.type("tˇ")
         XCTAssertTrue(field.text.hasSuffix("ÁŤ"), field.text)
     }
 
@@ -608,55 +488,27 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(KeyboardLanguage.hungarian.letterRows[0], Array("qwertzuiop").map(String.init))
         XCTAssertEqual(KeyboardLanguage.hungarian.letterRows[2].first, "y", "QWERTZ")
         XCTAssertEqual(KeyboardLanguage.hungarian.letterRows(.qwerty)[2].first, "z", "the QWERTY offered too")
-        var id = 800
-        func tap(_ kind: KeyKind) {
-            let key = view.engine.layout.key(kind)!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func type(_ keys: String) {
-            for character in keys { tap(character == " " ? .space : .character(String(character))) }
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            // The Hungarian pill is anchored on the key's own option, so a nine-option key
-            // (e's é è ê ë ě ė ę ē) is pushed in from the edge and its cell can already sit
-            // under the finger when it opens. Sliding from the highlighted base cell to the
-            // picked one is the move that selects it; the cell under the finger is no move.
-            let base = menu.cellFrames[menu.selectedIndex]
-            view.engine.touchMoved(id: id, to: CGPoint(x: base.midX, y: base.midY))
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        tap(.shift)
-        type("k")
-        hold("o", pick: "ö")
-        type("sz")
-        hold("o", pick: "ö")
-        type("n")
-        hold("o", pick: "ö")
-        type("m sz")
-        hold("e", pick: "é")
-        type("pen tal")
-        hold("a", pick: "á")
-        type("lkozunk holnap")
+        let typist = LanguageTypist(engine: view.engine, id: 800)
+        typist.tap(.shift)
+        typist.type("k")
+        typist.hold("o", pick: "ö", slidingFromBase: true)
+        typist.type("sz")
+        typist.hold("o", pick: "ö", slidingFromBase: true)
+        typist.type("n")
+        typist.hold("o", pick: "ö", slidingFromBase: true)
+        typist.type("m sz")
+        typist.hold("e", pick: "é", slidingFromBase: true)
+        typist.type("pen tal")
+        typist.hold("a", pick: "á", slidingFromBase: true)
+        typist.type("lkozunk holnap")
         XCTAssertEqual(field.text, "Köszönöm szépen találkozunk holnap")
-        type(" id")
-        hold("o", pick: "ő")
-        type(" f")
-        hold("u", pick: "ű")
+        typist.type(" id")
+        typist.hold("o", pick: "ő", slidingFromBase: true)
+        typist.type(" f")
+        typist.hold("u", pick: "ű", slidingFromBase: true)
         XCTAssertEqual(field.text, "Köszönöm szépen találkozunk holnap idő fű")
         XCTAssertEqual(field.text.unicodeScalars.count, field.text.count, "precomposed letters, no combining marks")
-        tap(.delete)
+        typist.tap(.delete)
         XCTAssertEqual(field.text, "Köszönöm szépen találkozunk holnap idő f", "delete takes ű whole")
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .english)
@@ -688,45 +540,20 @@ extension FullKeyboardEngineTests {
         XCTAssertNil(view.engine.autocorrect.decoder, "no Dutch typing model: the dictionary engine")
         XCTAssertEqual(settings.keyboardDictationLanguage(), "nl-NL")
         XCTAssertEqual(view.engine.layout.key(.character("y"))?.row, 0, "QWERTY")
-        var id = 900
-        func tap(_ kind: KeyKind) {
-            let key = view.engine.layout.key(kind)!
-            let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
-            id += 1
-            view.engine.touchBegan(id: id, at: centre)
-            view.engine.touchEnded(id: id, at: centre)
-        }
-        func type(_ keys: String) {
-            for character in keys { tap(character == " " ? .space : .character(String(character))) }
-        }
-        func hold(_ character: String, pick: String) {
-            let key = view.engine.layout.key(.character(character))!
-            id += 1
-            view.engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
-            XCTAssertTrue(view.engine.openAccentMenuIfEligible(forTouch: id), character)
-            guard let menu = view.engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
-                return XCTFail("\(character): no \(pick)")
-            }
-            // As Hungarian's: slide from the highlighted base cell to the picked one.
-            let base = menu.cellFrames[menu.selectedIndex]
-            view.engine.touchMoved(id: id, to: CGPoint(x: base.midX, y: base.midY))
-            let cell = menu.cellFrames[index]
-            view.engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
-            view.engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
-        }
-        type("idee")
-        hold("e", pick: "ë")
-        type("n zijn ge")
-        hold("i", pick: "ï")
-        type("nteresseerd in ")
-        tap(.shift)
-        type("belgi")
-        hold("e", pick: "ë")
+        let typist = LanguageTypist(engine: view.engine, id: 900)
+        typist.type("idee")
+        typist.hold("e", pick: "ë", slidingFromBase: true)
+        typist.type("n zijn ge")
+        typist.hold("i", pick: "ï", slidingFromBase: true)
+        typist.type("nteresseerd in ")
+        typist.tap(.shift)
+        typist.type("belgi")
+        typist.hold("e", pick: "ë", slidingFromBase: true)
         XCTAssertEqual(field.text, "ideeën zijn geïnteresseerd in België")
-        type(" v")
-        hold("i", pick: "í")
-        hold("j", pick: "j\u{0301}")
-        type("f")
+        typist.type(" v")
+        typist.hold("i", pick: "í", slidingFromBase: true)
+        typist.hold("j", pick: "j\u{0301}", slidingFromBase: true)
+        typist.type("f")
         XCTAssertEqual(field.text, "ideeën zijn geïnteresseerd in België víj́f")
         view.switchLanguage(by: 1)
         XCTAssertEqual(view.engine.language, .english)
@@ -965,5 +792,50 @@ extension FullKeyboardEngineTests {
             tapAt(point(.space))
         }
         XCTAssertEqual(target.text, "yes zoo ")
+    }
+}
+
+/// Types on a keyboard's engine by key, each touch with an id of its own.
+@MainActor
+private final class LanguageTypist {
+    let engine: FullKeyboardEngine
+    var id: Int
+
+    init(engine: FullKeyboardEngine, id: Int) {
+        self.engine = engine
+        self.id = id
+    }
+
+    func tap(_ kind: KeyKind) {
+        let key = engine.layout.key(kind)!
+        let centre = CGPoint(x: key.frame.midX, y: key.frame.midY)
+        id += 1
+        engine.touchBegan(id: id, at: centre)
+        engine.touchEnded(id: id, at: centre)
+    }
+
+    func press(_ character: String) { tap(.character(character)) }
+
+    func type(_ keys: String) {
+        for character in keys { tap(character == " " ? .space : .character(String(character))) }
+    }
+
+    /// Holds `character` and slides to `pick`. A wide menu can open with a cell already under
+    /// the finger, where only a slide from the highlighted base cell selects.
+    func hold(_ character: String, pick: String, slidingFromBase: Bool = false) {
+        let key = engine.layout.key(.character(character))!
+        id += 1
+        engine.touchBegan(id: id, at: CGPoint(x: key.frame.midX, y: key.frame.midY))
+        XCTAssertTrue(engine.openAccentMenuIfEligible(forTouch: id), character)
+        guard let menu = engine.activeAccentMenu, let index = menu.options.firstIndex(of: pick) else {
+            return XCTFail("\(character): no \(pick)")
+        }
+        if slidingFromBase {
+            let base = menu.cellFrames[menu.selectedIndex]
+            engine.touchMoved(id: id, to: CGPoint(x: base.midX, y: base.midY))
+        }
+        let cell = menu.cellFrames[index]
+        engine.touchMoved(id: id, to: CGPoint(x: cell.midX, y: cell.midY))
+        engine.touchEnded(id: id, at: CGPoint(x: cell.midX, y: cell.midY))
     }
 }

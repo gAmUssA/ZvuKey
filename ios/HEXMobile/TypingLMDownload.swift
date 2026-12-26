@@ -11,7 +11,7 @@ import SwiftUI
 /// maps (`TypingLMTokenizer.compile`). The raw package and the zip go once that is done, and
 /// the folder is marked complete last, so the keyboard never loads half of one.
 nonisolated enum TypingLMInstaller {
-    enum InstallError: Error, Equatable, LocalizedError {
+    enum InstallError: ModelArchiveFailure, Equatable, LocalizedError {
         case badStatus(Int)
         case sizeMismatch(got: Int64, expected: Int64)
         case checksumMismatch
@@ -55,22 +55,12 @@ nonisolated enum TypingLMInstaller {
         preparing: () -> Void = {}
     ) async throws -> URL {
         let fm = FileManager.default
-        try CohereNanoModelStore.prepareRoot(root)
+        try SpeechModelStore.prepareFolder(root)
         let target = root.appendingPathComponent(TypingLMModelStore.folderName, isDirectory: true)
         if TypingLMModelStore.installed(in: target, release: release, requiresMarker: true) != nil { return target }
 
         let partial = partialURL(for: release, in: root)
-        if let size = CleanupV3ModelStore.fileSize(of: partial), size > release.bytes {
-            try? fm.removeItem(at: partial)
-        }
-        try await fetch(partial)
-        try Task.checkCancellation()
-        do {
-            try verify(partial, release: release)
-        } catch {
-            try? fm.removeItem(at: partial)
-            throw error
-        }
+        try await archive(for: release).install(to: partial, fetch: fetch)
         preparing()
 
         let staging = stagingURL(in: root)
@@ -122,13 +112,6 @@ nonisolated enum TypingLMInstaller {
         }
     }
 
-    /// The zip must be the release's, byte for byte, before anything in it is read.
-    static func verify(_ archive: URL, release: TypingLMModelStore.Release) throws {
-        let got = CleanupV3ModelStore.fileSize(of: archive) ?? 0
-        guard got == release.bytes else { throw InstallError.sizeMismatch(got: got, expected: release.bytes) }
-        guard try CleanupV3ModelStore.sha256(of: archive) == release.sha256 else { throw InstallError.checksumMismatch }
-    }
-
     /// Deletes the model and anything a download left; returns the bytes that freed. The
     /// marker goes first, so a keyboard that looks meanwhile finds nothing to load.
     @discardableResult
@@ -147,122 +130,8 @@ nonisolated enum TypingLMInstaller {
         return freed
     }
 
-    /// Downloads the release's zip to `partial`, from where an earlier try stopped.
-    /// `progress`: the share downloaded, as it grows.
-    static func fetchArchive(
-        release: TypingLMModelStore.Release = TypingLMModelStore.release,
-        to partial: URL,
-        session: URLSession = .shared,
-        progress: @escaping @Sendable (Double) -> Void = { _ in }
-    ) async throws {
-        let offset = CleanupV3ModelStore.fileSize(of: partial) ?? 0
-        guard offset < release.bytes else { return }
-        var request = URLRequest(url: release.downloadURL)
-        if offset > 0 {
-            request.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range")
-        }
-        let writer = TypingLMArchiveWriter(url: partial, offset: offset, expected: release.bytes, progress: progress)
-        try await writer.run(request, session: session)
-    }
-}
-
-/// Writes a download to its `.partial` as it arrives, never past the size the release
-/// names, and says how far it is.
-private nonisolated final class TypingLMArchiveWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    private let lock = NSLock()
-    private let url: URL
-    private let offset: Int64
-    private let expected: Int64
-    private let progress: @Sendable (Double) -> Void
-    private var handle: FileHandle?
-    private var written: Int64 = 0
-    private var reported = 0.0
-    private var failure: Error?
-    private var continuation: CheckedContinuation<Void, Error>?
-
-    init(url: URL, offset: Int64, expected: Int64, progress: @escaping @Sendable (Double) -> Void) {
-        self.url = url
-        self.offset = offset
-        self.expected = expected
-        self.progress = progress
-        if !FileManager.default.fileExists(atPath: url.path) {
-            FileManager.default.createFile(atPath: url.path, contents: nil)
-        }
-    }
-
-    func run(_ request: URLRequest, session: URLSession) async throws {
-        let task = session.dataTask(with: request)
-        task.delegate = self
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                lock.withLock { self.continuation = continuation }
-                task.resume()
-            }
-        } onCancel: {
-            task.cancel()
-        }
-    }
-
-    func urlSession(
-        _ session: URLSession,
-        dataTask: URLSessionDataTask,
-        didReceive response: URLResponse,
-        completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void
-    ) {
-        // A file URL (the simulator's override) has no status: it is the whole file.
-        let status = (response as? HTTPURLResponse)?.statusCode ?? (response.url?.isFileURL == true ? 200 : 0)
-        let opened: Bool = lock.withLock {
-            guard status == 200 || status == 206, let handle = try? FileHandle(forWritingTo: url) else {
-                failure = TypingLMInstaller.InstallError.badStatus(status)
-                return false
-            }
-            let start = status == 206 ? offset : 0
-            try? handle.truncate(atOffset: UInt64(start))
-            _ = try? handle.seekToEnd()
-            written = start
-            self.handle = handle
-            return true
-        }
-        completionHandler(opened ? .allow : .cancel)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        let share: Double? = lock.withLock {
-            guard let handle else { return nil }
-            guard written + Int64(data.count) <= expected else {
-                failure = TypingLMInstaller.InstallError.sizeMismatch(got: written + Int64(data.count), expected: expected)
-                dataTask.cancel()
-                return nil
-            }
-            do {
-                try handle.write(contentsOf: data)
-            } catch {
-                failure = error
-                dataTask.cancel()
-                return nil
-            }
-            written += Int64(data.count)
-            let share = expected > 0 ? Double(written) / Double(expected) : 0
-            guard share - reported >= 0.01 || written == expected else { return nil }
-            reported = share
-            return share
-        }
-        if let share { progress(share) }
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let (continuation, result): (CheckedContinuation<Void, Error>?, Error?) = lock.withLock {
-            try? handle?.close()
-            handle = nil
-            let continuation = self.continuation
-            self.continuation = nil
-            return (continuation, failure ?? error)
-        }
-        if let result {
-            continuation?.resume(throwing: result)
-        } else {
-            continuation?.resume()
-        }
+    static func archive(for release: TypingLMModelStore.Release = TypingLMModelStore.release) -> ModelArchive<InstallError> {
+        ModelArchive(source: release.downloadURL, bytes: release.bytes, sha256: release.sha256)
     }
 }
 
@@ -325,7 +194,8 @@ final class TypingLMDownload {
         install: @escaping InstallRunner = { onProgress, onPreparing in
             try await TypingLMInstaller.install(
                 fetch: { partial in
-                    try await TypingLMInstaller.fetchArchive(to: partial, progress: onProgress)
+                    let archive = TypingLMInstaller.archive()
+                    try await archive.fetch(to: partial) { onProgress(Double($0) / Double(archive.bytes)) }
                 },
                 preparing: onPreparing
             )

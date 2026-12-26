@@ -159,8 +159,7 @@ final class EmojiSuggesterTests: XCTestCase {
         XCTAssertEqual(try word("heart", "de"), ["❤️"], "English chat words on every layout")
     }
 
-    /// X and TestFlight: Apple's keyboard offers the emoji as you type its name; Hex offered it
-    /// only after the space. The strip now offers it while the word is typed: in the next
+    /// The strip offers the emoji of a word while it is typed: in the next
     /// empty slot or the right slot's place, never in place of what you typed, the word space
     /// puts in or your own words, never while space would put in another word, and only in a
     /// field that takes emoji.
@@ -507,7 +506,7 @@ final class EmojiSuggesterTests: XCTestCase {
             let begin = CACurrentMediaTime()
             for sentence in sentences {
                 let context = EmojiContext(before: sentence.text + " ", stopwords: library.stopwords)
-                let top = EmojiSuggester.suggestions(context: context, library: library, neighbors: nil, limit: 5, fill: false)
+                let top = EmojiSuggester.suggestions(context: context, library: library, limit: 5, fill: false)
                     .map { Self.plain(library.entries[$0].emoji) }
                 let accepted = Set(sentence.accept.map(Self.plain))
                 if top.contains(where: accepted.contains) { hits += 1 }

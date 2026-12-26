@@ -2874,7 +2874,7 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertFalse(unmetered(expensive: true, cellular: true), "ordinary cellular")
     }
 
-    func testParakeetsFilesMoveIntoTheAppGroupRatherThanDownloadingAgain() throws {
+    func testParakeetsFoldersAreInTheAppGroupUnderFluidAudiosNames() throws {
         XCTAssertEqual(ParakeetTranscriber.cacheDirectory.lastPathComponent, SpeechModelStore.parakeetV2Folder)
         XCTAssertEqual(ParakeetTranscriber.cacheDirectory, SpeechModelStore.parakeetV2)
         XCTAssertEqual(ParakeetUltraModel.directory, SpeechModelStore.parakeetUltra)
@@ -2883,60 +2883,6 @@ final class DictationControllerTests: XCTestCase {
             Repo.parakeetUltra.folderName,
             "FluidAudio's native .ultra loader resolves Repo.parakeetUltra.folderName"
         )
-        let files = FileManager.default
-        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? files.removeItem(at: root) }
-        let old = root.appendingPathComponent("old")
-        let new = root.appendingPathComponent("group/new")
-        func partial(in folder: URL) throws {
-            try files.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Data("w".utf8).write(to: folder.appendingPathComponent("weight.bin.partial"))
-        }
-        let compiled = ParakeetCompileRecord(key: "test.compiledForSystem", defaults: defaults, system: "27.2")
-        compiled.markCurrent()
-        try partial(in: old)
-        SpeechModelStore.move(from: old, to: new, isComplete: { _ in false }, forgetting: compiled, fileManager: files)
-        XCTAssertTrue(files.fileExists(atPath: new.appendingPathComponent("weight.bin.partial").path), "a download under way moves, partial file and all")
-        XCTAssertFalse(files.fileExists(atPath: old.path))
-        XCTAssertFalse(SpeechModelStore.isComplete(new))
-        XCTAssertFalse(compiled.isCurrent, "Core ML compiles moved files again, and the next load says so")
-
-        compiled.markCurrent()
-        SpeechModelStore.markComplete(new)
-        try partial(in: old)
-        SpeechModelStore.move(from: old, to: new, isComplete: { SpeechModelStore.isComplete($0) }, forgetting: compiled, fileManager: files)
-        XCTAssertTrue(SpeechModelStore.isComplete(new), "a complete copy in the App Group stays")
-        XCTAssertFalse(files.fileExists(atPath: old.path), "and the old, partial one goes")
-        XCTAssertTrue(compiled.isCurrent, "nothing moved: what Core ML compiled still holds")
-
-        // 0.15.5 -> 0.18.5 migration: a complete `parakeet-ultra-coreml-95eaa59` folder stays
-        // readable by the keyboard before Hex opens, then renames in place to `parakeet-ultra`
-        // without re-downloading, even over an interrupted partial at the new path.
-        let speechModels = root.appendingPathComponent("SpeechModels", isDirectory: true)
-        let legacyUltra = speechModels.appendingPathComponent(SpeechModelStore.legacyParakeetUltraFolder, isDirectory: true)
-        let currentUltra = speechModels.appendingPathComponent(SpeechModelStore.parakeetUltraFolder, isDirectory: true)
-        try ParakeetUltraModel.writeStubCompleteModel(in: legacyUltra)
-        XCTAssertTrue(ParakeetUltraModel.isDownloaded(in: legacyUltra))
-        XCTAssertEqual(
-            SpeechModelStore.availableParakeetUltra(in: speechModels),
-            legacyUltra,
-            "the keyboard still finds a complete 0.15.5 Ultra folder before Hex opens to rename it"
-        )
-        try partial(in: currentUltra)
-        XCTAssertFalse(ParakeetUltraModel.isDownloaded(in: currentUltra))
-        compiled.markCurrent()
-        SpeechModelStore.move(
-            from: legacyUltra,
-            to: currentUltra,
-            isComplete: { ParakeetUltraModel.isDownloaded(in: $0) },
-            forgetting: compiled,
-            fileManager: files
-        )
-        XCTAssertFalse(files.fileExists(atPath: legacyUltra.path))
-        XCTAssertTrue(ParakeetUltraModel.isDownloaded(in: currentUltra))
-        XCTAssertTrue(AsrModels.modelsExist(at: currentUltra, version: .ultra))
-        XCTAssertEqual(SpeechModelStore.availableParakeetUltra(in: speechModels), currentUltra)
-        XCTAssertFalse(compiled.isCurrent)
     }
 
     func testTheMultilingualDownloadResumesFromItsPartialFileAndSaysItsBytes() async throws {

@@ -142,7 +142,7 @@ struct CompactUltraPage: View {
         guard MultilingualParakeetSettings().language() != nil else {
             return String(localized: "Choose a language supported by Parakeet Ultra, such as Russian or English.")
         }
-        guard SpeechModelStore.isComplete(SpeechModelStore.availableParakeetUltra) else {
+        guard SpeechModelStore.isComplete(SpeechModelStore.parakeetUltra) else {
             return String(localized: "Wait for the regular Parakeet Ultra download to finish in Dictation.")
         }
         return nil

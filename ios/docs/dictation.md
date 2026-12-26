@@ -748,10 +748,7 @@ FluidInference's Core ML build (`Repo.parakeetUltra`, 632 MB, each file streamed
 `.partial` and resumed by byte range through FluidAudio `0.18.5`'s `ModelHub`) into the
 shared App Group (`SpeechModelStore.parakeetUltra`, `parakeet-ultra`), out of backups,
 beside that engine (`ParakeetUltraDownload`): home and the switch say "Downloading the
-multilingual model: 123.4 MB of 632.2 MB" with a bar. Earlier `0.15.5` installs at
-`parakeet-ultra-coreml-95eaa59` (in the App Group or the app's Application Support) are
-renamed in place at launch (`moveLegacyDownloads`), and `SpeechModelStore.availableParakeetUltra`
-lets the keyboard still load a complete `0.15.5` folder before ZvuKey next opens. A
+multilingual model: 123.4 MB of 632.2 MB" with a bar. A
 dropped connection, or bytes that stop for 20 s, tries again by itself after 2, 4, 8,
 16, then 30 s, starting over whenever it got further; in the background it waits for
 ZvuKey to come back to the front, which picks it up at once (and starts a fresh
@@ -821,9 +818,8 @@ keyboard would use it (`SpeechModelHomeCard`: the switch on, an iPhone that fits
 and no other engine); once it's ready in the keyboard the card can be dismissed, for good. The keyboard's own dictation transcribes with Parakeet in
 the keyboard's process (`HEXKeyboard/KeyboardParakeet.swift`), with the app closed:
 V2 for English, and Parakeet Ultra for a language **Dictation → Model → Parakeet Ultra**
-dictates once its files are there. Parakeet's files moved from the app's Application Support into the App
-Group (`SpeechModelStore`), renamed in place at launch (`moveLegacyDownloads`) rather
-than downloaded again; each folder is marked complete (`.hex-complete`) once every file
+dictates once its files are there. Parakeet's files are in the App Group
+(`SpeechModelStore`); each folder is marked complete (`.hex-complete`) once every file
 is there, and the keyboard loads only a marked one. The keyboard loads it after its
 first frame and launch work, off the main thread (the preprocessor on the CPU, the rest
 on the CPU and Neural Engine, one chunk at a time, never the GPU, which iOS gives a
@@ -868,9 +864,7 @@ it writes `shortOfMemory` rather than nothing, and a model still loaded says rea
 ZvuKey cleared it. Where the plan picks no model (a limit under 131 MB, another language, nothing
 downloaded) the keyboard writes nothing and ZvuKey says why from the same plan: a limit under
 131 MB says so even with the model downloaded, as a download turned on by hand skips the
-hold. A `.unavailable` without a reason can only come from a keyboard before 1.0.5 (the
-reason is written before the state), says nothing true, and ZvuKey forgets it at launch
-(`forgetUnavailableWithoutReason`; TestFlight build 153 on an iPhone 14 showed it), so no
+hold. The keyboard writes a reason with every `.unavailable`, before the state, so no
 reason means the keyboard hasn't said anything since: "Downloaded. The keyboard gets it
 ready the next time it opens." The two memory causes carry their numbers where the keyboard
 measured them, whole megabytes rounded down, and stay on the iPhone: "This iPhone's keyboard

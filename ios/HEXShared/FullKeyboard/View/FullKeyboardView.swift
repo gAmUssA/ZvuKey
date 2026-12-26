@@ -293,7 +293,6 @@ final class FullKeyboardView: UIView {
         globeButton.addTarget(self, action: #selector(globeTapped), for: .touchUpInside)
 
         hexKey.onPress = { [weak self] at in self?.model.onHexKeyPress?(at) }
-        hexKey.onPressAbandoned = { [weak self] in self?.model.onHexKeyAbandon?() }
         hexKey.onHold = { [weak self] in self?.hexKeyHeld() }
         hexKey.onHoldRelease = { [weak self] in self?.hexKeyReleased() }
         hexKey.onMenuOpen = { [weak self] point in
@@ -842,7 +841,6 @@ final class FullKeyboardView: UIView {
         let next = FullKeyboardPalette(isDark: isDark, theme: keyboardTheme)
         // iOS's glass is the background, with or without a theme: a theme colours the keys.
         backgroundColor = drawsBackdrop ? next.backdrop : .clear
-        stripView.inSystemPlatter = !drawsBackdrop
         guard next != palette || !didApplyPalette else { return }
         didApplyPalette = true
         palette = next

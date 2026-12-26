@@ -82,7 +82,6 @@ final class KeyboardThemeTests: XCTestCase {
         assertSameColor(light.keyHeldFill, color(0xDEDEDE))
         assertSameColor(light.functionHeldFill, color(0xC5C5C9))
         assertSameColor(light.spaceHeldFill, color(0xF2F2F7))
-        assertSameColor(light.keyShadow, .clear)
         assertSameColor(light.popupFill, .white)
         assertSameColor(light.bubbleFill, .white)
         assertSameColor(light.accentSelectFill, color(0xE3E3E6))
@@ -101,7 +100,6 @@ final class KeyboardThemeTests: XCTestCase {
         assertSameColor(dark.keyHeldFill, UIColor(white: 1, alpha: 0.32))
         assertSameColor(dark.functionHeldFill, UIColor(white: 1, alpha: 0.44))
         assertSameColor(dark.spaceHeldFill, UIColor(white: 1, alpha: 0.1))
-        assertSameColor(dark.keyShadow, .clear)
         assertSameColor(dark.popupFill, color(0x4E5056))
         assertSameColor(dark.bubbleFill, color(0x3F3F41))
         assertSameColor(dark.accentSelectFill, color(0x57575A))
@@ -140,7 +138,6 @@ final class KeyboardThemeTests: XCTestCase {
                 assertSameColor(themed.bubbleFill, colors.bubbleFill, label)
                 assertSameColor(themed.actionFill, colors.actionFill, label)
                 assertSameColor(themed.keyText, colors.hasDarkLabels ? .black : .white, label)
-                assertSameColor(themed.keyShadow, .clear, label)
             }
         }
     }

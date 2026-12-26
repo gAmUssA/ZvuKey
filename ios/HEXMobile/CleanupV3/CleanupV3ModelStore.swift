@@ -42,7 +42,7 @@ nonisolated enum CleanupV3ModelStore {
     static let runtimeName = "runtime.json"
     static let pinName = ".pin"
 
-    enum StoreError: Error, Equatable, LocalizedError {
+    enum StoreError: ModelArchiveFailure, Equatable, LocalizedError {
         case notInstalled
         case badStatus(Int)
         case sizeMismatch(got: Int64, expected: Int64)
@@ -87,14 +87,6 @@ nonisolated enum CleanupV3ModelStore {
         }
         #endif
         return modelsDirectory.appendingPathComponent(taggerV3MacOS.root, isDirectory: true)
-    }
-
-    static func prepareModelsDirectory(_ directory: URL = modelsDirectory) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        var folder = directory
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? folder.setResourceValues(values)
     }
 
     static func pinMatches(in folder: URL, artifact: Artifact = taggerV3MacOS) -> Bool {
@@ -147,7 +139,7 @@ nonisolated enum CleanupV3ModelStore {
             if CohereNanoModelStore.isDirectory(entry, fm) {
                 try hashDirectoryContents(at: entry, into: &hasher)
             } else {
-                let fileDigest = try sha256(of: entry)
+                let fileDigest = try ModelFilePin.digest(of: entry)
                 hasher.update(data: Data(fileDigest.utf8))
             }
         }
@@ -216,25 +208,14 @@ nonisolated enum CleanupV3ModelStore {
         fetchArchive: (URL) async throws -> Void
     ) async throws -> URL {
         let fm = FileManager.default
-        try prepareModelsDirectory(modelsDir)
+        try SpeechModelStore.prepareFolder(modelsDir)
         let target = modelsDir.appendingPathComponent(artifact.root, isDirectory: true)
         if pinMatches(in: target, artifact: artifact) && isReady(target) {
             return target
         }
 
         let partial = artifact.partialURL(in: modelsDir)
-        if let existingSize = fileSize(of: partial), existingSize > artifact.bytes {
-            try? fm.removeItem(at: partial)
-        }
-
-        try await fetchArchive(partial)
-
-        do {
-            try verifyArchive(at: partial, artifact: artifact)
-        } catch {
-            try? fm.removeItem(at: partial)
-            throw error
-        }
+        try await archive(for: artifact).install(to: partial, fetch: fetchArchive)
 
         let staging = modelsDir.appendingPathComponent(".\(artifact.name).unpacking", isDirectory: true)
         try? fm.removeItem(at: staging)
@@ -266,19 +247,8 @@ nonisolated enum CleanupV3ModelStore {
         }
     }
 
-    static func fetchArchive(
-        artifact: Artifact = taggerV3MacOS,
-        to partial: URL,
-        session: URLSession = .shared
-    ) async throws {
-        let offset = fileSize(of: partial) ?? 0
-        guard offset < artifact.bytes else { return }
-        var request = URLRequest(url: artifact.downloadURL)
-        if offset > 0 {
-            request.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range")
-        }
-        let writer = try CleanupArchiveWriter(url: partial, offset: offset)
-        try await writer.run(request, session: session)
+    private static func archive(for artifact: Artifact) -> ModelArchive<StoreError> {
+        ModelArchive(source: artifact.downloadURL, bytes: artifact.bytes, sha256: artifact.sha256)
     }
 
     static func startInstall(
@@ -301,7 +271,7 @@ nonisolated enum CleanupV3ModelStore {
                     artifact: artifact,
                     modelsDir: modelsDir
                 ) { partial in
-                    try await fetchArchive(artifact: artifact, to: partial)
+                    try await archive(for: artifact).fetch(to: partial)
                 }
                 _ = try resolveCompiledModelURL(in: folder)
                 installCoordinator.finishAttempt(succeeded: true)
@@ -333,28 +303,6 @@ nonisolated enum CleanupV3ModelStore {
             monitor.start(queue: DispatchQueue.global(qos: .utility))
         }
         return unmetered
-    }
-
-    static func verifyArchive(at archive: URL, artifact: Artifact) throws {
-        let got = fileSize(of: archive) ?? 0
-        guard got == artifact.bytes else {
-            throw StoreError.sizeMismatch(got: got, expected: artifact.bytes)
-        }
-        guard try sha256(of: archive) == artifact.sha256 else {
-            throw StoreError.checksumMismatch
-        }
-    }
-
-    static func sha256(of url: URL) throws -> String {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while try autoreleasepool(invoking: {
-            guard let chunk = try handle.read(upToCount: 4 << 20), !chunk.isEmpty else { return false }
-            hasher.update(data: chunk)
-            return true
-        }) {}
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     static func fileSize(of url: URL) -> Int64? {
@@ -423,83 +371,5 @@ private nonisolated final class CleanupCompileResultBox: @unchecked Sendable {
 
     func get() throws -> URL {
         try lock.withLock { try result.get() }
-    }
-}
-
-private nonisolated final class CleanupArchiveWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    private let lock = NSLock()
-    private let url: URL
-    private let offset: Int64
-    private var handle: FileHandle?
-    private var failure: Error?
-    private var continuation: CheckedContinuation<Void, Error>?
-
-    init(url: URL, offset: Int64) throws {
-        self.url = url
-        self.offset = offset
-        if !FileManager.default.fileExists(atPath: url.path) {
-            FileManager.default.createFile(atPath: url.path, contents: nil)
-        }
-    }
-
-    func run(_ request: URLRequest, session: URLSession) async throws {
-        let task = session.dataTask(with: request)
-        task.delegate = self
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                lock.withLock { self.continuation = continuation }
-                task.resume()
-            }
-        } onCancel: {
-            task.cancel()
-        }
-    }
-
-    func urlSession(
-        _ session: URLSession,
-        dataTask: URLSessionDataTask,
-        didReceive response: URLResponse,
-        completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void
-    ) {
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        let opened: Bool = lock.withLock {
-            guard status == 200 || status == 206, let handle = try? FileHandle(forWritingTo: url) else {
-                failure = CleanupV3ModelStore.StoreError.badStatus(status)
-                return false
-            }
-            let start = status == 206 ? offset : 0
-            try? handle.truncate(atOffset: UInt64(start))
-            _ = try? handle.seekToEnd()
-            self.handle = handle
-            return true
-        }
-        completionHandler(opened ? .allow : .cancel)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        lock.withLock {
-            guard let handle else { return }
-            do {
-                try handle.write(contentsOf: data)
-            } catch {
-                failure = error
-                dataTask.cancel()
-            }
-        }
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let (continuation, result): (CheckedContinuation<Void, Error>?, Error?) = lock.withLock {
-            try? handle?.close()
-            handle = nil
-            let continuation = self.continuation
-            self.continuation = nil
-            return (continuation, failure ?? error)
-        }
-        if let result {
-            continuation?.resume(throwing: result)
-        } else {
-            continuation?.resume()
-        }
     }
 }

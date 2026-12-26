@@ -14,7 +14,7 @@ nonisolated struct TypingLMSnapshot: Sendable {
     /// The left context the odds are for (`TypingLMContext.key`).
     let contextKey: String
     /// Inference duration of the boundary prefetch that produced this snapshot, in ms.
-    let prefetchMS: Double?
+    var prefetchMS: Double?
     /// The likeliest whole words after the context, likeliest first (`KeyboardNeuralLM` fills
     /// them off the keystroke, when its row is worked out). Empty for a snapshot that carries
     /// none: a test's, or one whose words the strip must not read.
@@ -31,12 +31,6 @@ nonisolated struct TypingLMSnapshot: Sendable {
         self.prefetchMS = prefetchMS
         self.ranked = topWords
         self.lookup = lookup
-    }
-
-    /// The likeliest whole words after the context, at most `limit`: each is one token the
-    /// tokenizer spells as that word (`KeyboardNeuralLM.wholeWords`), never a piece.
-    func topWords(limit: Int = 3) -> [Word] {
-        Array(ranked.prefix(max(0, limit)))
     }
 
     /// Every whole word the snapshot keeps, likeliest first: all of what the boundary worked

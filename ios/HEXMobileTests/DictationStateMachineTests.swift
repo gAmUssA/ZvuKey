@@ -26,7 +26,6 @@ private final class StateTestAudioManager: AudioManaging {
     var keepaliveShouldThrow = false
     var captureShouldThrow = false
     var nextCaptureDuration: TimeInterval = 1.2
-    var deactivateCount = 0
     var createdCaptures: [StateTestAudioCapture] = []
 
     var onSystemEvent: ((AudioSystemEvent) -> Void)?
@@ -50,7 +49,6 @@ private final class StateTestAudioManager: AudioManaging {
 
     func deactivateSession() {
         isKeepaliveRunning = false
-        deactivateCount += 1
     }
 
     func beginCapture(

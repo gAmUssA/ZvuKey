@@ -70,8 +70,7 @@ final class IsolatedSpeechModels {
                 return StubUltra(languageIdentifier: language, error: self?.ultraLoadError)
             },
             makeCohereNano: { language, _ in StubUltra(engine: .cohereNano, languageIdentifier: language, error: nil) },
-            startKeyboardDownload: { [weak self] in self?.keyboardDownloads += 1 },
-            moveLegacyDownloads: {}
+            startKeyboardDownload: { [weak self] in self?.keyboardDownloads += 1 }
         )
     }
 }

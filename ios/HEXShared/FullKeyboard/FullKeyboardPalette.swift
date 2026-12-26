@@ -80,8 +80,6 @@ struct FullKeyboardPalette: Equatable {
     var spaceHeldFill: UIColor { colors?.spaceHeldFill ?? (isDark ? UIColor(white: 1, alpha: 0.1) : Self.rgb(0xF2F2F7)) }
     /// Secondary fill for non-key chips and the recording panel's cancel pill.
     var functionFill: UIColor { isDark ? UIColor(white: 1, alpha: 0.09) : UIColor(white: 0, alpha: 0.065) }
-    /// Flat keycaps, with or without a theme.
-    var keyShadow: UIColor { .clear }
 
     /// Opaque so balloons and menus float cleanly over the strip and neighbouring keys.
     var popupFill: UIColor { isDark ? Self.rgb(0x4E5056) : .white }
@@ -131,12 +129,9 @@ struct FullKeyboardPalette: Equatable {
 
 extension CGContext {
     /// Draws a continuous-corner iOS 26 Liquid Glass keycap with no legacy under-shadow.
-    func fillKeycap(_ rect: CGRect, fill: UIColor, shadow: UIColor = .clear, radius: CGFloat = FullKeyboardPalette.cornerRadius) {
+    func fillKeycap(_ rect: CGRect, fill: UIColor, radius: CGFloat = FullKeyboardPalette.cornerRadius) {
         let path = UIBezierPath(roundedRect: rect, cornerRadius: radius).cgPath
         saveGState()
-        if shadow != .clear {
-            setShadow(offset: CGSize(width: 0, height: 1), blur: 0.5, color: shadow.cgColor)
-        }
         addPath(path)
         setFillColor(fill.cgColor)
         fillPath()

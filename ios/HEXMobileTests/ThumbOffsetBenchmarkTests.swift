@@ -23,26 +23,6 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         KeyboardLanguage.systemMajorVersion = savedMajorVersion
     }
 
-    private struct SplitMix64 {
-        private var state: UInt64
-        init(seed: UInt64) { self.state = seed }
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-        mutating func unit() -> Double {
-            Double(next() >> 11) * 0x1.0p-53
-        }
-        mutating func gaussian() -> Double {
-            let u1 = max(1e-12, unit())
-            let u2 = unit()
-            return (-2.0 * log(u1)).squareRoot() * cos(2.0 * .pi * u2)
-        }
-    }
-
     private struct Persona {
         let name: String
         let width: CGFloat
@@ -54,17 +34,25 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         let sigmaY: Double        // in key pitches
     }
 
-    private func makeRig(
-        width: CGFloat = 402,
-        orientation: KeyboardOrientation = .portrait,
-        horizontalInset: CGFloat = 0
-    ) throws -> (
+    private typealias Rig = (
         target: FixtureTextTarget,
         engine: FullKeyboardEngine,
         defaults: UserDefaults,
         suiteName: String,
         advanceClock: (TimeInterval) -> Void
-    ) {
+    )
+
+    private func tap(_ point: CGPoint, on rig: Rig, then interval: TimeInterval = 0.10) {
+        rig.engine.touchBegan(id: 1, at: point)
+        rig.engine.touchEnded(id: 1, at: point)
+        rig.advanceClock(interval)
+    }
+
+    private func makeRig(
+        width: CGFloat = 402,
+        orientation: KeyboardOrientation = .portrait,
+        horizontalInset: CGFloat = 0
+    ) throws -> Rig {
         let suiteName = "ThumbOffsetBench-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         let target = FixtureTextTarget()
@@ -83,13 +71,6 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         engine.autocorrect.decoder = TypingDecoder(model: model)
         engine.configureForField()
         return (target, engine, defaults, suiteName, { dt in now += dt })
-    }
-
-    private static func normalize(_ text: String) -> String {
-        text
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
     }
 
     /// Exact two-sided binomial McNemar p-value for discordant pairs (b = afterOnlyRight, c = beforeOnlyRight).
@@ -225,22 +206,14 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                             y: key.frame.midY + CGFloat(rng.gaussian() * 0.22) * geo.pitch.height
                         )
                         let p = Self.projectOntoNearestLetterKey(raw, layout: offRig.engine.layout)
-                        offRig.engine.touchBegan(id: 1, at: p)
-                        offRig.engine.touchEnded(id: 1, at: p)
-                        offRig.advanceClock(0.11)
-                        onRig.engine.touchBegan(id: 1, at: p)
-                        onRig.engine.touchEnded(id: 1, at: p)
-                        onRig.advanceClock(0.11)
+                        tap(p, on: offRig, then: 0.11)
+                        tap(p, on: onRig, then: 0.11)
                     }
-                    offRig.engine.touchBegan(id: 1, at: spacePoint)
-                    offRig.engine.touchEnded(id: 1, at: spacePoint)
-                    offRig.advanceClock(0.11)
-                    onRig.engine.touchBegan(id: 1, at: spacePoint)
-                    onRig.engine.touchEnded(id: 1, at: spacePoint)
-                    onRig.advanceClock(0.11)
+                    tap(spacePoint, on: offRig, then: 0.11)
+                    tap(spacePoint, on: onRig, then: 0.11)
 
-                    let offGot = Self.normalize(String(offRig.target.text.dropFirst(offPrefix)))
-                    let onGot = Self.normalize(String(onRig.target.text.dropFirst(onPrefix)))
+                    let offGot = benchmarkText(String(offRig.target.text.dropFirst(offPrefix)))
+                    let onGot = benchmarkText(String(onRig.target.text.dropFirst(onPrefix)))
                     if offGot != onGot { mismatches += 1 }
                     if offGot == word { offHits += 1 }
                     if onGot == word { onHits += 1 }
@@ -275,14 +248,10 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                     let dx: CGFloat = pass == 0 ? 0 : (i % 2 == 0 ? 6.0 : -6.0)
                     let dy: CGFloat = pass == 0 ? 0 : (i % 3 == 0 ? 4.5 : -4.5)
                     let p = CGPoint(x: key.frame.midX + dx, y: key.frame.midY + dy)
-                    onRig.engine.touchBegan(id: 1, at: p)
-                    onRig.engine.touchEnded(id: 1, at: p)
-                    onRig.advanceClock(0.10)
+                    tap(p, on: onRig)
                 }
-                onRig.engine.touchBegan(id: 1, at: spacePoint)
-                onRig.engine.touchEnded(id: 1, at: spacePoint)
-                onRig.advanceClock(0.10)
-                let got = Self.normalize(String(onRig.target.text.dropFirst(baseLen)))
+                tap(spacePoint, on: onRig)
+                let got = benchmarkText(String(onRig.target.text.dropFirst(baseLen)))
                 cleanTotal += 1
                 if got != word { cleanFP += 1 }
             }
@@ -405,12 +374,9 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                         for ch in "ok" {
                             let f = adaptRig.engine.layout.key(.character(String(ch)))!.frame
                             let p = CGPoint(x: f.midX, y: f.midY)
-                            adaptRig.engine.touchBegan(id: 1, at: p)
-                            adaptRig.engine.touchEnded(id: 1, at: p)
-                            adaptRig.advanceClock(0.10)
+                            tap(p, on: adaptRig)
                         }
-                        adaptRig.engine.touchBegan(id: 1, at: spacePoint)
-                        adaptRig.engine.touchEnded(id: 1, at: spacePoint)
+                        tap(spacePoint, on: adaptRig, then: 0)
                     }
                     while adaptRig.target.hasText { adaptRig.target.deleteBackward() }
                     adaptRig.engine.textDidChange()
@@ -419,23 +385,16 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                 }
                 for ch in word {
                     let p = sampleTap(for: ch, sx: 0.18, sy: 0.17)
-                    adaptRig.engine.touchBegan(id: 1, at: p)
-                    adaptRig.engine.touchEnded(id: 1, at: p)
-                    adaptRig.advanceClock(0.10)
+                    tap(p, on: adaptRig)
                 }
-                adaptRig.engine.touchBegan(id: 1, at: spacePoint)
-                adaptRig.engine.touchEnded(id: 1, at: spacePoint)
-                adaptRig.advanceClock(0.10)
+                tap(spacePoint, on: adaptRig)
             }
             for ch in "ok" {
                 let f = adaptRig.engine.layout.key(.character(String(ch)))!.frame
                 let p = CGPoint(x: f.midX, y: f.midY)
-                adaptRig.engine.touchBegan(id: 1, at: p)
-                adaptRig.engine.touchEnded(id: 1, at: p)
-                adaptRig.advanceClock(0.10)
+                tap(p, on: adaptRig)
             }
-            adaptRig.engine.touchBegan(id: 1, at: spacePoint)
-            adaptRig.engine.touchEnded(id: 1, at: spacePoint)
+            tap(spacePoint, on: adaptRig, then: 0)
 
             XCTAssertTrue(touch.isActive, "\(persona.name) must activate after ~100 clean prose words")
             touch.mode = .frozen
@@ -477,22 +436,14 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                         rawTaps.append(CGPoint(x: adaptRig.engine.layout.unsplitX(p.x), y: p.y))
                         let hitCh = adaptRig.engine.layout.hitTest(p)?.character ?? String(ch)
                         hitChars += hitCh.lowercased()
-                        stockRig.engine.touchBegan(id: 1, at: p)
-                        stockRig.engine.touchEnded(id: 1, at: p)
-                        stockRig.advanceClock(0.10)
-                        adaptRig.engine.touchBegan(id: 1, at: p)
-                        adaptRig.engine.touchEnded(id: 1, at: p)
-                        adaptRig.advanceClock(0.10)
+                        tap(p, on: stockRig)
+                        tap(p, on: adaptRig)
                     }
-                    stockRig.engine.touchBegan(id: 1, at: spacePoint)
-                    stockRig.engine.touchEnded(id: 1, at: spacePoint)
-                    stockRig.advanceClock(0.10)
-                    adaptRig.engine.touchBegan(id: 1, at: spacePoint)
-                    adaptRig.engine.touchEnded(id: 1, at: spacePoint)
-                    adaptRig.advanceClock(0.10)
+                    tap(spacePoint, on: stockRig)
+                    tap(spacePoint, on: adaptRig)
 
-                    let beforeWord = Self.normalize(String(stockRig.target.text.dropFirst(stockPrefix)))
-                    let afterWord = Self.normalize(String(adaptRig.target.text.dropFirst(adaptPrefix)))
+                    let beforeWord = benchmarkText(String(stockRig.target.text.dropFirst(stockPrefix)))
+                    let afterWord = benchmarkText(String(adaptRig.target.text.dropFirst(adaptPrefix)))
                     let ebOk = beforeWord == word
                     let eaOk = afterWord == word
                     if ebOk { engineBeforeHits += 1 }
@@ -509,8 +460,8 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                         taps: rawTaps, typed: hitChars, previous: prevWord,
                         literalIsValid: literalValid, keys: personalDecoderKeys
                     )
-                    let dbWord = Self.normalize(decStock?.replacement ?? hitChars)
-                    let daWord = Self.normalize(decPersonal?.replacement ?? hitChars)
+                    let dbWord = benchmarkText(decStock?.replacement ?? hitChars)
+                    let daWord = benchmarkText(decPersonal?.replacement ?? hitChars)
                     let dbOk = dbWord == word
                     let daOk = daWord == word
                     if dbOk { decoderBeforeHits += 1 }
@@ -589,9 +540,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         let delete = CGPoint(x: rig.engine.layout.key(.delete)!.frame.midX, y: rig.engine.layout.key(.delete)!.frame.midY)
 
         func tap(_ p: CGPoint) {
-            rig.engine.touchBegan(id: 1, at: p)
-            rig.engine.touchEnded(id: 1, at: p)
-            rig.advanceClock(0.10)
+            self.tap(p, on: rig)
         }
 
         // 200-word adversarial storm: 50% clean slightly shifted (+0.16 pitch) words interleaved
@@ -668,7 +617,7 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                     tap(CGPoint(x: f.midX + jitter, y: f.midY))
                 }
                 tap(space)
-                let got = Self.normalize(String(rig.target.text.dropFirst(baseLen)))
+                let got = benchmarkText(String(rig.target.text.dropFirst(baseLen)))
                 if got != word { postStormFP += 1 }
             }
         }
@@ -706,12 +655,9 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
         )
         for ch in "car" {
             let f = rollbackRig.engine.layout.key(.character(String(ch)))!.frame
-            rollbackRig.engine.touchBegan(id: 1, at: CGPoint(x: f.midX, y: f.midY))
-            rollbackRig.engine.touchEnded(id: 1, at: CGPoint(x: f.midX, y: f.midY))
-            rollbackRig.advanceClock(0.10)
+            tap(CGPoint(x: f.midX, y: f.midY), on: rollbackRig)
         }
-        rollbackRig.engine.touchBegan(id: 1, at: rbSpace)
-        rollbackRig.engine.touchEnded(id: 1, at: rbSpace)
+        tap(rbSpace, on: rollbackRig, then: 0)
         XCTAssertEqual(rollbackTouch.model.contexts.reduce(0) { $0 + Int($1.accepted) }, 0)
         rollbackRig.engine.deleteBackward()
         rollbackRig.engine.deleteBackward()
@@ -723,12 +669,9 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
                 let f = rollbackRig.engine.layout.key(.character(String(ch)))!.frame
                 p = CGPoint(x: f.midX, y: f.midY)
             }
-            rollbackRig.engine.touchBegan(id: 1, at: p)
-            rollbackRig.engine.touchEnded(id: 1, at: p)
-            rollbackRig.advanceClock(0.10)
+            tap(p, on: rollbackRig)
         }
-        rollbackRig.engine.touchBegan(id: 1, at: rbSpace)
-        rollbackRig.engine.touchEnded(id: 1, at: rbSpace)
+        tap(rbSpace, on: rollbackRig, then: 0)
         XCTAssertEqual(rollbackRig.target.text, "cat is ")
         XCTAssertEqual(rollbackTouch.model.contexts.reduce(0) { $0 + Int($1.weak) }, 3, "only cat's 3 clean taps commit")
         XCTAssertEqual(rollbackTouch.model.contexts.reduce(0) { $0 + Int($1.strong) }, 0, "0 contamination from edited r")

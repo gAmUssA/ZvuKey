@@ -291,7 +291,7 @@ nonisolated enum SpokenCleanupRules {
     }
 
     /// `text` with each edit's range, in order, replaced by its text.
-    private static func splicing(_ edits: [(range: Range<String.Index>, text: String)], into text: String) -> String {
+    static func splicing(_ edits: [(range: Range<String.Index>, text: String)], into text: String) -> String {
         guard !edits.isEmpty else { return text }
         var result = ""
         var cursor = text.startIndex

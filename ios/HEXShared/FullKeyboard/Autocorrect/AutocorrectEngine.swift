@@ -1475,26 +1475,21 @@ final class AutocorrectEngine {
         let language = layoutLanguage
         let letters = layoutLetters
         let guesses = spellingGuesses.flatMap { $0.token == token ? $0.guesses : nil } ?? checker.guesses(for: token)
+        func order(_ guess: EnumeratedSequence<ArraySlice<String>>.Element) -> Double {
+            let cost = Self.singleEditKeyboardCost(
+                from: strippedLower,
+                to: guess.element.replacingOccurrences(of: "'", with: "").lowercased(),
+                language: language,
+                letters: letters
+            ) ?? (2.0 + Double(abs(guess.element.count - token.count)) * 0.3)
+            return cost + Double(guess.offset) * 0.08
+        }
         return guesses
             .compactMap { usableGuess($0, typed: token, among: guesses) }
             .filter { !requiresApostrophe || $0.contains("'") }
             .prefix(8)
             .enumerated()
-            .sorted { a, b in
-                let costA = Self.singleEditKeyboardCost(
-                    from: strippedLower,
-                    to: a.element.replacingOccurrences(of: "'", with: "").lowercased(),
-                    language: language,
-                    letters: letters
-                ) ?? (2.0 + Double(abs(a.element.count - token.count)) * 0.3)
-                let costB = Self.singleEditKeyboardCost(
-                    from: strippedLower,
-                    to: b.element.replacingOccurrences(of: "'", with: "").lowercased(),
-                    language: language,
-                    letters: letters
-                ) ?? (2.0 + Double(abs(b.element.count - token.count)) * 0.3)
-                return (costA + Double(a.offset) * 0.08) < (costB + Double(b.offset) * 0.08)
-            }
+            .sorted { order($0) < order($1) }
             .map(\.element)
     }
 }

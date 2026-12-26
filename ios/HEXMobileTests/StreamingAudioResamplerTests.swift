@@ -357,8 +357,6 @@ final class StreamingAudioResamplerTests: XCTestCase {
             XCTAssertThrowsError(try KeyboardPCMFile(url: badURL, inputSampleRate: badRate))
             XCTAssertFalse(FileManager.default.fileExists(atPath: badURL.path), "Failed init must not leave an orphan WAV")
         }
-        XCTAssertThrowsError(try StreamingAudioResampler(inputSampleRate: 48_000, inputChannels: 0))
-        XCTAssertThrowsError(try StreamingAudioResampler(inputSampleRate: 48_000, inputChannels: 64))
         XCTAssertThrowsError(try StreamingAudioResampler(inputSampleRate: 48_000, maxInputChunkFrames: 0))
 
         // Upsampling (8 kHz), passthrough (16 kHz), fractional (22.05 / 44.1 / 44,099.7 kHz), and high-rate (48 / 96 kHz).
@@ -379,40 +377,8 @@ final class StreamingAudioResamplerTests: XCTestCase {
         }
     }
 
-    func testMultiChannelDownmixPreservesRightAndDiscreteChannelsInStreamAndFiles() throws {
-        // 1. Streaming stereo (48 kHz & 16 kHz) with signal ONLY on the right channel (L = 0, R = 0.8 -> mono 0.4).
-        for inRate in [16_000.0, 48_000.0] {
-            let frames = Int(inRate * 0.5)
-            var interleavedFloats = [Float](repeating: 0, count: frames * 2)
-            var interleavedPCM = [Int16](repeating: 0, count: frames * 2)
-            for f in 0..<frames {
-                let s = 0.8 * sin(2.0 * .pi * 440.0 * Double(f) / inRate)
-                interleavedFloats[f * 2 + 1] = Float(s)
-                interleavedPCM[f * 2 + 1] = Int16((s * 32_767.0).rounded())
-            }
-
-            let floatResampler = try StreamingAudioResampler(inputSampleRate: inRate, outputSampleRate: 16_000, inputChannels: 2)
-            var floatOut: [Float] = []
-            try interleavedFloats.withUnsafeBufferPointer { buf in
-                try floatResampler.append(floats: buf) { floatOut.append(contentsOf: $0) }
-            }
-            try floatResampler.flushFloats { floatOut.append(contentsOf: $0) }
-            let floatInterior = Array(floatOut[64..<(floatOut.count - 64)])
-            XCTAssertEqual(Self.toneAmplitude(floatInterior, frequency: 440, sampleRate: 16_000), 0.4, accuracy: 0.015)
-
-            let pcmResampler = try StreamingAudioResampler(inputSampleRate: inRate, outputSampleRate: 16_000, inputChannels: 2)
-            var pcmOut: [Int16] = []
-            let rawData = interleavedPCM.withUnsafeBufferPointer { Data(buffer: $0) }
-            // Split stereo Data across an odd 7-byte chunk boundary to exercise partial-frame stitching.
-            try pcmResampler.append(pcm16: rawData.prefix(7)) { pcmOut.append(contentsOf: $0) }
-            try pcmResampler.append(pcm16: rawData.dropFirst(7)) { pcmOut.append(contentsOf: $0) }
-            try pcmResampler.flushPCM16 { pcmOut.append(contentsOf: $0) }
-            let pcmFloats = pcmOut.map { Float($0) / 32_768.0 }
-            let pcmInterior = Array(pcmFloats[64..<(pcmFloats.count - 64)])
-            XCTAssertEqual(Self.toneAmplitude(pcmInterior, frequency: 440, sampleRate: 16_000), 0.4, accuracy: 0.015)
-        }
-
-        // 2. 4-channel discrete-layout `.caf` with signal ONLY on channel 3 (0, 0, 0, 0.8 -> mono 0.2).
+    func testMultiChannelDownmixPreservesDiscreteChannelsInFiles() throws {
+        // 4-channel discrete-layout `.caf` with signal ONLY on channel 3 (0, 0, 0, 0.8 -> mono 0.2).
         let caf4URL = tempDirectory.appendingPathComponent("discrete-4ch.caf")
         var layout = AudioChannelLayout()
         layout.mChannelLayoutTag = kAudioChannelLayoutTag_DiscreteInOrder | 4
@@ -622,8 +588,7 @@ final class StreamingAudioResamplerTests: XCTestCase {
     ) throws -> [Float] {
         let resampler = try StreamingAudioResampler(
             inputSampleRate: inputRate,
-            outputSampleRate: outputRate,
-            inputChannels: 1
+            outputSampleRate: outputRate
         )
         var output: [Float] = []
         output.reserveCapacity(Int(ceil(Double(input.count) * outputRate / inputRate)) + 256)

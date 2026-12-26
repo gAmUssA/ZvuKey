@@ -18,26 +18,6 @@ final class AutocorrectBenchmarkTests: XCTestCase {
         KeyboardLanguage.systemMajorVersion = savedMajorVersion
     }
 
-    private struct RNG {
-        private var state: UInt64
-        init(seed: UInt64) { self.state = seed }
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-        mutating func unit() -> Double {
-            Double(next() >> 11) * 0x1.0p-53
-        }
-        mutating func gaussian() -> Double {
-            let u1 = max(1e-12, unit())
-            let u2 = unit()
-            return (-2.0 * log(u1)).squareRoot() * cos(2.0 * .pi * u2)
-        }
-    }
-
     private func makeRig(width: CGFloat = 402, language: KeyboardLanguage = .english) throws -> (
         target: FixtureTextTarget,
         engine: FullKeyboardEngine,
@@ -66,20 +46,13 @@ final class AutocorrectBenchmarkTests: XCTestCase {
         return (target, engine, defaults, suiteName, { dt in now += dt })
     }
 
-    private static func normalize(_ text: String) -> String {
-        text
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-    }
-
     func testTapAutocorrectAndCleanPrecisionBenchmark() throws {
         let rig = try makeRig()
         defer { rig.defaults.removePersistentDomain(forName: rig.suiteName) }
         let engine = rig.engine
         let target = rig.target
 
-        var rng = RNG(seed: 0x4845_585F_5441_5031)
+        var rng = SplitMix64(seed: 0x4845_585F_5441_5031)
         var tapTop1 = 0
         var tapTop3 = 0
         var tapTotal = 0
@@ -154,12 +127,12 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                         }
                         tapPoint(clamped)
                     }
-                    let stripCandidates = engine.suggestions.map { Self.normalize($0.replacement) }
+                    let stripCandidates = engine.suggestions.map { benchmarkText($0.replacement) }
                     let t0 = CACurrentMediaTime()
                     tapPoint(spaceCenter)
                     latenciesMs.append((CACurrentMediaTime() - t0) * 1_000)
-                    let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
-                    let expected = Self.normalize(word)
+                    let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
+                    let expected = benchmarkText(word)
                     checksum.record([produced] + stripCandidates)
                     tapTotal += 1
                     if produced == expected {
@@ -204,12 +177,12 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                     let jitter = CGFloat(pass == 0 ? 0 : (pass == 1 ? 2.5 : -2.5))
                     tapPoint(CGPoint(x: c.x + jitter, y: c.y))
                 }
-                let stripCandidates = engine.suggestions.map { Self.normalize($0.replacement) }
+                let stripCandidates = engine.suggestions.map { benchmarkText($0.replacement) }
                 let t0 = CACurrentMediaTime()
                 tapPoint(spaceCenter)
                 latenciesMs.append((CACurrentMediaTime() - t0) * 1_000)
-                let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
-                let expected = Self.normalize(item.expected)
+                let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
+                let expected = benchmarkText(item.expected)
                 checksum.record([produced] + stripCandidates)
                 tapTotal += 1
                 if produced == expected {
@@ -241,11 +214,11 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                     guard let c = keyCenter(ch) else { continue }
                     tapPoint(c)
                 }
-                let stripCandidates = engine.suggestions.map { Self.normalize($0.replacement) }
+                let stripCandidates = engine.suggestions.map { benchmarkText($0.replacement) }
                 let t0 = CACurrentMediaTime()
                 tapPoint(spaceCenter)
                 latenciesMs.append((CACurrentMediaTime() - t0) * 1_000)
-                let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
+                let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
                 checksum.record([produced] + stripCandidates)
                 tapTotal += 1
                 if produced == item.expected {
@@ -274,7 +247,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                 let t0 = CACurrentMediaTime()
                 tapPoint(spaceCenter)
                 latenciesMs.append((CACurrentMediaTime() - t0) * 1_000)
-                let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
+                let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
                 checksum.record([produced])
                 tapTotal += 1
                 if produced == item.expected {
@@ -319,7 +292,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                 for ch in word { subTap(ch) }
                 subRig.engine.touchBegan(id: 1, at: sc)
                 subRig.engine.touchEnded(id: 1, at: sc)
-                let finalWord = Self.normalize(String(subRig.target.text.dropFirst(baseLen)))
+                let finalWord = benchmarkText(String(subRig.target.text.dropFirst(baseLen)))
                 checksum.record([finalWord])
                 tapTotal += 1
                 retypeTotal += 1
@@ -358,7 +331,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                 }
                 deRig.engine.touchBegan(id: 1, at: deSpace)
                 deRig.engine.touchEnded(id: 1, at: deSpace)
-                let got = Self.normalize(String(deRig.target.text.dropFirst(baseLen)))
+                let got = benchmarkText(String(deRig.target.text.dropFirst(baseLen)))
                 checksum.record([got])
                 tapTotal += 1
                 if got == word {
@@ -423,7 +396,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                     tapPoint(CGPoint(x: key.frame.midX + dx, y: key.frame.midY + dy))
                 }
                 tapPoint(spaceCenter)
-                let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
+                let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
                 cleanTotal += 1
                 if produced != word { cleanFalsePositives += 1 }
             }
@@ -447,7 +420,7 @@ final class AutocorrectBenchmarkTests: XCTestCase {
                     tapPoint(p)
                 }
                 tapPoint(spaceCenter)
-                let produced = Self.normalize(String(target.text.dropFirst(prefixLen)))
+                let produced = benchmarkText(String(target.text.dropFirst(prefixLen)))
                 cleanTotal += 1
                 if produced != word { cleanFalsePositives += 1 }
             }

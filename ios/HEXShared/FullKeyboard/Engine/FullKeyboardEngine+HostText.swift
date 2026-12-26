@@ -26,6 +26,12 @@ protocol KeyboardTextTarget: AnyObject {
 }
 
 extension KeyboardTextTarget {
+    func deleteBackward(_ count: Int) {
+        for _ in 0..<count { deleteBackward() }
+    }
+}
+
+extension KeyboardTextTarget {
     var autocorrectionType: UITextAutocorrectionType? { .default }
     var enablesReturnKeyAutomatically: Bool? { false }
     var textContentType: UITextContentType? { nil }
@@ -265,9 +271,7 @@ extension FullKeyboardEngine {
             TypingLogField("src", .string("emoji_shortcode")),
         ])
         withOwnEdit {
-            for _ in 0..<token.count {
-                target.deleteBackward()
-            }
+            target.deleteBackward(token.count)
         }
         insert(emoji, source: "emoji_shortcode")
         return true

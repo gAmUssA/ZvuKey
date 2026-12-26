@@ -458,10 +458,11 @@ final class TypingJournalLearningTests: XCTestCase {
         XCTAssertTrue(snapshot.dictationFixes.isEmpty)
     }
 
+    private func correction(_ kind: TypingJournalCorrection.Kind, _ typed: String, _ final: String) -> TypingJournalCorrection {
+        TypingJournalCorrection(kind: kind, typed: typed, final: final, at: 0)
+    }
+
     func testTypingLearningNeedsTwoMatchingFixesAndTwoRejections() {
-        func correction(_ kind: TypingJournalCorrection.Kind, _ typed: String, _ final: String) -> TypingJournalCorrection {
-            TypingJournalCorrection(kind: kind, typed: typed, final: final, at: 0)
-        }
         let learning = TypingLearning.derive(from: [
             correction(.retyped, "thw", "the"), correction(.picked, "Thw", "The"),
             correction(.retyped, "hel", "hello"), correction(.retyped, "hel", "hello"),
@@ -499,9 +500,6 @@ final class TypingJournalLearningTests: XCTestCase {
         }
         XCTAssertEqual(journal.current.corrections.map { "\($0.typed) → \($0.final)" }, ["Ciry → City"])
 
-        func correction(_ kind: TypingJournalCorrection.Kind, _ typed: String, _ final: String) -> TypingJournalCorrection {
-            TypingJournalCorrection(kind: kind, typed: typed, final: final, at: 0)
-        }
         let older = [correction(.retyped, "Sunda", "Saturday"), correction(.retyped, "Sunda", "Saturday"),
                      correction(.retyped, "Ciry", "City"), correction(.retyped, "Ciry", "City")]
         XCTAssertEqual(TypingLearning.derive(from: older).typos, ["ciry": "City"], "never applied")

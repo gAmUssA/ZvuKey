@@ -614,17 +614,11 @@ final class DictationSSOTTests: XCTestCase {
         XCTAssertNil(settings.unavailableReason, "only .unavailable carries a reason")
         XCTAssertNil(defaults.string(forKey: KeyboardParakeetSettings.keyboardStateReasonKey))
         settings.setKeyboardState(.unavailable)
-        XCTAssertNil(settings.unavailableReason, "an older keyboard's word, without a reason")
+        XCTAssertNil(settings.unavailableReason)
 
-        // An older keyboard's `.unavailable` without a reason says nothing true: Hex forgets it
-        // at launch (TestFlight build 153, an iPhone 14: the page showed it with no reason).
-        XCTAssertTrue(settings.forgetUnavailableWithoutReason())
-        XCTAssertNil(settings.keyboardState)
         settings.setKeyboardState(.unavailable, reason: .loadFailed)
-        XCTAssertFalse(settings.forgetUnavailableWithoutReason(), "one with a reason stays")
         XCTAssertEqual(settings.unavailableReason, .loadFailed)
         settings.setKeyboardState(.ready)
-        XCTAssertFalse(settings.forgetUnavailableWithoutReason())
         XCTAssertEqual(settings.keyboardState?.state, .ready)
 
         func line(

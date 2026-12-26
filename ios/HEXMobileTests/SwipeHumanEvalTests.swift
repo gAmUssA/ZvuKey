@@ -75,7 +75,7 @@ final class SwipeHumanEvalTests: XCTestCase {
         return out
     }
 
-    private func makeEnglishDecoder() throws -> (SwipeDecoder, TypingDecoder.Keys, KeyboardLayout) {
+    private func makeEnglishDecoder() throws -> (SwipeDecoder, TypingDecoder.Keys) {
         let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
         var decoder = SwipeDecoder(model: model)
         decoder.neverSuggest = TypingDecoder.NeverSuggest(
@@ -89,9 +89,8 @@ final class SwipeHumanEvalTests: XCTestCase {
             contractions: true
         )
         decoder.extraWords = extra
-        let layout = KeyboardLayout(width: 402, language: .english)
-        let keys = try XCTUnwrap(TypingDecoder.Keys(layout: layout))
-        return (decoder, keys, layout)
+        let keys = try XCTUnwrap(TypingDecoder.Keys(layout: KeyboardLayout(width: 402, language: .english)))
+        return (decoder, keys)
     }
 
     /// Builds a realistic non-uniform-velocity human swipe through key centres, with optional
@@ -161,7 +160,7 @@ final class SwipeHumanEvalTests: XCTestCase {
     }
 
     func testHumanLiftDecelerationNeverSpawnsSpuriousDoubleLetters() throws {
-        let (en, keys, _) = try makeEnglishDecoder()
+        let (en, keys) = try makeEnglishDecoder()
         // Real 60 Hz human deceleration before lifting on "the", "there", "to", "son", "of" must not
         // misread as "three", "too", "soon", or "off".
         let cases: [(prev: String?, word: String)] = [
@@ -179,7 +178,7 @@ final class SwipeHumanEvalTests: XCTestCase {
     }
 
     func testBallisticOvershootAndContextualBigramTiesResolveCleanly() throws {
-        let (en, keys, _) = try makeEnglishDecoder()
+        let (en, keys) = try makeEnglishDecoder()
 
         // Ballistic thumb overshoot past final key with prose context ("downside was", "intention to", "in the").
         let wasStroke = Self.humanTrajectory("was", keys: keys, endOvershootPitches: 0.72, ballisticLift: true)
@@ -235,7 +234,7 @@ final class SwipeHumanEvalTests: XCTestCase {
     }
 
     func testReplayGridMapsFutoDesignCentresOntoPortraitKeys() throws {
-        let (_, keys, _) = try makeEnglishDecoder()
+        let (_, keys) = try makeEnglishDecoder()
         let q = try XCTUnwrap(keys.centres["q"])
         let p = try XCTUnwrap(keys.centres["p"])
         let a = try XCTUnwrap(keys.centres["a"])
@@ -258,7 +257,7 @@ final class SwipeHumanEvalTests: XCTestCase {
         }
         let data = try Data(contentsOf: URL(fileURLWithPath: path))
         let corpus = try JSONDecoder().decode(CorpusFile.self, from: data)
-        let (decoder, keys, _) = try makeEnglishDecoder()
+        let (decoder, keys) = try makeEnglishDecoder()
 
         let q = try XCTUnwrap(keys.centres["q"])
         let p = try XCTUnwrap(keys.centres["p"])
@@ -500,12 +499,6 @@ final class SwipeHumanEvalTests: XCTestCase {
             stock.contextWeight = 0
             stock.contextMissingPair = 0
             stock.sentenceStartContractionBonus = 0
-
-            func arm(_ name: String, _ mutate: (inout SwipeDecoder.Parameters) -> Void) -> (String, SwipeDecoder.Parameters) {
-                var p = stock
-                mutate(&p)
-                return (name, p)
-            }
 
             let shipped = SwipeDecoder.Parameters()
             let arms: [(String, SwipeDecoder.Parameters)] = [

@@ -4,10 +4,6 @@ import XCTest
 /// Every shared case in `Fixtures/hex-words/` (read in place, a folder resource of this
 /// target): `read.json`, the phone's cases in `merge.json` and `write.json` (the desktop's are
 /// the desktop app's to run), and `hex-words.schema.json` against what the writer writes.
-/// Each test prints `HEX-WORDS <file>: <passed>/<run> (<n> desktop cases not run)`.
-///
-/// `TEST_RUNNER_HEX_WORDS_CROSSCHECK=<folder>` also writes the cross-check's `iphone.hexwords`
-/// there from its `expected.json` and checks it against `apps.iphone.file`.
 final class HexWordsSharedCasesTests: XCTestCase {
     private lazy var folder: URL = Bundle(for: Self.self).url(forResource: "hex-words", withExtension: nil)!
 
@@ -21,10 +17,8 @@ final class HexWordsSharedCasesTests: XCTestCase {
     }
 
     /// Runs `body`, which returns its mismatches, and fails the test for each.
-    private func run(_ name: String, _ body: () throws -> [String]) rethrows -> Bool {
-        let problems = try body()
-        for problem in problems { XCTFail("\(name): \(problem)") }
-        return problems.isEmpty
+    private func run(_ name: String, _ body: () throws -> [String]) rethrows {
+        for problem in try body() { XCTFail("\(name): \(problem)") }
     }
 
     private static func same(_ expected: Any?, _ actual: Any?) -> Bool {
@@ -35,9 +29,7 @@ final class HexWordsSharedCasesTests: XCTestCase {
     // MARK: read.json
 
     func testReadCases() throws {
-        let all = try cases("read.json")
-        var passed = 0
-        for item in all {
+        for item in try cases("read.json") {
             let name = item["name"] as? String ?? "?"
             let data: Data
             if let file = item["file"] as? String {
@@ -50,10 +42,8 @@ final class HexWordsSharedCasesTests: XCTestCase {
                 XCTAssertEqual(data.count, size, name)
             }
             let expect = try XCTUnwrap(item["expect"] as? NSDictionary)
-            let ok = run(name) { Self.compare(HexWordsReader.read(data), to: expect) }
-            if ok { passed += 1 }
+            run(name) { Self.compare(HexWordsReader.read(data), to: expect) }
         }
-        print("HEX-WORDS read.json: \(passed)/\(all.count)")
     }
 
     private static func compare(_ result: HexWordsReadResult, to expect: NSDictionary) -> [String] {
@@ -97,15 +87,11 @@ final class HexWordsSharedCasesTests: XCTestCase {
     // MARK: merge.json
 
     func testPhoneMergeCases() throws {
-        let all = try cases("merge.json")
-        let phone = all.filter { $0["receiver"] as? String == "phone" }
-        var passed = 0
+        let phone = try cases("merge.json").filter { $0["receiver"] as? String == "phone" }
         for item in phone {
             let name = item["name"] as? String ?? "?"
-            let ok = try run(name) { try Self.mergeProblems(item) }
-            if ok { passed += 1 }
+            try run(name) { try Self.mergeProblems(item) }
         }
-        print("HEX-WORDS merge.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
     }
 
     private static func lists(_ value: Any?) -> HexWordsLists {
@@ -181,20 +167,16 @@ final class HexWordsSharedCasesTests: XCTestCase {
     // MARK: write.json
 
     func testPhoneWriteCases() throws {
-        let all = try cases("write.json")
-        let phone = all.filter { $0["writer"] as? String == "phone" }
+        let phone = try cases("write.json").filter { $0["writer"] as? String == "phone" }
         let schema = try load("hex-words.schema.json")
-        var passed = 0
         for item in phone {
             let name = item["name"] as? String ?? "?"
             let input = try XCTUnwrap(item["input"] as? NSDictionary)
             let expect = try XCTUnwrap(item["expect"] as? NSDictionary)
-            let ok = try run(name) {
+            try run(name) {
                 try Self.writeProblems(input: input, expectFile: expect["file"], notExported: expect["notExported"], schema: schema)
             }
-            if ok { passed += 1 }
         }
-        print("HEX-WORDS write.json: \(passed)/\(phone.count) (\(all.count - phone.count) desktop cases not run)")
     }
 
     private static func write(_ input: NSDictionary) -> HexWordsWriter.Output {
@@ -252,24 +234,6 @@ final class HexWordsSharedCasesTests: XCTestCase {
             XCTAssertEqual(file.madeByApp, "Hex for iPhone")
             XCTAssertEqual(file.madeByVersion, version)
         }
-    }
-
-    // MARK: The cross-check's iPhone file
-
-    func testCrossCheckExport() throws {
-        guard let path = ProcessInfo.processInfo.environment["HEX_WORDS_CROSSCHECK"] else {
-            throw XCTSkip("Set TEST_RUNNER_HEX_WORDS_CROSSCHECK to the cross-check folder")
-        }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        let expected = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("expected.json"))) as? NSDictionary)
-        let app = try XCTUnwrap((expected["apps"] as? NSDictionary)?["iphone"] as? NSDictionary)
-        let schema = try load("hex-words.schema.json")
-        let output = Self.write(try XCTUnwrap(app["input"] as? NSDictionary))
-        try output.data.write(to: folder.appendingPathComponent("iphone.hexwords"), options: .atomic)
-        let problems = try Self.writeProblems(
-            input: try XCTUnwrap(app["input"] as? NSDictionary), expectFile: app["file"], notExported: app["notExported"], schema: schema
-        )
-        for problem in problems { XCTFail("iphone.hexwords: \(problem)") }
     }
 }
 

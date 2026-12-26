@@ -332,7 +332,11 @@ nonisolated enum CleanupV3Archive {
                 stream.next_in = UnsafeMutablePointer<Bytef>(mutating: baseIn)
                 stream.avail_in = uInt(rawIn.count)
 
-                while stream.avail_in > 0 && !reachedEnd {
+                // A full output buffer may hold back more than `avail_in` shows, so ask again;
+                // only that extra ask may find nothing (Z_BUF_ERROR).
+                var isFull = false
+                repeat {
+                    let wasFull = isFull
                     var status: Int32 = Z_OK
                     var produced = 0
                     outBuffer.withUnsafeMutableBufferPointer { outPtr in
@@ -354,36 +358,11 @@ nonisolated enum CleanupV3Archive {
                         reachedEnd = true
                         break
                     }
-                    if status != Z_OK {
+                    guard status == Z_OK || (wasFull && status == Z_BUF_ERROR) else {
                         throw ArchiveError.invalid("the archive's files are damaged")
                     }
-                    // Continue draining if output buffer filled up even when avail_in hit 0.
-                    while produced == chunkSize && !reachedEnd {
-                        produced = 0
-                        outBuffer.withUnsafeMutableBufferPointer { outPtr in
-                            stream.next_out = outPtr.baseAddress
-                            stream.avail_out = uInt(chunkSize)
-                            status = inflate(&stream, Z_NO_FLUSH)
-                            produced = chunkSize - Int(stream.avail_out)
-                        }
-                        if produced > 0 {
-                            written += UInt64(produced)
-                            if written > expectedSize {
-                                throw ArchiveError.invalid("the archive holds more than it says")
-                            }
-                            let data = Data(outBuffer[0..<produced])
-                            crc = updateCRC32(crc, data: data)
-                            try outHandle.write(contentsOf: data)
-                        }
-                        if status == Z_STREAM_END {
-                            reachedEnd = true
-                            break
-                        }
-                        if status != Z_OK && status != Z_BUF_ERROR {
-                            throw ArchiveError.invalid("the archive's files are damaged")
-                        }
-                    }
-                }
+                    isFull = produced == chunkSize
+                } while stream.avail_in > 0 || isFull
             }
         }
 

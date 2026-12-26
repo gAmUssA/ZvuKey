@@ -138,17 +138,6 @@ final class TranscriptCleanupGuardTests: XCTestCase {
         )
     }
 
-    /// The reported shape: the answer gained words the speaker never said.
-    func testRejectsWordsTheSpeakerNeverSaid() {
-        XCTAssertEqual(
-            TranscriptCleanupGuard.rejection(
-                original: "i will call you tomorrow",
-                cleaned: "I will definitely call you tomorrow morning."
-            ),
-            "the cleaned text added words the speaker did not say"
-        )
-    }
-
     /// A pure insertion is new content even when it is only one word: there is no
     /// dropped word for it to replace.
     func testRejectsAPureInsertion() {

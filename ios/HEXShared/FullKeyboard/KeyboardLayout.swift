@@ -196,12 +196,8 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     let stripTop: CGFloat
     let stripHeight: CGFloat
     let stripBottom: CGFloat
-    let keysTop: CGFloat
     let keysBottom: CGFloat
     let cornerRadius: CGFloat
-    /// How much shorter row 4's keycaps are than the others: where Apple's row 4 reaches
-    /// below the bottom of a third-party keyboard's view, Hex's keeps Apple's top edge.
-    var bottomRowTrim: CGFloat = 0
     /// Row 4 on the letter columns, as Apple's is turned and on the Duo folded: the page key,
     /// the globe and emoji on row 1's columns from q (`bottomRowLeadColumn`), space after them,
     /// and return from this many letter pitches in (8, o's column, turned; 8.5, row 2's l
@@ -243,7 +239,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     static let portrait = KeyboardMetrics(
         side: 6.5, gap: 6, rowGap: 11, keyHeight: 42,
         stripTop: 0, stripHeight: stripBarHeight, stripBottom: stripGap,
-        keysTop: 0, keysBottom: 0, cornerRadius: keyCornerRadius
+        keysBottom: 0, cornerRadius: keyCornerRadius
     )
 
     /// Upright on iOS 26 (iPhone 12, 16 and 17 Pro, iOS 26.5, beside Hex in the same field): the
@@ -253,7 +249,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     static let portraitIOS26 = KeyboardMetrics(
         side: 6.5, gap: 6, rowGap: 11, keyHeight: 43,
         stripTop: 0, stripHeight: stripBarHeight, stripBottom: stripGap,
-        keysTop: 0, keysBottom: 3, cornerRadius: keyCornerRadius
+        keysBottom: 3, cornerRadius: keyCornerRadius
     )
 
     /// Whether Apple's iPhone keyboard draws iOS 26's rows (`KeyboardLanguage.systemMajorVersion`):
@@ -279,13 +275,13 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
             return KeyboardMetrics(
                 side: 6.5, gap: 6, rowGap: 12, keyHeight: 42,
                 stripTop: 0, stripHeight: stripBarHeight, stripBottom: stripGap,
-                keysTop: 0, keysBottom: 4, cornerRadius: keyCornerRadius
+                keysBottom: 4, cornerRadius: keyCornerRadius
             )
         case .large:
             return KeyboardMetrics(
                 side: 6.5, gap: 6, rowGap: 11, keyHeight: 45,
                 stripTop: 0, stripHeight: stripBarHeight, stripBottom: stripGap,
-                keysTop: 0, keysBottom: appleRowsAreIOS26 ? 5 : 7, cornerRadius: keyCornerRadius
+                keysBottom: appleRowsAreIOS26 ? 5 : 7, cornerRadius: keyCornerRadius
             )
         }
     }
@@ -298,7 +294,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     static let landscape = KeyboardMetrics(
         side: 4, gap: 6, rowGap: 8, keyHeight: 32,
         stripTop: 0, stripHeight: landscapeStripHeight, stripBottom: stripGap,
-        keysTop: 0, keysBottom: 2, cornerRadius: keyCornerRadius, bottomRowReturnColumn: 8,
+        keysBottom: 2, cornerRadius: keyCornerRadius, bottomRowReturnColumn: 8,
         modifierLetterRatio: 1.33
     )
 
@@ -309,7 +305,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     static let landscapeIOS26 = KeyboardMetrics(
         side: 4, gap: 6, rowGap: 8, keyHeight: 82.0 / 3,
         stripTop: 0, stripHeight: landscapeStripHeight, stripBottom: stripGap,
-        keysTop: 0, keysBottom: 4, cornerRadius: keyCornerRadius, bottomRowReturnColumn: 8,
+        keysBottom: 4, cornerRadius: keyCornerRadius, bottomRowReturnColumn: 8,
         modifierLetterRatio: 1.33
     )
 
@@ -320,7 +316,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
         m = KeyboardMetrics(
             side: m.side, gap: m.gap, rowGap: m.rowGap, keyHeight: m.keyHeight,
             stripTop: m.stripTop, stripHeight: m.stripHeight, stripBottom: m.stripBottom,
-            keysTop: m.keysTop, keysBottom: 4, cornerRadius: m.cornerRadius,
+            keysBottom: 4, cornerRadius: m.cornerRadius,
             bottomRowReturnColumn: m.bottomRowReturnColumn, modifierLetterRatio: m.modifierLetterRatio
         )
         return m
@@ -343,7 +339,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
             KeyboardMetrics(
                 side: side, gap: gap, rowGap: rowGap, keyHeight: keyHeight,
                 stripTop: padKeepsShortcutBarClear ? padClearance : 0, stripHeight: insetStripHeight, stripBottom: stripBottom,
-                keysTop: 0, keysBottom: keysBottom, cornerRadius: keyCornerRadius, pad: placement,
+                keysBottom: keysBottom, cornerRadius: keyCornerRadius, pad: placement,
                 accentCellWidth: accentCell
             )
         }
@@ -357,7 +353,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
             return KeyboardMetrics(
                 side: 4, gap: 6, rowGap: 16.08, keyHeight: 38.25,
                 stripTop: 0, stripHeight: insetStripHeight, stripBottom: 11,
-                keysTop: 0, keysBottom: 14.75, cornerRadius: keyCornerRadius,
+                keysBottom: 14.75, cornerRadius: keyCornerRadius,
                 modifierLetterRatio: 1.375, pad: placement
             )
         // Row 4 ends 28 pt above the screen (portrait) and 29.8 pt (landscape): 64.5 and 85.8 pt pitches.
@@ -511,15 +507,12 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
         let coverPortrait = posture == .cover && orientation == .portrait
         let keysBottom = coverPortrait
             ? 7
-            : orientation == .portrait && posture != .phone
-                ? (posture == .unfoldedTall ? 3.3 : 4)
-                : orientation == .portrait ? 5 : base.keysBottom
+            : orientation == .portrait ? (posture == .unfoldedTall ? 3.3 : 4) : base.keysBottom
         return KeyboardMetrics(
             side: side, gap: gap, rowGap: rowGap, keyHeight: keyHeight,
             stripTop: base.stripTop,
             stripHeight: coverPortrait ? coverStripHeight : insetStripHeight,
             stripBottom: coverPortrait ? stripGap : 0,
-            keysTop: base.keysTop,
             keysBottom: keysBottom,
             cornerRadius: coverPortrait ? 9.8 : base.cornerRadius,
             bottomRowReturnColumn: coverPortrait ? 8.5 : base.bottomRowReturnColumn,
@@ -533,8 +526,8 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
         var m = KeyboardMetrics(
             side: side ?? self.side, gap: gap, rowGap: rowGap, keyHeight: keyHeight,
             stripTop: stripTop, stripHeight: stripHeight ?? self.stripHeight, stripBottom: stripBottom ?? self.stripBottom,
-            keysTop: keysTop, keysBottom: keysBottom, cornerRadius: cornerRadius,
-            bottomRowTrim: bottomRowTrim, bottomRowReturnColumn: bottomRowReturnColumn,
+            keysBottom: keysBottom, cornerRadius: cornerRadius,
+            bottomRowReturnColumn: bottomRowReturnColumn,
             bottomRowLeadColumn: bottomRowLeadColumn,
             modifierLetterRatio: modifierLetterRatio, pad: pad, accentCellWidth: accentCellWidth,
             numberRowHeight: numberRowHeight
@@ -558,12 +551,12 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
         }
         let keys = height - stripArea
         guard height < totalHeight - 0.5, keys >= keysArea / 2 else { return self }
-        let scale = (keys - keysTop - keysBottom + bottomRowTrim) / (4 * keyHeight + 3 * rowGap + numberRowPitch)
+        let scale = (keys - keysBottom) / (4 * keyHeight + 3 * rowGap + numberRowPitch)
         var fitted = KeyboardMetrics(
             side: side, gap: gap, rowGap: rowGap * scale, keyHeight: keyHeight * scale,
             stripTop: stripTop, stripHeight: stripHeight, stripBottom: stripBottom,
-            keysTop: keysTop, keysBottom: keysBottom, cornerRadius: cornerRadius,
-            bottomRowTrim: bottomRowTrim, bottomRowReturnColumn: bottomRowReturnColumn,
+            keysBottom: keysBottom, cornerRadius: cornerRadius,
+            bottomRowReturnColumn: bottomRowReturnColumn,
             bottomRowLeadColumn: bottomRowLeadColumn,
             modifierLetterRatio: modifierLetterRatio, pad: pad, accentCellWidth: accentCellWidth,
             numberRowHeight: numberRowHeight * scale
@@ -573,9 +566,7 @@ nonisolated struct KeyboardMetrics: Equatable, Sendable {
     }
 
     var stripArea: CGFloat { stripTop + stripHeight + stripBottom }
-    /// Row 4's keycap height.
-    var bottomRowHeight: CGFloat { keyHeight - bottomRowTrim }
-    var keysArea: CGFloat { keysTop + numberRowPitch + 4 * keyHeight + 3 * rowGap + keysBottom - bottomRowTrim }
+    var keysArea: CGFloat { numberRowPitch + 4 * keyHeight + 3 * rowGap + keysBottom }
     var totalHeight: CGFloat { stripArea + keysArea }
 }
 
@@ -722,7 +713,6 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
             self.split = nil
             return
         }
-        let rowsField: KeyboardFieldKind = field.isNumberPad && metrics.pad == nil ? .text : field
         padLetterWidth = nil
         // Each half needs room for six keys and a reachable space bar. Keep a narrow
         // window joined even if its size class says landscape.
@@ -733,7 +723,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 width: width,
                 metrics: metrics,
                 layer: layer,
-                field: rowsField,
+                field: field,
                 showsGlobe: showsGlobe,
                 showsEmoji: showsEmoji,
                 inset: self.horizontalInset,
@@ -753,7 +743,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 width: width,
                 metrics: metrics,
                 layer: layer,
-                field: rowsField,
+                field: field,
                 showsGlobe: showsGlobe,
                 showsEmoji: showsEmoji,
                 inset: self.horizontalInset,
@@ -1030,7 +1020,6 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         // across plain text, web search, URL and email fields so `.` never jumps between row 1
         // and space, while URL keeps `/` and email keeps `@` beside space.
         let punctuation = dvorak && dvorakPunctuation
-        let punctuationRow = punctuation
         // Modifiers and the bottom row keep the 10-key sizes; an 11-key layout narrows only
         // its character keys, and row 3's letters sit centred between shift and delete.
         let referenceW = letterWidth(innerWidth: innerWidth, metrics: m)
@@ -1042,14 +1031,14 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         let right = width - inset - m.side
 
         func rowY(_ row: Int) -> CGFloat {
-            if row == numberRowIndex { return m.stripArea + m.keysTop }
-            return m.stripArea + m.keysTop + m.numberRowPitch + CGFloat(row) * (m.keyHeight + m.rowGap)
+            if row == numberRowIndex { return m.stripArea }
+            return m.stripArea + m.numberRowPitch + CGFloat(row) * (m.keyHeight + m.rowGap)
         }
 
         var drawn: [(kind: KeyKind, row: Int, frame: CGRect, label: String, shifted: String?)] = []
 
         func add(_ kind: KeyKind, row: Int, x: CGFloat, w: CGFloat, label: String, shifted: String? = nil) {
-            let h = row == 3 ? m.bottomRowHeight : row == numberRowIndex ? m.numberRowHeight : m.keyHeight
+            let h = row == numberRowIndex ? m.numberRowHeight : m.keyHeight
             drawn.append((kind, row, CGRect(x: x, y: rowY(row), width: w, height: h), label, shifted))
         }
 
@@ -1072,7 +1061,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
             let pitch = lw + m.gap
             let deleteW = 1.5 * pitch - m.gap
             add(.delete, row: 0, x: right - deleteW, w: deleteW, label: "delete")
-            if punctuationRow {
+            if punctuation {
                 // With the experiment, comma and period come before P on a pitch narrowed so the
                 // nine keys start at the left margin and end where row 1's letters ended.
                 let count = rows[0].count + 2
@@ -1139,10 +1128,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
         let portraitRow = joinedUnfoldedWide || (m.keyHeight >= 40 && posture != .unfoldedWide)
         let emojiTakesTheMiddle = m.keyHeight >= 40 && posture != .unfoldedWide
         let isCompactBottomRow = showsGlobe || showsEmoji || layoutField != .text
-        // Docked on an iPad, the email and web rows' function keys are one letter wide, as Apple's
-        // are there, so the hide-keyboard key fits beside them.
-        let functionW = m.pad?.isDocked == true ? referenceW : modW
-        let switchW = isCompactBottomRow ? functionW : referenceW * bottomSwitchWidthRatio
+        let switchW = isCompactBottomRow ? modW : referenceW * bottomSwitchWidthRatio
         let returnW = isCompactBottomRow ? (referenceW * compactReturnWidthRatio) : (referenceW * returnWidthRatio + m.gap)
         var leading: [(KeyKind, CGFloat, String)] = field.isNumberPad ? [] : [
             layer == .letters
@@ -1150,22 +1136,19 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 : (.layerSwitch(.letters), switchW, language.lettersKeyLabel),
         ]
         if showsGlobe {
-            leading.append((.globe, functionW, "globe"))
+            leading.append((.globe, modW, "globe"))
         }
         if showsEmoji, !field.isNumberPad {
-            leading.append((.emoji, functionW, "emoji"))
+            leading.append((.emoji, modW, "emoji"))
         }
         if placement == .leftOfSpace {
-            leading.append((.hex, functionW, "hex"))
+            leading.append((.hex, modW, "hex"))
         }
         var trailing = layoutField.keysRightOfSpace(width: referenceW, includingPeriod: !punctuation)
         if placement == .rightOfSpace {
             trailing.append((.hex, modW, "hex"))
         }
         trailing.append((.returnKey, returnW, "return"))
-        if m.pad?.isDocked == true {
-            trailing.append((.dismiss, referenceW, "dismiss"))
-        }
 
         if layoutField == .text, let returnColumn = m.bottomRowReturnColumn {
             // Turned, and on the Duo folded: the page key, the globe and emoji on row 1's
@@ -1207,9 +1190,6 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
             let pitch = referenceW + m.gap
             let blockEnd = left + 2.5 * pitch - m.gap
             let returnStart = left + (layoutField == .webSearch ? 8.25 : 7.5) * pitch
-            // Docked on an iPad, Apple's hide-keyboard key ends the row: one letter wide, after return.
-            let dismissW = m.pad?.isDocked == true ? referenceW : 0
-            let returnEnd = dismissW > 0 ? right - dismissW - m.gap : right
             var block: [(KeyKind, String)] = field.isNumberPad ? [] : [(leading[0].0, leading[0].2)]
             if showsGlobe { block.append((.globe, "globe")) }
             // Beside the globe, the emoji key takes x's column, where Apple's dictation key is.
@@ -1241,10 +1221,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
                 spaceEnd -= modW + m.gap
             }
             add(.space, row: 3, x: x, w: max(lw, spaceEnd - x), label: "space")
-            add(.returnKey, row: 3, x: returnStart, w: returnEnd - returnStart, label: "return")
-            if dismissW > 0 {
-                add(.dismiss, row: 3, x: right - dismissW, w: dismissW, label: "dismiss")
-            }
+            add(.returnKey, row: 3, x: returnStart, w: right - returnStart, label: "return")
         } else {
             let fixed = (leading + trailing).reduce(0) { $0 + $1.1 }
             let itemCount = CGFloat(leading.count + trailing.count + 1)

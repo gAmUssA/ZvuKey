@@ -3,13 +3,8 @@ import XCTest
 @testable import HEX
 
 extension FullKeyboardEngineTests {
-    /// X (Eric Jung): "the swipe keyboard has random auto capitalization of words." Shift and
-    /// auto-capitalization around swipes were right (after a period, a return, a comma, a
-    /// delete, a pick); the capitals came from readings: the word list's names and
-    /// abbreviations, which the dictionary knows only capitalised ("kent", "gs"), and "I'm"
-    /// read after a word "I" never follows. A contraction now follows the word before; English
-    /// reads its names at their own counts (its model holds SCOWL's names), other languages'
-    /// rare names still need more evidence than a common word, and your own words don't.
+    /// The word list's names are read at their own counts, so a rare one ("kent") isn't written
+    /// for a common word, and a contraction such as "I'm" follows the word before it.
     func testASwipeMidSentenceGetsNoStrayCapital() throws {
         let (field, plane) = try swipeKeyboard("Great.")
         field.autocapitalizationType = .sentences
@@ -38,14 +33,8 @@ extension FullKeyboardEngineTests {
         XCTAssertGreaterThan(afterUs - afterThink, 3, "\"I'm\" after \"think\", hardly after \"us\"")
     }
 
-    /// TestFlight (Jason, build 56): "Swipe typing keeps auto capitalising in most cases, even
-    /// when it shouldn't. It doesn't work how Apple's keyboard does, where it capitalises only
-    /// after a full stop." Shift and auto-capitalisation around swipes are right on dev (after
-    /// a comma, a swipe, a pick from the strip, a delete, a tapped word, and a sentence-start
-    /// capital you turned off; a capital after "." and for "I'm"). What still gave a capital
-    /// mid-sentence was your own words: a Contacts name that is also a common word ("Bell",
-    /// "Will") read as the name. Apple's keyboard (black box, iOS 27.2, contact Kate Bell)
-    /// swipes "the bell rang" in lowercase.
+    /// A Contacts name that is also a common word ("Bell", "Will") is swiped in lowercase
+    /// mid-sentence, as Apple's keyboard does.
     func testSwipedWordsTakeACapitalOnlyWhereApplesKeyboardGivesOne() throws {
         let (field, plane) = try swipeKeyboard()
         field.autocapitalizationType = .sentences
@@ -81,13 +70,8 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(plane.engine.swipeCased("I'm", capital: false), "I'm")
     }
 
-    /// TestFlight (build 56, iPhone 17 Pro, Auto-capitalization on): "Getting random words
-    /// capitalized", the field reading "Testing how this World" and the strip "working | Works
-    /// | writing". Reproduced on build 56 with "World" and "Works" as `UILexicon` terms (text
-    /// replacements whose phrase is the word, as a Contacts name is); #2173 fixed it with
-    /// Auto-capitalization on, but with it off a swipe still wrote them capitalised. Apple's
-    /// keyboard (black box, iOS 27.2) swipes them lowercase mid-sentence. A word in your
-    /// vocabulary keeps the capitals you gave it either way.
+    /// Common words that are `UILexicon` terms stay lowercase mid-sentence, with
+    /// Auto-capitalization on or off; a word in your vocabulary keeps the capitals you gave it.
     func testSwipedCommonWordsStayLowercaseMidSentenceAndVocabularyKeepsItsCapitals() throws {
         for autoCapitalizes in [true, false] {
             let (field, plane) = try swipeKeyboard()

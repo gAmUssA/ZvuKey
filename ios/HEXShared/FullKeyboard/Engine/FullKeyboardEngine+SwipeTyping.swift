@@ -410,9 +410,7 @@ extension FullKeyboardEngine {
         let replaced = prefix + SmartPunctuation.plain(rendered)
         rememberTypingContext(before: prefix, inserted: rendered)
         withOwnEdit {
-            for _ in 0..<swiped.word.count {
-                target.deleteBackward()
-            }
+            target.deleteBackward(swiped.word.count)
             target.insertText(rendered)
         }
         swiped.inserted = String(swiped.inserted.dropLast(swiped.word.count)) + text
@@ -506,9 +504,7 @@ extension FullKeyboardEngine {
         ])
         rememberShadowDelete(before: before, count: swiped.inserted.count)
         withOwnEdit {
-            for _ in 0..<swiped.inserted.count {
-                target.deleteBackward()
-            }
+            target.deleteBackward(swiped.inserted.count)
         }
         swipeRetries.tookBack(swiped)
         tokenTaps.removeAll()

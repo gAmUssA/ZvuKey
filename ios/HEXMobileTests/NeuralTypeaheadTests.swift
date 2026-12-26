@@ -210,31 +210,18 @@ final class NeuralTypeaheadTests: XCTestCase {
         keys.autocorrect.typingLMReadsField = false
         XCTAssertEqual(contexts.map { words($0, keys: keys) }, off, "the field is not one it may read")
     }
-
-    func testSnapshotWordsAreCappedAndOrdered() {
-        let ranked = (0..<10).map { TypingLMSnapshot.Word(text: "w\($0)", logProb: Double(-$0)) }
-        let snapshot = TypingLMSnapshot(contextKey: "x", topWords: ranked) { _, _ in nil }
-        XCTAssertEqual(snapshot.topWords().map(\.text), ["w0", "w1", "w2"])
-        XCTAssertEqual(snapshot.topWords(limit: 4).count, 4)
-        XCTAssertTrue(snapshot.topWords(limit: 0).isEmpty)
-    }
 }
 
 /// A typing model that says what a test tells it to: the words it keeps for a boundary, and
 /// their odds, with the callback a keyboard installs.
 private final class FakeTypeaheadLM: TypingLMScoring, @unchecked Sendable {
-    /// The words each boundary keeps, in odds order (`TypingLMSnapshot.topWords`).
+    /// The words each boundary keeps, in odds order (`TypingLMSnapshot.ranked`).
     var words: [String: [TypingLMSnapshot.Word]] = [:]
     /// ln P(word) by boundary key, for the words `words` names.
     var logProbs: [String: [String: Double]] = [:]
-    private(set) var prefetched: [String] = []
-    private(set) var cleared = 0
     private(set) var observer: (@Sendable (String) -> Void)?
 
-    func prefetchBoundary(leftContext: String) {
-        let key = TypingLMContext.key(leftContext)
-        if !key.isEmpty, prefetched.last != key { prefetched.append(key) }
-    }
+    func prefetchBoundary(leftContext: String) {}
 
     func snapshot(leftContext: String) -> TypingLMSnapshot? {
         let key = TypingLMContext.key(leftContext)
@@ -256,9 +243,7 @@ private final class FakeTypeaheadLM: TypingLMScoring, @unchecked Sendable {
         self.observer = observer
     }
 
-    func clearPrefetch() {
-        cleared += 1
-    }
+    func clearPrefetch() {}
 
     func fire(_ key: String) {
         observer?(key)

@@ -160,35 +160,6 @@ nonisolated struct DotScopeTuning: Equatable, Sendable {
 
     static let hud = DotScopeTuning()
 
-    /// Even-margin sizing matching `dictation_indicator::fill_island`.
-    static func sized(
-        width targetWidth: Float,
-        idleWidth targetIdle: Float = 120,
-        processingWidth targetProcessing: Float,
-        height: Float = 30.0,
-        rows: Int = 9,
-        spacing: Float = 2.75,
-        gain: Float = 1.18
-    ) -> DotScopeTuning {
-        var outer = (height - Float(rows - 1) * spacing) * 0.5
-        if outer < 3.0 && rows > 2 {
-            outer += spacing
-        }
-        let maxCols = min(maxColumns, maxDots / max(rows, 1))
-        let cols = max(11, min(maxCols, Int(floor((targetWidth - 2.0 * outer) / spacing)) + 1))
-        let snappedWidth = Float(cols - 1) * spacing + 2.0 * outer
-        var t = DotScopeTuning()
-        t.columns = cols
-        t.rows = rows
-        t.spacing = spacing
-        t.width = snappedWidth
-        t.idleWidth = min(snappedWidth, max(height, targetIdle))
-        t.processingWidth = min(snappedWidth, max(height, targetProcessing))
-        t.height = height
-        t.gain = gain
-        return t
-    }
-
     /// Full-width bar scope matching OpenCode iOS's `DictationScopeBar`:
     /// spans the entire capsule bar pixel-exact and softly fades around leading/trailing buttons.
     static func bar(
@@ -241,8 +212,6 @@ nonisolated struct DotScopeTuning: Equatable, Sendable {
         copy.rows = oddRows
         return copy
     }
-
-    static let keyboard = DotScopeTuning.sized(width: 152, idleWidth: 122, processingWidth: 96, height: 30, rows: 9, spacing: 2.75)
 }
 
 nonisolated struct DotScopePose: Equatable, Sendable {
@@ -317,34 +286,6 @@ nonisolated struct DotScopePalette: Equatable, Sendable {
                 ? SIMD4<Float>(1.0, 1.0, 1.0, 0.04)
                 : SIMD4<Float>(0.0, 0.0, 0.0, 0.04),
             shadow: SIMD4<Float>(0.0, 0.0, 0.0, isDark ? 0.22 : 0.10)
-        )
-    }
-
-    /// The keyboard strip's dots: graphite on light, and on dark the desktop HUD's warm pearl
-    /// (`dot_scope::palette` in `scope.rs`). The strip draws no plate.
-    static func strip(isDark: Bool, pose: DotScopePose, saturation: Float = 1.0) -> DotScopePalette {
-        func mix3(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ t: Float) -> SIMD3<Float> { a + (b - a) * t }
-        let clear = SIMD4<Float>(0, 0, 0, 0)
-        guard isDark else {
-            let coral = SIMD3<Float>(0.82, 0.22, 0.18)
-            return DotScopePalette(
-                base: mix3(SIMD3<Float>(0.20, 0.20, 0.23), coral, pose.fail),
-                core: mix3(SIMD3<Float>(0.07, 0.07, 0.09), coral, pose.fail),
-                plate: clear, rim: clear, shadow: clear
-            )
-        }
-        func sat(_ c: SIMD3<Float>) -> SIMD3<Float> {
-            let l = SIMD3<Float>(repeating: 0.2126 * c.x + 0.7152 * c.y + 0.0722 * c.z)
-            return pointwiseMin(pointwiseMax(l + (c - l) * saturation, SIMD3<Float>(repeating: 0)), SIMD3<Float>(repeating: 1))
-        }
-        let you = SIMD3<Float>(0.86, 0.83, 0.77)
-        let youCore = SIMD3<Float>(0.98, 0.96, 0.92)
-        let agent = SIMD3<Float>(0.70, 0.78, 0.90)
-        let agentCore = SIMD3<Float>(0.92, 0.95, 1.0)
-        return DotScopePalette(
-            base: sat(mix3(mix3(you, agent, pose.cool), SIMD3<Float>(1.0, 0.38, 0.31), pose.fail)),
-            core: sat(mix3(mix3(youCore, agentCore, pose.cool), SIMD3<Float>(1.0, 0.66, 0.6), pose.fail)),
-            plate: clear, rim: clear, shadow: clear
         )
     }
 }
@@ -538,8 +479,7 @@ nonisolated final class DotScopeSimulation {
         return clamped <= 0.001 ? -90.0 : (-54.0 + 34.0 * clamped)
     }
 
-    /// `shown`: the dots start fully present (their host fades them in), so only the trace wakes.
-    func restart(reduceMotion: Bool, shown: Bool = false) {
+    func restart(reduceMotion: Bool) {
         stage = .recording
         elapsed = 0
         speedAtDone = 0
@@ -571,7 +511,7 @@ nonisolated final class DotScopeSimulation {
             scaleSpring = DotSpring(at: Self.hiddenScale)
             softnessSpring = DotSpring(at: Self.hiddenSoftness)
         }
-        opacitySpring = DotSpring(at: shown ? 1.0 : 0.0)
+        opacitySpring = DotSpring(at: 0.0)
         coolSpring = DotSpring(at: 0.0)
         failSpring = DotSpring(at: 0.0)
         startingDim = 0.0
@@ -1107,24 +1047,6 @@ private struct DotScopeMetalUniforms {
     var plate: SIMD4<Float>
     var rim: SIMD4<Float>
     var shadow: SIMD4<Float>
-    var look: SIMD4<Float>
-}
-
-/// How the dots are drawn: OpenCode iOS's bar look, or the keyboard strip's: the desktop HUD's
-/// dots (`src/rune_hud.wgsl`) without their bloom, with a soft glow under the lit trace.
-enum DotScopeLook: Equatable {
-    case ios
-    case strip
-
-    /// The glow under the strip's trace, half as strong as it was first drawn.
-    static let stripGlow: Float = 0.5
-
-    var uniform: SIMD4<Float> {
-        switch self {
-        case .ios: SIMD4<Float>(0, 0, 0, 0)
-        case .strip: SIMD4<Float>(1, Self.stripGlow, 0, 0)
-        }
-    }
 }
 
 struct DotSwipeCueMetalUniforms {
@@ -1198,6 +1120,17 @@ final class DotScopeMetalPipeline {
 }
 
 extension CAMetalLayer {
+    func configureForDots(device: MTLDevice) {
+        self.device = device
+        pixelFormat = .bgra8Unorm
+        isOpaque = false
+        framebufferOnly = true
+        allowsNextDrawableTimeout = false
+        hidesDeveloperHUD()
+        maximumDrawableCount = 3
+        colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+    }
+
     /// Keeps the Metal Performance HUD (Settings › Developer › Graphics HUD) off Hex's dot
     /// layers. It draws inside a layer, at its top right: on the home well its frame-rate
     /// readout sat under the Dictate pill, which looked like a second label (TestFlight build
@@ -1214,6 +1147,17 @@ final class DisplayLinkProxy: NSObject {
     @MainActor
     @objc func tick(_ link: CADisplayLink) {
         tickHandler?(link)
+    }
+
+    /// `minimum: 60` lets both 60 Hz displays/Simulators and 120 Hz ProMotion panels lock
+    /// cleanly to hardware vsync without CoreAnimation pacing stalls.
+    @MainActor
+    func pausedLink() -> CADisplayLink {
+        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.isPaused = true
+        link.add(to: .main, forMode: .common)
+        return link
     }
 }
 
@@ -1258,18 +1202,7 @@ final class DotScopeHostView: UIView {
         }
     }
 
-    var look: DotScopeLook = .ios {
-        didSet {
-            if look != oldValue {
-                renderCurrentFrame()
-            }
-        }
-    }
-
     var reduceMotion = false
-    /// The view around the scope fades it in and out, so its own opacity spring stays at 1
-    /// while shown and one fade, not two stacked, sets how it comes and goes.
-    var hostFades = false
     var useDemoVoice = false
     var loudnessProvider: (() -> Float)?
 
@@ -1299,27 +1232,12 @@ final class DotScopeHostView: UIView {
         isUserInteractionEnabled = false
 
         if let gpu = DotScopeMetalPipeline.shared {
-            metalLayer.device = gpu.device
-            metalLayer.pixelFormat = .bgra8Unorm
-            metalLayer.isOpaque = false
-            metalLayer.framebufferOnly = true
-            metalLayer.allowsNextDrawableTimeout = false
-            metalLayer.hidesDeveloperHUD()
-            metalLayer.maximumDrawableCount = 3
-            metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+            metalLayer.configureForDots(device: gpu.device)
         }
 
         proxy.tickHandler = { [weak self] link in
             self?.stepAndRender(timestamp: link.timestamp, targetTimestamp: link.targetTimestamp)
         }
-    }
-
-    /// Releases the display link and shrinks Metal drawables so keyboard extensions reclaim IOSurfaces.
-    func tearDown() {
-        displayLink?.invalidate()
-        displayLink = nil
-        visibilityObservations.removeAll()
-        metalLayer.drawableSize = CGSize(width: 1, height: 1)
     }
 
     @available(*, unavailable)
@@ -1437,12 +1355,7 @@ final class DotScopeHostView: UIView {
     }
 
     private func ensureDisplayLink() {
-        guard displayLink == nil else { return }
-        let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.tick(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-        link.isPaused = true
-        link.add(to: .main, forMode: .common)
-        displayLink = link
+        if displayLink == nil { displayLink = proxy.pausedLink() }
     }
 
     /// The idle pre-roll only exists so previews and snapshots open on a
@@ -1467,7 +1380,7 @@ final class DotScopeHostView: UIView {
 
     private func handlePhaseChange(from old: DotScopePhase, to next: DotScopePhase) {
         if old == .hidden, next != .hidden, simulation.settled {
-            simulation.restart(reduceMotion: reduceMotion, shown: hostFades)
+            simulation.restart(reduceMotion: reduceMotion)
             if next == .idle {
                 settleIdleImmediately()
             }
@@ -1597,10 +1510,7 @@ final class DotScopeHostView: UIView {
         }
 
         let pose = simulation.pose
-        let palette = switch look {
-        case .ios: DotScopePalette.palette(isDark: isDark, pose: pose, saturation: simulation.tuning.saturation)
-        case .strip: DotScopePalette.strip(isDark: isDark, pose: pose, saturation: simulation.tuning.saturation)
-        }
+        let palette = DotScopePalette.palette(isDark: isDark, pose: pose, saturation: simulation.tuning.saturation)
         let scale = Float(max(1.0, metalLayer.contentsScale))
         let resX = Float(metalLayer.drawableSize.width)
         let resY = Float(metalLayer.drawableSize.height)
@@ -1626,8 +1536,7 @@ final class DotScopeHostView: UIView {
             core: SIMD4<Float>(palette.core.x, palette.core.y, palette.core.z, pose.cool),
             plate: palette.plate,
             rim: palette.rim,
-            shadow: palette.shadow,
-            look: look.uniform
+            shadow: palette.shadow
         )
 
         let slotStride = DotScopeTuning.maxDots * MemoryLayout<SIMD2<UInt16>>.stride

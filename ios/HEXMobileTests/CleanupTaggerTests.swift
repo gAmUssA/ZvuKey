@@ -60,13 +60,11 @@ final class CleanupTaggerTests: XCTestCase {
     func testKeyboardBundleContainsNoCoreMLCleanupModel() throws {
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         let keyboard = plugins.appendingPathComponent("HEXKeyboard.appex", isDirectory: true)
-        if FileManager.default.fileExists(atPath: keyboard.path) {
-            let contents = try FileManager.default.contentsOfDirectory(atPath: keyboard.path)
-            XCTAssertFalse(
-                contents.contains(where: { $0.contains("CleanupTagger") }),
-                "HEXKeyboard.appex must not bundle any CleanupTagger model or vocabulary: \(contents)"
-            )
-        }
+        let contents = try FileManager.default.contentsOfDirectory(atPath: keyboard.path)
+        XCTAssertFalse(
+            contents.contains(where: { $0.contains("CleanupTagger") }),
+            "HEXKeyboard.appex must not bundle any CleanupTagger model or vocabulary: \(contents)"
+        )
     }
 
     func testSpokenAtSignsApplyWithCleanupOffButNotInVerbatim() async {

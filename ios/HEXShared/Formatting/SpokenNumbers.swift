@@ -76,14 +76,7 @@ nonisolated enum SpokenNumbers {
                 index += 1
             }
         }
-        guard !edits.isEmpty else { return text }
-        var result = ""
-        var cursor = text.startIndex
-        for edit in edits {
-            result += text[cursor..<edit.range.lowerBound] + edit.text
-            cursor = edit.range.upperBound
-        }
-        return result + text[cursor...]
+        return SpokenCleanupRules.splicing(edits, into: text)
     }
 
     // MARK: Tokens

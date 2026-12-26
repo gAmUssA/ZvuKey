@@ -165,7 +165,6 @@ final class HexKeyControl: UIControl {
             context.fillKeycap(
                 cap,
                 fill: isHighlighted ? palette.keyPressedFill : palette.keyFill,
-                shadow: palette.keyShadow,
                 radius: cornerRadius
             )
         } else if isHighlighted {
@@ -358,7 +357,6 @@ final class HexKeyRecordingPanel: UIView {
         // The scope, then two round buttons, ✕ and ✓; while starting (waiting for the first
         // audio buffer) and while transcribing, ✓'s spot shows the spinner so there's one place
         // to look and no checkmark before the mic is live, while ✕ still cancels.
-        doneButton.isPrimary = true
         doneButton.isEnabled = !showsSpinner
         doneButton.accessibilityLabel = switch phase {
         case .starting: String(localized: "Starting microphone")

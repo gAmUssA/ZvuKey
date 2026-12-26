@@ -109,30 +109,8 @@ final class KeyboardLocalDictation {
     }
 
     @MainActor
-    private enum ArmedState {
-        case capturing(CapturingState)
-        /// A failure while armed, shown only if the touch is kept: a slide to the menu drops it.
-        case failed(job: Job, requestedAt: TimeInterval, message: String, detail: String?)
-
-        var job: Job {
-            switch self {
-            case .capturing(let state): state.job
-            case .failed(let job, _, _, _): job
-            }
-        }
-
-        var requestedAt: TimeInterval {
-            switch self {
-            case .capturing(let state): state.requestedAt
-            case .failed(_, let requestedAt, _, _): requestedAt
-            }
-        }
-    }
-
-    @MainActor
     private enum Session {
         case idle
-        case armed(ArmedState)
         case active(CapturingState)
         case transcribing(job: Job, startedAt: TimeInterval, task: Task<Void, Never>?)
         case finished(job: Job, result: KeyboardResult)
@@ -142,10 +120,6 @@ final class KeyboardLocalDictation {
             switch self {
             case .idle:
                 return .idle
-            case .armed(.capturing(let state)):
-                return .armed(jobID: state.job.id, failed: false)
-            case .armed(.failed(let job, _, _, _)):
-                return .armed(jobID: job.id, failed: true)
             case .active(let state):
                 switch state.resources {
                 case .awaitingAudioSession, .awaitingPage, .awaitingFirstAudio:
@@ -164,7 +138,6 @@ final class KeyboardLocalDictation {
 
         var job: Job? {
             switch self {
-            case .armed(let armed): armed.job
             case .active(let state): state.job
             case .transcribing(let job, _, _), .finished(let job, _): job
             case .idle, .failed: nil
@@ -173,14 +146,14 @@ final class KeyboardLocalDictation {
 
         var loudness: Float {
             switch self {
-            case .armed(.capturing(let state)), .active(let state): state.loudness
+            case .active(let state): state.loudness
             default: -62
             }
         }
 
         var isHoldingAudioSession: Bool {
             switch self {
-            case .armed(.capturing), .active: true
+            case .active: true
             default: false
             }
         }
@@ -335,7 +308,7 @@ final class KeyboardLocalDictation {
 
     var isActive: Bool { phase.isActive }
 
-    /// The capture for `jobID` is the one running: armed, starting, or recording.
+    /// The capture for `jobID` is the one running: starting or recording.
     private func isCapturing(_ jobID: String) -> Bool { phase.isCapturing(jobID) }
 
     func snapshot(now: TimeInterval) -> KeyboardSnapshot? {
@@ -466,7 +439,7 @@ final class KeyboardLocalDictation {
 
     func handleMemoryWarning() {
         switch session {
-        case .armed(.capturing(let state)), .active(let state):
+        case .active(let state):
             state.resources.sendMemoryWarning()
         default:
             break
@@ -568,21 +541,6 @@ final class KeyboardLocalDictation {
         begin(in: host, microphone: microphone, pressedAt: pressedAt, automatic: automatic)
     }
 
-    /// The touch became a slide (the style menu) or was cancelled: the touch-down capture
-    /// stops, its audio is deleted, and nothing is transcribed.
-    func discard(reason: String = "slide or cancelled touch") {
-        guard case .armed(let armed) = session else { return }
-        let startedAt = armed.requestedAt
-        if case .capturing(var state) = armed {
-            state.resources.discard()
-        }
-        endCaptureOwnership()
-        stopAndListenWhileIdleIfOwned()
-        setSession(.idle)
-        releaseAudioSession()
-        KeyboardProbeLog.shared.write("touch-down capture discarded after \(Int((Date().timeIntervalSince1970 - startedAt) * 1000)) ms (\(reason))")
-    }
-
     /// This process keeps the permission it read when it started, so a keyboard opened before
     /// Hex was allowed the microphone (onboarding's practice field) still reads it as not
     /// allowed: Hex's own reading counts too. WebKit still checks (NotAllowedError).
@@ -671,20 +629,11 @@ final class KeyboardLocalDictation {
     }
 
     private func advanceFromAudioSession(jobID: String) -> Bool {
-        switch session {
-        case .armed(.capturing(var state)) where state.job.id == jobID:
-            guard case .awaitingAudioSession(let timeline) = state.resources else { return false }
-            state.resources = .awaitingPage(timeline: timeline)
-            setSession(.armed(.capturing(state)))
-            return true
-        case .active(var state) where state.job.id == jobID:
-            guard case .awaitingAudioSession(let timeline) = state.resources else { return false }
-            state.resources = .awaitingPage(timeline: timeline)
-            setSession(.active(state))
-            return true
-        default:
-            return false
-        }
+        guard case .active(var state) = session, state.job.id == jobID,
+              case .awaitingAudioSession(let timeline) = state.resources else { return false }
+        state.resources = .awaitingPage(timeline: timeline)
+        setSession(.active(state))
+        return true
     }
 
     /// Asks the video or music the capture interrupted to resume (`InterruptedAudio`), once
@@ -758,18 +707,10 @@ final class KeyboardLocalDictation {
     }
 
     private func mutateCapturing(jobID: String, _ body: (inout CapturingState) -> Void) -> Bool {
-        switch session {
-        case .armed(.capturing(var state)) where state.job.id == jobID:
-            body(&state)
-            setSession(.armed(.capturing(state)))
-            return true
-        case .active(var state) where state.job.id == jobID:
-            body(&state)
-            setSession(.active(state))
-            return true
-        default:
-            return false
-        }
+        guard case .active(var state) = session, state.job.id == jobID else { return false }
+        body(&state)
+        setSession(.active(state))
+        return true
     }
 
     private func streamAudio(for job: Job, url: URL) {
@@ -890,7 +831,7 @@ final class KeyboardLocalDictation {
 
     func cancel() {
         switch session {
-        case .armed(.capturing(var state)), .active(var state):
+        case .active(var state):
             state.resources.discard()
         case .transcribing(_, _, let task):
             task?.cancel()
@@ -1004,15 +945,13 @@ final class KeyboardLocalDictation {
     }
 
     /// The keyboard is going away mid-dictation (dismissed, or another app came forward).
-    /// A touch still deciding is dropped; a recording stops and keeps what was said, without
+    /// A recording stops and keeps what was said, without
     /// waiting for the page (WebKit may not answer once the keyboard is gone); and the job's
     /// text is held for the next keyboard instead of being lost with this one.
     func keyboardWillHide() {
         endWarmDucking()
         keyboardHiding = true
         switch session {
-        case .armed:
-            discard(reason: "keyboard hidden")
         case .active(let state):
             if state.resources.isStreaming {
                 state.job.interrupted = true
@@ -1368,16 +1307,6 @@ final class KeyboardLocalDictation {
     /// `message` is what the keyboard shows; `detail`, for the log only, may carry codes.
     private func fail(_ message: String, detail: String? = nil, duration: TimeInterval = 6) {
         stopAndListenWhileIdleIfOwned()
-        if case .armed(let armed) = session {
-            if case .capturing(var state) = armed {
-                state.resources.discard()
-            }
-            endCaptureOwnership()
-            releaseAudioSession()
-            setSession(.armed(.failed(job: armed.job, requestedAt: armed.requestedAt, message: message, detail: detail)))
-            KeyboardProbeLog.shared.write("FAILED at touch-down (held): \(detail ?? message) \(KeyboardProbeLog.memory())")
-            return
-        }
         if case .active(var state) = session {
             state.resources.discard()
         }

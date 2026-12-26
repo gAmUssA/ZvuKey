@@ -7,12 +7,10 @@ import XCTest
 final class KeyboardRuntimeFixesTests: XCTestCase {
     // MARK: - Shared UserDefaults & Batched Layout Rebuilds
 
-    func testSharedAppGroupDefaultsReturnsSingleCachedInstance() {
-        let first = KeyboardBridge.defaults(suiteName: KeyboardBridge.appGroup)
-        let second = KeyboardBridge.defaults(suiteName: KeyboardBridge.appGroup)
-        if let first, let second {
-            XCTAssertTrue(first === second, "production App Group lookups reuse one cached UserDefaults instance")
-        }
+    func testSharedAppGroupDefaultsReturnsSingleCachedInstance() throws {
+        let first = try XCTUnwrap(KeyboardBridge.defaults(suiteName: KeyboardBridge.appGroup))
+        let second = try XCTUnwrap(KeyboardBridge.defaults(suiteName: KeyboardBridge.appGroup))
+        XCTAssertTrue(first === second, "production App Group lookups reuse one cached UserDefaults instance")
     }
 
     func testEngineBatchUpdatesCoalesceMultipleGeometryChangesIntoOneLayoutRebuild() {

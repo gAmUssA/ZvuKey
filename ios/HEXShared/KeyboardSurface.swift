@@ -599,17 +599,8 @@ struct KeyboardSurfaceView: View {
         HStack(spacing: 8) {
             Button {
                 model.onKeyFeedback?()
-                switch model.route {
-                case .setUp:
-                    model.onOpenURL?(KeyboardLaunchRequest.setup.url)
-                case .warm:
-                    // As Dictate, which shows only while nothing records.
-                    if !isStageActive { model.onDictateTap?() }
-                case .inKeyboard:
-                    model.onLocalDictateTap?()
-                case .needsModel, .opensHex:
-                    model.dictateWhereUnavailable()
-                }
+                // As Dictate, which shows only while nothing records.
+                if model.route != .warm || !isStageActive { handleIdleStageTap() }
             } label: {
                 ZvuKeyMark(size: 18, color: p.textBase, isActive: model.showsActiveMicrophone)
                     .frame(width: TopBarMetrics.hexMarkWidth, height: 26, alignment: .leading)

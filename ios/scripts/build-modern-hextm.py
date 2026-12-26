@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import re
+import runpy
 import struct
 from pathlib import Path
 
@@ -618,30 +619,9 @@ def main():
     )[:budget]
     final_pairs = sorted((index[wa], index[wb], p_u8) for (wa, wb), p_u8 in ranked_pairs)
 
-    rows = [0] * (len(words_sorted) + 1)
-    for a, _, _ in final_pairs:
-        rows[a + 1] += 1
-    for i in range(len(words_sorted)):
-        rows[i + 1] += rows[i]
-
-    offsets, at = [], 0
-    for w in words_sorted:
-        offsets.append(at)
-        at += len(enc[w])
-    offsets.append(at)
-
-    out = bytearray(b"HXTM")
-    out += struct.pack("<IIIII", 3, len(words_sorted), len(final_pairs), len(blob), len(scalars))
-    out += b"en\0\0"
-    for c in scalars:
-        out += struct.pack("<IBBH", ord(c), code[c], code[c], 0)
-    out += struct.pack(f"<{len(offsets)}I", *offsets)
-    out += bytes(new_vocab_u8[w] for w in words_sorted)
-    out += b"\0" * ((-len(out)) % 4)
-    out += struct.pack(f"<{len(rows)}I", *rows)
-    out += struct.pack(f"<{len(final_pairs)}I", *(b for _, b, _ in final_pairs))
-    out += bytes(p_u8 for _, _, p_u8 in final_pairs)
-    out += blob
+    pack_hxtm = runpy.run_path(str(HERE / "build-typing-model.py"))["pack_hxtm"]
+    out = pack_hxtm("en", [(c, code[c], code[c]) for c in scalars], [enc[w] for w in words_sorted],
+                    [new_vocab_u8[w] for w in words_sorted], final_pairs)
     assert len(out) <= MAX_BYTES, f"Exceeded MAX_BYTES: {len(out)}"
 
     modern_hextm_path = args.out_hextm

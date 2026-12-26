@@ -256,7 +256,6 @@ final class TypingReplayTests: XCTestCase {
 
     private struct SwipeResult {
         var word: ReplayWord
-        var typed: String
         /// A swipe attempt the plane never took as a swipe, or one that read nothing.
         var notSwiped: Bool
         /// The gesture never reached the plane: its first point wasn't on a letter key.
@@ -264,8 +263,6 @@ final class TypingReplayTests: XCTestCase {
         var decodeMilliseconds: Double?
         /// When the gesture's last point was, on the sentence's clock.
         var lift: TimeInterval
-        /// Where a gesture with no recorded start begins on the sentence's clock.
-        var nextStart: TimeInterval
     }
 
     /// Replays `sentences` through a fresh keyboard each, grouped by source. One gesture per
@@ -307,9 +304,9 @@ final class TypingReplayTests: XCTestCase {
                         id: index + 1,
                         start: origin
                     )
-                    start = result.nextStart
+                    start = result.lift + replayDefaultGestureGap
                     previousLift = result.lift
-                    typed.append(result.typed)
+                    typed.append(result.word.typed)
                     report.words.append(result.word)
                     if result.notSwiped { report.notSwipes += 1 }
                     if result.skipped { report.skipped += 1 }
@@ -413,12 +410,10 @@ final class TypingReplayTests: XCTestCase {
                 attempt: wasSwipe || missed,
                 tap: tapped
             ),
-            typed: typed,
             notSwiped: notSwiped,
             skipped: !attempted,
             decodeMilliseconds: decode,
-            lift: samples.last?.time ?? start,
-            nextStart: (samples.last?.time ?? start) + replayDefaultGestureGap
+            lift: samples.last?.time ?? start
         )
     }
 

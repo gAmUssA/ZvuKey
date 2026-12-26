@@ -51,35 +51,13 @@ nonisolated enum SpokenLists {
 
     // MARK: Words
 
-    private struct Token {
-        let text: String
-        let isWord: Bool
-        /// Lowercased, accents and "ñ" folded: "Viñeta" reads "vineta".
-        let folded: String
-    }
+    private typealias Token = SpokenPunctuation.Token
 
-    /// Alternating words (letters, digits, apostrophes) and the separators between them.
+    /// Accents and "ñ" folded: "Viñeta" reads "vineta".
     private static func tokenize(_ text: String) -> [Token] {
-        var tokens: [Token] = []
-        var current = ""
-        var currentIsWord: Bool?
-        func flush() {
-            guard let isWord = currentIsWord else { return }
-            let folded = isWord ? current.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) : current
-            tokens.append(Token(text: current, isWord: isWord, folded: folded))
+        SpokenPunctuation.tokenize(text) {
+            $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         }
-        for character in text {
-            let isWord = character.isLetter || character.isNumber || character == "'" || character == "’"
-            if currentIsWord == isWord {
-                current.append(character)
-            } else {
-                flush()
-                current = String(character)
-                currentIsWord = isWord
-            }
-        }
-        flush()
-        return tokens
     }
 
     private static func joined(_ tokens: ArraySlice<Token>) -> String {

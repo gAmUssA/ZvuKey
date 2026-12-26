@@ -79,7 +79,7 @@ nonisolated extension KeyboardLayout {
     ) -> [KeyboardKey] {
         let split = posture.splitsKeyboard && orientation == .portrait && !joinsUnfoldedKeyboard
         let gap = posture == .phone ? KeyboardNumberPad.gap : KeyboardNumberPad.duoGap
-        let top = m.stripArea + m.keysTop
+        let top = m.stripArea
         let bottom = m.totalHeight - m.keysBottom
         let keyHeight = (bottom - top - 3 * gap) / 4
         let text = lettersLabel != nil
