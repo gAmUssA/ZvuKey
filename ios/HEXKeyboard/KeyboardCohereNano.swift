@@ -98,7 +98,7 @@ final class KeyboardCohereNano {
             settings.setKeyboardState(.unavailable, note: "shortOfMemory")
             return
         }
-        guard Self.hasNeuralEngine else {
+        guard NeuralEngine.isAvailable else {
             note("cohere-nano: no Neural Engine here")
             setAside = true
             settings.setKeyboardState(.unavailable, note: "noNeuralEngine")
@@ -326,33 +326,7 @@ final class KeyboardCohereNano {
         KeyboardProbeLog.shared.write(message)
     }
 
-    nonisolated private static var hasNeuralEngine: Bool {
-        MLModel.availableComputeDevices.contains { device in
-            if case .neuralEngine = device { return true }
-            return false
-        }
-    }
-
     nonisolated private static func plansNeuralEngine(_ encoderURL: URL) async -> Bool {
-        let config = MLModelConfiguration()
-        config.computeUnits = .cpuAndNeuralEngine
-        guard let plan = try? await MLComputePlan.load(contentsOf: encoderURL, configuration: config),
-              case .program(let program) = plan.modelStructure else {
-            return false
-        }
-        var neural = 0.0
-        var total = 0.0
-        func walk(_ block: MLModelStructure.Program.Block) {
-            for operation in block.operations {
-                let weight = plan.estimatedCost(of: operation)?.weight ?? 0
-                total += weight
-                if case .neuralEngine = plan.deviceUsage(for: operation)?.preferred {
-                    neural += weight
-                }
-                operation.blocks.forEach(walk)
-            }
-        }
-        program.functions.values.forEach { walk($0.block) }
-        return total > 0 && neural / total >= 0.5
+        await NeuralEngine.share(of: encoderURL) >= 0.5
     }
 }

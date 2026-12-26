@@ -487,6 +487,50 @@ struct ContentView: View {
         .frame(minHeight: 32)
     }
 
+    /// Cancel and Done over the waveform, on Home's stage and on the page the keyboard opens.
+    private func recordingControls(
+        shown: Bool, cancelWidth: CGFloat, doneWidth: CGFloat, height: CGFloat, wellHeight: CGFloat
+    ) -> some View {
+        HStack(spacing: 10) {
+            Button {
+                withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
+                    dictation.cancelCurrentJob()
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(HexTheme.textMuted)
+                    .frame(width: cancelWidth, height: height)
+                    .background(Color.white.opacity(0.085), in: Circle())
+                    .frame(minWidth: 44, minHeight: wellHeight, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Cancel")
+            .hexControlReveal(shown, reduceMotion: reduceMotion, scale: 0.90, blur: 2.5, anchor: .leading)
+
+            Spacer(minLength: 0)
+
+            Button {
+                withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
+                    dictation.finishFromApp()
+                }
+            } label: {
+                Text("Done")
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .foregroundStyle(HexTheme.textBase)
+                    .frame(width: doneWidth, height: height)
+                    .background(Color.white.opacity(0.15), in: Capsule())
+                    .frame(minHeight: wellHeight, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hexControlReveal(shown, reduceMotion: reduceMotion, scale: 0.90, blur: 2.5, anchor: .trailing)
+        }
+    }
+
     private var stageBar: some View {
         let mode = appStageMode
         let showRecordingControls = mode == .recording
@@ -514,56 +558,11 @@ struct ContentView: View {
                 leading: leadInset, trailing: trailInset, fade: 28
             )
 
-            HStack(spacing: 10) {
-                Button {
-                    withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
-                        dictation.cancelCurrentJob()
-                    }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(HexTheme.textMuted)
-                        .frame(width: stageCancelWidth, height: stageControlHeight)
-                        .background(Color.white.opacity(0.085), in: Circle())
-                        .frame(minWidth: 44, minHeight: stageWellHeight, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Cancel")
-                .hexControlReveal(
-                    showRecordingControls,
-                    reduceMotion: reduceMotion,
-                    scale: 0.90,
-                    blur: 2.5,
-                    anchor: .leading
-                )
-
-                Spacer(minLength: 0)
-
-                Button {
-                    withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
-                        dictation.finishFromApp()
-                    }
-                } label: {
-                    Text("Done")
-                        .font(.body.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                        .foregroundStyle(HexTheme.textBase)
-                        .frame(width: stageDoneWidth, height: stageControlHeight)
-                        .background(Color.white.opacity(0.15), in: Capsule())
-                        .frame(minHeight: stageWellHeight, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .hexControlReveal(
-                    showRecordingControls,
-                    reduceMotion: reduceMotion,
-                    scale: 0.90,
-                    blur: 2.5,
-                    anchor: .trailing
-                )
-            }
+            recordingControls(
+                shown: showRecordingControls,
+                cancelWidth: stageCancelWidth, doneWidth: stageDoneWidth,
+                height: stageControlHeight, wellHeight: stageWellHeight
+            )
             .padding(.horizontal, Self.stageInset)
 
             HStack(spacing: 12) {
@@ -768,56 +767,11 @@ struct ContentView: View {
                                     leading: leadInset, trailing: trailInset, fade: 30
                                 )
 
-                                HStack(spacing: 10) {
-                                    Button {
-                                        withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
-                                            dictation.cancelCurrentJob()
-                                        }
-                                    } label: {
-                                        Image(systemName: "xmark")
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(HexTheme.textMuted)
-                                            .frame(width: handoffCancelWidth, height: handoffControlHeight)
-                                            .background(Color.white.opacity(0.085), in: Circle())
-                                            .frame(minWidth: 44, minHeight: handoffWellHeight, alignment: .leading)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel("Cancel")
-                                    .hexControlReveal(
-                                        showRecordingControls,
-                                        reduceMotion: reduceMotion,
-                                        scale: 0.90,
-                                        blur: 2.5,
-                                        anchor: .leading
-                                    )
-
-                                    Spacer(minLength: 0)
-
-                                    Button {
-                                        withAnimation(HexMotion.stageAnimation(reduceMotion: reduceMotion)) {
-                                            dictation.finishFromApp()
-                                        }
-                                    } label: {
-                                        Text("Done")
-                                            .font(.body.weight(.semibold))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                            .foregroundStyle(HexTheme.textBase)
-                                            .frame(width: handoffDoneWidth, height: handoffControlHeight)
-                                            .background(Color.white.opacity(0.15), in: Capsule())
-                                            .frame(minHeight: handoffWellHeight, alignment: .trailing)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .hexControlReveal(
-                                        showRecordingControls,
-                                        reduceMotion: reduceMotion,
-                                        scale: 0.90,
-                                        blur: 2.5,
-                                        anchor: .trailing
-                                    )
-                                }
+                                recordingControls(
+                                    shown: showRecordingControls,
+                                    cancelWidth: handoffCancelWidth, doneWidth: handoffDoneWidth,
+                                    height: handoffControlHeight, wellHeight: handoffWellHeight
+                                )
                                 .padding(.horizontal, handoffInset)
                             }
                             .frame(maxWidth: .infinity)

@@ -184,7 +184,7 @@ enum ShareSheet {
     /// `completion` runs once the sheet closes, shared or not.
     static func present(_ urls: [URL], completion: ((Bool) -> Void)? = nil) {
         guard !urls.isEmpty else { return }
-        guard let top = SafariSheet.topViewController else { return }
+        guard let top = topViewController else { return }
         let controller = UIActivityViewController(activityItems: urls, applicationActivities: nil)
         if let completion {
             controller.completionWithItemsHandler = { _, completed, _, _ in completion(completed) }
@@ -192,6 +192,18 @@ enum ShareSheet {
         controller.popoverPresentationController?.sourceView = top.view
         controller.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: 60, width: 1, height: 1)
         top.present(controller, animated: true)
+    }
+
+    /// The view controller on top of the active scene, to present over.
+    private static var topViewController: UIViewController? {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        guard var top = scene?.keyWindow?.rootViewController else { return nil }
+        while let presented = top.presentedViewController, !presented.isBeingDismissed {
+            top = presented
+        }
+        return top
     }
 }
 

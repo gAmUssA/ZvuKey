@@ -15,12 +15,12 @@ struct HexWordsRows: View {
         VStack(spacing: 0) {
             if isOn {
                 SettingsDivider()
-                row(
+                HexWordsRow(
                     String(localized: "Word replacements"),
                     count == 0 ? String(localized: "Words ZvuKey hears, and what to write instead") : HexWordsReviewSheet.replacements(count)
                 ) { showsReplacements = true }
                 SettingsDivider()
-                row(String(localized: "Words file"), String(localized: "Open, share or save your words")) { showsFile = true }
+                HexWordsRow(String(localized: "Words file"), String(localized: "Open, share or save your words")) { showsFile = true }
             }
             if canUndo {
                 SettingsDivider()
@@ -43,8 +43,20 @@ struct HexWordsRows: View {
         count = WordReplacementsSettings().entries.count
         canUndo = HexWordsImport().availableUndo != nil
     }
+}
 
-    private func row(_ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
+private struct HexWordsRow: View {
+    let title: String
+    let detail: String
+    let action: () -> Void
+
+    init(_ title: String, _ detail: String, action: @escaping () -> Void) {
+        self.title = title
+        self.detail = detail
+        self.action = action
+    }
+
+    var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 SettingsRowLabel(title: title, detail: detail)
@@ -210,25 +222,10 @@ struct WordsFilePage: View {
 
     var body: some View {
         SettingsCard {
-            Button {
-                opens = true
-            } label: {
-                HStack(spacing: 12) {
-                    SettingsRowLabel(
-                        title: String(localized: "Open a words file…"),
-                        detail: String(localized: "Check what a .hexwords file adds before anything changes")
-                    )
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(HexTheme.textMuted)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(minHeight: 50)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            HexWordsRow(
+                String(localized: "Open a words file…"),
+                String(localized: "Check what a .hexwords file adds before anything changes")
+            ) { opens = true }
         }
 
         VStack(alignment: .leading, spacing: 8) {

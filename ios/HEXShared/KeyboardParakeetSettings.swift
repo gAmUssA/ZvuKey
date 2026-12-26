@@ -114,8 +114,7 @@ nonisolated struct KeyboardParakeetSettings {
         now: Date = Date()
     ) {
         // Hex reads these from another process: `.unavailable` gets its reason (and what was
-        // free) before the state, so it is never seen without one
-        // (`forgetUnavailableWithoutReason`).
+        // free) before the state, so it is never seen without one.
         if state == .unavailable {
             defaults?.set(reason?.rawValue, forKey: Self.keyboardStateReasonKey)
             if reason == .shortOfMemory, let free, free > 0 {
@@ -139,18 +138,6 @@ nonisolated struct KeyboardParakeetSettings {
         guard unavailableReason == .shortOfMemory,
               let free = defaults?.object(forKey: Self.keyboardStateFreeKey) as? Int, free > 0 else { return nil }
         return free
-    }
-
-    /// A keyboard from before 1.0.5 said `.unavailable` without a reason, and nothing else
-    /// clears it until the keyboard loads again, which some never do (a limit under 131 MB:
-    /// `KeyboardParakeetPlan.tooSmall` loads nothing and writes nothing). It says nothing true
-    /// any more, so Hex forgets it at launch; since 1.0.5 the keyboard always writes a reason.
-    @discardableResult
-    func forgetUnavailableWithoutReason() -> Bool {
-        guard keyboardState?.state == .unavailable,
-              defaults?.string(forKey: Self.keyboardStateReasonKey) == nil else { return false }
-        setKeyboardState(nil)
-        return true
     }
 
     /// Why the keyboard last said `.unavailable`; nil for any other state.

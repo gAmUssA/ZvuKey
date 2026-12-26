@@ -15,20 +15,23 @@ nonisolated struct ModelFilePin: Sendable {
     func matches(_ file: URL) throws -> Bool {
         try Task.checkCancellation()
         guard hasExpectedSize(file) else { return false }
+        return try Self.digest(of: file, beforeEachBlock: Task.checkCancellation) == sha256
+    }
+
+    static func digest(of file: URL, beforeEachBlock: () throws -> Void = {}) throws -> String {
         let stream = try FileHandle(forReadingFrom: file)
         defer { try? stream.close() }
         var digest = SHA256()
         // A worker task can otherwise retain a file's worth of autoreleased buffers.
         var reachedEnd = false
         repeat {
-            try Task.checkCancellation()
+            try beforeEachBlock()
             reachedEnd = try autoreleasepool {
                 guard let block = try stream.read(upToCount: 1 << 20), !block.isEmpty else { return true }
                 digest.update(data: block)
                 return false
             }
         } while !reachedEnd
-        let actual = digest.finalize().map { String(format: "%02x", $0) }.joined()
-        return actual == sha256
+        return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }

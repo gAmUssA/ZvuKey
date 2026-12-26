@@ -23,7 +23,6 @@ struct SpeechModelEnvironment {
     }
 
     var startKeyboardDownload: () -> Void = { KeyboardParakeetDownload.shared.startIfWanted() }
-    var moveLegacyDownloads: () -> Void = { SpeechModelStore.moveLegacyDownloads() }
 
     func loadGuard(_ model: String = "parakeet") -> ParakeetLoadGuard {
         ParakeetLoadGuard(model: model, defaults: loadDefaults)

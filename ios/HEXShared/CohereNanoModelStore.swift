@@ -84,15 +84,6 @@ nonisolated enum CohereNanoModelStore {
         overrideDirectory ?? modelsRoot.appendingPathComponent(folderName, isDirectory: true)
     }
 
-    /// Creates `root`, excluded from iCloud/iTunes backups.
-    static func prepareRoot(_ root: URL = modelsRoot) throws {
-        var folder = root
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? folder.setResourceValues(values)
-    }
-
     struct Installed: Equatable, Sendable {
         let directory: URL
         let encoder: URL

@@ -14,7 +14,7 @@ final class KeyboardParakeet {
         /// BCP 47: the language the text goes through Hex's steps in.
         let language: String
 
-        var directory: URL { multilingual ? SpeechModelStore.availableParakeetUltra : SpeechModelStore.parakeetV2 }
+        var directory: URL { multilingual ? SpeechModelStore.parakeetUltra : SpeechModelStore.parakeetV2 }
         var recognizer: DictationRecognizer {
             if compactEncoder != nil { return .compactUltra }
             return multilingual ? .parakeetUltra : .parakeetV2
@@ -166,7 +166,7 @@ final class KeyboardParakeet {
             )
             return
         }
-        guard Self.hasNeuralEngine else {
+        guard NeuralEngine.isAvailable else {
             note("parakeet: no Neural Engine here")
             setAside.insert(choice.recognizer)
             settings.setKeyboardState(.unavailable, multilingual: choice.multilingual, reason: .noNeuralEngine)
@@ -199,7 +199,7 @@ final class KeyboardParakeet {
             }
             let neuralBefore = Self.memory().neural
             do {
-                let manager = try await Self.load(choice)
+                var manager = try await Self.load(choice)
                 let after = Self.memory()
                 guard let self, !Task.isCancelled,
                       self.memoryWarnedAt.map({ $0 < started }) ?? true else {
@@ -217,23 +217,15 @@ final class KeyboardParakeet {
                     await manager.cleanup()
                     if await Self.plansNeuralEngine(choice), !Task.isCancelled,
                        self.memoryWarnedAt.map({ $0 < started }) ?? true {
-                        let reloaded = try await Self.load(choice)
+                        manager = try await Self.load(choice)
                         guard !Task.isCancelled, self.memoryWarnedAt.map({ $0 < started }) ?? true else {
-                            await reloaded.cleanup()
+                            await manager.cleanup()
                             return
                         }
-                        self.loadTask = nil
-                        let seconds = Date().timeIntervalSince(started)
-                        let cold = seconds >= Self.compilingLoad
-                        loaded = Loaded(
-                            compact: compact, multilingual: choice.multilingual, manager: reloaded,
-                            seconds: seconds, cold: cold, at: Date()
-                        )
-                        loadedOK = true
-                        settings.recordKeyboardLoad(multilingual: choice.multilingual, compact: compact)
-                        return
+                        onEngine = true
+                    } else {
+                        onEngine = false
                     }
-                    onEngine = false
                 } else {
                     onEngine = false
                 }
@@ -485,33 +477,9 @@ final class KeyboardParakeet {
         )
     }
 
-    nonisolated private static var hasNeuralEngine: Bool {
-        MLModel.availableComputeDevices.contains { device in
-            if case .neuralEngine = device { return true }
-            return false
-        }
-    }
-
     /// Whether Core ML puts most of the encoder's work on the Neural Engine.
     nonisolated private static func plansNeuralEngine(_ choice: Choice) async -> Bool {
-        let configuration = AsrModels.defaultConfiguration()
-        configuration.computeUnits = .cpuAndNeuralEngine
-        guard let plan = try? await MLComputePlan.load(
-            contentsOf: choice.encoder,
-            configuration: configuration
-        ), case .program(let program) = plan.modelStructure else { return false }
-        var neural = 0.0
-        var total = 0.0
-        func walk(_ block: MLModelStructure.Program.Block) {
-            for operation in block.operations {
-                let weight = plan.estimatedCost(of: operation)?.weight ?? 0
-                total += weight
-                if case .neuralEngine = plan.deviceUsage(for: operation)?.preferred { neural += weight }
-                operation.blocks.forEach(walk)
-            }
-        }
-        program.functions.values.forEach { walk($0.block) }
-        return total > 0 && neural / total >= 0.5
+        await NeuralEngine.share(of: choice.encoder, configuration: AsrModels.defaultConfiguration()) >= 0.5
     }
 
     // MARK: - Memory

@@ -175,19 +175,7 @@ actor ParakeetTranscriber: LocalTranscribing {
                         fraction.value = event.fractionCompleted
                         progress(min(1, event.fractionCompleted * 2))
                     })
-                    let vocabulary = Self.cacheDirectory.appendingPathComponent(ModelNames.ASR.vocabularyFile)
-                    if !FileManager.default.fileExists(atPath: vocabulary.path) {
-                        // The repo's listing brings it; this is for one that didn't.
-                        let remoteVocabulary = try ModelRegistry.resolveModel(
-                            Repo.parakeetV2.remotePath,
-                            ModelNames.ASR.vocabularyFile
-                        )
-                        let data = try await ModelHub.fetchFile(
-                            from: remoteVocabulary,
-                            description: ModelNames.ASR.vocabularyFile
-                        )
-                        try data.write(to: vocabulary, options: .atomic)
-                    }
+                    try await Self.fetchVocabularyIfMissing(.parakeetV2, in: Self.cacheDirectory)
                 }
             )
             SpeechModelStore.markComplete(cacheDirectory)
@@ -200,6 +188,17 @@ actor ParakeetTranscriber: LocalTranscribing {
                 throw error
             }
         }
+    }
+
+    /// The repo's listing brings the vocabulary; this is for one that didn't.
+    static func fetchVocabularyIfMissing(_ repo: Repo, in directory: URL) async throws {
+        let vocabulary = directory.appendingPathComponent(ModelNames.ASR.vocabularyFile)
+        guard !FileManager.default.fileExists(atPath: vocabulary.path) else { return }
+        let data = try await ModelHub.fetchFile(
+            from: ModelRegistry.resolveModel(repo.remotePath, ModelNames.ASR.vocabularyFile),
+            description: ModelNames.ASR.vocabularyFile
+        )
+        try data.write(to: vocabulary, options: .atomic)
     }
 
     func transcribe(_ audioURL: URL) async throws -> String {

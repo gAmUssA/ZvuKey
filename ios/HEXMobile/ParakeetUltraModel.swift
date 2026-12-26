@@ -15,32 +15,11 @@ nonisolated enum ParakeetUltraModel {
         SpeechModelStore.parakeetUltra
     }
 
-    /// Where 0.15.5 stored Parakeet Ultra in the app's own Application Support before App Group
-    /// storage (`SpeechModelStore.moveLegacyDownloads`).
-    static var legacyAppContainerDirectory: URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support
-            .appendingPathComponent("SpeechModels", isDirectory: true)
-            .appendingPathComponent(SpeechModelStore.legacyParakeetUltraFolder, isDirectory: true)
-    }
-
-    /// Earlier folders `SpeechModelStore.moveLegacyDownloads` renames into `directory`.
-    static var legacyDirectories: [URL] {
-        [
-            SpeechModelStore.legacyAppGroupParakeetUltra,
-            legacyAppContainerDirectory,
-            AsrModels.defaultCacheDirectory(for: .ultra),
-        ]
-    }
-
     /// Every required `.mlmodelc` bundle and `parakeet_vocab.json` is load-ready with no
     /// `.partial` staging files remaining.
     static func isDownloaded(in directory: URL = directory) -> Bool {
         guard !hasPartialFiles(in: directory) else { return false }
-        if directory.lastPathComponent == Repo.parakeetUltra.folderName {
-            return AsrModels.modelsExist(at: directory, version: .ultra)
-        }
-        return hasCompleteBundleLayout(at: directory)
+        return AsrModels.modelsExist(at: directory, version: .ultra)
     }
 
     /// Bytes on disk so far, finished files and `.partial` weights alike, skipping sidecar
@@ -70,7 +49,7 @@ nonisolated enum ParakeetUltraModel {
         progress: @escaping @Sendable (Int64) -> Void
     ) async throws {
         SpeechModelStore.prepareRoot()
-        excludeFromBackup(directory)
+        try? SpeechModelStore.prepareFolder(directory)
         let initialBytes = bytesOnDisk(in: directory)
         progress(initialBytes)
 
@@ -84,20 +63,9 @@ nonisolated enum ParakeetUltraModel {
             progress(max(initialBytes, estimatedBytes))
         }
 
-        let vocabulary = directory.appendingPathComponent(ModelNames.ASR.vocabularyFile)
-        if !FileManager.default.fileExists(atPath: vocabulary.path) {
-            let remoteVocabulary = try ModelRegistry.resolveModel(
-                Repo.parakeetUltra.remotePath,
-                ModelNames.ASR.vocabularyFile
-            )
-            let data = try await ModelHub.fetchFile(
-                from: remoteVocabulary,
-                description: ModelNames.ASR.vocabularyFile
-            )
-            try data.write(to: vocabulary, options: .atomic)
-        }
+        try await ParakeetTranscriber.fetchVocabularyIfMissing(.parakeetUltra, in: directory)
 
-        excludeFromBackup(directory)
+        try? SpeechModelStore.prepareFolder(directory)
         SpeechModelStore.markComplete(directory)
         progress(bytesOnDisk(in: directory))
     }
@@ -117,9 +85,6 @@ nonisolated enum ParakeetUltraModel {
         guard directory.standardizedFileURL == Self.directory.standardizedFileURL else { return }
         // What Core ML compiled was for these files: a new download compiles again.
         ParakeetCompileRecord(key: ParakeetUltraTranscriber.compileRecordKey).forget()
-        for legacy in legacyDirectories where legacy.standardizedFileURL != directory.standardizedFileURL {
-            try? FileManager.default.removeItem(at: legacy)
-        }
     }
 
     /// Writes a minimal load-ready `.mlmodelc` + vocabulary layout that satisfies
@@ -139,38 +104,6 @@ nonisolated enum ParakeetUltraModel {
         let vocabulary = directory.appendingPathComponent(ModelNames.ASR.vocabularyFile)
         try Data(#"{"0":"<unk>"}"#.utf8).write(to: vocabulary)
         SpeechModelStore.markComplete(directory)
-    }
-
-    private static func excludeFromBackup(_ directory: URL) {
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        var folder = directory
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? folder.setResourceValues(values)
-    }
-
-    /// Layout check matching FluidAudio's `ModelCache.isCacheComplete` for folders whose name is
-    /// not yet `Repo.parakeetUltra.folderName` (such as 0.15.5's `parakeet-ultra-coreml-95eaa59`
-    /// before `moveLegacyDownloads` renames it).
-    private static func hasCompleteBundleLayout(at directory: URL) -> Bool {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: directory.appendingPathComponent(ModelNames.ASR.vocabularyFile).path) else {
-            return false
-        }
-        for bundleName in ModelNames.ASR.requiredModelsV3() {
-            let bundle = directory.appendingPathComponent(bundleName, isDirectory: true)
-            guard fm.fileExists(atPath: bundle.appendingPathComponent("coremldata.bin").path),
-                  let mil = fm.contents(atPath: bundle.appendingPathComponent("model.mil").path),
-                  let lastNonWhitespace = mil.last(where: { $0 != 0x09 && $0 != 0x0A && $0 != 0x0D && $0 != 0x20 }),
-                  lastNonWhitespace == UInt8(ascii: "}"),
-                  let weightSize = (try? fm.attributesOfItem(
-                      atPath: bundle.appendingPathComponent("weights/weight.bin").path
-                  )[.size] as? NSNumber)?.int64Value,
-                  weightSize > 0 else {
-                return false
-            }
-        }
-        return true
     }
 
     private static func hasPartialFiles(in directory: URL) -> Bool {

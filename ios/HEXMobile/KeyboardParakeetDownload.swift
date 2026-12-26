@@ -593,8 +593,7 @@ struct KeyboardParakeetStatus: View {
         case (.unavailable, _)? where reason != nil:
             return unavailableLine(reason)
         default:
-            // Nothing from the keyboard yet, or an older keyboard's `.unavailable` without a
-            // reason (forgotten at launch: `forgetUnavailableWithoutReason`).
+            // Nothing from the keyboard yet.
             return String(localized: "Downloaded. The keyboard gets it ready the next time it opens.")
         }
     }
@@ -643,13 +642,11 @@ struct KeyboardParakeetStatus: View {
             String(localized: "Only for English dictation.")
         case .keyboardNotMeasured:
             String(localized: "Downloads after you first use the ZvuKey keyboard.")
-        case .keyboardTooSmall:
-            String(localized: "This iPhone's keyboard doesn't have the memory for it, so it uses Apple's speech recognition.")
         case .notOnWiFi:
             String(localized: "Downloads on Wi-Fi.")
         case .needsSpace:
             String(localized: "Downloads once the iPhone has \(KeyboardParakeetDownload.format(KeyboardParakeetDownload.freeSpaceNeeded)) free.")
-        case .otherEngine, nil:
+        case .keyboardTooSmall, .otherEngine, nil:
             nil
         }
     }

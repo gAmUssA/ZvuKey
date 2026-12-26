@@ -757,7 +757,6 @@ final class KeyboardViewController: UIInputViewController {
         viewModel.onPasteDictation = { [weak self] in self?.pasteOfferedDictation() }
         viewModel.onDictateTap = { [weak self] in self?.startWarmDictation() }
         viewModel.onHexKeyPress = { [weak self] at in self?.hexKeyPressed(at: at) }
-        viewModel.onHexKeyAbandon = { [weak self] in self?.localDictation.discard() }
         viewModel.onKeyFeedback = { [weak self] in
             UIDevice.current.playInputClick()
             guard let self, self.allowsKeyHaptics else { return }
@@ -1518,8 +1517,6 @@ final class KeyboardViewController: UIInputViewController {
     private func startWarmDictation() {
         let now = Date().timeIntervalSince1970
         guard viewModel.hasFullAccess, viewModel.currentSnapshot.isAvailable(at: now) else { return }
-        // A warm session that came up since touch-down records instead.
-        localDictation.discard(reason: "warm session")
         let jobID = UUID().uuidString
         warmStartTimeline = WarmStartTimeline(jobID: jobID, pressedAt: takeHexKeyPress() ?? now, sentAt: now)
         viewModel.setPendingCommand(

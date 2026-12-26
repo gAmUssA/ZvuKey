@@ -20,11 +20,6 @@ import UIKit
 /// file holds.
 @MainActor
 enum HexInbox {
-    enum Item {
-        /// nil: the file couldn't be opened at all.
-        case words(HexWordsReadResult?)
-    }
-
     nonisolated struct StagedOpen: Sendable {
         let result: HexWordsReadResult?
         let temporaryCopy: URL?
@@ -101,7 +96,7 @@ enum HexInbox {
                 return
             }
             logResult(staged.result)
-            present(.words(staged.result), onClose: staged.cleanup)
+            present(staged.result, onClose: staged.cleanup)
         }
         return true
     }
@@ -174,7 +169,7 @@ enum HexInbox {
         logResult(result)
         // On a cold launch the window may not be up yet when the URL arrives.
         DispatchQueue.main.async {
-            present(.words(result)) {
+            present(result) {
                 for file in leftovers { try? FileManager.default.removeItem(at: file) }
             }
         }
@@ -223,7 +218,6 @@ enum HexInbox {
         }
 
         guard accessorRan else {
-            if let copiedFile { try? FileManager.default.removeItem(at: copiedFile) }
             return StagedOpen(result: nil, temporaryCopy: nil, cleanup: {})
         }
 
@@ -254,7 +248,15 @@ enum HexInbox {
     ) -> (result: HexWordsReadResult?, copy: URL?) {
         let values = try? source.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
         if values?.isDirectory == true { return (nil, nil) }
-
+        func readCopy(_ write: (URL) throws -> Void) -> (result: HexWordsReadResult?, copy: URL?)? {
+            guard let copy = privateCopy(in: folder, write) else { return nil }
+            let read = isCancelled() ? nil : HexWordsReader.read(contentsOf: copy)
+            if read == nil || read == .refused(.tooLarge) {
+                try? FileManager.default.removeItem(at: copy)
+                return (read, nil)
+            }
+            return (read, copy)
+        }
         let knownSize = values?.fileSize
             ?? (try? FileManager.default.attributesOfItem(atPath: source.path)[.size] as? NSNumber)?.intValue
 
@@ -262,19 +264,8 @@ enum HexInbox {
             if knownSize > HexWordsReader.maxBytes {
                 return (.refused(.tooLarge), nil)
             }
-            if let copy = privateCopy(of: source, in: folder) {
-                if isCancelled() {
-                    try? FileManager.default.removeItem(at: copy)
-                    return (nil, nil)
-                }
-                let read = HexWordsReader.read(contentsOf: copy)
-                if read == nil || read == .refused(.tooLarge) {
-                    try? FileManager.default.removeItem(at: copy)
-                    return (read, nil)
-                }
-                return (read, copy)
-            }
-            return (HexWordsReader.read(contentsOf: source), nil)
+            return readCopy { try FileManager.default.copyItem(at: source, to: $0) }
+                ?? (HexWordsReader.read(contentsOf: source), nil)
         }
 
         // Size wasn't reported (missing file, or a provider stream without stat metadata):
@@ -293,19 +284,7 @@ enum HexInbox {
         if chunk.count > HexWordsReader.maxBytes {
             return (.refused(.tooLarge), nil)
         }
-        if let copy = privateWrite(chunk, in: folder) {
-            if isCancelled() {
-                try? FileManager.default.removeItem(at: copy)
-                return (nil, nil)
-            }
-            let read = HexWordsReader.read(contentsOf: copy)
-            if read == nil || read == .refused(.tooLarge) {
-                try? FileManager.default.removeItem(at: copy)
-                return (read, nil)
-            }
-            return (read, copy)
-        }
-        return (HexWordsReader.read(chunk), nil)
+        return readCopy { try chunk.write(to: $0, options: .atomic) } ?? (HexWordsReader.read(chunk), nil)
     }
 
     /// Normalizes `/var/` and `/tmp/` prefixes without touching external File Provider mounts.
@@ -316,7 +295,7 @@ enum HexInbox {
     }
 
     /// A copy under a name Hex picks: a file's own name is never used as a path.
-    nonisolated private static func privateCopy(of url: URL, in folder: URL) -> URL? {
+    nonisolated private static func privateCopy(in folder: URL, _ write: (URL) throws -> Void) -> URL? {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         } catch {
@@ -324,23 +303,7 @@ enum HexInbox {
         }
         let copy = folder.appendingPathComponent(UUID().uuidString)
         do {
-            try FileManager.default.copyItem(at: url, to: copy)
-            return copy
-        } catch {
-            try? FileManager.default.removeItem(at: copy)
-            return nil
-        }
-    }
-
-    nonisolated private static func privateWrite(_ data: Data, in folder: URL) -> URL? {
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        } catch {
-            return nil
-        }
-        let copy = folder.appendingPathComponent(UUID().uuidString)
-        do {
-            try data.write(to: copy, options: .atomic)
+            try write(copy)
             return copy
         } catch {
             try? FileManager.default.removeItem(at: copy)
@@ -361,7 +324,7 @@ enum HexInbox {
         }
     }
 
-    private static func present(_ item: Item, onClose: @escaping () -> Void) {
+    private static func present(_ result: HexWordsReadResult?, onClose: @escaping () -> Void) {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }
@@ -373,12 +336,7 @@ enum HexInbox {
         while let presented = top.presentedViewController, !presented.isBeingDismissed {
             top = presented
         }
-        let view: AnyView
-        switch item {
-        case .words(let result):
-            view = AnyView(HexWordsReviewSheet(result: result, onClose: onClose))
-        }
-        let controller = UIHostingController(rootView: view)
+        let controller = UIHostingController(rootView: HexWordsReviewSheet(result: result, onClose: onClose))
         controller.overrideUserInterfaceStyle = .dark
         top.present(controller, animated: true)
     }

@@ -372,8 +372,6 @@ final class KeyboardViewModel: ObservableObject {
     /// The finger landed on the full keyboard's Hex key (wall clock), before it is a tap,
     /// a hold or a slide.
     var onHexKeyPress: ((TimeInterval) -> Void)?
-    /// That press became a slide (the style menu) or was cancelled before it was a tap or a hold.
-    var onHexKeyAbandon: (() -> Void)?
     var onStopTap: (() -> Void)?
     var onCancelTap: (() -> Void)?
     var onStyleSelected: ((DictationStyle) -> Void)?

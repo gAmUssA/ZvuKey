@@ -8,12 +8,7 @@ struct KeyboardSnapshotStage: View {
     @StateObject private var viewModel = KeyboardViewModel()
 
     static var requestedScene: String? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "--snap-state"), idx + 1 < args.count else {
-            return nil
-        }
-        let value = args[idx + 1]
-        return value.hasPrefix("keyboard-") ? value : nil
+        FullKeyboardSnapshotStage.argument(after: "--snap-state").flatMap { $0.hasPrefix("keyboard-") ? $0 : nil }
     }
 
     var body: some View {

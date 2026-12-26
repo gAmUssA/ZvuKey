@@ -240,8 +240,6 @@ final class DictationController {
         engineSettings: (() -> EngineSettings)? = nil,
         models: SpeechModelEnvironment = SpeechModelEnvironment()
     ) {
-        // Before anything reads them: Parakeet's files live in the App Group now.
-        models.moveLegacyDownloads()
         self.models = models
         let resolvedBridge = keyboardBridge ?? KeyboardBridge()
         let resolvedAudio = audio ?? SystemAudioManager()
