@@ -39,11 +39,15 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 `ExperimentsSettingsPage`):
 
 - **Dictation** starts with **Speech model** (`SpeechModelSummary`): the model the app
-  uses or is preparing, the one the keyboard uses, and **Change model**, a menu of
-  the standard models and the GigaAM models already on the iPhone. The keyboard row
-  names a downloaded model only after the keyboard reports it ready; it says
-  **Opens ZvuKey** when the app has to record. The line below says whether speech
-  stays on the iPhone. Home shows the model and where it runs under **Dictation**.
+  uses or is preparing and what the keyboard can use now. Expand **Change model**
+  to compare installed options before picking one. The rows describe a new
+  dictation with Full Access on and the mic session off. A running mic session
+  takes priority. GigaAM Dev needs a verified keyboard copy and enough memory
+  to stay in the text field. Multilingual v2 opens ZvuKey. Other languages
+  still use standard models. Picking a model turns **English only** off.
+  Expanding the list never changes your selection or starts a download.
+  The line below says whether speech stays on the iPhone. Home shows the
+  model and where it runs under **Dictation**.
   **Style and language** has Style, Dictation language,
   [English only](dictation.md#english-only) and Translate what I say.
   **Models and downloads**, after Microphone, has

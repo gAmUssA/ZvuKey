@@ -15892,6 +15892,134 @@
           }
         }
       }
+    },
+    "Uses the active mic session" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через активный сеанс микрофона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用当前麦克风会话"
+          }
+        }
+      }
+    },
+    "Speech unavailable for this language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого языка распознавание недоступно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此语言无法使用语音识别"
+          }
+        }
+      }
+    },
+    "When Full Access is on and the mic session is off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если полный доступ включён, а сеанс микрофона завершён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启完全访问且麦克风会话已结束时"
+          }
+        }
+      }
+    },
+    "Choosing a model turns off English only." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При выборе модели режим «Только английский» выключится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择模型会关闭“仅英语”。"
+          }
+        }
+      }
+    },
+    "GigaAM applies to Russian and English. Other languages use the standard models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM работает с русским и английским. Для других языков используются стандартные модели."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 支持俄语和英语。其他语言使用标准模型。"
+          }
+        }
+      }
+    },
+    "In the keyboard if memory allows" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В клавиатуре, если хватает памяти"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存充足时可在键盘中使用"
+          }
+        }
+      }
+    },
+    "Opens ZvuKey. To stay in your text field, enable GigaAM Dev in keyboard." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется ZvuKey. Чтобы остаться в поле ввода, включите «GigaAM Dev в клавиатуре»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会打开 ZvuKey。如需留在输入框中，请开启“在键盘中使用 GigaAM Dev”。"
+          }
+        }
+      }
+    },
+    "Verifying keyboard copy…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка копии для клавиатуры…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证键盘副本…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

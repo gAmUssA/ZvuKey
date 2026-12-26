@@ -37,13 +37,13 @@ final class SpeechModelSummaryTests: XCTestCase {
         let before = try XCTUnwrap(defaults.persistentDomain(forName: suiteName)) as NSDictionary
         let expected: KeyboardSpeechRoute = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
             ? .inKeyboard("GigaAM Dev") : .opensApp
-        XCTAssertEqual(KeyboardSpeechRoute.current(defaults: defaults), expected)
+        XCTAssertEqual(currentRoute(), expected)
         XCTAssertEqual(try XCTUnwrap(defaults.persistentDomain(forName: suiteName)) as NSDictionary, before)
 
         // A model the keyboard hasn't reported ready isn't named.
         languages.gigaAMModel = nil
         KeyboardParakeetSettings(defaults: defaults).isEnabled = true
-        XCTAssertNotEqual(KeyboardSpeechRoute.current(defaults: defaults), .inKeyboard("Parakeet Ultra"))
+        XCTAssertNotEqual(currentRoute(), .inKeyboard("Parakeet Ultra"))
     }
 
     func testHomeNamesTheModelAndWhereItRuns() {
@@ -58,6 +58,72 @@ final class SpeechModelSummaryTests: XCTestCase {
         XCTAssertEqual(waiting.homeLine(active: "GigaAM Dev", remote: nil), waiting.title)
         XCTAssertEqual(SpeechModelActivity.needed.homeLine(active: "Local speech", remote: nil),
                        SpeechModelActivity.needed.title)
+    }
+
+    func testUnavailableKeyboardMicrophoneRequiresTheAppForBothEngines() {
+        let languages = LanguageSettings(defaults: defaults)
+        languages.dictationLanguage = "ru-RU"
+        languages.keyboardDevEnabled = true
+        let capture = KeyboardCaptureAvailability(defaults: defaults)
+        capture.record(.init(hasGetUserMedia: false, hasAudioContext: true))
+        XCTAssertEqual(currentRoute(), .opensApp)
+        languages.gigaAMModel = .developer
+        XCTAssertEqual(currentRoute(), .opensApp)
+        capture.record(.available)
+        if #available(iOS 26, *) {
+            XCTAssertEqual(currentRoute(), .inKeyboard("GigaAM Dev"))
+        }
+    }
+
+    private func currentRoute() -> KeyboardSpeechRoute {
+        KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: true).active(warm: false)
+    }
+
+    func testPreviewsUseTheCandidateWithoutChangingSavedPreferences() throws {
+        let languages = LanguageSettings(defaults: defaults)
+        languages.dictationLanguage = "ru-RU"
+        languages.gigaAMModel = .multilingual
+        languages.keyboardDevEnabled = true
+        let before = try XCTUnwrap(defaults.persistentDomain(forName: suiteName)) as NSDictionary
+        var snapshot = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: true)
+        snapshot.osMajorVersion = 26
+        XCTAssertEqual(snapshot.active(warm: true), .warmSession)
+        XCTAssertEqual(snapshot.active(warm: false), .opensApp)
+        XCTAssertEqual(snapshot.preview(for: nil), .inKeyboard("Apple Speech"))
+        XCTAssertEqual(snapshot.preview(for: .developer), .inKeyboard("GigaAM Dev"))
+        XCTAssertEqual(snapshot.preview(for: .multilingual), .opensApp)
+        XCTAssertEqual(snapshot.gigaAM, .multilingual)
+        XCTAssertEqual(try XCTUnwrap(defaults.persistentDomain(forName: suiteName)) as NSDictionary, before)
+
+        let missing = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: false)
+        XCTAssertEqual(missing.preview(for: .developer), .opensApp, "Opt-in alone is insufficient")
+        languages.setEnglishOnly(true)
+        let paused = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: true)
+        XCTAssertNil(paused.gigaAM)
+        XCTAssertEqual(languages.gigaAMModel, .multilingual)
+        XCTAssertTrue(languages.englishOnly)
+    }
+
+    func testKeyboardPreviewsRespectCurrentLimits() {
+        var state = KeyboardSpeechRoute.State(osMajorVersion: 18, hasDevCopy: true)
+        XCTAssertEqual(state.preview(for: .developer), .opensApp)
+        state.osMajorVersion = 26
+        state.needsApp = true
+        state.languageUnavailable = true
+        XCTAssertEqual(state.preview(for: nil), .languageUnavailable)
+        XCTAssertEqual(state.preview(for: .developer), .inKeyboard("GigaAM Dev"))
+        state.verifyingCopy = true
+        XCTAssertEqual(state.preview(for: .developer), .verifyingCopy)
+        XCTAssertEqual(state.preview(for: .multilingual), .opensApp)
+        state.verifyingCopy = false
+        state.hasDevCopy = false
+        let opens = KeyboardSpeechRoute.opensApp.label
+        XCTAssertNotEqual(state.detail(for: .developer, canShareDev: true), opens)
+        XCTAssertEqual(state.detail(for: .developer, canShareDev: false), opens)
+        state.captureUnavailable = true
+        XCTAssertEqual(state.detail(for: .developer, canShareDev: true), opens)
+        state.hasDevCopy = true
+        XCTAssertEqual(state.preview(for: .developer), .opensApp)
     }
 
     private func route(
