@@ -991,6 +991,30 @@ final class CleanupV3Tests: XCTestCase {
         XCTAssertEqual(disabledStages.tagged, "Test 1, 2, 3 and 5.5")
     }
 
+    func testCleanFailsOpenOnTimeWhileTheModelQueueIsBusy() async throws {
+        let entered = expectation(description: "the first clean holds the model queue")
+        entered.assertForOverFulfill = false
+        let release = DispatchSemaphore(value: 0)
+        let engine = CleanupV3Engine(scorer: { words, _, _ in
+            entered.fulfill()
+            // The limit only keeps a broken budget from hanging the suite.
+            _ = release.wait(timeout: .now() + 5)
+            return (Self.keepLogits(count: words.count), try Self.testConfig())
+        })
+        let first = Task { await engine.clean("Um, so we ship.") }
+        await fulfillment(of: [entered], timeout: 5)
+
+        let clock = ContinuousClock()
+        let started = clock.now
+        let second = await engine.clean("Um, so we wait.")
+        let waited = started.duration(to: clock.now)
+        release.signal()
+        _ = await first.value
+
+        XCTAssertNil(second)
+        XCTAssertLessThan(waited, .seconds(3), "the budget is \(CleanupV3Budget.loadingCap) s")
+    }
+
     @MainActor
     func testDictationControllerPassesEngineAndStyleToCleanupV3AndHonorsDisableSwitch() async throws {
         final class SpyCleanupV3: CleanupV3Cleaning, @unchecked Sendable {

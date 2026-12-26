@@ -1,5 +1,6 @@
 import CoreML
 import Foundation
+import os
 import UIKit
 
 /// Per-dictation deadline calculation (`src/dictation/cleanup/v2/budget.rs`).
@@ -98,7 +99,14 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
     private let mayDownload: @Sendable () async -> Bool
     private let injectedScorer: LineScorer?
     private let defaultBudgetOverride: TimeInterval?
-    private var loaded: Loaded?
+    private var loaded: Loaded? {
+        didSet {
+            let isLoaded = loaded != nil
+            loadedFlag.withLock { $0 = isLoaded }
+        }
+    }
+    /// Read without `queue`, which a model load or another clean can hold for seconds.
+    private let loadedFlag = OSAllocatedUnfairLock(initialState: false)
     private var memoryWarningObserver: NSObjectProtocol?
 
     init(
@@ -148,7 +156,7 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
     }
 
     var isLoaded: Bool {
-        queue.sync { loaded != nil }
+        loadedFlag.withLock { $0 }
     }
 
     func prepare() {
