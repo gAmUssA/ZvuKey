@@ -151,15 +151,17 @@ final class KeyboardCohereNano {
                 } else if after.neural == 0 {
                     // Release before inspecting MLComputePlan so encoder weights aren't doubled.
                     runtime = nil
-                    if await Self.plansNeuralEngine(installed.encoder),
-                       !Task.isCancelled,
-                       self.memoryWarnedAt.map({ $0 < started }) ?? true {
+                    onEngine = await Self.plansNeuralEngine(installed.encoder)
+                    // Whoever cancelled already wrote the state, and a newer load may own `loadTask`.
+                    guard !Task.isCancelled else { return }
+                    if onEngine {
                         runtime = try await Task.detached(priority: .utility) {
                             try CohereNanoRuntime(installed: installed)
                         }.value
-                        onEngine = !Task.isCancelled && (self.memoryWarnedAt.map({ $0 < started }) ?? true)
-                    } else {
-                        onEngine = false
+                        guard !Task.isCancelled else {
+                            runtime = nil
+                            return
+                        }
                     }
                 } else {
                     onEngine = false
@@ -188,7 +190,8 @@ final class KeyboardCohereNano {
                     "cohere-nano: loaded in \(String(format: "%.1f", seconds)) s (\(cold ? "cold" : "warm")) \(finalMem)"
                 )
             } catch is CancellationError {
-                self?.loadTask = nil
+                // Cancelling may already have started the next load.
+                if !Task.isCancelled { self?.loadTask = nil }
             } catch {
                 guard let self, !Task.isCancelled else { return }
                 self.loadTask = nil
