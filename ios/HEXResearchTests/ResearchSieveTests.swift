@@ -155,6 +155,21 @@ final class ResearchSieveTests: XCTestCase {
         XCTAssertThrowsError(try ResearchSieve.convert(rows.filter { ($0.t ?? 0) <= 1030 }))
     }
 
+    func testUndoKeepsHowItWasReverted() throws {
+        let undo = #""op":"autocorrect_undo","#
+        let sources: [(String, KeyboardTouchPayload.Event.Autocorrect.Revert)] = [
+            (#""src":"backspace_retroactive","#, .backspace),
+            (#""src":"strip","#, .stripRevert),
+            (#""revertedVia":"retype","#, .retype),
+        ]
+        for (field, expected) in sources {
+            let log = fixture.replacingOccurrences(of: undo, with: undo + field)
+            XCTAssertNotEqual(log, fixture)
+            let payload = try ResearchSieve.convert(Data(log.utf8))
+            XCTAssertEqual(payload.events[0].autocorrect?.revertedVia, expected, field)
+        }
+    }
+
     func testMultipleSessionsRequireSelectionAndRelativeOriginResets() throws {
         let text = fixture + "\n" + fixture.replacingOccurrences(of: "private-session", with: "second-session")
         XCTAssertThrowsError(try ResearchSieve.convert(Data(text.utf8)))

@@ -192,7 +192,8 @@ nonisolated enum ResearchSieve {
                 }
             } else if row.type == "edit", row.op == "autocorrect_undo", let index = correction {
                 events[index].autocorrect?.undone = true
-                events[index].autocorrect?.revertedVia = row.revertedVia ?? .stripRevert
+                events[index].autocorrect?.revertedVia = row.revertedVia
+                    ?? (row.src == "backspace_retroactive" ? .backspace : .stripRevert)
                 correction = nil
             } else if row.type == "ui" {
                 if row.action == "language_swipe" { via = .spaceSwipe }
