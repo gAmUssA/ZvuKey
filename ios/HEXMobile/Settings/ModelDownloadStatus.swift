@@ -175,9 +175,12 @@ struct ModelTransferProgress: View {
                     }
                 }
             } control: {
-                Button("Cancel", action: cancel)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel(Text("Cancel \(name) download"))
+                Button(action: cancel) {
+                    Text("Cancel")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Cancel \(name) download"))
             }
         }
     }
