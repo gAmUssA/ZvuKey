@@ -5,8 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-26T02:16:15Z
-updated_at: 2026-12-26T02:26:27Z
-parent: zvukey-3tgm
+updated_at: 2026-12-26T03:58:28Z
+parent: zvukey-9q03
 ---
 
 Show where each installed model starts a new dictation from the keyboard, before a user changes their selection. Preserve the current model, microphone, privacy and download safeguards.
@@ -19,4 +19,4 @@ Show where each installed model starts a new dictation from the keyboard, before
 
 Added a read-only comparison of installed models under Dictation → Change model. A verified Dev copy, microphone availability, the warm session and selection locks affect the guidance. The extension, saved choices and audio paths are unchanged.
 
-The new capture test failed on standard speech and Dev before the fix. The focused simulator run passed 39 checks with two optional model fixtures skipped. Opened the expanded picker in English and Russian and confirmed selection is disabled during verification. The physical mic checks remain in the build 13 checklist.
+The new capture test failed on standard speech and Dev before the fix. The focused simulator run passed 39 checks with two optional model fixtures skipped. Opened the expanded picker in English and Russian and confirmed selection is disabled during verification. The physical mic checks remain in the build 14 checklist.

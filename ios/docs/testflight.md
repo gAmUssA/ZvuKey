@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 12 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 14 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -78,7 +78,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12, 13 and 14 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -159,17 +159,19 @@ a separate installation and data container.
    targets. Use Xcode to prepare the development and App Store distribution
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
-4. Check the build list above. ZvuKey 1.0.0 builds 1 through 12 have shipped
-   to both TestFlight groups. The examples use build 13. Confirm that number
-   is unused or substitute the next unused number throughout.
+4. Check the build list above. Apple has already received 1.0.0 builds
+   1 through 14. Confirm the next unused number before signing and keep
+   the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
+   first to keep the trial available to testers.
 
    ```sh
-   bundle exec fastlane ios build_beta version:1.0.0 build:13
+   export ZVUKEY_BUILD=15
+   bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-13.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-15.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -180,8 +182,8 @@ Check [automatic tester access](https://developer.apple.com/help/app-store-conne
 before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
-For builds 6 through 12, Xcode created an `AWAITING_UPLOAD` record during
-each local export. The record had no upload date or files. Fastlane
+Xcode can create an `AWAITING_UPLOAD` record during local export.
+This happened again for build 14. The record had no upload date or files. Fastlane
 then filled that same record. If you see this state, compare the upload ID with
 Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
@@ -196,7 +198,7 @@ Only `upload_beta` calls [Fastlane's TestFlight uploader](https://docs.fastlane.
 Use the API configuration verified above.
 
 ```sh
-bundle exec fastlane ios upload_beta version:1.0.0 build:13
+bundle exec fastlane ios upload_beta version:1.0.0 build:"${ZVUKEY_BUILD:?Use the verified build number}"
 ```
 
 The command rechecks the named signed IPA, uploads it and returns before
@@ -210,7 +212,7 @@ Sign in to the owning team in Xcode, verify the app ID and build number
 in the archive, and keep the checked-in export settings unchanged.
 
 ```sh
-release=build/testflight/signed/ZvuKey-1.0.0-13
+release="build/testflight/signed/ZvuKey-1.0.0-${ZVUKEY_BUILD:?Use the verified build number}"
 archive="$release.xcarchive"
 upload_plist="$release-upload.plist"
 plutil -replace destination -string upload -o "$upload_plist" fastlane/ExportOptions.plist &&
@@ -249,12 +251,12 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
-### Upgrade from build 12 to build 13
+### Upgrade from build 13 to build 14
 
-Install build 13 over build 12 without deleting the app. **Pull down for symbols**
-should appear once in **What's new**. Before changing anything, check that the models, keyboard layouts, dictation style and Compact Ultra
-switch are as you left them. Build 13 needs the [optional build 12
-configuration](#reproduce-the-optional-build-12-configuration) to keep that experiment.
+Install build 14 over build 13 without deleting the app. Check your keyboard
+layouts, dictation style, installed models and Compact Ultra switch before
+making changes. If you saw the build 13 **What's new** sheet, it should stay
+dismissed. Open **Try ZvuKey** from Home to find the new lesson.
 
 **Speech models**
 
@@ -304,24 +306,53 @@ configuration](#reproduce-the-optional-build-12-configuration) to keep that expe
     flicking. A number field's pad should read 1, 2, 3 across. With both pads on,
     the left one comes first. The extension's letter keys have no VoiceOver elements yet.
 
+### What to Test in build 14
+
+English
+
+> - Open Try ZvuKey and choose Pull down for symbols. Try the English example, then switch to Russian and pull ю down to type a dash. Repeat in Notes. Did you type any symbols by accident while swiping?
+> - In Settings, open Dictation and tap Change model. Close the list without choosing. Your model should stay selected. With Full Access on and the mic session off, does tapping the waveform in Notes do what the description says?
+> - Open Download or remove models. Check that your installed packs are still there. On Wi-Fi, try cancelling an optional download and starting it again. Can you tell when ZvuKey is checking the files?
+>
+> Please include your iPhone model, iOS version and keyboard layout in feedback. Use sample text and keep private messages out of screenshots.
+
+Russian
+
+> - Откройте «Уроки ZvuKey» и выберите «Символы движением вниз». Попробуйте пример на английском, затем переключитесь на русский и потяните «ю» вниз, чтобы ввести тире. Повторите в «Заметках». Не появляются ли лишние символы при вводе свайпом?
+> - В настройках откройте «Диктовку» и нажмите «Сменить модель». Закройте список без выбора. Модель должна остаться прежней. Если включён полный доступ, а сеанс микрофона выключен, нажмите кнопку с волной в «Заметках». Совпало ли поведение с описанием?
+> - Откройте «Загрузить или удалить модели». Проверьте, все ли установленные пакеты на месте. По Wi-Fi запустите загрузку пакета, отмените её и начните снова. Понятно ли, когда ZvuKey проверяет файлы?
+>
+> В отзыве укажите модель iPhone, версию iOS и раскладку. Используйте тестовый текст. Не присылайте скриншоты личной переписки.
+
+### Upgrade from build 12 to build 13
+
+Install build 13 over build 12 without deleting the app. **Pull down for symbols**
+should appear once in **What's new**. Before changing anything, check that the models, keyboard layouts, dictation style and Compact Ultra
+switch are as you left them. Build 13 needs the [optional build 12
+configuration](#reproduce-the-optional-build-12-configuration) to keep that experiment.
+
+For the original **Models and downloads** screen, keypad and symbol checks,
+see the [build 13 phone checklist](https://github.com/gAmUssA/ZvuKey/blob/a0faef624e759a69390fce8b6ebfd4ff0b1aff2d/ios/docs/testflight.md#upgrade-from-build-12-to-build-13).
+The model comparison and practice lesson arrived in build 14.
+
 ### What to Test in build 13
 
-English:
+English
 
-> - In Try ZvuKey, choose Pull down for symbols. Practice in English and Russian, then try it in Notes. Did any symbols appear by accident while typing or swiping? You can turn this off in Settings › Keyboard › Key flicks.
+> - Pull a letter down a little to type the small symbol in its corner. Russian layouts now have symbols too. Did you ever get a symbol by accident while typing or swiping? You can turn this off in Settings, Keyboard, Key flicks.
 > - Need to type many digits? Tap 123, then the key with dots. ABC takes you back.
 > - iPhone Duo: turn on Keypad on both sides in Settings, Keyboard, and type with both thumbs.
-> - In Settings › Dictation, tap Change model. Does each choice tell you when the keyboard will open ZvuKey? Check the list of installed and available downloads.
+> - Settings, Dictation now starts with the model in use and where it runs. If a model can’t be changed yet, the page says why.
 > - Your settings and downloaded models should be the same after the update.
 >
 > In your feedback, include your iPhone model, iOS version and keyboard layout. Please use sample text, not private messages.
 
-Russian:
+Russian
 
-> - В «Уроках ZvuKey» выберите «Символы движением вниз». Попробуйте обе раскладки, затем повторите в «Заметках». Появлялись ли символы случайно при печати или свайпе? Жест можно отключить в «Настройках» › «Клавиатура» › «Смахивание по клавише».
+> - Чуть потяните букву вниз, чтобы ввести маленький символ из её угла. Теперь символы есть и в русских раскладках. Появлялись ли они случайно, когда вы печатали или вели пальцем по буквам? Это можно выключить: «Настройки», «Клавиатура», «Смахивание по клавише».
 > - Нужно ввести много цифр? Нажмите 123, затем клавишу с точками. Клавиша ABC вернёт буквы.
 > - iPhone Duo: включите «Цифры с двух сторон» в настройках клавиатуры и печатайте двумя большими пальцами.
-> - В разделе «Диктовка» нажмите «Сменить модель». Понятно ли, когда клавиатура откроет ZvuKey? Проверьте списки установленных и доступных для загрузки моделей.
+> - Раздел «Диктовка» теперь начинается с текущей модели и показывает, где она работает. Если модель пока нельзя сменить, там написано почему.
 > - После обновления настройки и загруженные модели должны остаться прежними.
 >
 > В отзыве укажите модель iPhone, версию iOS и раскладку. Используйте примеры текста, а не личные сообщения.

@@ -5,8 +5,8 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-12-25T15:24:36Z
-updated_at: 2026-12-25T19:29:16Z
-parent: zvukey-3tgm
+updated_at: 2026-12-26T04:13:36Z
+parent: zvukey-60c7
 ---
 
 Build 12 TestFlight triage in zvukey-scbj. The tester confirmed that the Russian and English picker became usable again after selecting Standard speech models. The checkmark appears immediately, but the page gives no explanation while the controls are disabled. The duration on the phone is unknown. The keyboard copy switch can stay on because it tracks availability separately.
@@ -22,3 +22,9 @@ Build 12 TestFlight triage in zvukey-scbj. The tester confirmed that the Russian
 - `SpeechModelActivityTests` covers each reason and Dev → Standard → Dev during a held load: no download starts and the keyboard copy stays. With the old blocking rule two of its tests fail.
 - Simulator screens checked in English and Russian and at an accessibility text size through `settings-dictation-gigaam-<state>`.
 - Open: the normal launch with real Dev and Ultra weights, and every on-device check in the last item. The simulator can't show load time or memory pressure of the real models.
+
+## Phone follow-up
+
+Model status shipped in build 13. The comparison view shipped in build 14. Keep the phone checks open for the next dictation build.
+
+- [ ] Verify model switching with saved preferences and clean settings in both English and Russian on a physical iPhone.

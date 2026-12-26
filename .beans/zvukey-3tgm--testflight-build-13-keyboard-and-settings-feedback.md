@@ -1,20 +1,22 @@
 ---
 # zvukey-3tgm
 title: TestFlight build 13 — Keyboard and Settings feedback
-status: in-progress
+status: completed
 type: milestone
 priority: high
 created_at: 2026-12-25T16:50:15Z
-updated_at: 2026-12-25T20:17:32Z
+updated_at: 2026-12-26T04:13:36Z
 ---
 
-Next target. Explain model preparation, simplify Settings and add symbol flicks and a two-sided keypad.
+ZvuKey 1.0.0 (13) · Uploaded 25 Dec 2026 · Internal and public beta
 
-- [ ] Verify model switching with saved preferences and clean settings. Check both languages and split typing on a phone.
-- [ ] Confirm build 13 is available to the intended TestFlight groups before closing this milestone.
+- [x] Confirm build 13 is available to the intended TestFlight groups.
+- [x] Carry the remaining phone checks forward in zvukey-3anw and zvukey-cj7m.
 
-## Progress, 2026-12-25
+## Summary of Changes
 
-- Merged: zvukey-nbkp, zvukey-j8d7 and zvukey-i90k. The code for zvukey-3anw and zvukey-cj7m is merged too, and both stay open for checks on a physical phone.
-- [The phone checklist and tester notes](../ios/docs/testflight.md#upgrade-from-build-12-to-build-13) are ready. Build it with the Compact Ultra configuration, as build 12.
-- Signing, upload and both items above wait for the owner.
+Apple approved build 13. Both ZvuKey Internal and ZvuKey Public Beta showed testing. The [English and Russian notes](../ios/docs/testflight.md#what-to-test-in-build-13) matched the release. The signed archive contains Compact Ultra notices in the app and keyboard.
+
+Build 13 introduced key flicks, the keypad and clearer model status. The model comparison, grouped downloads and bilingual practice lesson shipped separately in zvukey-9q03.
+
+Physical testing remains open for model switching with saved and clean settings and for split typing in both languages.

@@ -5,8 +5,8 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-26T02:16:15Z
-updated_at: 2026-12-26T02:55:25Z
-parent: zvukey-3tgm
+updated_at: 2026-12-26T03:56:37Z
+parent: zvukey-9q03
 ---
 
 Help people distinguish available, downloading, verifying and installed packs. Keep the real installers, network choices and recovery actions.
