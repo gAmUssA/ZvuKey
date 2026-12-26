@@ -205,6 +205,74 @@ struct SettingsLinkLabel: View {
     }
 }
 
+/// A word in an editable list, with a button that takes it off.
+struct RemovableWordRow: View {
+    let word: String
+    let removeLabel: LocalizedStringKey
+    let remove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(word)
+                .font(.callout)
+                .foregroundStyle(HexTheme.textBase)
+                .lineLimit(1)
+
+            Spacer(minLength: 8)
+
+            Button(action: remove) {
+                Image(systemName: "xmark")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(HexTheme.textMuted)
+                    .frame(width: 26, height: 26)
+                    .background(HexTheme.layer02, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(removeLabel)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .frame(minHeight: 36)
+        .background(
+            HexTheme.layer01,
+            in: RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous)
+        )
+    }
+}
+
+/// The round close button at the top of a sheet.
+struct SheetCloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(HexTheme.textMuted)
+                .frame(width: 30, height: 30)
+                .background(Color.white.opacity(0.07), in: Circle())
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close")
+    }
+}
+
+/// A secondary line under a row or a card.
+struct SettingsNote: View {
+    let text: LocalizedStringKey
+
+    init(_ text: LocalizedStringKey) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(HexTheme.textMuted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// A menu's current value with the up-down chevron.
 struct SettingsMenuValue: View {
     let value: String

@@ -173,7 +173,6 @@ final class DictationSSOTTests: XCTestCase {
         XCTAssertEqual(model.stagePhase, .failed)
         XCTAssertTrue(model.isWarmAvailable)
         XCTAssertEqual(model.route, .warm)
-        XCTAssertTrue(model.dictatesThroughHex)
         XCTAssertTrue(model.canPushToTalk)
         XCTAssertEqual(model.statusSlot, .message(errorText, isFailure: true), "failure wins over warm countdown")
         XCTAssertEqual(model.failureMessage, errorText)

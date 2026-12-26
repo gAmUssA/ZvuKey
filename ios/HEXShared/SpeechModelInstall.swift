@@ -97,9 +97,6 @@ nonisolated struct SpeechModelNeedsHex: HexDescribedError, Equatable {
     /// `SpeechModelUnavailable`'s sentence, which names one to try instead. Anything else is
     /// Hex's to download (`handOff`): the keyboard sets nothing aside, and its own failures
     /// (its reservation, a download it couldn't finish) say nothing about Apple's languages.
-    /// Taking them as Apple's, a language picked by hand on an English iPhone (Hebrew,
-    /// Norwegian, German) said "isn't available on this iPhone yet. Try English." at every
-    /// dictation and never went to Hex, which could download it.
     static func keyboardError(for error: Error, language: String, settings: LanguageSettings) -> Error {
         if error is CancellationError || error is SpeechModelUnresponsive { return error }
         if let unavailable = error as? SpeechModelUnavailable, unavailable.fallback != nil,

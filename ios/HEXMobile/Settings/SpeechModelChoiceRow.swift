@@ -128,25 +128,17 @@ struct SpeechModelNote: View {
     let dictation: DictationController
 
     var body: some View {
-        if dictation.englishOnly {
-            SettingsCard {
-                SettingsRowLabel(
-                    title: String(localized: "English only"),
-                    detail: String(localized: "Turn off English only to change your saved speech model.")
-                )
+        let (title, detail) = dictation.englishOnly
+            ? (String(localized: "English only"),
+               String(localized: "Turn off English only to change your saved speech model."))
+            : (dictation.engine.displayName,
+               String(localized: """
+                   ZvuKey transcribes when you stop. Select Standard speech models to restore \
+                   your other speech settings.
+                   """))
+        SettingsCard {
+            SettingsRowLabel(title: title, detail: detail)
                 .padding(16)
-            }
-        } else {
-            SettingsCard {
-                SettingsRowLabel(
-                    title: dictation.engine.displayName,
-                    detail: String(localized: """
-                        ZvuKey transcribes when you stop. Select Standard speech models to restore \
-                        your other speech settings.
-                        """)
-                )
-                .padding(16)
-            }
         }
     }
 }

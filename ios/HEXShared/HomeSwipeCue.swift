@@ -55,7 +55,6 @@ final class DotSwipeCueHostView: UIView {
 
     var debugElapsedTime: Float { Float(elapsed) }
     var debugVisibility: Float { visibilitySpring.x }
-    var debugIsPaused: Bool { displayLink?.isPaused ?? true }
 
     private var metalLayer: CAMetalLayer {
         // swiftlint:disable:next force_cast
@@ -129,13 +128,9 @@ final class DotSwipeCueHostView: UIView {
     private func ensureDisplayLink() {
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.tick(_:)))
-        if #available(iOS 15.0, *) {
-            // `minimum: 60` lets both 60 Hz displays/Simulators and 120 Hz ProMotion panels lock
-            // cleanly to hardware vsync without CoreAnimation pacing stalls.
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-        } else {
-            link.preferredFramesPerSecond = 60
-        }
+        // `minimum: 60` lets both 60 Hz displays/Simulators and 120 Hz ProMotion panels lock
+        // cleanly to hardware vsync without CoreAnimation pacing stalls.
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
         link.isPaused = true
         link.add(to: .main, forMode: .common)
         displayLink = link

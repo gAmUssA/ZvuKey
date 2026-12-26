@@ -29,7 +29,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         models.environment.multilingual.isEnabled = true
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.engine == .parakeetUltra && controller.phase == .ready }
+        try await waitForController { controller.engine == .parakeetUltra && controller.phase == .ready }
         XCTAssertEqual(factoryCalls, 1, "the usual engine dictates first")
         XCTAssertEqual(models.ultraLoads, 1)
         XCTAssertEqual(models.ultraTransfers, 0)
@@ -37,7 +37,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         // Off again: the usual engine comes back and the complete copy stays.
         models.environment.multilingual.isEnabled = false
         controller.multilingualParakeetChanged()
-        try await waitUntil { controller.engine == .appleSpeech && controller.phase == .ready }
+        try await waitForController { controller.engine == .appleSpeech && controller.phase == .ready }
         XCTAssertEqual(factoryCalls, 2)
         XCTAssertTrue(models.environment.isUltraDownloaded)
         XCTAssertEqual(models.ultraTransfers, 0)
@@ -47,7 +47,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         models.environment.multilingual.isEnabled = true
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.phase == .ready && self.models.ultraTransfers == 1 }
+        try await waitForController { controller.phase == .ready && self.models.ultraTransfers == 1 }
         XCTAssertEqual(controller.engine, .appleSpeech, "dictation keeps working meanwhile")
         XCTAssertEqual(models.ultraLoads, 0)
 
@@ -57,7 +57,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         try Data([1]).write(to: partial)
         models.environment.multilingual.isEnabled = false
         controller.multilingualParakeetChanged()
-        try await waitUntil { !FileManager.default.fileExists(atPath: partial.path) }
+        try await waitForController { !FileManager.default.fileExists(atPath: partial.path) }
         XCTAssertFalse(controller.multilingualDownload.isRunning)
         XCTAssertEqual(models.ultraTransfers, 1)
         XCTAssertEqual(factoryCalls, 1)
@@ -67,7 +67,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         models.environment.multilingual.isEnabled = false
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.phase == .ready }
+        try await waitForController { controller.phase == .ready }
         controller.syncMultilingualParakeet()
         controller.appMovedToBackground()
         controller.appBecameActive()
@@ -86,12 +86,12 @@ final class SpeechModelIsolationTests: XCTestCase {
         }
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.phase == .ready }
+        try await waitForController { controller.phase == .ready }
         XCTAssertEqual(controller.engine, .appleSpeech)
         XCTAssertEqual(models.ultraLoads, 0)
 
         controller.retryMultilingualParakeet()
-        try await waitUntil { controller.engine == .parakeetUltra }
+        try await waitForController { controller.engine == .parakeetUltra }
         XCTAssertEqual(models.ultraLoads, 1)
         XCTAssertEqual(models.ultraTransfers, 0)
     }
@@ -102,7 +102,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         models.ultraLoadError = ParakeetUltraTranscriber.TranscriberError.notEnoughMemory
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.multilingualDownload.isFailed }
+        try await waitForController { controller.multilingualDownload.isFailed }
         XCTAssertEqual(controller.phase, .ready)
         XCTAssertEqual(controller.engine, .appleSpeech)
         XCTAssertTrue(models.environment.ultraGuard.lastLoadWasInterrupted)
@@ -117,7 +117,7 @@ final class SpeechModelIsolationTests: XCTestCase {
         models.environment.multilingual.isEnabled = true
         let controller = makeController()
         controller.prepareModel()
-        try await waitUntil { controller.engine == .parakeetUltra && controller.phase == .ready }
+        try await waitForController { controller.engine == .parakeetUltra && controller.phase == .ready }
         XCTAssertFalse(FileManager.default.fileExists(atPath: english.path))
         XCTAssertTrue(models.environment.isUltraDownloaded)
     }
@@ -133,14 +133,6 @@ final class SpeechModelIsolationTests: XCTestCase {
             languageSettings: LanguageSettings(defaults: defaults),
             models: models.environment
         )
-    }
-
-    private func waitUntil(_ condition: () -> Bool) async throws {
-        for _ in 0 ..< 400 {
-            if condition() { return }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("the controller did not reach the expected state")
     }
 }
 

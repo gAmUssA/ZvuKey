@@ -20,10 +20,9 @@ nonisolated struct RussianPunctuationInstaller: RussianPackInstaller {
         defer { discardStaging() }
         try prepare()
         let model = URL(string: "https://huggingface.co/ekhodzitsky/rupunct-small-onnx/resolve/" +
-            "c4a35be7e4a413cdfb08427db75b621b571569c9/rupunct_small_int8.onnx")
+            "c4a35be7e4a413cdfb08427db75b621b571569c9/rupunct_small_int8.onnx")!
         let vocab = URL(string: "https://huggingface.co/RUPunct/RUPunct_small/resolve/" +
-            "97aa9196b313e931424a5401fa42bc69dd15acd9/vocab.txt")
-        guard let model, let vocab else { throw URLError(.badURL) }
+            "97aa9196b313e931424a5401fa42bc69dd15acd9/vocab.txt")!
         let first = Double(Self.vocabulary.bytes) / Double(Self.downloadBytes)
         try await ModelDownload.fetch(
             source: vocab, size: Self.vocabulary.bytes, cellular: cellular,
@@ -68,7 +67,6 @@ nonisolated struct RussianPunctuationInstaller: RussianPackInstaller {
     func splitEmbedding(_ file: URL) throws {
         guard try Self.model.matches(file) else { throw Pack.Failure.integrity }
         let source = try Data(contentsOf: file, options: .mappedIfSafe)
-        guard source.count == Self.model.bytes else { throw Pack.Failure.integrity }
         let graphSize = 25..<29
         let tensorSize = 139_013..<139_017
         let rawField = 139_076..<139_081

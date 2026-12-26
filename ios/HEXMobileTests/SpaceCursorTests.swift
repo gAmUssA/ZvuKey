@@ -7,15 +7,15 @@ import XCTest
 final class SpaceCursorTests: XCTestCase {
     func testACharacterPerEightPointsOnAGridFromTheHold() {
         var cursor = SpaceCursor(x: 100, time: 0)
-        cursor.move(toX: 97, at: 1)
+        cursor.move(to: CGPoint(x: 97, y: 0), at: 1)
         XCTAssertEqual(cursor.pending, 0, "under half a character: nothing")
-        cursor.move(toX: 95.9, at: 2)
+        cursor.move(to: CGPoint(x: 95.9, y: 0), at: 2)
         XCTAssertEqual(cursor.pending, -1, "past half a character: one back")
-        cursor.move(toX: 79.9, at: 3)
+        cursor.move(to: CGPoint(x: 79.9, y: 0), at: 3)
         XCTAssertEqual(cursor.pending, -3, "20.1 pt back: steps at 4, 12 and 20 pt")
-        cursor.move(toX: 100, at: 4)
+        cursor.move(to: CGPoint(x: 100, y: 0), at: 4)
         XCTAssertEqual(cursor.pending, 0, "back where it began: the same character")
-        cursor.move(toX: 115, at: 5)
+        cursor.move(to: CGPoint(x: 115, y: 0), at: 5)
         XCTAssertEqual(cursor.pending, 2, "and on the other way")
     }
 
@@ -28,21 +28,21 @@ final class SpaceCursorTests: XCTestCase {
             var cursor = SpaceCursor(x: 100, time: 0, scale: speed.scale)
             XCTAssertEqual(cursor.linePitch, 18 * speed.scale, accuracy: 0.001)
             // Slow (1 pt a second): no gain, so the travel is the finger's.
-            cursor.move(toX: 100 - pitch / 2 + 0.1, at: 1)
+            cursor.move(to: CGPoint(x: 100 - pitch / 2 + 0.1, y: 0), at: 1)
             XCTAssertEqual(cursor.pending, 0, "\(speed): under half a character")
-            cursor.move(toX: 100 - pitch / 2 - 0.1, at: 2)
+            cursor.move(to: CGPoint(x: 100 - pitch / 2 - 0.1, y: 0), at: 2)
             XCTAssertEqual(cursor.pending, -1, "\(speed): past half a character")
-            cursor.move(toX: 100 - 2.5 * pitch - 0.1, at: 3)
+            cursor.move(to: CGPoint(x: 100 - 2.5 * pitch - 0.1, y: 0), at: 3)
             XCTAssertEqual(cursor.pending, -3, "\(speed): three cells back")
-            cursor.move(toX: 100 + 3.5 * pitch + 0.1, at: 4)
+            cursor.move(to: CGPoint(x: 100 + 3.5 * pitch + 0.1, y: 0), at: 4)
             XCTAssertEqual(cursor.pending, 4, "\(speed): four the other way")
-            cursor.move(toX: 100, at: 5)
+            cursor.move(to: CGPoint(x: 100, y: 0), at: 5)
             XCTAssertEqual(cursor.pending, 0, "\(speed): back where it began, the same character")
         }
         // The same slow 40 pt slide goes 3 characters at Slow, 5 at Normal and 7 at Fast.
         let counts = SpaceCursorSpeed.allCases.map { speed -> Int in
             var cursor = SpaceCursor(x: 0, time: 0, scale: speed.scale)
-            for i in 1...20 { cursor.move(toX: CGFloat(-2 * i), at: Double(i) / 120) }
+            for i in 1...20 { cursor.move(to: CGPoint(x: CGFloat(-2 * i), y: 0), at: Double(i) / 120) }
             return cursor.pending
         }
         XCTAssertEqual(counts, [-3, -5, -7])
@@ -73,11 +73,11 @@ final class SpaceCursorTests: XCTestCase {
         XCTAssertEqual(SpaceCursor.gain(speed: 10_000), 2)
         // A slow finger, 2 pt every 120th of a second (240 pt/s): 40 pt is 5 characters.
         var cursor = SpaceCursor(x: 0, time: 0)
-        for i in 1...20 { cursor.move(toX: CGFloat(-2 * i), at: Double(i) / 120) }
+        for i in 1...20 { cursor.move(to: CGPoint(x: CGFloat(-2 * i), y: 0), at: Double(i) / 120) }
         XCTAssertEqual(cursor.pending, -5)
         // A flick, 15 pt a frame (1,800 pt/s): 120 pt goes twice as far.
         var flick = SpaceCursor(x: 0, time: 0)
-        for i in 1...8 { flick.move(toX: CGFloat(-15 * i), at: Double(i) / 120) }
+        for i in 1...8 { flick.move(to: CGPoint(x: CGFloat(-15 * i), y: 0), at: Double(i) / 120) }
         XCTAssertLessThan(flick.pending, -20)
         XCTAssertGreaterThanOrEqual(flick.pending, -30)
     }
@@ -86,11 +86,11 @@ final class SpaceCursorTests: XCTestCase {
         // Started a second ago and moved 8 pt each 30 ms (267 pt/s): no gain.
         var cursor = SpaceCursor(x: 0, time: -1)
         let text = "the quick brown fox"
-        cursor.move(toX: -12.1, at: 0)
+        cursor.move(to: CGPoint(x: -12.1, y: 0), at: 0)
         XCTAssertEqual(cursor.takeMove(at: 0, before: text, after: ""), -2)
-        cursor.move(toX: -20.1, at: 0.03)
+        cursor.move(to: CGPoint(x: -20.1, y: 0), at: 0.03)
         XCTAssertNil(cursor.takeMove(at: 0.03, before: text, after: ""), "one on its way: the next waits")
-        cursor.move(toX: -28.1, at: 0.06)
+        cursor.move(to: CGPoint(x: -28.1, y: 0), at: 0.06)
         XCTAssertNil(cursor.takeMove(at: 0.06, before: text, after: ""), "and the one after")
         XCTAssertTrue(cursor.isWaiting(at: 0.06))
         cursor.hostChanged(before: "the quick brown f", after: "ox")
@@ -100,13 +100,13 @@ final class SpaceCursorTests: XCTestCase {
 
     func testAHostThatTellsTwiceOfOneMoveStillHasOneInFlight() {
         var cursor = SpaceCursor(x: 0, time: -1)
-        cursor.move(toX: -4.1, at: 0)
+        cursor.move(to: CGPoint(x: -4.1, y: 0), at: 0)
         XCTAssertEqual(cursor.takeMove(at: 0, before: "abc", after: "d"), -1)
         cursor.hostChanged(before: "abc", after: "d")
         XCTAssertTrue(cursor.isWaiting(at: 0.01), "told before it moved: still on its way")
         cursor.hostChanged(before: "ab", after: "cd")
         XCTAssertFalse(cursor.isWaiting(at: 0.01), "it moved")
-        cursor.move(toX: -12.1, at: 0.03)
+        cursor.move(to: CGPoint(x: -12.1, y: 0), at: 0.03)
         XCTAssertEqual(cursor.takeMove(at: 0.03, before: "ab", after: "cd"), -1)
         cursor.hostChanged(before: "ab", after: "cd")
         XCTAssertTrue(cursor.isWaiting(at: 0.04), "the same move told of twice is no answer to the next")
@@ -114,26 +114,26 @@ final class SpaceCursorTests: XCTestCase {
 
     func testAHostThatNeverAnswersStillGetsTheNextMoveAfterTheTimeout() {
         var cursor = SpaceCursor(x: 0, time: -1)
-        cursor.move(toX: -4.1, at: 0)
+        cursor.move(to: CGPoint(x: -4.1, y: 0), at: 0)
         XCTAssertEqual(cursor.takeMove(at: 0, before: "abc", after: ""), -1)
-        cursor.move(toX: -12.1, at: 0.03)
+        cursor.move(to: CGPoint(x: -12.1, y: 0), at: 0.03)
         XCTAssertNil(cursor.takeMove(at: 0.05, before: "ab", after: "c"))
         XCTAssertEqual(cursor.takeMove(at: SpaceCursor.echoTimeout, before: "ab", after: "c"), -1)
     }
 
     func testAStepIsACharacterInTheHostsUnits() {
         var cursor = SpaceCursor(x: 0, time: -1)
-        cursor.move(toX: -12.1, at: 0)
+        cursor.move(to: CGPoint(x: -12.1, y: 0), at: 0)
         XCTAssertEqual(cursor.takeMove(at: 0, before: "a👍🏽", after: ""), -5, "back over 👍🏽 (four units) and a")
         cursor.hostChanged(before: "", after: "a👍🏽")
-        cursor.move(toX: -6, at: 0.03)
+        cursor.move(to: CGPoint(x: -6, y: 0), at: 0.03)
         XCTAssertEqual(cursor.takeMove(at: 0.03, before: "a", after: "👍🏽b"), 4, "and forward over 👍🏽 alone")
         XCTAssertEqual(cursor.sentUnits, -1)
     }
 
     func testPastTheHostsContextItStepsOneUnitOverALineBreak() {
         var cursor = SpaceCursor(x: 0, time: -1)
-        cursor.move(toX: -28.1, at: 0)
+        cursor.move(to: CGPoint(x: -28.1, y: 0), at: 0)
         XCTAssertEqual(cursor.pending, -4)
         XCTAssertEqual(cursor.takeMove(at: 0, before: "ab", after: "cd"), -2, "what the host shows")
         cursor.hostChanged(before: "", after: "abcd")
@@ -145,14 +145,14 @@ final class SpaceCursorTests: XCTestCase {
 
     func testAtTheTextsStartTheTravelPastItGoes() {
         var cursor = SpaceCursor(x: 0, time: -1)
-        cursor.move(toX: -12.1, at: 0)
+        cursor.move(to: CGPoint(x: -12.1, y: 0), at: 0)
         XCTAssertEqual(cursor.takeMove(at: 0, before: "", after: "hello"), -1, "a step past what the host shows")
-        cursor.move(toX: -100, at: 0.01)
+        cursor.move(to: CGPoint(x: -100, y: 0), at: 0.01)
         // No answer, and the host's context as it was: it ignored the step at the text's start.
         XCTAssertNil(cursor.takeMove(at: SpaceCursor.echoTimeout, before: "", after: "hello"))
         XCTAssertEqual(cursor.pending, 0, "the travel past the start is gone")
         XCTAssertEqual(cursor.sentUnits, 0)
-        cursor.move(toX: -95.9, at: 0.2)
+        cursor.move(to: CGPoint(x: -95.9, y: 0), at: 0.2)
         XCTAssertEqual(cursor.pending, 1, "coming back moves it at once")
         XCTAssertEqual(cursor.takeMove(at: 0.2, before: "", after: "hello"), 1)
     }
@@ -190,14 +190,7 @@ final class SpaceCursorEngineTests: XCTestCase {
     }
 
     private func makeParagraphEngine(text: String) -> (FullKeyboardEngine, ParagraphHost) {
-        suiteName = "SpaceCursorEngineTests-\(UUID().uuidString)"
-        let host = ParagraphHost(text: text)
-        host.autocapitalizationType = UITextAutocapitalizationType.none
-        let engine = FullKeyboardEngine(target: host, autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: UserDefaults(suiteName: suiteName)!)))
-        engine.width = 402
-        engine.clock = { [unowned self] in self.now }
-        engine.configureForField()
-        return (engine, host)
+        makeEngine(on: ParagraphHost(text: text))
     }
 
     private var suiteName = ""
@@ -209,8 +202,11 @@ final class SpaceCursorEngineTests: XCTestCase {
     }
 
     private func makeEngine(text: String) -> (FullKeyboardEngine, SlowHost) {
+        makeEngine(on: SlowHost(text: text))
+    }
+
+    private func makeEngine<Host: FixtureTextTarget>(on host: Host) -> (FullKeyboardEngine, Host) {
         suiteName = "SpaceCursorEngineTests-\(UUID().uuidString)"
-        let host = SlowHost(text: text)
         host.autocapitalizationType = UITextAutocapitalizationType.none
         let engine = FullKeyboardEngine(target: host, autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: UserDefaults(suiteName: suiteName)!)))
         engine.width = 402

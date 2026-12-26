@@ -18,36 +18,7 @@ struct CustomVocabularyEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(terms, id: \.self) { term in
-                HStack(spacing: 10) {
-                    Text(term)
-                        .font(.callout)
-                        .foregroundStyle(HexTheme.textBase)
-                        .lineLimit(1)
-
-                    Spacer(minLength: 8)
-
-                    Button {
-                        remove(term)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(HexTheme.textMuted)
-                            .frame(width: 26, height: 26)
-                            .background(HexTheme.layer02, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Remove \(term)")
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, 6)
-                .frame(minHeight: 36)
-                .background(
-                    HexTheme.layer01,
-                    in: RoundedRectangle(
-                        cornerRadius: HexTheme.controlRadius,
-                        style: .continuous
-                    )
-                )
+                RemovableWordRow(word: term, removeLabel: "Remove \(term)") { remove(term) }
             }
 
             TextField("Add a word or phrase", text: $draft)

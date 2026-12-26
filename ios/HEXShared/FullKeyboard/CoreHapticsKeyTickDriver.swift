@@ -29,20 +29,12 @@ final class CoreHapticsKeyTickDriver {
     /// server (for example during an audio interruption) never stalls typing.
     private static let failureCooldown: TimeInterval = 0.5
 
-    private let supportsHaptics: Bool
+    private let supportsHaptics = CHHapticEngine.capabilitiesForHardware().supportsHaptics
     private var engine: CHHapticEngine?
     private var players: [KeyHapticStrength: CHHapticPatternPlayer] = [:]
     private var needsStart = true
     private var needsRebuild = false
     private var lastFailureAt: TimeInterval = -.infinity
-
-    init(supportsHaptics: Bool = CHHapticEngine.capabilitiesForHardware().supportsHaptics) {
-        self.supportsHaptics = supportsHaptics
-    }
-
-    var hasActiveEngine: Bool {
-        engine != nil
-    }
 
     /// Warms up the engine asynchronously when the keyboard appears, without blocking the
     /// first frame.

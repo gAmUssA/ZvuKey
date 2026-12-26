@@ -253,19 +253,7 @@ struct SetupSheet: View {
                     .tracking(-0.2)
                     .foregroundStyle(HexTheme.textBase)
                 Spacer()
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(HexTheme.textMuted)
-                        .frame(width: 30, height: 30)
-                        .background(Color.white.opacity(0.07), in: Circle())
-                        .frame(width: 44, height: 44, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                SheetCloseButton { dismiss() }
             }
             .frame(height: 30)
 

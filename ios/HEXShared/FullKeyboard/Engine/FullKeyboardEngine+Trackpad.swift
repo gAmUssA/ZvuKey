@@ -17,7 +17,7 @@ extension FullKeyboardEngine {
     func holdSpace(forTouch id: Int) {
         guard var touch = touches[id], touch.key.kind == .space, !touch.committed, !touch.isTrackpad, !touch.isLanguageSwipe,
               hypot(touch.point.x - touch.startPoint.x, touch.point.y - touch.startPoint.y) <= Self.trackpadActivationDistance else { return }
-        startTrackpad(&touch, id: id, hold: true, time: nil)
+        startTrackpad(&touch, id: id)
     }
 
     /// A space bar touch moved to `point`: true once it's the keys' to keep (a language swipe,
@@ -44,22 +44,14 @@ extension FullKeyboardEngine {
         return true
     }
 
-    private func startTrackpad(_ touch: inout ActiveTouch, id: Int, hold: Bool, time: TimeInterval?) {
+    private func startTrackpad(_ touch: inout ActiveTouch, id: Int) {
         // A held space moves the cursor: the run it would have followed is in the field already.
         commitComposition()
-        let startTime = time ?? clock()
+        let startTime = clock()
         touch.isTrackpad = true
         if trackpad2D {
             touch.trackpadPath = [TrackpadCursor.Sample(time: startTime, point: touch.point)]
-            touch.trackpad = TrackpadCursor.State(
-                before: target.documentContextBeforeInput,
-                after: target.documentContextAfterInput,
-                hasText: target.hasText,
-                hapticsEnabled: trackpadSelectionState.hapticsEnabled,
-                wrapWidth: TrackpadCursor.wrapWidth(forWidth: width),
-                lineHeight: Self.trackpadFont().lineHeight,
-                width: Self.trackpadWidth
-            )
+            touch.trackpad = trackpadState()
         } else {
             touch.spaceCursor = SpaceCursor(
                 x: touch.point.x, y: touch.point.y, time: startTime,
@@ -68,9 +60,7 @@ extension FullKeyboardEngine {
             )
         }
         trackpadUpdated(touch, id: id, started: true)
-        var fields = [TypingLogField("id", .int(id))]
-        if hold { fields.append(TypingLogField("hold", .bool(true))) }
-        typingLog?.ui("trackpad_start", fields)
+        typingLog?.ui("trackpad_start", [TypingLogField("id", .int(id)), TypingLogField("hold", .bool(true))])
         trackpadSelectionState.onHaptic?(TrackpadHapticEvent(kind: .latch, timestamp: startTime))
         onChange?()
     }
@@ -200,7 +190,11 @@ extension FullKeyboardEngine {
         sendSpaceCursor(&touch, at: clock(), force: true)
         touch.spaceCursor = nil
         touches[id] = touch
-        return TrackpadCursor.State(
+        return trackpadState()
+    }
+
+    private func trackpadState() -> TrackpadCursor.State {
+        TrackpadCursor.State(
             before: target.documentContextBeforeInput,
             after: target.documentContextAfterInput,
             hasText: target.hasText,

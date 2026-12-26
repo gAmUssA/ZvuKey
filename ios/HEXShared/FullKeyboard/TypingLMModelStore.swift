@@ -78,15 +78,6 @@ nonisolated enum TypingLMModelStore {
         overrideDirectory ?? modelsRoot.appendingPathComponent(folderName, isDirectory: true)
     }
 
-    /// Creates `root`, out of backups (the model downloads again).
-    static func prepareRoot(_ root: URL = modelsRoot) throws {
-        var folder = root
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? folder.setResourceValues(values)
-    }
-
     /// A model ready to load: its compiled folder and its tokenizer.
     struct Installed: Equatable, Sendable {
         let directory: URL
@@ -111,10 +102,10 @@ nonisolated enum TypingLMModelStore {
                   marker.trimmingCharacters(in: .whitespacesAndNewlines) == release.sha256 else { return nil }
         }
         let pinned = directory.appendingPathComponent(release.compiledName, isDirectory: true)
-        var model: URL? = isDirectory(pinned, fm) ? pinned : nil
+        var model: URL? = CohereNanoModelStore.isDirectory(pinned, fm) ? pinned : nil
         if model == nil, !requiresMarker {
             model = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil))?
-                .filter { $0.pathExtension == "mlmodelc" && isDirectory($0, fm) }
+                .filter { $0.pathExtension == "mlmodelc" && CohereNanoModelStore.isDirectory($0, fm) }
                 .min { $0.lastPathComponent < $1.lastPathComponent }
         }
         guard let model else { return nil }
@@ -136,11 +127,6 @@ nonisolated enum TypingLMModelStore {
               data.count <= 65_536,
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return object["quantization"] as? String
-    }
-
-    private static func isDirectory(_ url: URL, _ fm: FileManager) -> Bool {
-        var isDir: ObjCBool = false
-        return fm.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
     }
 }
 

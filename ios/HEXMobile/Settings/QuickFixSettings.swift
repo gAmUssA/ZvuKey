@@ -30,14 +30,14 @@ struct QuickFixSettings: View {
 
     var body: some View {
         SettingsPageScaffold(title: "Quick Fix") {
-            note("""
+            SettingsNote("""
                 Select text or put the cursor at the end of your message. Tap Quick Fix to review it. \
                 Only Apply changes your text.
                 """)
             SettingsCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Russian grammar", systemImage: "text.badge.checkmark").font(.headline)
-                    note("""
+                    SettingsNote("""
                         Proofbird checks agreement and word endings on your iPhone. \
                         You can start in lowercase and leave off the final period. \
                         Spelling and basic checks work without a download.
@@ -48,10 +48,10 @@ struct QuickFixSettings: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if downloads.available {
-                note("The app downloads the pack from GitHub. Your text stays on this iPhone.")
+                SettingsNote("The app downloads the pack from GitHub. Your text stays on this iPhone.")
             }
             SettingsSectionHeader(title: "Try Quick Fix")
-            note("Choose an example. Switch to the ZvuKey keyboard and tap Quick Fix.")
+            SettingsNote("Choose an example. Switch to the ZvuKey keyboard and tap Quick Fix.")
             SettingsCard {
                 example("малако")
                 SettingsDivider()
@@ -74,7 +74,7 @@ struct QuickFixSettings: View {
                 }
             }
             SettingsSectionHeader(title: "Try Rewrite")
-            note("After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.")
+            SettingsNote("After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.")
             SettingsCard {
                 example("В данный момент я проверяю GitHub.")
                 SettingsDivider()
@@ -82,7 +82,7 @@ struct QuickFixSettings: View {
                 SettingsDivider()
                 example("В настоящий момент я занят.")
             }
-            note("""
+            SettingsNote("""
                 Rewrite uses Apple’s on-device model when available. Built-in phrases work offline, \
                 including in messages with both English and Russian.
                 """)
@@ -144,12 +144,5 @@ struct QuickFixSettings: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Puts this example in the practice field.")
-    }
-
-    private func note(_ text: LocalizedStringKey) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(HexTheme.textMuted)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }

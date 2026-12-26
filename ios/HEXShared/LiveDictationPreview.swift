@@ -80,11 +80,6 @@ final class LiveDictationPreviewView: UIView {
         words.frame = CGRect(x: box.minX, y: box.minY - LiveWordsView.edge, width: box.width, height: box.height + LiveWordsView.edge)
     }
 
-    /// A touch anywhere on it stays with it.
-    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        bounds.contains(point)
-    }
-
     /// Only a tap finishes, by the keys' own measures: a touch that moves further than a key's
     /// slop or is held as long as a key takes to open its accents does nothing, so a thumb
     /// resting or sliding where the keys were never ends a dictation.

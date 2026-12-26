@@ -11,7 +11,6 @@ import argparse
 import gzip
 import hashlib
 import json
-import math
 import re
 import struct
 from pathlib import Path
@@ -49,10 +48,9 @@ CURATED_ARCHAIC |= {
     "haberdasher", "apothecary", "alchemist", "pestilence", "lamentation", "lamentations",
     "iniquity", "iniquities", "transgression", "transgressions", "abomination", "abominations",
     "supplication", "supplications", "tribulation", "tribulations", "righteousness",
-    "unrighteousness", "lovingkindness", "longsuffering", " ungodly", "ungodliness",
+    "unrighteousness", "lovingkindness", "longsuffering", "ungodly", "ungodliness",
     "covetousness", "lasciviousness", "fornication", "idolatry", "blasphemy", "blasphemeth",
 }
-CURATED_ARCHAIC = {w.strip() for w in CURATED_ARCHAIC if w.strip()}
 
 # Modern English words ending in -eth or -est that are NOT archaic verbs
 MODERN_ETH_ALLOW = {
@@ -69,7 +67,7 @@ MODERN_ETH_ALLOW = {
 # 2. Comprehensive Public Modern Dev / Slack / Cloud / AI / Systems Vocabulary
 # Tier 1: ~10.0 nats (everyday chat/dev tokens), Tier 2: ~11.5 nats, Tier 3: ~12.8 nats
 MODERN_DEV_TIERS = {
-    # Prompt-explicit & everyday Git / CI / PR / Slack tokens (Tier 1 & 2)
+    # Everyday Git / CI / PR / Slack tokens (Tier 1 & 2)
     "pr": 10.0, "prs": 10.5, "ci": 10.0, "lgtm": 10.5, "opencode": 10.8,
     "worktree": 11.0, "worktrees": 11.5, "clippy": 11.0, "kubectl": 11.2,
     "jsonl": 11.0, "ndjson": 11.5,
@@ -86,7 +84,7 @@ MODERN_DEV_TIERS = {
     "sgtm": 11.0, "ptal": 11.2, "tldr": 10.8, "nit": 11.0, "nits": 11.5, "wip": 10.8,
     "ack": 11.0, "acked": 11.8, "nack": 12.2, "afaik": 11.2, "iirc": 11.2, "imho": 11.4,
     "imo": 10.6, "tbh": 10.4, "idk": 10.4, "btw": 10.2, "fyi": 10.4, "lmk": 10.6, "brb": 10.8,
-    "omw": 10.8, "rn": 10.6, "ngl": 10.8, "smh": 11.0, "nvm": 10.8, "wfh": 11.0, "ooo": 11.2,
+    "omw": 10.8, "rn": 10.6, "ngl": 10.8, "smh": 11.0, "wfh": 11.0, "ooo": 11.2,
     "eod": 11.2, "eow": 11.5, "eta": 10.8, "kpi": 11.4, "kpis": 11.6, "okr": 11.5, "okrs": 11.6,
     "sla": 11.6, "slas": 12.2, "slo": 11.8, "slos": 12.2, "sli": 12.4, "sre": 11.5, "sres": 12.2,
     "standup": 10.8, "standups": 11.5, "huddle": 11.0, "huddles": 11.6, "retro": 11.2, "retros": 11.8,
@@ -126,7 +124,7 @@ MODERN_DEV_TIERS = {
     "swiftpm": 12.0, "cocoapods": 12.2, "testflight": 11.2, "appstore": 11.6, "jetsam": 11.8,
     "accesskit": 12.2, "voiceover": 11.8, "keycap": 11.8, "keycaps": 11.8, "keystroke": 11.4,
     "keystrokes": 11.4, "autocorrect": 11.0, "autocorrected": 11.8, "autocorrecting": 12.2,
-    "mmap": 11.4, "munmap": 12.4, "simd": 11.4, "avx": 12.2, "neon": 11.4, "intrinsics": 12.0,
+    "mmap": 11.4, "munmap": 12.4, "simd": 11.4, "avx": 12.2, "intrinsics": 12.0,
     "mutex": 11.4, "rwlock": 12.0, "spinlock": 12.2, "deadlock": 11.6, "deadlocks": 12.2,
     "lockfree": 12.2, "waitfree": 12.6, "atomics": 12.0, "futex": 12.6, "syscall": 11.6,
     "syscalls": 11.8, "ioctl": 12.4, "epoll": 12.4, "kqueue": 12.4, "uring": 12.5,
@@ -164,7 +162,7 @@ MODERN_DEV_TIERS = {
     "storybook": 11.6, "figma": 11.0, "framer": 11.8, "remotion": 12.0,
     "kotlin": 11.2, "gradle": 11.4, "gradlew": 11.8, "jetpack": 11.8, "adb": 11.6,
     "apk": 11.6, "apks": 12.2, "aab": 12.4, "ndk": 12.2, "jni": 12.0, "proguard": 12.4,
-    "r8": 12.8, "dex": 12.2, "wayland": 11.6, "xwayland": 12.0, "pipewire": 11.8, "alsa": 12.0,
+    "dex": 12.2, "wayland": 11.6, "xwayland": 12.0, "pipewire": 11.8, "alsa": 12.0,
 
     # Python / ML / AI / Speech / NLP
     "pytest": 11.2, "ruff": 11.4, "mypy": 11.6, "pyright": 11.8, "flake": 11.4, "flakes": 11.6,
@@ -176,12 +174,12 @@ MODERN_DEV_TIERS = {
     "ggml": 11.4, "gguf": 11.0, "llamacpp": 11.8, "safetensors": 11.4, "huggingface": 11.2,
     "transformers": 11.0, "diffusers": 12.0, "peft": 12.0, "vllm": 11.6, "sglang": 12.0,
     "tensorrt": 12.0, "openvino": 12.4, "kenlm": 12.0, "kaldi": 12.2, "espnet": 12.4,
-    "k2": 12.8, "icefall": 12.6, "sherpa": 12.2, "whisper": 10.8, "parakeet": 11.2,
+    "icefall": 12.6, "sherpa": 12.2, "whisper": 10.8, "parakeet": 11.2,
     "qwen": 11.2, "deepseek": 11.2, "claude": 10.8, "gemini": 11.0, "mistral": 11.4,
     "llama": 11.2, "gemma": 11.6, "modernbert": 12.0, "deberta": 12.0, "roberta": 12.0,
     "ettin": 12.0, "kokoro": 12.0, "silero": 12.0, "cohere": 11.6, "elevenlabs": 11.6,
     "openai": 10.8, "anthropic": 11.0, "openrouter": 11.8, "deepinfra": 12.0,
-    "tensor": 11.0, "tensors": 11.2, "bfloat": 12.0, "int8": 12.8, "fp16": 12.8,
+    "tensor": 11.0, "tensors": 11.2, "bfloat": 12.0,
     "quantize": 11.6, "quantized": 11.4, "quantization": 11.4, "dequantize": 12.4,
     "lora": 11.2, "qlora": 11.8, "dora": 12.2, "adapter": 11.2, "adapters": 11.4,
     "finetune": 11.2, "finetuned": 11.4, "finetuning": 11.2, "pretrain": 11.6,
@@ -198,7 +196,7 @@ MODERN_DEV_TIERS = {
     "kvcache": 12.0, "prefill": 11.8, "speculative": 11.4, "logits": 11.2, "logit": 11.6,
     "softmax": 11.4, "logsoftmax": 12.4, "argmax": 11.4, "argmin": 12.0, "logprob": 11.6,
     "logprobs": 11.6, "perplexity": 11.4, "entropy": 11.2, "crossentropy": 12.2,
-    "kl": 12.2, "auroc": 12.2, "f1": 12.8, "wer": 11.4, "cer": 11.8, "mer": 12.2,
+    "kl": 12.2, "auroc": 12.2, "wer": 11.4, "cer": 11.8, "mer": 12.2,
     "token": 10.4, "tokens": 10.4, "tokenize": 11.6, "tokenized": 11.6, "tokenizer": 11.0,
     "tokenizers": 11.6, "tokenization": 11.6, "subword": 11.8, "subwords": 12.0,
     "bpe": 11.6, "wordpiece": 12.0, "sentencepiece": 12.0, "detokenize": 12.4,
@@ -260,7 +258,7 @@ MODERN_DEV_TIERS = {
     "jwks": 12.4, "passkey": 11.2, "passkeys": 11.2, "webauthn": 11.8, "fido": 12.2,
     "totp": 11.6, "otp": 11.4, "mfa": 11.4, "sso": 11.4, "rbac": 11.8, "abac": 12.6,
     "hmac": 11.8, "sha": 11.6, "ecdsa": 12.2, "eddsa": 12.4, "argon": 12.2, "bcrypt": 12.0,
-    "scrypt": 12.4, "tls": 11.2, "mtls": 11.8, "ssl": 11.2, "x509": 12.8, "pem": 12.0,
+    "scrypt": 12.4, "tls": 11.2, "mtls": 11.8, "ssl": 11.2, "pem": 12.0,
     "dns": 11.0, "cdn": 11.2, "vpc": 11.6, "subnet": 11.8, "subnets": 12.0, "cidr": 12.2,
     "bgp": 12.2, "nat": 11.6, "proxy": 10.8, "proxies": 11.6, "reverseproxy": 12.4,
     "loadbalancer": 12.0, "otel": 11.6, "opentelemetry": 11.6, "prometheus": 11.6,
@@ -270,7 +268,7 @@ MODERN_DEV_TIERS = {
     "notion": 11.0, "obsidian": 11.6, "discord": 10.8, "telegram": 11.0, "whatsapp": 10.8,
     "signal": 10.6, "imessage": 11.2, "facetime": 11.2, "airpods": 11.2, "iphone": 10.4,
     "ipad": 10.8, "macbook": 11.0, "bluetooth": 11.0, "hfp": 12.0, "aac": 12.0, "flac": 11.6,
-    "opus": 11.4, "pcm": 11.8, "wav": 11.4, "wavs": 12.0, "mp3": 12.8,
+    "opus": 11.4, "pcm": 11.8, "wav": 11.4, "wavs": 12.0,
 
     # Possessives & common chat contractions/forms
     "pr's": 12.0, "ci's": 12.4, "repo's": 12.0, "worktree's": 12.4, "api's": 12.0,
@@ -279,7 +277,7 @@ MODERN_DEV_TIERS = {
     "client's": 11.6, "browser's": 11.8, "phone's": 11.4, "keyboard's": 11.8,
 }
 
-# Clean any entries with digits or uppercase into valid lowercase [a-z']+
+# Lowercase the entries and drop any with a character outside the model's letters
 CLEAN_MODERN = {}
 for raw_w, tier_cost in MODERN_DEV_TIERS.items():
     w = raw_w.lower()
@@ -316,11 +314,9 @@ def load_hxtm(path: Path):
     magic, ver, n_words, n_pairs, blob_len, n_letters = struct.unpack_from("<4s5I", b, 0)
     assert magic == b"HXTM" and ver == 3
     lang = b[24:28].rstrip(b"\0").decode("ascii")
-    scalars = []
     chars = [" "] * (n_letters + 1)
     for i in range(n_letters):
         sc, code, base, _ = struct.unpack_from("<IBBH", b, 28 + 8 * i)
-        scalars.append((chr(sc), code, base))
         chars[code] = chr(sc)
     off_at = 28 + 8 * n_letters
     offsets = struct.unpack_from(f"<{n_words + 1}I", b, off_at)
@@ -381,7 +377,7 @@ def load_protected_words(held_out: Path, critical: Path, extra_words: Path, neve
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--input-hextm", type=Path, default=BENCH / "lexicons/en.hextm")
-    ap.add_argument("--input-valid", "--android-valid", type=Path, default=BENCH / "lexicons/en.valid")
+    ap.add_argument("--input-valid", type=Path, default=BENCH / "lexicons/en.valid")
     ap.add_argument("--capitals", type=Path, default=IOS / "HEXKeyboard/TypingModel/en.names")
     ap.add_argument("--held-out", type=Path, default=BENCH / "held-out/en.tsv.gz")
     ap.add_argument("--critical-cases", type=Path, default=BENCH / "critical-cases.json")
@@ -709,7 +705,6 @@ def main():
     ]
     archaic_leaks = [w for w in archaic_probe if w in new_vocab_u8 or w in set(chosen_valid)]
     modern_missing = [w for w in modern_probe if w not in new_vocab_u8]
-    overlap_valid = set(chosen_valid) & set(new_vocab_u8)
 
     # Top-5000 rank check for any remaining archaic words
     top5k = sorted(new_vocab_u8.items(), key=lambda kv: kv[1])[:5000]
@@ -750,9 +745,6 @@ def main():
             "bytes": len(valid_bytes),
             "kb": round(len(valid_bytes) / 1024.0, 2),
             "words": len(chosen_valid),
-            "overlap_with_hextm": len(overlap_valid),
-            "utf8_sorted": chosen_valid == sorted(chosen_valid, key=lambda s: s.encode("utf-8")),
-            "newline_terminated": valid_bytes.endswith(b"\n"),
             "sha256": hashlib.sha256(valid_bytes).hexdigest(),
         },
     }

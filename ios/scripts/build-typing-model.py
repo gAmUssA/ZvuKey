@@ -57,7 +57,7 @@ Format v3 (little-endian), memory-mapped by TypingDecoder.swift:
     each first word), u8[B] pair cost, blob (one code byte per letter)
 Costs are -ln(p) in eighths of a nat, clamped to 255: P(word), and P(second | first).
 """
-import gzip, math, multiprocessing, os, re, struct, subprocess, sys, tarfile, unicodedata, urllib.request
+import gzip, math, multiprocessing, os, re, struct, subprocess, sys, tarfile, unicodedata
 
 BASE = "https://storage.googleapis.com/books/ngrams/books/20200217"
 FILES = {"en": ("eng", 24, 589), "es": ("spa", 3, 73)}

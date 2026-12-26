@@ -6,7 +6,7 @@ import CryptoKit
 /// Strings are enums or hashes. Never add a field holding input text to these types.
 nonisolated struct KeyboardTouchPayload: Codable, Sendable {
     enum Mode: String, Codable { case realDropFeatures = "real_drop_features", promptDrill = "prompt_drill" }
-    enum LanguageCode: String, Codable, CaseIterable {
+    enum LanguageCode: String, Codable {
         case en, es, de, fr, nb, pt, it, nl, sv, da, fi, other
         init(log: String?) { self = Self(rawValue: log ?? "") ?? .other }
     }
@@ -106,15 +106,15 @@ nonisolated struct KeyboardTouchPayload: Codable, Sendable {
     var layouts: [Layout]
     var events: [Event]
 
-    func json(pretty: Bool = false) throws -> Data {
+    func json() throws -> Data {
         guard (1...16).contains(layouts.count), (1...200).contains(events.count),
               language.switches.count <= 64, (15...500).contains(device.hz),
               events.allSatisfy({ $0.touches.count <= 512 && (($0.vocabRef != nil) == (mode == .promptDrill)) })
         else { throw ResearchSieve.Failure.tooLarge }
         let encoder = JSONEncoder()
-        encoder.outputFormatting = pretty ? [.sortedKeys, .prettyPrinted, .withoutEscapingSlashes] : [.sortedKeys, .withoutEscapingSlashes]
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let bytes = try encoder.encode(self)
-        guard bytes.count <= (pretty ? 100_000 : 30 * 1024) else { throw ResearchSieve.Failure.tooLarge }
+        guard bytes.count <= 30 * 1024 else { throw ResearchSieve.Failure.tooLarge }
         return bytes
     }
 }

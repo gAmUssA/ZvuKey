@@ -57,56 +57,6 @@ private final class SpyTrackpadHapticDriver: TrackpadHapticDriver {
 }
 
 @MainActor
-private final class TrackpadUTF16Field: KeyboardTextTarget {
-    private(set) var text: String
-    private(set) var cursor: Int
-    var autocapitalizationType: UITextAutocapitalizationType? = UITextAutocapitalizationType.none
-    var keyboardType: UIKeyboardType? = .default
-    var returnKeyType: UIReturnKeyType? = .default
-    var keyboardAppearance: UIKeyboardAppearance? = .default
-    var smartQuotesType: UITextSmartQuotesType?
-    var smartDashesType: UITextSmartDashesType?
-
-    init(text: String, cursor: Int? = nil) {
-        self.text = text
-        self.cursor = cursor ?? text.utf16.count
-    }
-
-    private func stringIndex(_ utf16Offset: Int) -> String.Index {
-        let clamped = max(0, min(text.utf16.count, utf16Offset))
-        let utf16 = text.utf16.index(text.utf16.startIndex, offsetBy: clamped)
-        return String.Index(utf16, within: text) ?? text.endIndex
-    }
-
-    var documentContextBeforeInput: String? {
-        String(text[..<stringIndex(cursor)])
-    }
-
-    var documentContextAfterInput: String? {
-        String(text[stringIndex(cursor)...])
-    }
-
-    var hasText: Bool { !text.isEmpty }
-
-    func insertText(_ inserted: String) {
-        text.insert(contentsOf: inserted, at: stringIndex(cursor))
-        cursor += inserted.utf16.count
-    }
-
-    func deleteBackward() {
-        let end = stringIndex(cursor)
-        guard end > text.startIndex else { return }
-        let start = text.index(before: end)
-        cursor -= text[start..<end].utf16.count
-        text.removeSubrange(start..<end)
-    }
-
-    func adjustTextPosition(byCharacterOffset offset: Int) {
-        cursor = max(0, min(text.utf16.count, cursor + offset))
-    }
-}
-
-@MainActor
 final class TrackpadHapticsTests: XCTestCase {
     private var suiteName: String!
     private var defaults: UserDefaults!
@@ -147,10 +97,7 @@ final class TrackpadHapticsTests: XCTestCase {
         view.engine.trackpad2D = true
         view.engine.trackpadSelectionState.hapticsEnabled = settings.trackpadHaptics
         view.allowsHaptics = {
-            TrackpadHapticFeedback.allows(
-                hasFullAccess: model.hasFullAccess,
-                hapticsEnabled: FullKeyboardSettings(defaults: self.defaults).haptics
-            )
+            model.hasFullAccess && FullKeyboardSettings(defaults: self.defaults).haptics
         }
         let spy = SpyTrackpadHapticDriver()
         view.trackpadHaptics.driver = spy
@@ -305,7 +252,7 @@ final class TrackpadHapticsTests: XCTestCase {
     }
 
     func testUTF16MultiScalarEmojiCrossesCleanlyInFullEngine() {
-        let utf16Field = TrackpadUTF16Field(text: "hi 👍🏽 there")
+        let utf16Field = UTF16TextTarget(text: "hi 👍🏽 there")
         let ac = AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: defaults))
         let engine = FullKeyboardEngine(suggestionExecution: .immediate, target: utf16Field, autocorrect: ac)
         engine.width = 393

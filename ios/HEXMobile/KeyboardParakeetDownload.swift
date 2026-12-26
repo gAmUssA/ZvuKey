@@ -146,16 +146,8 @@ final class KeyboardParakeetDownload {
 
     /// What the download weighs: Parakeet V2's four models and vocabulary, about 464 MB.
     static let bytes: Int64 = 464_400_000
-    /// The keyboard's compiled copy in its own Caches, measured on an iPhone 17 Pro.
-    static let compiledBytes: Int64 = 234_000_000
     /// Free space it waits for: the model and the keyboard's copy, with room to spare.
     nonisolated static let freeSpaceNeeded: Int64 = 2_000_000_000
-
-    /// What it takes on the iPhone, the download and the keyboard's compiled copy, to 10 MB.
-    static var size: String {
-        let total = (bytes + compiledBytes + 5_000_000) / 10_000_000 * 10_000_000
-        return format(total)
-    }
 
     static func format(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)

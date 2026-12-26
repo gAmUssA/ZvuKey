@@ -70,7 +70,7 @@ nonisolated enum SoundAlikeSpelling {
     private static func match(_ word: Word, candidates: [Term], listed: Set<String>, soundsAlike: Bool) -> String? {
         let stem = word.stem
         guard stem.count >= 3, stem.allSatisfy(\.isLetter), stem.first?.isUppercase == true,
-              !(stem.count > 1 && stem == stem.uppercased()) else { return nil }
+              stem != stem.uppercased() else { return nil }
         let heard = letters(stem)
         guard !listed.contains(heard) else { return nil }
         let heardFolded = folded(heard)
@@ -104,7 +104,7 @@ nonisolated enum SoundAlikeSpelling {
     /// Lowercase ASCII letters, diacritics removed.
     static func letters(_ word: String) -> String {
         String(word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-            .lowercased().filter { ("a"..."z").contains($0) })
+            .filter { ("a"..."z").contains($0) })
     }
 
     /// Evens out spellings English names write interchangeably: "ph" is "f", "ck" and a hard

@@ -139,7 +139,7 @@ struct ClipboardHistorySettingsSection: View {
         .confirmationDialog("Clear clipboard history?", isPresented: $confirmingClear, titleVisibility: .visible) {
             if counts.unpinnedClips > 0 {
                 Button("Clear unpinned", role: .destructive) {
-                    ClipboardHistoryStore.shared.clearUnpinnedClips()
+                    ClipboardHistoryStore.shared.clearUnpinned(.clip)
                     refreshCounts()
                 }
             }
@@ -151,7 +151,7 @@ struct ClipboardHistorySettingsSection: View {
             }
             if counts.totalClips == 0 && counts.dictations > 0 {
                 Button("Clear dictations", role: .destructive) {
-                    ClipboardHistoryStore.shared.clearUnpinnedDictations()
+                    ClipboardHistoryStore.shared.clearUnpinned(.dictation)
                     refreshCounts()
                 }
             }

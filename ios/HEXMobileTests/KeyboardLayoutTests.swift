@@ -590,7 +590,7 @@ final class KeyboardLayoutTests: XCTestCase {
                     return XCTFail("\(describe(layout)) \(key.label) has no balloon")
                 }
                 XCTAssertTrue(
-                    bounds.insetBy(dx: -0.001, dy: -0.001).contains(balloon.bounds),
+                    bounds.insetBy(dx: -0.001, dy: -0.001).contains(balloon.bubble.union(balloon.keyFrame)),
                     "\(describe(layout)) \(key.label): \(balloon.bubble)"
                 )
                 XCTAssertGreaterThanOrEqual(balloon.bubble.width, key.frame.width)
@@ -620,9 +620,9 @@ final class KeyboardLayoutTests: XCTestCase {
         let q = layout.balloon(for: layout.key(.character("q"))!)!
         let p = layout.balloon(for: layout.key(.character("p"))!)!
         let g = layout.balloon(for: layout.key(.character("g"))!)!
-        XCTAssertGreaterThan(q.offsetX, 0)
-        XCTAssertLessThan(p.offsetX, 0)
-        XCTAssertEqual(g.offsetX, 0, accuracy: 0.001)
+        XCTAssertGreaterThan(q.bubble.midX - q.keyFrame.midX, 0)
+        XCTAssertLessThan(p.bubble.midX - p.keyFrame.midX, 0)
+        XCTAssertEqual(g.bubble.midX - g.keyFrame.midX, 0, accuracy: 0.001)
         XCTAssertEqual(q.bubble.minY, 0, accuracy: 0.001)
     }
 
@@ -3327,8 +3327,8 @@ final class KeyboardLayoutTests: XCTestCase {
         for (on, off, numbers) in numberRowLayouts() {
             let m = on.metrics
             let pitch = KeyboardMetrics.numberRowPitchRatio * (m.keyHeight + m.rowGap)
-            XCTAssertTrue(on.hasNumberRow, describe(on))
-            XCTAssertFalse(off.hasNumberRow, describe(off))
+            XCTAssertTrue(on.metrics.numberRowHeight > 0, describe(on))
+            XCTAssertFalse(off.metrics.numberRowHeight > 0, describe(off))
             XCTAssertEqual(on.totalHeight - off.totalHeight, pitch, accuracy: 0.001, describe(on))
             XCTAssertEqual(m.numberRowPitch, pitch, accuracy: 0.001, describe(on))
             XCTAssertEqual(on.stripFrame, off.stripFrame, describe(on))
@@ -3399,7 +3399,7 @@ final class KeyboardLayoutTests: XCTestCase {
         for (layout, _, _) in numberRowLayouts() {
             let area = layout.touchAreaFrame
             XCTAssertEqual(area.minY, layout.metrics.stripArea - layout.rowOneReach, accuracy: 0.001, describe(layout))
-            let top = layout.hasNumberRow ? KeyboardLayout.numberRowIndex : 0
+            let top = layout.metrics.numberRowHeight > 0 ? KeyboardLayout.numberRowIndex : 0
             for key in layout.keys where key.row == top {
                 XCTAssertEqual(key.hitFrame.minY, area.minY, accuracy: 0.001, "\(describe(layout)) \(key.label)")
             }

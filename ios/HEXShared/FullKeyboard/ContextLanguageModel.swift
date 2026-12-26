@@ -327,11 +327,11 @@ nonisolated final class ContextLanguageModel: @unchecked Sendable {
         }
     }
 
+    static let mixLogLinear = ProcessInfo.processInfo.environment["JEX_NEURAL_MIX"] == "loglinear"
+
     /// How much of a word's probability spatial autocorrect takes from this model, the rest
     /// from the typing model's word pairs (`TypingDecoder.NeuralContext`). JEX_NEURAL_WEIGHT
     /// overrides it for tuning.
-    static let mixLogLinear = ProcessInfo.processInfo.environment["JEX_NEURAL_MIX"] == "loglinear"
-
     static let mixWeight: Double = {
         if let raw = ProcessInfo.processInfo.environment["JEX_NEURAL_WEIGHT"], let value = Double(raw), (0...1).contains(value) {
             return value

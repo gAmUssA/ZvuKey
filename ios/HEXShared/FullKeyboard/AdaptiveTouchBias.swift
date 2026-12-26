@@ -9,7 +9,6 @@ nonisolated struct AdaptiveTouchZoneStats: Equatable, Sendable {
     var meanY: Float = 0
 
     mutating func add(x: Float, y: Float, weight w: Float) {
-        guard w > 0 else { return }
         weight = min(AdaptiveTouchModel.maxWeight, weight + w)
         let eta = min(1, max(w / weight, AdaptiveTouchModel.zoneAlpha * w))
         meanX += eta * (x - meanX)
@@ -28,7 +27,6 @@ nonisolated struct AdaptiveTouchSlotStats: Equatable, Sendable {
     var snapY: Float = 0
 
     mutating func add(x: Float, y: Float, weight w: Float) {
-        guard w > 0 else { return }
         weight = min(AdaptiveTouchModel.maxWeight, weight + w)
         let eta = min(1, max(w / weight, AdaptiveTouchModel.slotAlpha * w))
         let dx = x - meanX
@@ -108,7 +106,6 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
         var accepted: UInt32 = 0
         var sessionStamp: UInt32 = 0
         var sincePromotion: UInt32 = 0
-        var promotions: UInt32 = 0
         var weak: UInt32 = 0
         var picked: UInt32 = 0
         var strong: UInt32 = 0
@@ -138,10 +135,6 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
     func offset(context: Int, slot: Int) -> (x: Float, y: Float) {
         let s = slots[Self.slotIndex(context, slot)]
         return (s.snapX, s.snapY)
-    }
-
-    func slotStats(context: Int, slot: Int) -> AdaptiveTouchSlotStats {
-        slots[Self.slotIndex(context, slot)]
     }
 
     func context(geometry: UInt64, regime: UInt8) -> Int? {
@@ -265,7 +258,6 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
         }
         contexts[c].hasSnapshot = true
         contexts[c].sincePromotion = 0
-        contexts[c].promotions &+= 1
     }
 
     @inline(__always) private static func clamp(_ v: Float, _ lo: Float, _ hi: Float) -> Float {
@@ -345,18 +337,15 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
         func putU8(_ at: Int, _ v: UInt8) { bytes[at] = v }
         func putI8(_ at: Int, _ v: Int8) { bytes[at] = UInt8(bitPattern: v) }
         func putU16(_ at: Int, _ v: UInt16) {
-            let le = v.littleEndian
-            bytes[at] = UInt8(truncatingIfNeeded: le)
-            bytes[at + 1] = UInt8(truncatingIfNeeded: le >> 8)
+            bytes[at] = UInt8(truncatingIfNeeded: v)
+            bytes[at + 1] = UInt8(truncatingIfNeeded: v >> 8)
         }
         func putI16(_ at: Int, _ v: Int16) { putU16(at, UInt16(bitPattern: v)) }
         func putU32(_ at: Int, _ v: UInt32) {
-            let le = v.littleEndian
-            for k in 0..<4 { bytes[at + k] = UInt8(truncatingIfNeeded: le >> (8 * k)) }
+            for k in 0..<4 { bytes[at + k] = UInt8(truncatingIfNeeded: v >> (8 * k)) }
         }
         func putU64(_ at: Int, _ v: UInt64) {
-            let le = v.littleEndian
-            for k in 0..<8 { bytes[at + k] = UInt8(truncatingIfNeeded: le >> (8 * k)) }
+            for k in 0..<8 { bytes[at + k] = UInt8(truncatingIfNeeded: v >> (8 * k)) }
         }
         func quantizeW(_ w: Float) -> UInt16 {
             UInt16(clamping: Int((Self.clamp(w, 0, Self.maxWeight) * 16).rounded()))
@@ -380,7 +369,6 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
         putU16(18, UInt16(Self.slotLimit))
         putU16(20, UInt16(truncatingIfNeeded: clock))
         putU16(22, UInt16(truncatingIfNeeded: session))
-        putU32(28, 0)
 
         // Rank contexts by lastUsed so LRU order survives reload inside 2 flag bits.
         let order = contexts.indices.sorted { contexts[$0].lastUsed < contexts[$1].lastUsed }
@@ -441,7 +429,6 @@ nonisolated struct AdaptiveTouchModel: Equatable, Sendable {
     init?(data: Data) {
         guard data.count == Self.byteCount else { return nil }
         let parsed: AdaptiveTouchModel? = data.withUnsafeBytes { raw in
-            guard raw.count == Self.byteCount else { return nil }
             func u8(_ at: Int) -> UInt8 { raw.load(fromByteOffset: at, as: UInt8.self) }
             func i8(_ at: Int) -> Int8 { Int8(bitPattern: u8(at)) }
             func u16(_ at: Int) -> UInt16 {

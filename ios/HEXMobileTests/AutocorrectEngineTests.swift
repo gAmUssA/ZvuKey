@@ -1914,30 +1914,30 @@ final class AutocorrectEngineTests: XCTestCase {
         for language in KeyboardLanguage.allCases where language.dictionaryLanguage == .russian {
             XCTAssertNil(settings.typingModel(for: language), "gestures do not enable spatial correction")
         }
-        XCTAssertTrue(settings.swipesIn(.russian))
-        XCTAssertTrue(settings.swipesIn(.russianPhonetic))
-        XCTAssertTrue(settings.swipesIn(.russianTranslit))
+        XCTAssertNotNil(settings.swipeModel(for: .russian))
+        XCTAssertNotNil(settings.swipeModel(for: .russianPhonetic))
+        XCTAssertNotNil(settings.swipeModel(for: .russianTranslit))
         settings.swipeMoreLanguages = true
-        XCTAssertTrue(settings.swipesIn(.english))
-        XCTAssertTrue(settings.swipesIn(.spanish))
-        XCTAssertTrue(settings.swipesIn(.french), "French (France) reads its own model")
-        XCTAssertTrue(settings.swipesIn(.polish))
-        XCTAssertTrue(settings.swipesIn(.italian), "the bundled Italian model supports the multilingual swipe experiment")
-        XCTAssertFalse(settings.swipesIn(.frenchCanadian), "no fr-CA model yet")
-        XCTAssertFalse(settings.swipesIn(.german), "German needs its model first")
+        XCTAssertNotNil(settings.swipeModel(for: .english))
+        XCTAssertNotNil(settings.swipeModel(for: .spanish))
+        XCTAssertNotNil(settings.swipeModel(for: .french), "French (France) reads its own model")
+        XCTAssertNotNil(settings.swipeModel(for: .polish))
+        XCTAssertNotNil(settings.swipeModel(for: .italian), "the bundled Italian model supports the multilingual swipe experiment")
+        XCTAssertNil(settings.swipeModel(for: .frenchCanadian), "no fr-CA model yet")
+        XCTAssertNil(settings.swipeModel(for: .german), "German needs its model first")
         settings.germanSpatialAutocorrect = true
-        XCTAssertTrue(settings.swipesIn(.german), "with Spatial autocorrect and its experiment on")
+        XCTAssertNotNil(settings.swipeModel(for: .german), "with Spatial autocorrect and its experiment on")
         settings.spatialAutocorrect = false
-        XCTAssertFalse(settings.swipesIn(.german), "Spatial autocorrect off turns it off again")
+        XCTAssertNil(settings.swipeModel(for: .german), "Spatial autocorrect off turns it off again")
 
         settings.swipeMoreLanguages = false
         XCTAssertFalse(FullKeyboardSettings(defaults: defaults).swipeMoreLanguages, "explicit false preserved")
         XCTAssertEqual(defaults.object(forKey: "experiments.swipeMoreLanguages") as? Bool, false)
-        XCTAssertTrue(settings.swipesIn(.english))
-        XCTAssertTrue(settings.swipesIn(.spanish))
-        XCTAssertFalse(settings.swipesIn(.french), "off, French keeps a drag as a slide to another key")
-        XCTAssertFalse(settings.swipesIn(.polish))
-        XCTAssertFalse(settings.swipesIn(.german))
+        XCTAssertNotNil(settings.swipeModel(for: .english))
+        XCTAssertNotNil(settings.swipeModel(for: .spanish))
+        XCTAssertNil(settings.swipeModel(for: .french), "off, French keeps a drag as a slide to another key")
+        XCTAssertNil(settings.swipeModel(for: .polish))
+        XCTAssertNil(settings.swipeModel(for: .german))
     }
 
     /// French (France) reads taps with Android's French model (`fr.hextm`): the held-out gate's

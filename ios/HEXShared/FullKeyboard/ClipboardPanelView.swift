@@ -24,9 +24,6 @@ final class ClipboardPanelView: UIView, UITableViewDataSource, UITableViewDelega
         }
     }
 
-    /// Reference clock used for grouping and relative timestamps (overridable for fixtures).
-    var nowProvider: () -> Date = Date.init
-
     var onClose: (() -> Void)?
     var onInsert: ((ClipboardEntry) -> Void)?
     var onInsertClean: ((ClipboardEntry) -> Void)?
@@ -208,7 +205,7 @@ final class ClipboardPanelView: UIView, UITableViewDataSource, UITableViewDelega
         self.pasteAccessNeedsAllow = pasteAccessNeedsAllow
         isReadingClipboard = isReading
 
-        let now = nowProvider()
+        let now = Date()
         sections = store.sections(for: activeFilter, now: now)
         canClearUnpinned = store.hasClearableUnpinned(for: activeFilter)
         if let expandedID, !sections.contains(where: { $0.entries.contains(where: { $0.id == expandedID }) }) {
@@ -227,9 +224,9 @@ final class ClipboardPanelView: UIView, UITableViewDataSource, UITableViewDelega
         setNeedsLayout()
     }
 
-    func selectFilter(_ filter: ClipboardHistoryFilter, notifyFeedback: Bool = true) {
+    func selectFilter(_ filter: ClipboardHistoryFilter) {
         guard activeFilter != filter else { return }
-        if notifyFeedback { onSelectionFeedback?() }
+        onSelectionFeedback?()
         activeFilter = filter
         expandedID = nil
         resetClearConfirmation()
@@ -241,16 +238,6 @@ final class ClipboardPanelView: UIView, UITableViewDataSource, UITableViewDelega
                 isReading: isReadingClipboard
             )
             tableView.setContentOffset(.zero, animated: false)
-        }
-    }
-
-    /// Expands a specific card's inline action bar and scrolls it fully into view.
-    func setExpanded(id: UUID?, animated: Bool = false) {
-        expandedID = id
-        tableView.reloadData()
-        setNeedsLayout()
-        if let id {
-            scrollEntryIntoView(id: id, animated: animated)
         }
     }
 
@@ -590,7 +577,7 @@ final class ClipboardPanelView: UIView, UITableViewDataSource, UITableViewDelega
             sideInset: cardSideInset,
             compactHeight: isCompact,
             narrowWidth: isNarrow,
-            now: nowProvider()
+            now: Date()
         )
         cell.onTap = { [weak self] in
             self?.resetClearConfirmation()

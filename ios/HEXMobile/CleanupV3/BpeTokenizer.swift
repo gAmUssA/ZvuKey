@@ -131,10 +131,6 @@ nonisolated final class BpeTokenizer: Sendable {
         self.sepID = sepID
     }
 
-    static func fromJSON(_ json: String) throws -> BpeTokenizer {
-        try fromJSON(Data(json.utf8))
-    }
-
     static func fromJSON(_ data: Data) throws -> BpeTokenizer {
         let file: TokenizerFile
         do {
@@ -215,10 +211,6 @@ nonisolated final class BpeTokenizer: Sendable {
         )
     }
 
-    func tokenID(for token: String) -> UInt32? {
-        vocab[token]
-    }
-
     func prefixID(_ token: String) throws -> Int32 {
         guard let found = addedTokens.first(where: { $0.content == token }),
               let id = Int32(exactly: found.id) else {
@@ -271,9 +263,9 @@ nonisolated final class BpeTokenizer: Sendable {
     /// Overlapping whole-word windows (`bpe.rs::overlapping`).
     func overlapping(
         words: [String],
-        maxTokens: Int = 512,
-        prefix: [Int32] = [],
-        overlap: Int = 16
+        maxTokens: Int,
+        prefix: [Int32],
+        overlap: Int
     ) -> [Window] {
         guard !words.isEmpty else { return [] }
         let room = max(1, max(0, maxTokens - (2 + prefix.count)))

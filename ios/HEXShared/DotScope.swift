@@ -243,7 +243,6 @@ nonisolated struct DotScopeTuning: Equatable, Sendable {
     }
 
     static let keyboard = DotScopeTuning.sized(width: 152, idleWidth: 122, processingWidth: 96, height: 30, rows: 9, spacing: 2.75)
-    static let handoff = DotScopeTuning.bar(leadingInset: 0, trailingInset: 0, fade: 30.0, spacing: 3.5)
 }
 
 nonisolated struct DotScopePose: Equatable, Sendable {
@@ -269,14 +268,6 @@ nonisolated struct DotScopePalette: Equatable, Sendable {
     var plate: SIMD4<Float>
     var rim: SIMD4<Float>
     var shadow: SIMD4<Float>
-
-    static func dark(pose: DotScopePose, saturation: Float = 1.0) -> DotScopePalette {
-        palette(isDark: true, pose: pose, saturation: saturation)
-    }
-
-    static func light(pose: DotScopePose, saturation: Float = 1.0) -> DotScopePalette {
-        palette(isDark: false, pose: pose, saturation: saturation)
-    }
 
     /// Matches OpenCode iOS `pearlPalette(dark:)` (`DotScopeView.swift:363-372`).
     static func palette(isDark: Bool, pose: DotScopePose, saturation: Float = 1.0) -> DotScopePalette {
@@ -360,7 +351,7 @@ nonisolated struct DotScopePalette: Equatable, Sendable {
 
 // MARK: - 240 Hz Braided Oscilloscope Simulation (`src/dot_scope/scope.rs`)
 
-nonisolated final class DotScopeSimulation: @unchecked Sendable {
+nonisolated final class DotScopeSimulation {
     private static let stepDt: Float = 1.0 / 240.0
     private static let historyCount = 512
     private static let samplesPerColumn = 3
@@ -478,7 +469,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
     private(set) var stage: DotScopeStage = .recording
     private var elapsed: Float = 0
     private var speedAtDone: Float = 0
-    private var doneFrom: Float = 0
     private var flowOffset: Float = 0
     private var flowTurn: Float = 0
     private var auto = DotScopeAutoLevel()
@@ -505,7 +495,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
     private var ys1: [Float] = []
     private var bright0: [Float] = []
     private var bright1: [Float] = []
-    private(set) var dots: [SIMD2<Float>] = []
     private(set) var packedDots: [SIMD2<UInt16>] = []
 
     private var grid: Float = 0
@@ -522,15 +511,7 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
 
     init(tuning: DotScopeTuning = .hud) {
         self.tuning = tuning
-        self.leadingInsetSpring = DotSpring(at: tuning.leadingInset)
-        self.trailingInsetSpring = DotSpring(at: tuning.trailingInset)
-        if tuning.fitsBounds {
-            let initialSpan = max(tuning.height, tuning.width - tuning.leadingInset - tuning.trailingInset)
-            self.widthSpring = DotSpring(at: initialSpan)
-            self.scaleSpring = DotSpring(at: 1.0)
-            self.softnessSpring = DotSpring(at: 0.0)
-        }
-        resizeIfNeeded()
+        restart(reduceMotion: false)
     }
 
     /// Synthetic speech envelope from `src/dot_scope/scope.rs` (`demo_loudness`) for previews/tests.
@@ -559,15 +540,11 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
 
     /// `shown`: the dots start fully present (their host fades them in), so only the trace wakes.
     func restart(reduceMotion: Bool, shown: Bool = false) {
-        let savedAuto = auto
-        let currentTuning = tuning
         stage = .recording
         elapsed = 0
         speedAtDone = 0
-        doneFrom = 0
         flowOffset = 0
         flowTurn = 0
-        auto = savedAuto
         level = 0
         voices = (Voice(), Voice())
         traces = (
@@ -582,10 +559,10 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
         self.reduceMotion = reduceMotion
         enterFromHidden = true
         grid = 0
-        leadingInsetSpring = DotSpring(at: currentTuning.leadingInset)
-        trailingInsetSpring = DotSpring(at: currentTuning.trailingInset)
-        if currentTuning.fitsBounds {
-            let span = max(currentTuning.height, currentTuning.width - currentTuning.leadingInset - currentTuning.trailingInset)
+        leadingInsetSpring = DotSpring(at: tuning.leadingInset)
+        trailingInsetSpring = DotSpring(at: tuning.trailingInset)
+        if tuning.fitsBounds {
+            let span = max(tuning.height, tuning.width - tuning.leadingInset - tuning.trailingInset)
             widthSpring = DotSpring(at: span)
             scaleSpring = DotSpring(at: 1.0)
             softnessSpring = DotSpring(at: 0.0)
@@ -600,7 +577,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
         startingDim = 0.0
         columns = 0
         rows = 0
-        tuning = currentTuning
         resizeIfNeeded()
         if reduceMotion {
             scaleSpring.jump(1.0)
@@ -742,7 +718,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
         ys1 = Array(repeating: 0, count: sampleCount)
         bright0 = Array(repeating: 0, count: sampleCount)
         bright1 = Array(repeating: 0, count: sampleCount)
-        dots = Array(repeating: .zero, count: dotCount)
         packedDots = Array(repeating: .zero, count: dotCount)
     }
 
@@ -769,7 +744,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
 
     private func armDone() {
         speedAtDone = 1.5 * pulseSpeed
-        doneFrom = stage == .processing ? elapsed : 0.0
     }
 
     private func stepOnce(visible: Bool, loudness: Float, reduceMotion: Bool) {
@@ -927,53 +901,44 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
         }
         let mode: Mode
 
-        if stage == .failed || stage == .idle || stage == .starting || reduceMotion {
-            scanHelix = stage == .idle ? 0.55 : 1.0
-            scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
+        switch stage {
+        case .idle, .starting, .failed,
+             _ where reduceMotion:
+            scanHelix = stage == .idle ? 0.55 : 1.0; scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
             mode = .still
-        } else {
-            switch stage {
-            case .idle, .starting:
-                scanHelix = stage == .idle ? 0.55 : 1.0; scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
-                mode = .still
 
-            case .recording:
-                scanHelix = 1.0; scanDecay = 1.0; scanTail = 1.0
-                if enterFromHidden {
-                    scanGrid = min(1.0, e / 0.30)
-                    let p = min(1.0, max(0.0, e / Self.enterDuration))
-                    let passPos = 0.5 - 0.5 * cos(.pi * p)
-                    let reach = (halfWidth + 14.0) * passPos
-                    let head = 2.8 * (1.0 - Self.smoothstep(0.08, Self.enterDuration, e))
-                    let unfold = Self.smoothstep(0.0, 0.10, e)
-                    mode = .enter(reach: reach, head: head, unfold: unfold)
-                } else {
-                    scanGrid = 1.0
-                    mode = .still
-                }
-
-            case .processing:
-                let enter = Self.smoothstep(0.0, 0.35, e)
-                scanHelix = 1.0 + (Self.workHelix - 1.0) * enter
-                scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
-                let head = 2.5 * Self.smoothstep(0.05, 0.30, e) * tuning.shimmer
-                mode = .work(head: head, swell: 0.9 * enter)
-
-            case .done:
-                let target = halfWidth + 8.0
-                let front = Self.hermite(start: 0.0, speed: speedAtDone, end: target, t: e / Self.wipeDuration)
-                scanHelix = Self.workHelix
-                scanDecay = 1.0 - 0.6 * Self.smoothstep(0.0, 0.12, e)
-                scanTail = 1.0 - Self.smoothstep(0.0, 0.15, e)
-                scanGrid = 1.0 - Self.smoothstep(0.20, 0.40, e)
-                let head = 2.8 * Self.smoothstep(0.0, 0.04, e) * (1.0 - Self.smoothstep(0.22, 0.32, e))
-                let glow = 2.5 * tuning.shimmer * (1.0 - Self.smoothstep(0.0, 0.18, e))
-                mode = .clear(front: front, head: head, glow: glow)
-
-            case .failed:
-                scanHelix = 1.0; scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
+        case .recording:
+            scanHelix = 1.0; scanDecay = 1.0; scanTail = 1.0
+            if enterFromHidden {
+                scanGrid = min(1.0, e / 0.30)
+                let p = min(1.0, max(0.0, e / Self.enterDuration))
+                let passPos = 0.5 - 0.5 * cos(.pi * p)
+                let reach = (halfWidth + 14.0) * passPos
+                let head = 2.8 * (1.0 - Self.smoothstep(0.08, Self.enterDuration, e))
+                let unfold = Self.smoothstep(0.0, 0.10, e)
+                mode = .enter(reach: reach, head: head, unfold: unfold)
+            } else {
+                scanGrid = 1.0
                 mode = .still
             }
+
+        case .processing:
+            let enter = Self.smoothstep(0.0, 0.35, e)
+            scanHelix = 1.0 + (Self.workHelix - 1.0) * enter
+            scanDecay = 1.0; scanTail = 1.0; scanGrid = 1.0
+            let head = 2.5 * Self.smoothstep(0.05, 0.30, e) * tuning.shimmer
+            mode = .work(head: head, swell: 0.9 * enter)
+
+        case .done:
+            let target = halfWidth + 8.0
+            let front = Self.hermite(start: 0.0, speed: speedAtDone, end: target, t: e / Self.wipeDuration)
+            scanHelix = Self.workHelix
+            scanDecay = 1.0 - 0.6 * Self.smoothstep(0.0, 0.12, e)
+            scanTail = 1.0 - Self.smoothstep(0.0, 0.15, e)
+            scanGrid = 1.0 - Self.smoothstep(0.20, 0.40, e)
+            let head = 2.8 * Self.smoothstep(0.0, 0.04, e) * (1.0 - Self.smoothstep(0.22, 0.32, e))
+            let glow = 2.5 * tuning.shimmer * (1.0 - Self.smoothstep(0.0, 0.18, e))
+            mode = .clear(front: front, head: head, glow: glow)
         }
 
         grid = scanGrid
@@ -1111,7 +1076,6 @@ nonisolated final class DotScopeSimulation: @unchecked Sendable {
                 let power = min(1.0, max(0.0, 1.0 - (1.0 - min(1.0, t0.light)) * (1.0 - min(1.0, t1.light))))
                 let fresh = min(1.0, max(0.0, nowSum / max(totalSum, 1e-4)))
 
-                dots[n] = SIMD2<Float>(power, fresh)
                 packedDots[n] = SIMD2<UInt16>(
                     UInt16((power * 65535.0).rounded()),
                     UInt16((fresh * 65535.0).rounded())
@@ -1311,15 +1275,13 @@ final class DotScopeHostView: UIView {
 
     /// Exposed for unit tests to verify simulation continuity across live meter updates.
     var debugElapsedTime: Float { simulation.elapsedTime }
-    var debugIsPaused: Bool { displayLink?.isPaused ?? true }
-    var debugPose: DotScopePose { simulation.pose }
 
     private var metalLayer: CAMetalLayer {
         // swiftlint:disable:next force_cast
         layer as! CAMetalLayer
     }
 
-    init(tuning: DotScopeTuning, maximumDrawableCount: Int = 3) {
+    init(tuning: DotScopeTuning) {
         self.requestedTuning = tuning
         self.simulation = DotScopeSimulation(tuning: tuning)
         if let gpu = DotScopeMetalPipeline.shared {
@@ -1343,7 +1305,7 @@ final class DotScopeHostView: UIView {
             metalLayer.framebufferOnly = true
             metalLayer.allowsNextDrawableTimeout = false
             metalLayer.hidesDeveloperHUD()
-            metalLayer.maximumDrawableCount = max(2, min(3, maximumDrawableCount))
+            metalLayer.maximumDrawableCount = 3
             metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         }
 
@@ -1462,7 +1424,6 @@ final class DotScopeHostView: UIView {
         if pixelSize.width > 8 && pixelSize.height > 8 {
             let isFirstFit = !hasFittedInitialLayout
             hasFittedInitialLayout = true
-            // Jump inset springs ONLY on the very first fit from zero; subsequent layout passes glide smoothly.
             applyEffectiveTuning(jumpLayout: isFirstFit)
             if isFirstFit, phase == .idle {
                 settleIdleImmediately()
@@ -1478,11 +1439,7 @@ final class DotScopeHostView: UIView {
     private func ensureDisplayLink() {
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.tick(_:)))
-        if #available(iOS 15.0, *) {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-        } else {
-            link.preferredFramesPerSecond = 60
-        }
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
         link.isPaused = true
         link.add(to: .main, forMode: .common)
         displayLink = link

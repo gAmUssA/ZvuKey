@@ -63,23 +63,6 @@ private func transcribe(_ wav: Data, base: URL, key: String) async throws -> Str
     return text
 }
 
-private func dictate(enabled: Bool, remote: () async throws -> String,
-                     local: () async throws -> String) async throws -> String {
-    try Task.checkCancellation()
-    if enabled {
-        do {
-            let result = try await remote()
-            try Task.checkCancellation()
-            return result
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            try Task.checkCancellation()
-        }
-    }
-    return try await local()
-}
-
 #if os(macOS)
 @main
 private enum AudioProof {
@@ -89,17 +72,7 @@ private enum AudioProof {
     }
 
     static func run() async throws {
-        let off = try await dictate(enabled: false, remote: { fatalError("unexpected request") }, local: { "local" })
-        let offline = try await dictate(enabled: true, remote: { throw URLError(.notConnectedToInternet) }, local: { "local" })
-        guard off == "local", offline == "local" else { throw ProofError.response }
-        do {
-            _ = try await dictate(enabled: true, remote: { throw CancellationError() }, local: { "local" })
-            throw ProofError.response
-        } catch is CancellationError {}
-        print("PASS disabled, offline and cancellation checks (stub local engine)")
-        if CommandLine.arguments.count == 1 { return }
-
-        guard let base = URL(string: CommandLine.arguments[1]), base.scheme == "https",
+        guard CommandLine.arguments.count > 1, let base = URL(string: CommandLine.arguments[1]), base.scheme == "https",
               base.host != nil, base.user == nil, base.password == nil, base.path == "/v1",
               base.query == nil, base.fragment == nil, let key = readLine(), !key.isEmpty
         else { throw ProofError.configuration }
@@ -118,9 +91,7 @@ private enum AudioProof {
         guard say.terminationStatus == 0 else { throw ProofError.synthesis }
         let wav = try Data(contentsOf: file)
         let start = ContinuousClock.now
-        let result = try await dictate(enabled: true, remote: {
-            try await transcribe(wav, base: base, key: key)
-        }, local: { throw ProofError.response })
+        let result = try await transcribe(wav, base: base, key: key)
         func words(_ text: String) -> [Substring] { text.lowercased().split { !$0.isLetter } }
         guard words(result) == words(phrase) else { throw ProofError.unexpectedTranscript }
         print("PASS Astra returned every synthetic word in order in \(start.duration(to: .now))")

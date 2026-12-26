@@ -34,14 +34,9 @@ private struct GlobeKeyRepresentable: UIViewRepresentable {
             systemName: "globe",
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .medium)
         )
-        config.baseForegroundColor = isDark
-            ? UIColor(white: 0.92, alpha: 1)
-            : UIColor(red: 0x14 / 255.0, green: 0x16 / 255.0, blue: 0x1B / 255.0, alpha: 1)
         button.configuration = config
         button.accessibilityLabel = String(localized: "Next keyboard")
-        if controller != nil {
-            button.addTarget(context.coordinator, action: #selector(Coordinator.touch(_:with:)), for: .allTouchEvents)
-        }
+        button.addTarget(context.coordinator, action: #selector(Coordinator.touch(_:with:)), for: .allTouchEvents)
         return button
     }
 
@@ -697,20 +692,33 @@ struct KeyboardSurfaceView: View {
                 case .dictationBlock: model.dismissDictationBlock()
                 }
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(p.textMuted)
-                    .frame(width: 26, height: 26)
-                    .background(p.chipIdleFill, in: Circle())
-                    .padding(.trailing, TopBarMetrics.sideInset)
-                    .topBarHitTarget(alignment: .trailing)
+                closeGlyph(palette: p)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Dismiss")
         }
         .layoutPriority(1)
     }
+    private func closeGlyph(palette p: KeyboardChromePalette) -> some View {
+        Image(systemName: "xmark")
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(p.textMuted)
+            .frame(width: 26, height: 26)
+            .background(p.chipIdleFill, in: Circle())
+            .padding(.trailing, TopBarMetrics.sideInset)
+            .topBarHitTarget(alignment: .trailing)
+    }
 
+    private func chipLabel(_ title: LocalizedStringKey, palette p: KeyboardChromePalette) -> some View {
+        Text(title)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(p.textBase)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 11)
+            .frame(height: 26)
+            .background(p.chipActiveFill, in: Capsule())
+    }
     private func openHexChip(_ note: BarNote, palette p: KeyboardChromePalette) -> some View {
         Button {
             model.onKeyFeedback?()
@@ -719,14 +727,7 @@ struct KeyboardSurfaceView: View {
             case .dictationBlock: model.openHexForDictationBlock()
             }
         } label: {
-            Text("Open ZvuKey")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(p.textBase)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 11)
-                .frame(height: 26)
-                .background(p.chipActiveFill, in: Capsule())
+            chipLabel("Open ZvuKey", palette: p)
         }
         .buttonStyle(TopBarChipButtonStyle())
         .accessibilityHint(note == .translation
@@ -744,14 +745,7 @@ struct KeyboardSurfaceView: View {
             model.onKeyFeedback?()
             model.onPasteDictation?()
         } label: {
-            Text("Paste dictation")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(p.textBase)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 11)
-                .frame(height: 26)
-                .background(p.chipActiveFill, in: Capsule())
+            chipLabel("Paste dictation", palette: p)
         }
         .buttonStyle(TopBarChipButtonStyle())
         .layoutPriority(1)
@@ -947,7 +941,7 @@ struct KeyboardSurfaceView: View {
         )
         // The close's 44 pt tap area ends on the screen's edge, so the spacing before
         // its pair keeps the scroll view's end at the same place either way.
-        let hasTranslationChip = model.showsTranslationSwitch && model.translationLanguage != nil
+        let hasTranslationChip = model.showsTranslationSwitch
         return HStack(spacing: hasTranslationChip ? 4 : -4) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
@@ -1170,13 +1164,7 @@ struct KeyboardSurfaceView: View {
             model.onKeyFeedback?()
             model.setActiveTray(.none, reduceMotion: reduceMotion)
         } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(p.textMuted)
-                .frame(width: 26, height: 26)
-                .background(p.chipIdleFill, in: Circle())
-                .padding(.trailing, TopBarMetrics.sideInset)
-                .topBarHitTarget(alignment: .trailing)
+            closeGlyph(palette: p)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
@@ -1333,7 +1321,7 @@ struct KeyboardSurfaceView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(spec.title)
-            .accessibilityHint(canHoldToTalk ? "Hold to talk, release to finish" : "")
+            .accessibilityHint(model.canPushToTalk ? "Hold to talk, release to finish" : "")
             .hexControlReveal(
                 showIdleTrigger,
                 reduceMotion: reduceMotion,
@@ -1364,12 +1352,6 @@ struct KeyboardSurfaceView: View {
         }
     }
 
-    /// The well dictates in the keyboard (a warm session or in-keyboard dictation), so a
-    /// hold there can be push to talk; opening Hex or setup stays a tap.
-    private var canHoldToTalk: Bool {
-        model.canPushToTalk
-    }
-
     /// Hold still on Dictate for `HexKeyGesture.holdDuration`: dictation starts with a light
     /// tap, and lifting the finger finishes it as Done does. A quick tap keeps tap to start.
     private var pushToTalk: some Gesture {
@@ -1379,7 +1361,7 @@ struct KeyboardSurfaceView: View {
                 guard pressBegan else {
                     pressBegan = true
                     holdTookPress = false
-                    guard canHoldToTalk else { return }
+                    guard model.canPushToTalk else { return }
                     hold.touchDown(at: value.startLocation)
                     holdTimer?.cancel()
                     holdTimer = Task { @MainActor in

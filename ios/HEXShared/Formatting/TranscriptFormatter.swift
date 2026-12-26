@@ -14,21 +14,6 @@ nonisolated enum DictationStyle: String, Codable, CaseIterable, Sendable {
         case .verbatim: String(localized: "Verbatim")
         }
     }
-
-    var shortHint: String {
-        switch self {
-        case .polished: String(localized: "Full sentences, fillers trimmed")
-        case .casual: String(localized: "Texting: lowercase start, no final period")
-        case .notes: String(localized: "Short lines, a list for several items")
-        case .verbatim: String(localized: "Exact words from the model")
-        }
-    }
-
-    var next: DictationStyle {
-        let all = Self.allCases
-        guard let index = all.firstIndex(of: self) else { return .polished }
-        return all[(index + 1) % all.count]
-    }
 }
 
 nonisolated enum TranscriptFormatter {
@@ -249,9 +234,7 @@ nonisolated enum TranscriptFormatter {
         guard let first = text.first, first.isUppercase else { return text }
         let word = String(text.prefix { $0.isLetter || $0 == "'" || $0 == "’" })
         if word == "I" || word.hasPrefix("I'") || word.hasPrefix("I’") { return text }
-        let letters = word.filter(\.isLetter)
-        if letters.count >= 2, letters == letters.uppercased() { return text }
-        if letters.dropFirst().contains(where: \.isUppercase) { return text }
+        if word == "OK" || keepsCapital(word) { return text }
         guard isWord(word.lowercased()) else { return text }
         return first.lowercased() + text.dropFirst()
     }
@@ -275,7 +258,6 @@ nonisolated enum TranscriptFormatter {
         let code = language.flatMap { Locale(identifier: $0).language.languageCode?.identifier } ?? "en"
         switch code {
         case "en":
-            // Desktop's list (`src/dictation/filler_words.rs`): um, umm, uh, uhh, erm, er, ah.
             return "um+|uh+|er+m*|ah+"
         case "nb", "nn", "no", "da", "sv":
             return "e+h+m*|ø+h+m*|ö+h+m*|hm+"
@@ -311,14 +293,13 @@ nonisolated enum TranscriptFormatter {
     }
 
     private static func polishSentences(_ text: String, english: Bool, unspaced: Bool) -> String {
-        guard !text.isEmpty else { return "" }
         var normalized = fixSpacingBeforePunctuation(in: collapseHorizontalSpaces(in: text))
         if english {
             normalized = expandingInformalContractions(in: normalized)
         }
         normalized = capitalizeSentenceStarts(in: normalized)
         if english {
-            normalized = capitalizingPronounI(in: normalized)
+            normalized = recasingPronounI(in: normalized, from: "i", to: "I")
         }
         // Every paragraph ends as a sentence does, a Chinese or Japanese one with "。".
         return normalized
@@ -440,12 +421,8 @@ nonisolated enum TranscriptFormatter {
         return marker == "-" || marker == "•"
     }
 
-    /// English "i", "i'm", "i'll", "i've", "i'd" as "I", "I'm", ...; never "i.e." or an address.
-    private static func capitalizingPronounI(in text: String) -> String {
-        recasingPronounI(in: text, from: "i", to: "I")
-    }
-
-    /// The English pronoun "I" (alone or in "I'm", "I'll", "I've", "I'd") written as `to`.
+    /// The English pronoun "I" (alone or in "I'm", "I'll", "I've", "I'd") written as `to`;
+    /// never "i.e." or an address.
     private static func recasingPronounI(in text: String, from: String, to: String) -> String {
         guard text.contains(from) else { return text }
         let pattern = #"(?<![\p{L}\p{N}@.'’])"# + from + #"(?=(?:['’](?:m|ll|ve|d))?(?![\p{L}\p{N}@'’]|\.\p{L}))"#

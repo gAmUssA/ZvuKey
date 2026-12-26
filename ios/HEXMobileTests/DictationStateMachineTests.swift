@@ -133,18 +133,11 @@ final class DictationStateMachineTests: XCTestCase {
             languageSettings: LanguageSettings(defaults: defaults),
             models: IsolatedSpeechModels(defaults: defaults).environment
         )
-        func waitFor(_ phase: DictationController.Phase) async throws {
-            for _ in 0..<100 {
-                if controller.phase == phase { return }
-                try await settle()
-            }
-            XCTFail("Dictation did not reach the expected phase")
-        }
         controller.prepareModel()
-        try await waitFor(.ready)
+        try await wait(for: controller, toReach: .ready)
 
         func finishSample(job: String? = nil, permit: Bool = true) async throws {
-            try await waitFor(.recording)
+            try await wait(for: controller, toReach: .recording)
             let url = try XCTUnwrap(audio.createdCaptures.last?.url)
             let writer = try KeyboardPCMFile(url: url, inputSampleRate: 16_000)
             writer.append(Data(repeating: 7, count: 32_000))
@@ -155,7 +148,7 @@ final class DictationStateMachineTests: XCTestCase {
             } else {
                 controller.finishFromApp()
             }
-            try await waitFor(.ready)
+            try await wait(for: controller, toReach: .ready)
             XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         }
 
@@ -229,27 +222,20 @@ final class DictationStateMachineTests: XCTestCase {
             models: IsolatedSpeechModels(defaults: defaults).environment
         )
         defer { controller.endWarmSession() }
-        func waitFor(_ phase: DictationController.Phase) async throws {
-            for _ in 0..<100 {
-                if controller.phase == phase { return }
-                try await settle()
-            }
-            XCTFail("Did not reach expected phase")
-        }
         func writeSample() async throws {
-            try await waitFor(.recording)
+            try await wait(for: controller, toReach: .recording)
             let url = try XCTUnwrap(audio.createdCaptures.last?.url)
             let writer = try KeyboardPCMFile(url: url, inputSampleRate: 16_000)
             writer.append(Data(repeating: 7, count: 32_000))
             try writer.finish()
         }
         controller.prepareModel()
-        try await waitFor(.ready)
+        try await wait(for: controller, toReach: .ready)
         _ = await controller.performSystemCommand(.toggleDictation)
         try await writeSample()
         XCTAssertEqual(controller.astraStatus, .afterStop)
         _ = await controller.performSystemCommand(.toggleDictation)
-        try await waitFor(.ready)
+        try await wait(for: controller, toReach: .ready)
         XCTAssertEqual(requests, 1)
         XCTAssertEqual(controller.transcriptStatus, .astra)
         XCTAssertEqual(lab.recent.first?.report.source, .shortcut)
@@ -271,7 +257,7 @@ final class DictationStateMachineTests: XCTestCase {
             XCTAssertEqual(allowed, permitted)
             bridge.send(.stop, jobID: job, allowsAstra: allowed)
             controller.processPendingKeyboardCommandForTesting()
-            try await waitFor(.ready)
+            try await wait(for: controller, toReach: .ready)
             XCTAssertEqual(controller.transcriptStatus, permitted ? .astra : .onDevice)
         }
         XCTAssertEqual(requests, 2)
@@ -420,7 +406,6 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(controller.warmSession, .cold)
         XCTAssertFalse(controller.keyboardSessionEnabled)
         XCTAssertEqual(controller.warmSession.expiresAt, 0)
-        XCTAssertEqual(controller.keyboardSessionRemaining, 0)
         XCTAssertEqual(controller.keyboardSessionDisplayRemaining, "0:00")
 
         // 2. Warm session activates with consistent expiry and display remaining.
@@ -429,7 +414,6 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(controller.warmSession, .warm(expiresAt: now + 900, suspendedOnInterruption: false))
         XCTAssertTrue(controller.keyboardSessionEnabled)
         XCTAssertEqual(controller.warmSession.expiresAt, now + 900)
-        XCTAssertEqual(controller.keyboardSessionRemaining, 900)
         XCTAssertEqual(controller.keyboardSessionDisplayRemaining, "15m")
 
         // 3. Audio interruption suspends without dropping expiry; interruption end with expired session tears down cleanly.
@@ -440,7 +424,6 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(controller.warmSession, .cold)
         XCTAssertFalse(controller.keyboardSessionEnabled)
         XCTAssertEqual(controller.warmSession.expiresAt, 0)
-        XCTAssertEqual(controller.keyboardSessionRemaining, 0)
         XCTAssertEqual(controller.keyboardSessionDisplayRemaining, "0:00")
 
         // 4. Keepalive failure during restoreAudioAfterCapture tears down the entire warm triple atomically.
@@ -457,7 +440,6 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(controller.warmSession, .cold)
         XCTAssertFalse(controller.keyboardSessionEnabled)
         XCTAssertEqual(controller.warmSession.expiresAt, 0)
-        XCTAssertEqual(controller.keyboardSessionRemaining, 0)
         XCTAssertEqual(controller.keyboardSessionDisplayRemaining, "0:00")
         XCTAssertEqual(controller.phase, .ready)
         XCTAssertNil(controller.capture.activeSession)
@@ -654,6 +636,14 @@ final class DictationStateMachineTests: XCTestCase {
         XCTAssertEqual(watch.page(resumed, at: t0 + 9.0), .resumed(after: 5.0))
         XCTAssertNil(watch.interruptedSince)
         XCTAssertFalse(watch.isStalled(now: t0 + 9.0 + KeyboardJobWatchdog.captureSilence))
+    }
+
+    private func wait(for controller: DictationController, toReach phase: DictationController.Phase) async throws {
+        for _ in 0..<100 {
+            if controller.phase == phase { return }
+            try await settle()
+        }
+        XCTFail("Dictation did not reach \(phase)")
     }
 
     private func settle() async throws {

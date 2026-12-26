@@ -41,7 +41,7 @@ nonisolated struct CleanupV3ProtectedTerms: Equatable, Sendable {
         return String(view)
     }
 
-    fileprivate static func isNumericScalar(_ scalar: Unicode.Scalar) -> Bool {
+    static func isNumericScalar(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.properties.generalCategory {
         case .decimalNumber, .letterNumber, .otherNumber:
             true
@@ -116,8 +116,6 @@ nonisolated enum CleanupV3Safety {
         let bare = CleanupV3ITN.norm(word).replacingOccurrences(of: "\u{2019}", with: "'")
         return terms.contains(word)
             || caseLocked(word)
-            || word.unicodeScalars.contains(where: CleanupV3Atoms.cjk)
-            || word.contains("-")
             || negations.contains(bare)
             || bare.hasSuffix("n't")
     }

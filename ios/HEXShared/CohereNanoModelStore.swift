@@ -1,7 +1,5 @@
 import Foundation
-#if !os(macOS)
 import os
-#endif
 
 /// Settings › Labs › 14-language speech model store: one pinned release asset holding pre-quantized
 /// 35 s `int8_pc` Core ML encoder and external-embedding decoder bundles (100% Neural Engine,
@@ -105,8 +103,6 @@ nonisolated enum CohereNanoModelStore {
         let ropeSin: URL
         let melFilters: URL
         let tokenizer: URL
-        let metadata: URL
-        let licenses: URL
     }
 
     /// Returns the installed bundle when both compiled `.mlmodelc` directories, all 5 `.bin`
@@ -153,18 +149,12 @@ nonisolated enum CohereNanoModelStore {
             ropeCos: directory.appendingPathComponent(ropeCosName),
             ropeSin: directory.appendingPathComponent(ropeSinName),
             melFilters: directory.appendingPathComponent(melFiltersName),
-            tokenizer: directory.appendingPathComponent(tokenizerName),
-            metadata: directory.appendingPathComponent(metadataName),
-            licenses: directory.appendingPathComponent(licensesName)
+            tokenizer: directory.appendingPathComponent(tokenizerName)
         )
     }
 
-    static func isInstalled(
-        in directory: URL = directory,
-        release: Release = release,
-        requiresMarker: Bool = overrideDirectory == nil
-    ) -> Bool {
-        installed(in: directory, release: release, requiresMarker: requiresMarker) != nil
+    static func isInstalled() -> Bool {
+        installed() != nil
     }
 
     // MARK: - Hardware Gates
@@ -175,11 +165,7 @@ nonisolated enum CohereNanoModelStore {
     static let minimumKeyboardPhysicalMemory: UInt64 = 7_000_000_000
 
     static func currentAvailableMemory() -> UInt64 {
-        #if os(macOS)
-        return 0
-        #else
         return UInt64(max(0, os_proc_available_memory()))
-        #endif
     }
 
     static func hasRoomToLoadInApp(available: UInt64 = currentAvailableMemory()) -> Bool {
@@ -204,12 +190,12 @@ nonisolated enum CohereNanoModelStore {
         return isDirectory(fallbackURL, fm) ? fallbackURL : nil
     }
 
-    private static func isDirectory(_ url: URL, _ fm: FileManager) -> Bool {
+    static func isDirectory(_ url: URL, _ fm: FileManager) -> Bool {
         var isDir: ObjCBool = false
         return fm.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
     }
 
-    private static func isRegularFile(_ url: URL, _ fm: FileManager) -> Bool {
+    static func isRegularFile(_ url: URL, _ fm: FileManager) -> Bool {
         var isDir: ObjCBool = false
         return fm.fileExists(atPath: url.path, isDirectory: &isDir) && !isDir.boolValue
     }
@@ -222,7 +208,6 @@ nonisolated struct CohereNanoSettings {
     static let keyboardStateKey = "experiments.cohereNano.keyboardState"
     static let keyboardStateAtKey = "experiments.cohereNano.keyboardStateAt"
     static let keyboardNoteKey = "experiments.cohereNano.keyboardNote"
-    static let launchArgument = "--experiment-cohere-nano"
 
     /// Auto-LID token ID (`<|unklang|>`), covering all 14 languages automatically.
     static let autoLanguageTokenID: Int32 = 21
@@ -244,8 +229,6 @@ nonisolated struct CohereNanoSettings {
         "vi": 194,
         "zh": 50,
     ]
-
-    static let supportedLanguages: Set<String> = Set(languageTokenIDs.keys)
 
     enum KeyboardState: String, Equatable, Sendable {
         case preparing
@@ -277,10 +260,6 @@ nonisolated struct CohereNanoSettings {
         }
         let at = defaults?.double(forKey: Self.keyboardStateAtKey) ?? 0
         return (state, Date(timeIntervalSince1970: at))
-    }
-
-    var keyboardNote: String? {
-        defaults?.string(forKey: Self.keyboardNoteKey)
     }
 
     func setKeyboardState(_ state: KeyboardState?, note: String? = nil, now: Date = Date()) {
@@ -323,11 +302,5 @@ nonisolated struct CohereNanoSettings {
         }
         let effective = settings.effectiveDictationLanguage ?? preferred.first ?? "en-US"
         return (effective, autoLanguageTokenID)
-    }
-
-    func applyLaunchArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) {
-        if arguments.contains(Self.launchArgument) {
-            isEnabled = true
-        }
     }
 }

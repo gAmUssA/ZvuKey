@@ -1,8 +1,6 @@
 import Foundation
 import NaturalLanguage
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// Receives only the requested text. No host proxy, keyboard history or dictation provider.
 nonisolated struct QuickFixChecker: Sendable {
@@ -188,7 +186,6 @@ nonisolated struct QuickFixChecker: Sendable {
     }
 
     private static func systemCorrection(_ text: String, language: String) async -> String? {
-        #if canImport(FoundationModels)
         if #available(iOS 26, macOS 26, *) {
             let model = SystemLanguageModel.default
             guard case .available = model.availability,
@@ -210,7 +207,6 @@ nonisolated struct QuickFixChecker: Sendable {
             #endif
             return try? await session.respond(to: prompt, options: options).content
         }
-        #endif
         return nil
     }
 }

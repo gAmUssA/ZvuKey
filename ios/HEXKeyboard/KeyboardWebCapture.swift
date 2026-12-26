@@ -27,7 +27,7 @@ struct CaptureTimeline {
         self.requestedAt = requestedAt
     }
 
-    mutating func noteStarted(capture: KeyboardWebCapture, steps: CaptureSteps, sampleRate: Double, bufferFrames: Double = 1024) {
+    mutating func noteStarted(capture: KeyboardWebCapture, steps: CaptureSteps, sampleRate: Double, bufferFrames: Double) {
         bufferSeconds = bufferFrames / max(8_000, sampleRate)
         stages = [
             ("start", requestedAt),
@@ -142,7 +142,7 @@ final class KeyboardWebCapture: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     /// else, with `builtInFallback`, the iPhone's own microphone, else WebKit's default.
     /// With `voiceIsolation` (Labs › Voice isolation) the page asks WebKit for echo
     /// cancellation and noise suppression, as iOS's voice processing does; off it asks for
-    /// neither, exactly as before.
+    /// neither.
     func start(microphone: String?, builtInFallback: Bool, voiceIsolation: Bool) {
         capturing = true
         self.microphone = microphone

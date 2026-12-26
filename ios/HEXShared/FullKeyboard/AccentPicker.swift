@@ -306,7 +306,7 @@ nonisolated struct AccentMenu: Equatable, Sendable {
         return AccentArrangement(rows: [top, bottom], baseRow: 1, baseColumn: opensLeft ? bottom.count - 1 : 0)
     }
 
-    /// The emoji panel's skin-tone picker, cells of its own width: its layout as it was.
+    /// The emoji panel's skin-tone picker, cells of its own width.
     private static func buildFixed(
         for keyFrame: CGRect,
         rawOptions: [String],

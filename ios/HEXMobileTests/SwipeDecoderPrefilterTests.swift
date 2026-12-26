@@ -21,10 +21,6 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
             return z ^ (z >> 31)
         }
 
-        mutating func unitDouble() -> Double {
-            Double(next() >> 11) * 0x1.0p-53
-        }
-
         mutating func int(inUpperBound bound: Int) -> Int {
             Int(next() % UInt64(bound))
         }
@@ -52,17 +48,6 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
         return indices
     }
 
-    private static func legacyPoolSort(scores: [Double], limit: Int) -> [Int] {
-        let k = min(max(0, limit), scores.count)
-        guard k > 0 else { return [] }
-        var pool = Array(scores.indices)
-        pool.sort { scores[$0] < scores[$1] }
-        if pool.count > k {
-            pool.removeLast(pool.count - k)
-        }
-        return pool
-    }
-
     // MARK: - Selection Equivalence
 
     func testSelectPrefilterIndicesMatchesLegacySortAcrossDistributions() {
@@ -72,7 +57,7 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
         let small = (0..<100).map { i in Double((i * 37) % 19) * 0.25 }
         for limit in [-5, 0, 1, 2, 49, 50, 51, 99, 100, 120] {
             let actual = SwipeDecoder.selectPrefilterIndices(count: small.count, limit: limit) { small[$0] }
-            let expected = Self.legacyPoolSort(scores: small, limit: limit)
+            let expected = Self.referenceTopIndices(scores: small, limit: limit)
             XCTAssertEqual(actual, expected, "mismatch at count=\(small.count) limit=\(limit)")
         }
 
@@ -80,7 +65,7 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
         let boundary = (0..<3_001).map { _ in Double(rng.int(inUpperBound: 400)) * 0.125 }
         for limit in [1, 1_499, 1_500, 1_501, 3_000, 3_001] {
             let actual = SwipeDecoder.selectPrefilterIndices(count: boundary.count, limit: limit) { boundary[$0] }
-            let expected = Self.legacyPoolSort(scores: boundary, limit: limit)
+            let expected = Self.referenceTopIndices(scores: boundary, limit: limit)
             XCTAssertEqual(actual, expected, "mismatch at count=\(boundary.count) limit=\(limit)")
         }
 
@@ -107,7 +92,7 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
 
         for (name, scores, limit) in suites {
             let actual = SwipeDecoder.selectPrefilterIndices(count: scores.count, limit: limit) { scores[$0] }
-            let expected = Self.legacyPoolSort(scores: scores, limit: limit)
+            let expected = Self.referenceTopIndices(scores: scores, limit: limit)
             XCTAssertEqual(actual, expected, "distribution \(name) diverged from legacy sort")
         }
     }

@@ -450,15 +450,12 @@ final class TranscriptCleanupGuardTests: XCTestCase {
         )
     }
 
-    func testCleanupSettingIsOffByDefaultAndPersists() {
+    func testCleanupSettingIsOffByDefault() {
         let suite = "AppleIntelligenceCleanupSettingsTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
 
         XCTAssertFalse(AppleIntelligenceCleanupSettings(defaults: defaults).isEnabled)
-
-        AppleIntelligenceCleanupSettings(defaults: defaults).isEnabled = true
-        XCTAssertTrue(AppleIntelligenceCleanupSettings(defaults: defaults).isEnabled)
     }
 }
 
@@ -473,8 +470,6 @@ final class CleanupGuardTests: XCTestCase {
         XCTAssertTrue(CleanupTaggerSettings(defaults: defaults).isEnabled, "an unset switch is on")
         defaults.set(false, forKey: "experiments.cleanupTagger")
         XCTAssertFalse(CleanupTaggerSettings(defaults: defaults).isEnabled, "turning it off is kept")
-        CleanupTaggerSettings(defaults: defaults).isEnabled = true
-        XCTAssertTrue(CleanupTaggerSettings(defaults: defaults).isEnabled)
     }
 
     func testProtectedWordsStayUnderUnpairedDeletionsAndYieldOnlyToRepeatsOrPairedRepairs() {
@@ -570,10 +565,10 @@ final class SpokenCleanupRulesTests: XCTestCase {
     }
 
     func testOnlyItsLanguagesHaveRules() {
-        XCTAssertTrue(SpokenCleanupRules.supports("es-US"))
-        XCTAssertTrue(SpokenCleanupRules.supports("no"))
-        XCTAssertFalse(SpokenCleanupRules.supports("en-US"))
-        XCTAssertFalse(SpokenCleanupRules.supports("pt-BR"))
+        XCTAssertNotNil(SpokenCleanupRules.rules(for: "es-US"))
+        XCTAssertNotNil(SpokenCleanupRules.rules(for: "no"))
+        XCTAssertNil(SpokenCleanupRules.rules(for: "en-US"))
+        XCTAssertNil(SpokenCleanupRules.rules(for: "pt-BR"))
         XCTAssertEqual(SpokenCleanupRules.clean("A las 3, digo, a las 4.", language: "pt-BR"), "A las 3, digo, a las 4.")
     }
 
@@ -1491,10 +1486,7 @@ final class SpokenCleanupRulesTests: XCTestCase {
         XCTAssertEqual(pipeline.format(heard, language: "en-US"), "yeah, text john about the iphone order.")
 
         let defaults = UserDefaults(suiteName: "hex.tests.\(UUID().uuidString)")!
-        let settings = DictationLowercaseSettings(defaults: defaults)
-        XCTAssertFalse(settings.isEnabled, "off by default")
-        settings.isEnabled = true
-        XCTAssertTrue(DictationLowercaseSettings(defaults: defaults).isEnabled)
+        XCTAssertFalse(DictationLowercaseSettings(defaults: defaults).isEnabled, "off by default")
     }
 }
 
@@ -1849,10 +1841,7 @@ final class SpokenListsTests: XCTestCase {
         XCTAssertEqual(pipeline.format("Groceries, bullet, eggs, bullet, milk.", language: "en-US"), "Groceries:\n- Eggs\n- Milk")
 
         let defaults = UserDefaults(suiteName: "hex.tests.\(UUID().uuidString)")!
-        let settings = DictationPeriodSettings(defaults: defaults)
-        XCTAssertTrue(settings.isEnabled, "on by default")
-        settings.isEnabled = false
-        XCTAssertFalse(DictationPeriodSettings(defaults: defaults).isEnabled)
+        XCTAssertTrue(DictationPeriodSettings(defaults: defaults).isEnabled, "on by default")
     }
 
     /// The pipeline formats lists only with the switch on, and Lowercase still lowercases them.

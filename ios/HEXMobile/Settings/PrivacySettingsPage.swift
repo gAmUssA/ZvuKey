@@ -114,44 +114,24 @@ struct PrivacySettingsPage: View {
             if AstraDictation.endpoint != nil {
                 SettingsSectionHeader(title: AstraDictation().selectedProvider == .legacy ? "Astra dictation" : "Remote dictation")
                 if AstraDictation().usesWorkContext {
-                    Text(AstraDictation.workDisclosure)
-                        .font(.footnote)
-                        .foregroundStyle(HexTheme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
+                    footnote(Text(AstraDictation.workDisclosure))
                 }
                 if AstraDictation().isEnabled {
-                    Text(AstraDiagnosticsView.disclosure)
-                        .font(.footnote)
-                        .foregroundStyle(HexTheme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
+                    footnote(Text(AstraDiagnosticsView.disclosure))
                 }
-                Text(astraPrivacy)
-                    .font(.footnote)
-                    .foregroundStyle(HexTheme.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
+                footnote(Text(astraPrivacy))
             }
 
             // What Send feedback sends, and when (FeedbackForm; the website's policy says the same).
             if Feedback.isAvailable {
                 SettingsSectionHeader(title: "Feedback")
-                Text("Feedback is sent only when you tap Send. It excludes dictations, typing and learned words.")
-                    .font(.footnote)
-                    .foregroundStyle(HexTheme.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
+                footnote(Text("Feedback is sent only when you tap Send. It excludes dictations, typing and learned words."))
             }
 
-            Text("""
+            footnote(Text("""
                 ZvuKey downloads Parakeet and optional GigaAM models from Hugging Face. \
                 Hugging Face sees your IP address. Download requests contain no audio or typed text.
-                """)
-                .font(.footnote)
-                .foregroundStyle(HexTheme.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
+                """))
         }
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: learnTyping)
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: typingLogs)
@@ -168,5 +148,13 @@ struct PrivacySettingsPage: View {
             learnTyping = TypingJournalSettings().isEnabled
             typingLogs = TypingLogSettings().isEnabled
         }
+    }
+
+    private func footnote(_ text: Text) -> some View {
+        text
+            .font(.footnote)
+            .foregroundStyle(HexTheme.textMuted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 16)
     }
 }

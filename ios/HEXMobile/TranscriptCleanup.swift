@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// Why the cleanup experiment can or cannot run on this iPhone.
 nonisolated enum AppleIntelligenceCleanupAvailability: Equatable, Sendable {
@@ -13,7 +11,6 @@ nonisolated enum AppleIntelligenceCleanupAvailability: Equatable, Sendable {
     case unavailable
 
     static var current: Self {
-        #if canImport(FoundationModels)
         guard #available(iOS 26.0, *) else { return .requiresIOS26 }
         switch SystemLanguageModel.default.availability {
         case .available:
@@ -27,9 +24,6 @@ nonisolated enum AppleIntelligenceCleanupAvailability: Equatable, Sendable {
         case .unavailable:
             return .unavailable
         }
-        #else
-        return .requiresIOS26
-        #endif
     }
 
     var isAvailable: Bool {
@@ -469,19 +463,14 @@ final class AppleIntelligenceCleaner: TranscriptCleaning {
     /// The on-device model cleans only languages it speaks; a Norwegian dictation on an
     /// iPhone whose Apple Intelligence lacks Norwegian is left as heard.
     func supports(language: String) -> Bool {
-        #if canImport(FoundationModels)
         guard #available(iOS 26.0, *) else { return false }
         return SystemLanguageModel.default.supportsLocale(Locale(identifier: language))
-        #else
-        return false
-        #endif
     }
 
     func clean(_ text: String) async -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, isAvailable else { return nil }
 
-        #if canImport(FoundationModels)
         guard #available(iOS 26.0, *) else { return nil }
         guard let output = await Self.respond(to: trimmed, within: Self.timeBudget) else {
             return nil
@@ -491,12 +480,8 @@ final class AppleIntelligenceCleaner: TranscriptCleaning {
             return nil
         }
         return cleaned
-        #else
-        return nil
-        #endif
     }
 
-    #if canImport(FoundationModels)
     /// Races the model against the budget. A late answer is dropped, never awaited, and
     /// cancelling the caller stops the model work instead of waiting out the budget.
     @available(iOS 26.0, *)
@@ -534,5 +519,4 @@ final class AppleIntelligenceCleaner: TranscriptCleaning {
             gate.cancel()
         }
     }
-    #endif
 }

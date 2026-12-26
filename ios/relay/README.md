@@ -116,19 +116,17 @@ The relay expects the returned model ID to match the configured ID exactly.
 
 On a trusted Mac you can test with synthesized speech before installing
 anything on the phone. From the repository root, compile the [smoke
-test](../scripts/check-astra-audio.swift). It runs offline checks with no
-arguments. For the live test, pipe a short-lived proxy client key from
+test](../scripts/check-astra-audio.swift). Pipe a short-lived proxy client key from
 your secret manager into stdin and pass the base URL ending in `/v1`.
 Replace the example hostname. The smoke test uses `gpt-6.3-astra`.
 
 ```sh
 swiftc -parse-as-library ios/scripts/check-astra-audio.swift -o /tmp/check-astra-audio
-/tmp/check-astra-audio
 # Example using a password manager on the trusted Mac
 op read 'op://Personal/Jex/proxy-client' | /tmp/check-astra-audio https://proxy.example.ts.net/v1
 ```
 
-The live test checks that every synthesized word comes back in order.
+It checks that every synthesized word comes back in order.
 For other audio models, check their request schema and returned model ID.
 The exact audio envelope is in `transcribe()` in [relay.mjs](relay.mjs).
 

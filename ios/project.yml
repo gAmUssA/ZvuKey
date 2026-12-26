@@ -263,10 +263,6 @@ targets:
       - path: Fixtures/hex-words
         type: folder
         buildPhase: resources
-      # Cleanup BPE tokenizer parity fixtures shared with Rust (CleanupV3Tests).
-      - path: Fixtures/cleanup/fixtures
-        type: folder
-        buildPhase: resources
     dependencies:
       - target: HEXMobile
     settings:

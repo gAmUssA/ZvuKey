@@ -6,7 +6,7 @@ import UIKit
 /// `--snap-state full-keyboard-<state>[-dark|-dark-field]` is passed on Simulator.
 /// `-dark` is a dark app; `-dark-field` is a light app whose field asks for a dark keyboard.
 /// The layout follows `--dictation-language` (Automatic, English, without it), or
-/// Pass `--keyboard-layout ru-phonetic` or another KeyboardLanguage ID to pin the layout and draft language.
+/// `--keyboard-layout ru-phonetic` or another KeyboardLanguage ID pins the layout and draft language.
 /// `--keyboard-letters qwerty|qwertz|azerty|dvorak|own|yaverty` arranges its letters (its own without it).
 /// `--accent-key ø` (or Cyrillic `е`, `ь`, `ʼ`, Greek `α`, `σ`, `t` on Romanian, `o` on Hungarian, or `j` on Dutch) picks the key the `accents` state holds; `--emoji-query kiss` what `emoji-search` types.
 /// Emoji states (`emoji`, `emoji-search`, `emoji-tones`, `emoji-food`, `emoji-strip`) turn
@@ -38,21 +38,15 @@ struct FullKeyboardSnapshotStage: View {
         argument(after: "--emoji-query") ?? "heart"
     }
 
-    static func argument(after flag: String) -> String? {
+    nonisolated static func argument(after flag: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
         return args[idx + 1]
     }
 
     static var requestedScene: String? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "--snap-state"), idx + 1 < args.count else {
-            return nil
-        }
-        let value = args[idx + 1]
-        guard value.hasPrefix("full-keyboard-") else { return nil }
-        if let p = args.firstIndex(of: "--hex-placement"), p + 1 < args.count,
-           let placement = HexKeyPlacement(rawValue: args[p + 1]) {
+        guard let value = argument(after: "--snap-state"), value.hasPrefix("full-keyboard-") else { return nil }
+        if let placement = argument(after: "--hex-placement").flatMap(HexKeyPlacement.init(rawValue:)) {
             HexKeyPlacement.current = placement
         }
         return value
@@ -384,7 +378,7 @@ private struct FullKeyboardFixture: UIViewRepresentable {
         view.warmUpTextCheckerAsync()
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            if args.contains("--shifted"), !view.engine.keycapsUppercase {
+            if args.contains("--shifted"), !view.engine.isUppercase {
                 let point = center(of: .shift, in: view)
                 view.engine.touchBegan(id: 904, at: point)
                 view.engine.touchEnded(id: 904, at: point)
@@ -647,14 +641,7 @@ enum EmojiFixture {
     }
 
     private static func footprint() -> Double {
-        var info = task_vm_info_data_t()
-        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-        let result = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-            }
-        }
-        return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+        processMemory().map { Double($0.phys_footprint) / 1_048_576 } ?? -1
     }
 
     private static func log(_ message: String) {

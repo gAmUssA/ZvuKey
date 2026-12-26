@@ -53,7 +53,7 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
         let size = kind.expandedSize
         switch downloads.status {
         case .unavailable:
-            info(grammar ? "This installation can’t share a grammar pack with the keyboard."
+            SettingsNote(grammar ? "This installation can’t share a grammar pack with the keyboard."
                          : "This installation can’t share settings or models with the keyboard.")
         case .downloading, .verifying:
             ModelTransferProgress(name: kind.name, status: downloads.status, cancel: downloads.cancel)
@@ -62,7 +62,7 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
                 Label("Installed · \(size)", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(HexTheme.success)
             } else {
-                info("This pack is incomplete. Remove it and download it again.")
+                SettingsNote("This pack is incomplete. Remove it and download it again.")
             }
             Button(role: .destructive) {
                 confirmRemoval = true
@@ -84,9 +84,5 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
                 .accessibilityIdentifier(prefix + ".download")
             }
         }
-    }
-
-    private func info(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(HexTheme.textMuted).fixedSize(horizontal: false, vertical: true)
     }
 }

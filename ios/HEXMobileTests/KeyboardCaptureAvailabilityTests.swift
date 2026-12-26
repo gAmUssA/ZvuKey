@@ -22,7 +22,6 @@ final class KeyboardCaptureAvailabilityTests: XCTestCase {
         XCTAssertTrue(KeyboardWebCaptureCapability(hasGetUserMedia: false, hasAudioContext: false).isUnavailable)
         XCTAssertTrue(KeyboardWebCaptureCapability(hasGetUserMedia: false, hasAudioContext: true).isUnavailable)
         XCTAssertTrue(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: false).isUnavailable)
-        XCTAssertFalse(KeyboardWebCaptureCapability.available.isUnavailable)
         XCTAssertFalse(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true).isUnavailable)
     }
 
@@ -38,14 +37,12 @@ final class KeyboardCaptureAvailabilityTests: XCTestCase {
         let version = defaults.string(forKey: KeyboardCaptureAvailability.checkedOnKey)
         XCTAssertEqual(version, KeyboardCaptureAvailability.osVersion)
 
-        store.record(.available)
+        store.record(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true))
         XCTAssertFalse(store.isUnavailable, "The next page can restore capture")
 
         store.record(KeyboardWebCaptureCapability(hasGetUserMedia: false, hasAudioContext: false), osVersion: "25.0")
         XCTAssertFalse(store.isUnavailable, "Ignore a different system version")
 
-        store.forget()
-        XCTAssertFalse(KeyboardCaptureAvailability(defaults: defaults).isUnavailable)
         XCTAssertFalse(KeyboardCaptureAvailability(defaults: nil).isUnavailable, "Unknown without an App Group")
     }
 
@@ -76,7 +73,7 @@ final class KeyboardCaptureAvailabilityTests: XCTestCase {
         XCTAssertFalse(DictationRoute.needsModel.shouldPrepareCapture(reason: .speechModel))
 
         // With the APIs there, nothing changes: the keyboard dictates by itself again.
-        KeyboardCaptureAvailability(defaults: defaults).record(.available)
+        KeyboardCaptureAvailability(defaults: defaults).record(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true))
         XCTAssertNil(
             KeyboardSelfDictation(defaults: defaults)
                 .handoffReason(osMajorVersion: 27, now: Date(), includeRecentHandoff: false)

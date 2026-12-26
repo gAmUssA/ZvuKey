@@ -82,17 +82,6 @@ nonisolated enum EmojiShortcode {
     /// experiment is off, when there is no token, or when no emoji matches. One emoji per
     /// family, so a running man and a running woman don't take two slots.
     static func matches(
-        before text: String?,
-        enabled: Bool,
-        library: EmojiLibrary,
-        usage: [Int: Float] = [:],
-        limit: Int = 3
-    ) -> [Int] {
-        guard enabled, let token = token(before: text) else { return [] }
-        return matches(token: token, library: library, usage: usage, limit: limit)
-    }
-
-    static func matches(
         token: Token,
         library: EmojiLibrary,
         usage: [Int: Float] = [:],

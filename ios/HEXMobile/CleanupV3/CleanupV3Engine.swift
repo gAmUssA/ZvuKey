@@ -61,15 +61,12 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
         "Um, so I was going to send the notes at two thirty, actually let's meet tomorrow."
 
     enum EngineError: Error, Equatable, LocalizedError {
-        case emptyInput
         case deadlineExpired
         case badOutputShape(String)
         case missingAtomScores
 
         var errorDescription: String? {
             switch self {
-            case .emptyInput:
-                "the cleanup v3 model was given no words"
             case .deadlineExpired:
                 "cleanup deadline expired"
             case .badOutputShape(let name):
@@ -150,11 +147,6 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
         }
     }
 
-    var isInstalled: Bool {
-        if injectedScorer != nil { return true }
-        return CleanupV3ModelStore.isInstalled(in: directory, requirePin: usesDefaultDirectory)
-    }
-
     var isLoaded: Bool {
         loadedFlag.withLock { $0 }
     }
@@ -193,22 +185,6 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
     ) async -> String? {
         let budget = defaultBudgetOverride
             ?? CleanupV3Budget.forText(text, loaded: isLoaded).duration
-        return await clean(
-            text,
-            engine: engine,
-            style: style,
-            protectedTerms: protectedTerms,
-            within: budget
-        )
-    }
-
-    func clean(
-        _ text: String,
-        engine: DictationEngine = .undecided,
-        style: DictationStyle = .polished,
-        protectedTerms: [String] = [],
-        within budget: TimeInterval
-    ) async -> String? {
         guard !Task.isCancelled else { return nil }
         if injectedScorer == nil && !CleanupV3ModelStore.isInstalled(in: directory, requirePin: usesDefaultDirectory) {
             prepare()
@@ -271,7 +247,7 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
         let prefix: [Int32]
         if config.prefixTokens {
             prefix = [
-                try tokenizer.prefixID("<asr:\(asr.name)>"),
+                try tokenizer.prefixID("<asr:\(asr.rawValue)>"),
                 try tokenizer.prefixID(casual ? "<style:casual>" : "<style:prose>"),
             ]
         } else {
@@ -425,7 +401,6 @@ nonisolated final class CleanupV3Engine: CleanupV3Cleaning, @unchecked Sendable 
 
     private static func runCoreML(model: MLModel, inputIDs: [Int32]) throws -> [[Float]] {
         let count = inputIDs.count
-        guard count > 0 else { throw EngineError.emptyInput }
 
         let ids = try MLMultiArray(shape: [1, NSNumber(value: count)], dataType: .int32)
         let mask = try MLMultiArray(shape: [1, NSNumber(value: count)], dataType: .int32)

@@ -6,7 +6,6 @@ import Foundation
 /// and SentencePiece/BPE token decoder for `CohereNanoRuntime`. Contains zero network code and
 /// zero Core ML compilation calls so it is safe inside `HEXKeyboard.appex`.
 nonisolated enum CohereNanoFrontend {
-    static let sampleRate: Double = 16_000
     static let nFFT = 512
     static let winLength = 400
     static let hopLength = 160
@@ -46,51 +45,46 @@ nonisolated enum CohereNanoFrontend {
         }
     }
 
-    static func isSilent(_ samples: ArraySlice<Float>, rmsThreshold: Float = silenceRMSThreshold) -> Bool {
+    static func isSilent(_ samples: ArraySlice<Float>) -> Bool {
         guard samples.count >= hopLength else { return true }
         var rms: Float = 0
         samples.withUnsafeBufferPointer { buf in
             guard let base = buf.baseAddress else { return }
             vDSP_rmsqv(base, 1, &rms, vDSP_Length(buf.count))
         }
-        return !rms.isFinite || rms < rmsThreshold
+        return !rms.isFinite || rms < silenceRMSThreshold
     }
 
     /// Splits recordings longer than 35 s at the lowest-RMS 100 ms window inside `[28 s, 34.5 s]`.
     static func splitChunks(
-        _ samples: [Float],
-        maxSamples: Int = maxChunkSamples,
-        searchStart: Int = splitSearchStart,
-        searchEnd: Int = splitSearchEnd,
-        windowSamples: Int = splitWindowSamples,
-        strideSamples: Int = splitStrideSamples
+        _ samples: [Float]
     ) -> [ArraySlice<Float>] {
-        guard samples.count > maxSamples else { return [samples[...]] }
+        guard samples.count > maxChunkSamples else { return [samples[...]] }
         var chunks: [ArraySlice<Float>] = []
         var start = 0
         let total = samples.count
-        let halfWin = windowSamples / 2
+        let halfWin = splitWindowSamples / 2
 
         samples.withUnsafeBufferPointer { buf in
             guard let base = buf.baseAddress else { return }
-            while total - start > maxSamples {
-                let lo = min(start + searchStart, total - windowSamples)
-                let hi = min(start + searchEnd, total - windowSamples)
-                var bestSplit = start + maxSamples
-                if lo <= hi, windowSamples > 0 {
+            while total - start > maxChunkSamples {
+                let lo = min(start + splitSearchStart, total - splitWindowSamples)
+                let hi = min(start + splitSearchEnd, total - splitWindowSamples)
+                var bestSplit = start + maxChunkSamples
+                if lo <= hi {
                     var bestEnergy = Float.infinity
                     var pos = lo
                     while pos <= hi {
                         var sumSq: Float = 0
-                        vDSP_svesq(base + pos, 1, &sumSq, vDSP_Length(windowSamples))
+                        vDSP_svesq(base + pos, 1, &sumSq, vDSP_Length(splitWindowSamples))
                         if sumSq < bestEnergy {
                             bestEnergy = sumSq
                             bestSplit = pos + halfWin
                         }
-                        pos += max(1, strideSamples)
+                        pos += splitStrideSamples
                     }
                 }
-                if bestSplit <= start { bestSplit = min(start + maxSamples, total) }
+                if bestSplit <= start { bestSplit = min(start + maxChunkSamples, total) }
                 chunks.append(samples[start..<bestSplit])
                 start = bestSplit
             }

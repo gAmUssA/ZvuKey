@@ -48,10 +48,6 @@ nonisolated enum SpokenCleanupRules {
         }
     }
 
-    static func supports(_ language: String?) -> Bool {
-        rules(for: language) != nil
-    }
-
     /// `text` with its fillers and spoken corrections removed, or `text` itself when
     /// nothing goes or the language has no rules.
     static func words(in text: String) -> [String] {
@@ -291,6 +287,11 @@ nonisolated enum SpokenCleanupRules {
                 index = marker.end + 1
             }
         }
+        return splicing(edits, into: text)
+    }
+
+    /// `text` with each edit's range, in order, replaced by its text.
+    private static func splicing(_ edits: [(range: Range<String.Index>, text: String)], into text: String) -> String {
         guard !edits.isEmpty else { return text }
         var result = ""
         var cursor = text.startIndex
@@ -464,14 +465,7 @@ nonisolated enum SpokenCleanupRules {
             edits.append((tokens[index].range.lowerBound..<tokens[last].range.upperBound, written.joined(separator: " ")))
             index = last + 1
         }
-        guard !edits.isEmpty else { return text }
-        var result = ""
-        var cursor = text.startIndex
-        for edit in edits {
-            result += text[cursor..<edit.range.lowerBound] + edit.text
-            cursor = edit.range.upperBound
-        }
-        return result + text[cursor...]
+        return splicing(edits, into: text)
     }
 
     /// A count's number and the marks after it ("two," is 2 and ","): one of `countWords`, or 1

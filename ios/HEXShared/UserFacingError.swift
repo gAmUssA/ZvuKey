@@ -46,8 +46,7 @@ nonisolated enum UserFacingError {
             return message(for: code) ?? context.fallback
         }
         guard context != .microphone else { return context.fallback }
-        if error is HexDescribedError,
-           let text = (error as? LocalizedError)?.errorDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let text = (error as? HexDescribedError)?.errorDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
            !text.isEmpty {
             return text
         }

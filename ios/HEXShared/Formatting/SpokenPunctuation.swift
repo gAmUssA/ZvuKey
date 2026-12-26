@@ -113,11 +113,6 @@ nonisolated enum SpokenPunctuation {
         var capitalizeNext = false
         var lowercaseNext = false
 
-        init(tokens: [Token], table: Table) {
-            self.tokens = tokens
-            self.table = table
-        }
-
         mutating func write() -> String {
             var index = 0
             while index < tokens.count {
@@ -661,7 +656,6 @@ nonisolated enum SpokenPunctuation {
             ],
             .hyphen: ["in", "after", "between", "key", "sign", "symbol", "usage"],
             .apostrophe: ["in", "after", "key", "sign", "symbol", "usage"],
-            .at: ["key", "symbol"],
             .hashtag: ["on", "in", "for", "and", "or", "to"],
             .dollar: ["on", "in", "for", "and", "or", "key", "symbol"],
             .smiley: ["emoji", "emojis", "icon", "sticker", "stickers", "faces", "ball", "balls"],

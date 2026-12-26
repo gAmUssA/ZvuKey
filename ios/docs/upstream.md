@@ -48,7 +48,6 @@ reviewed, advance `base` above to the last reviewed upstream commit.
 | `scripts/audit-ios-privacy.*` and its test | `ios/scripts/` with paths relative to `ios/` |
 | `tests/fixtures/hex-words/` and `docs/specs/hex-words.md` | `ios/Fixtures/hex-words/` and `ios/docs/specs/hex-words.md` |
 | `tests/fixtures/vocabulary/` | Selected synthetic WAVs and matching checksums in `ios/Fixtures/vocabulary/` |
-| `src/dictation/cleanup/v2/fixtures/` | `ios/Fixtures/cleanup/fixtures/` |
 | `tools/typing-lm/eval-suites/` | `ios/benchmark/typing/eval-suites/` |
 | Shared typing tests and source lexicons | [iOS benchmark inputs and attribution](../benchmark/typing/README.md) |
 

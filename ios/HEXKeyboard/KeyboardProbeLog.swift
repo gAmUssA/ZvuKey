@@ -39,9 +39,9 @@ final class KeyboardProbeLog: @unchecked Sendable {
     }
 
     /// Keeps the newest `trimmedBytes`, from the first whole line in them.
-    static func trim(_ url: URL, keeping bytes: Int = trimmedBytes) {
-        guard let data = try? Data(contentsOf: url), data.count > bytes else { return }
-        var tail = data.suffix(bytes)
+    static func trim(_ url: URL) {
+        guard let data = try? Data(contentsOf: url), data.count > trimmedBytes else { return }
+        var tail = data.suffix(trimmedBytes)
         if let newline = tail.firstIndex(of: UInt8(ascii: "\n")) {
             tail = tail[tail.index(after: newline)...]
         }
@@ -50,15 +50,9 @@ final class KeyboardProbeLog: @unchecked Sendable {
 
     static func memory() -> String {
         #if DEBUG
-        var info = task_vm_info_data_t()
-        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-        let result = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-            }
-        }
-        let footprint = result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
-        let peak = result == KERN_SUCCESS ? Double(info.ledger_phys_footprint_peak) / 1_048_576 : -1
+        let info = processMemory()
+        let footprint = info.map { Double($0.phys_footprint) / 1_048_576 } ?? -1
+        let peak = info.map { Double($0.ledger_phys_footprint_peak) / 1_048_576 } ?? -1
         let available = Double(os_proc_available_memory()) / 1_048_576
         return String(format: "[footprint %.1f MB, peak %.1f MB, headroom %.1f MB]", footprint, peak, available)
         #else

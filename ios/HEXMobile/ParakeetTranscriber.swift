@@ -104,12 +104,7 @@ actor ParakeetTranscriber: LocalTranscribing {
             ParakeetPreparationProgress(downloads: !Self.hasCachedModel, compiledBefore: compiled.isCurrent),
             emit: progressHandler
         )
-        let ticker = Task {
-            while !Task.isCancelled {
-                progress.tick()
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-        }
+        let ticker = progress.startTicking()
         defer { ticker.cancel() }
 
         if !Self.hasCachedModel {
@@ -343,8 +338,14 @@ nonisolated final class ParakeetProgressFeed: @unchecked Sendable {
         if let snapshot { emit(snapshot) }
     }
 
-    func tick() {
-        update { _ in }
+    /// Keeps the shown progress moving until the task is cancelled.
+    func startTicking() -> Task<Void, Never> {
+        Task {
+            while !Task.isCancelled {
+                update { _ in }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
     }
 }
 

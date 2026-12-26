@@ -1,5 +1,4 @@
 import Foundation
-import NaturalLanguage
 @preconcurrency import Translation
 
 /// Experiment (Translate what I say): speak one language, insert another. Translation
@@ -138,17 +137,10 @@ struct DictationTranslationSettings {
         }
         return choices
     }
-
-    /// The switch for a dictation in `source` (BCP 47, nil when unknown), or nil while the
-    /// experiment is off or you dictate in the target language.
-    func pasteChoice(source: String?) -> TranslationPasteChoice? {
-        guard isEnabled else { return nil }
-        return TranslationPasteChoice(target: targetLanguage, source: source)
-    }
 }
 
-/// Translate what I say's switch where you dictate: "Paste in English" (translated) or
-/// "Paste in Spanish" (as spoken), named in Hex's interface language like the rest of its words.
+/// Translate what I say's languages where you dictate, named in Hex's interface language like
+/// the rest of its words.
 struct TranslationPasteChoice: Equatable {
     let target: String
     let source: String?
@@ -158,11 +150,6 @@ struct TranslationPasteChoice: Equatable {
         if let source, Self.code(of: source) == Self.code(of: target) { return nil }
         self.target = target
         self.source = source
-    }
-
-    var translatedTitle: String {
-        let name = Self.name(of: Locale.Language(identifier: target).minimalIdentifier)
-        return String(localized: "Paste in \(name)")
     }
 
     /// The Hex key menu's switch: "Translate to English".
@@ -180,12 +167,6 @@ struct TranslationPasteChoice: Equatable {
     static func translatingLabel(target: String) -> String {
         let name = name(of: Locale.Language(identifier: target).minimalIdentifier)
         return String(localized: "Translating to \(name)")
-    }
-
-    var spokenTitle: String {
-        guard let source else { return String(localized: "Paste as spoken") }
-        let name = Self.name(of: Self.code(of: source))
-        return String(localized: "Paste in \(name)")
     }
 
     /// "Spanish", "Chinese, Traditional"; Norwegian without "Bokmål".
@@ -300,13 +281,13 @@ enum DictationTranslator {
     /// The translation, or why it went in as spoken. Skipped when the experiment is off, the
     /// text is empty or already in the target language, or before iOS 26 without Hex's window
     /// (`TranslationEngine.hosted`: the keyboard, a test). `source` is the
-    /// dictation language; without one the text's language is guessed. A failed translation
+    /// dictation language. A failed translation
     /// is tried once more in a new session; a missing language pack isn't retried. The last
     /// failure is kept for Settings until a translation works.
     @MainActor
     static func translate(
         _ text: String,
-        source: Locale.Language? = nil,
+        source: Locale.Language,
         settings: DictationTranslationSettings = DictationTranslationSettings(),
         engine: TranslationEngine? = nil
     ) async -> TranslationOutcome {
@@ -314,7 +295,7 @@ enum DictationTranslator {
         let engine: TranslationEngine? = if #available(iOS 26.0, *) { engine ?? .apple } else { engine ?? .hosted }
         guard let engine else { return .skipped }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let source = source ?? detectedLanguage(of: trimmed) else { return .skipped }
+        guard !trimmed.isEmpty else { return .skipped }
         let target = Locale.Language(identifier: settings.targetLanguage)
         guard source.languageCode != target.languageCode else { return .skipped }
         let outcome = await attempt(trimmed, from: source, to: target, engine: engine)
@@ -374,10 +355,5 @@ enum DictationTranslator {
     @available(iOS 26.0, *)
     static func supportedTargets() async -> [String] {
         await LanguageAvailability().supportedLanguages.map(\.minimalIdentifier)
-    }
-
-    static func detectedLanguage(of text: String) -> Locale.Language? {
-        guard let language = NLLanguageRecognizer.dominantLanguage(for: text) else { return nil }
-        return Locale.Language(identifier: language.rawValue)
     }
 }

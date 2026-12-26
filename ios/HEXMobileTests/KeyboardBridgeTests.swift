@@ -148,7 +148,6 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(model.statusMessage, busy)
         XCTAssertTrue(model.isWarmAvailable)
         XCTAssertEqual(model.route, .warm)
-        XCTAssertTrue(model.dictatesThroughHex, "a live warm session retries through ZvuKey")
 
         // Seconds later, with the session still up, it's over and the Hex key uses the session.
         let later = KeyboardSnapshot(state: .failed, heartbeat: t0 + 9, expiresAt: t0 + 900, message: busy, messageAt: t0)
@@ -156,7 +155,7 @@ final class KeyboardBridgeTests: XCTestCase {
         show(later, at: t0 + 9, on: model)
         XCTAssertEqual(model.stagePhase, .idle)
         XCTAssertNil(model.statusMessage)
-        XCTAssertTrue(model.dictatesThroughHex)
+        XCTAssertEqual(model.route, .warm)
 
         // Hex suspended since, or an earlier build's snapshot with no time: never shown.
         for stale in [
@@ -175,7 +174,7 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(noted.statusMessage, "Interrupted")
         show(KeyboardSnapshot(state: .ready, heartbeat: t0 + 9, expiresAt: t0 + 900, message: "Interrupted", messageAt: t0), at: t0 + 9, on: noted)
         XCTAssertNil(noted.statusMessage)
-        XCTAssertTrue(noted.dictatesThroughHex)
+        XCTAssertEqual(noted.route, .warm)
 
         // The keyboard's own failure snapshot has no warm session (heartbeat/expiresAt 0):
         // both keyboards show the message and retry in the keyboard instead of sending to Hex.
@@ -188,7 +187,6 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(own.failureMessage, busy)
         XCTAssertFalse(own.isWarmAvailable)
         XCTAssertEqual(own.route, .inKeyboard)
-        XCTAssertFalse(own.dictatesThroughHex)
 
         let encoded = KeyboardSnapshot(state: .failed, heartbeat: t0, expiresAt: 0, message: busy, messageAt: t0)
         XCTAssertEqual(
@@ -461,7 +459,7 @@ final class KeyboardBridgeTests: XCTestCase {
 
         XCTAssertNil(bridge.fullAccessOnReport)
         XCTAssertNil(bridge.fullAccessOffReport)
-        bridge.fullAccessSeenAt = 50
+        defaults.set(50.0, forKey: "keyboard.fullAccessSeenAt")
         XCTAssertEqual(
             bridge.fullAccessOnReport,
             KeyboardFullAccessReport(isOn: true, at: 50, launchedAt: 0),
@@ -610,14 +608,9 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertEqual(OnboardingModel.combine(.ready, nil), .ready)
     }
 
-    func testOnboardingResumesPagesEarlierBuildsSaved() {
-        XCTAssertEqual(OnboardingPage(saved: "welcome"), .setup)
-        XCTAssertEqual(OnboardingPage(saved: "allow"), .permissions)
-        XCTAssertEqual(OnboardingPage(saved: "try"), .practice)
-        XCTAssertEqual(OnboardingPage(saved: "waiting"), .waiting)
-        XCTAssertNil(OnboardingPage(saved: "nope"))
+    func testOnboardingResumesTheSavedPage() {
+        XCTAssertEqual(OnboardingPage(rawValue: "try"), .practice, "the stored name")
         XCTAssertEqual(OnboardingPage.allCases, [.keyboard, .setup, .demo, .permissions, .waiting, .practice, .ready])
-        XCTAssertEqual(OnboardingPage.allCases.filter(\.isOptional), [.demo, .practice])
     }
 
     func testKeyboardRecordingLaunchRequiresAJob() {

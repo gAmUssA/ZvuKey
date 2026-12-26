@@ -34,8 +34,6 @@ extension FullKeyboardView {
         setNeedsLayout()
     }
 
-    var isShowingEmoji: Bool { emojiPanel != nil }
-
     func loadEmojiLibrary() -> EmojiLibrary? {
         let language = engine.language.dictionaryLanguage.rawValue
         if let library = emojiLibrary, library.language == language || !EmojiLibrary.languages.contains(language) {
@@ -224,9 +222,9 @@ extension FullKeyboardView {
     }
 
     /// Your emoji use as a score per index entry, for ranking shortcode matches.
-    func emojiUsageScores(_ usage: EmojiUsageStore, library: EmojiLibrary) -> [Int: Float] {
+    func emojiUsageScores(_ usage: EmojiUsageStore, library: EmojiLibrary, limit: Int = 40) -> [Int: Float] {
         var scores: [Int: Float] = [:]
-        for (emoji, score) in usage.ranked() {
+        for (emoji, score) in usage.ranked(limit: limit) {
             if let entry = library.entryByEmoji[emoji] { scores[entry] = score }
         }
         return scores
@@ -276,14 +274,9 @@ extension FullKeyboardView {
         guard let panel = emojiPanel, let query = routedTarget.query else { return }
         emojiSearchField?.query = query
         let library = panel.library
-        let ranked = panel.usage.ranked(limit: 32)
-        var boost: [Int: Float] = [:]
-        for (emoji, score) in ranked {
-            if let entry = library.entryByEmoji[emoji] { boost[entry] = score }
-        }
         emojiResultEntries = query.trimmingCharacters(in: .whitespaces).isEmpty
             ? panel.suggestions
-            : EmojiSuggester.search(query, library: library, usage: boost)
+            : EmojiSuggester.search(query, library: library, usage: emojiUsageScores(panel.usage, library: library, limit: 32))
         emojiResults?.setItems(emojiResultEntries.map { (panel.display(for: $0), library.name(of: $0)) })
     }
 
@@ -345,9 +338,7 @@ extension FullKeyboardView {
         guard let library = loadEmojiLibrary() else { return [] }
         let usage = currentEmojiUsage
         return EmojiSuggester.forFinishedWord(before, library: library).map { entry in
-            let item = library.entries[entry]
-            let tone = item.hasTones ? usage.tone(for: item.emoji) : 0
-            let emoji = tone > 0 ? item.tones[tone - 1] : item.emoji
+            let emoji = emojiText(entry, library: library, usage: usage)
             return KeyboardSuggestion(displayText: emoji, replacement: emoji, kind: .emoji)
         }
     }

@@ -78,9 +78,6 @@ final class RetiredRecorders {
     private var held: [UInt64: AnyObject] = [:]
     private var nextToken: UInt64 = 0
 
-    /// Recorders still held.
-    var count: Int { held.count }
-
     func hold(_ recorder: AnyObject, for duration: Duration = holdTime) {
         nextToken &+= 1
         let token = nextToken

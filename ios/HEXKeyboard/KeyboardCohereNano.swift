@@ -43,10 +43,8 @@ final class KeyboardCohereNano {
 
     var isLoading: Bool { loadTask != nil }
 
-    nonisolated static func loadGuard(
-        defaults: UserDefaults = KeyboardBridge.sharedDefaults ?? .standard
-    ) -> ParakeetLoadGuard {
-        ParakeetLoadGuard(model: loadGuardModel, defaults: defaults)
+    nonisolated static func loadGuard() -> ParakeetLoadGuard {
+        ParakeetLoadGuard(model: loadGuardModel, defaults: KeyboardBridge.sharedDefaults ?? .standard)
     }
 
     /// True whenever the 14-language model is eligible to take over keyboard dictation so

@@ -471,13 +471,7 @@ final class KeyboardParakeet {
     /// nothing loaded: the picked model compiles again (12 to 17 s, Apple's speech recognition
     /// meanwhile). The Neural Engine's own cache is iOS's (`com.apple.aned`), out of reach.
     nonisolated static func purgeCompiledModels() {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        var folders = [caches.appendingPathComponent("com.apple.e5rt.e5bundlecache", isDirectory: true)]
-        if let bundle = Bundle.main.bundleIdentifier {
-            folders.append(caches.appendingPathComponent(bundle, isDirectory: true)
-                .appendingPathComponent("com.apple.e5rt.e5bundlecache", isDirectory: true))
-        }
-        for folder in folders where FileManager.default.fileExists(atPath: folder.path) {
+        for folder in KeyboardNeuralLM.compiledCaches where FileManager.default.fileExists(atPath: folder.path) {
             let removed = (try? FileManager.default.removeItem(at: folder)) != nil
             KeyboardProbeLog.shared.write("parakeet: compiled copies \(removed ? "removed" : "not removed") at \(folder.lastPathComponent)")
         }
@@ -538,14 +532,7 @@ final class KeyboardParakeet {
     }
 
     nonisolated static func memory() -> Memory {
-        var info = task_vm_info_data_t()
-        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-        let result = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-            }
-        }
-        guard result == KERN_SUCCESS else { return Memory(footprint: 0, available: os_proc_available_memory(), neural: 0) }
+        guard let info = processMemory() else { return Memory(footprint: 0, available: os_proc_available_memory(), neural: 0) }
         return Memory(
             footprint: Int(info.phys_footprint),
             available: os_proc_available_memory(),

@@ -1,4 +1,3 @@
-import Foundation
 import UIKit
 import UniformTypeIdentifiers
 
@@ -211,9 +210,9 @@ nonisolated enum ClipboardCleaner {
             || lower == "twitter.com" || lower.hasSuffix(".twitter.com")
     }
 
-    static func truncate(_ text: String, maxLength: Int = maxCharacters) -> String {
-        guard text.count > maxLength else { return text }
-        return String(text.prefix(maxLength))
+    static func truncate(_ text: String) -> String {
+        guard text.count > maxCharacters else { return text }
+        return String(text.prefix(maxCharacters))
     }
 
     /// True when trimmed text is a single clean HTTP(S) web address with a host.
@@ -320,9 +319,7 @@ nonisolated enum ClipboardCleaner {
             let hours = max(1, Int(elapsed / 3600))
             return String(localized: "\(hours)h")
         }
-        if let startOfToday = calendar.dateInterval(of: .day, for: now)?.start,
-           let yesterdayStart = calendar.date(byAdding: .day, value: -1, to: startOfToday),
-           date >= yesterdayStart, date < startOfToday {
+        if ClipboardTimeBucket.bucket(for: date, now: now, calendar: calendar) == .yesterday {
             return String(localized: "Yesterday")
         }
         return date.formatted(.dateTime.month(.abbreviated).day())

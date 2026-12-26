@@ -55,7 +55,7 @@ nonisolated enum TypingLMInstaller {
         preparing: () -> Void = {}
     ) async throws -> URL {
         let fm = FileManager.default
-        try TypingLMModelStore.prepareRoot(root)
+        try CohereNanoModelStore.prepareRoot(root)
         let target = root.appendingPathComponent(TypingLMModelStore.folderName, isDirectory: true)
         if TypingLMModelStore.installed(in: target, release: release, requiresMarker: true) != nil { return target }
 

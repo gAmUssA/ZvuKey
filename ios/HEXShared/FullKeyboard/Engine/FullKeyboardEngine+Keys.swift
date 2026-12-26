@@ -129,14 +129,8 @@ extension FullKeyboardEngine {
            let result = composition.russian.preview(character, after: typingContext?.last, uppercase: isUppercase) {
             return String(result.inserted.suffix(1))
         }
-        if typesFrenchApostrophe(character) { return SmartPunctuation.apostrophe }
-        guard isUppercase, layerState.layer == .letters else { return character }
-        if let shifted = key.shifted, layout.metrics.pad?.isDocked != true, shift.isUserShift { return shifted }
-        return layout.language == .korean ? HangulComposer.shifted(character) : character.uppercased()
+        return keycapLabel(for: key)
     }
-
-    /// Whether the letter keys read as capitals.
-    var keycapsUppercase: Bool { isUppercase }
 
     /// These labels describe a tap. Keep them separate from long-press shortcuts in KeyboardHints.
     var translitHints: [String: String] {
@@ -151,11 +145,11 @@ extension FullKeyboardEngine {
         return translitHints[character]
     }
 
-    /// A key's label as its keycap shows it (`keycapsUppercase`); pop-ups use `displayLabel`.
+    /// A key's label as its keycap shows it; pop-ups use `displayLabel`.
     func keycapLabel(for key: KeyboardKey) -> String {
         guard let character = key.character else { return key.label }
         if typesFrenchApostrophe(character) { return SmartPunctuation.apostrophe }
-        guard keycapsUppercase else { return character }
+        guard isUppercase else { return character }
         if let shifted = key.shifted, layout.metrics.pad?.isDocked != true, shift.isUserShift { return shifted }
         return layout.language == .korean ? HangulComposer.shifted(character) : character.uppercased()
     }

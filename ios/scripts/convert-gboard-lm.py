@@ -84,7 +84,7 @@ while i >= 0 and found is None:
 assert found, 'no LSTM model with that vocabulary'
 m, sg, buf = found
 
-def tensor(idx, dequant=False):
+def tensor(idx):
     x = required(sg.Tensors(idx), 'tensor')
     raw = required(m.Buffers(x.Buffer()), 'buffer').DataAsNumpy()
     if not isinstance(raw, np.ndarray):

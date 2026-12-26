@@ -80,14 +80,11 @@ final class TrackpadSelectionStripView: UIView {
         for (action, button) in buttons {
             button.isHidden = !actions || (action == .cut || action == .copy) && !canUseClipboard
         }
-        if actions {
-            setNeedsLayout()
-        } else {
+        if !actions {
             textLabel.attributedText = attributed(presentation)
             textLabel.accessibilityLabel = presentation.hasSelection
                 ? String(localized: "Selected: \(presentation.selected)")
                 : String(localized: "No text selected")
-            textLabel.frame = bounds.insetBy(dx: 12, dy: 0)
         }
         setNeedsLayout()
         setNeedsDisplay()

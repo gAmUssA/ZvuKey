@@ -774,7 +774,7 @@ nonisolated enum SpokenNumbers {
         var minutes: Int?
         var end = i + 1
         let unit: Int? = {
-            guard i + 2 < t.count, !t[i + 2].hasDigit, case let .digit(value)? = kind(t[i + 2].word), value > 0 else {
+            guard !t[i + 2].hasDigit, case let .digit(value)? = kind(t[i + 2].word), value > 0 else {
                 return nil
             }
             return value

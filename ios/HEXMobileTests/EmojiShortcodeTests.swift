@@ -15,17 +15,11 @@ final class EmojiShortcodeTests: XCTestCase {
         return loaded
     }
 
-    private func matches(_ text: String?, enabled: Bool = true, limit: Int = 3) throws -> [String] {
+    private func matches(_ text: String?, limit: Int = 3) throws -> [String] {
         let library = try library()
-        return EmojiShortcode.matches(before: text, enabled: enabled, library: library, usage: [:], limit: limit)
+        guard let token = EmojiShortcode.token(before: text) else { return [] }
+        return EmojiShortcode.matches(token: token, library: library, usage: [:], limit: limit)
             .map { library.entries[$0].emoji }
-    }
-
-    // MARK: - Off, and no token
-
-    func testOffFindsNothing() throws {
-        XCTAssertEqual(try matches(":pizza", enabled: false), [])
-        XCTAssertEqual(try matches("hello :pizza", enabled: false), [])
     }
 
     func testOneCharacterIsNotATokenAndTwoAre() throws {

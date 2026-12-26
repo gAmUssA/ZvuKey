@@ -23,7 +23,7 @@ final class SpeechModelSummaryTests: XCTestCase {
         XCTAssertEqual(route(loaded: .parakeetUltra), .inKeyboard("Parakeet Ultra"))
         XCTAssertEqual(route(loaded: .parakeetV2), .inKeyboard("Parakeet V2"))
         XCTAssertEqual(route(needsApp: true, loaded: .parakeetUltra), .opensApp)
-        XCTAssertEqual(KeyboardSpeechRoute(.init(picksOwnEngine: true)), .inKeyboard(nil))
+        XCTAssertEqual(KeyboardSpeechRoute.resolve(.init(picksOwnEngine: true)), .inKeyboard(nil))
         XCTAssertEqual(route(version: 18, gigaAM: .developer, devCopy: true), .opensApp)
     }
 
@@ -69,7 +69,7 @@ final class SpeechModelSummaryTests: XCTestCase {
         XCTAssertEqual(currentRoute(), .opensApp)
         languages.gigaAMModel = .developer
         XCTAssertEqual(currentRoute(), .opensApp)
-        capture.record(.available)
+        capture.record(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true))
         if #available(iOS 26, *) {
             XCTAssertEqual(currentRoute(), .inKeyboard("GigaAM Dev"))
         }
@@ -130,7 +130,7 @@ final class SpeechModelSummaryTests: XCTestCase {
         version: Int = 26, gigaAM: GigaAMModel? = nil, devCopy: Bool = false, needsApp: Bool = false,
         loaded: KeyboardParakeetPlan.Model? = nil
     ) -> KeyboardSpeechRoute {
-        KeyboardSpeechRoute(.init(
+        KeyboardSpeechRoute.resolve(.init(
             osMajorVersion: version, gigaAM: gigaAM, hasDevCopy: devCopy, needsApp: needsApp, loadedModel: loaded
         ))
     }

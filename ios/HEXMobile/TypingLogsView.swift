@@ -184,13 +184,7 @@ enum ShareSheet {
     /// `completion` runs once the sheet closes, shared or not.
     static func present(_ urls: [URL], completion: ((Bool) -> Void)? = nil) {
         guard !urls.isEmpty else { return }
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        guard var top = scene?.keyWindow?.rootViewController else { return }
-        while let presented = top.presentedViewController, !presented.isBeingDismissed {
-            top = presented
-        }
+        guard let top = SafariSheet.topViewController else { return }
         let controller = UIActivityViewController(activityItems: urls, applicationActivities: nil)
         if let completion {
             controller.completionWithItemsHandler = { _, completed, _, _ in completion(completed) }

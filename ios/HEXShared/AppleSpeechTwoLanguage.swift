@@ -23,8 +23,6 @@ nonisolated enum AppleSpeechTwoLanguage {
         let text: String
         /// Which reading held most of the audio, for the log only.
         let winner: TwoLanguageWinner
-        /// The second language, for the log only.
-        let secondaryLanguage: String
     }
 
     /// The pair to read a recording in, or nil to dictate exactly as before: Apple Speech
@@ -96,7 +94,7 @@ nonisolated enum AppleSpeechTwoLanguage {
             try await secondaryAnalyzer.prepareToAnalyze(in: nil)
             secondaryStarted = true
         } catch {
-            secondaryStarted = false
+            // The primary reading goes on alone.
         }
 
         // The same recognition hints on both readings, each with its own context.
@@ -134,15 +132,13 @@ nonisolated enum AppleSpeechTwoLanguage {
         guard !primary.text.isEmpty else {
             return Transcript(
                 text: "",
-                winner: .primary,
-                secondaryLanguage: pair.secondary.identifier(.bcp47)
+                winner: .primary
             )
         }
         let secondary = (try? await secondaryReading) ?? Reading()
         let fallback = Transcript(
             text: primary.text,
-            winner: .primary,
-            secondaryLanguage: pair.secondary.identifier(.bcp47)
+            winner: .primary
         )
         // Nothing usable from the second or from either reading's timed words: the primary's
         // own text, exactly as dictation would have given it alone.
@@ -151,8 +147,7 @@ nonisolated enum AppleSpeechTwoLanguage {
         guard merged.usedSecondary, !merged.text.isEmpty else { return fallback }
         return Transcript(
             text: merged.text,
-            winner: merged.winner,
-            secondaryLanguage: pair.secondary.identifier(.bcp47)
+            winner: merged.winner
         )
     }
 

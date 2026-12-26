@@ -284,23 +284,9 @@ nonisolated enum TrackpadCursor {
             if crossing != nil || waiting {
                 point.x = min(max(0, point.x + delta.dx), layout.wrapWidth)
                 cross(at: time)
-                let offset = position - start
-                detector.recordMove(
-                    delta: delta,
-                    time: time,
-                    appliedOffset: offset,
-                    layout: layout,
-                    cursor: cursor,
-                    point: point,
-                    knowsStart: knowsStart,
-                    knowsEnd: knowsEnd,
-                    endsLine: endsLine,
-                    crossing: crossing,
-                    waiting: waiting
-                )
-                return offset
+            } else {
+                place(dx: delta.dx)
             }
-            place(dx: delta.dx)
             let offset = position - start
             detector.recordMove(
                 delta: delta,

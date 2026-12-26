@@ -349,8 +349,6 @@ final class KeyboardStripView: UIView {
         case (false, true): String(localized: "Shows your keyboards: pick Apple's, where iOS offers codes from Messages and Mail")
         case (false, false): String(localized: "Switches to the next keyboard, where iOS offers codes from Messages and Mail")
         }
-        // Words swap letter by letter (and leave the same way when a chip or status takes the
-        // strip); the strip being shown for the first time just draws them.
         let animated = animates
         if showsHint || showsUndo || showsClipboard {
             show(statusLabel, false)
@@ -949,7 +947,7 @@ final class KeyboardStripView: UIView {
             let showsPill = Self.bubbled(suggestion) || isHighlighted
             pillView.isHidden = !showsPill
             if showsPill {
-                pillView.backgroundColor = isHighlighted ? palette.stripPillPressedFill : palette.stripPillFill
+                pillView.backgroundColor = palette.stripPillFill
             }
             let ink = showsPill ? palette.stripPillText : palette.stripText
             label.textColor = ink

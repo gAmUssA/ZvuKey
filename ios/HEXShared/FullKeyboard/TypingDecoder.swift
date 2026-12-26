@@ -193,7 +193,7 @@ nonisolated final class TypingDecoderModel: @unchecked Sendable {
     /// the contenders then rerank by the blended language cost (`TypingLMBlend`), with the
     /// model's own top whole words that also start with the prefix added. Only a word the
     /// neural model writes as one token of its own keeps its neural odds, so a piece never
-    /// wins a slot. Nil ranks by the typing model alone, exactly as before.
+    /// wins a slot. Nil ranks by the typing model alone.
     func completions(
         of prefix: String, after previous: String?, allowing: (String) -> Bool, neural: TypingLMSnapshot? = nil
     ) -> [String] {
@@ -431,7 +431,6 @@ nonisolated struct TypingDecoder: Sendable {
         var unknownValidCost = 15.0
         var unknownCost = 22.0
         var maxTapCost = 9.0
-        var splits = true
         /// Extra cost of an accented letter typed as its base letter's key (é from e).
         var accentCost = 1.0
         /// A one-letter word stands alone in a split only when commoner than this (-ln p).
@@ -699,7 +698,7 @@ nonisolated struct TypingDecoder: Sendable {
                 readings.append(Reading(text: userWords.texts[word], cost: spatial + parameters.lmWeight * parameters.userWordCost))
             }
         }
-        if parameters.splits, letters.count >= 3 {
+        if letters.count >= 3 {
             readings += splitReadings(costs, taps: taps, letters: letters, keys: keys, prev: prev)
         }
         func ranked(_ list: [Reading]) -> [Reading] {
@@ -745,7 +744,7 @@ nonisolated struct TypingDecoder: Sendable {
         // likelier reading that only missed the margin. German is left out: its model is
         // lowercase and its nouns take their capital in the single-word path.
         if replacement == nil, literalIndex == nil, !literalIsValid, !literalIsYours,
-           model.language != "de", parameters.splits, letters.count >= 5,
+           model.language != "de", letters.count >= 5,
            let fallback = missedSpaceReading(costs: costs, letters: letters, prev: prev, literalCost: literalCost) {
             let best = readings.first
             if best == nil || fallback.cost <= best!.cost
@@ -762,7 +761,7 @@ nonisolated struct TypingDecoder: Sendable {
                 : ranked(every.map { Reading(text: $0.text, cost: $0.cost - (neuralShare[$0.text] ?? 0)) })
             var bigramPick = choice(aloneReadings, checkNeural: false)
             if bigramPick == nil, literalIndex == nil, !literalIsValid, !literalIsYours,
-               model.language != "de", parameters.splits, letters.count >= 5,
+               model.language != "de", letters.count >= 5,
                let fallback = missedSpaceReading(costs: costs, letters: letters, prev: prev, literalCost: literalCost) {
                 let best = aloneReadings.first
                 if best == nil || fallback.cost <= best!.cost || best!.text.lowercased() == fallback.text.lowercased() {
@@ -1009,9 +1008,8 @@ nonisolated struct TypingDecoder: Sendable {
                 }
             }
         }
-        // Nearest first. Between equally near words a dictionary's own order used to decide
-        // which made the cut, and that order changes from launch to launch: now a set one
-        // that favours no spelling (`tieOrder`).
+        // Nearest first. A dictionary's own order changes from launch to launch, so equally near
+        // words take a set one that favours no spelling (`tieOrder`).
         func rank(_ entries: [Int: Double]) -> [(Int, Double)] {
             entries.sorted { $0.value == $1.value ? Self.tieOrder($0.key) < Self.tieOrder($1.key) : $0.value < $1.value }
                 .prefix(limit).map { ($0.key, $0.value) }

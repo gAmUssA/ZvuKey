@@ -112,8 +112,7 @@ nonisolated enum CleanupV3DeveloperITN {
     private static func parseVersionNumberAt(_ pieces: [SpacePiece], requireSingleSpace: Bool) -> (String, Int, String)? {
         guard let first = pieces.first else { return nil }
         if requireSingleSpace && first.gap != " " { return nil }
-        guard !first.token.isEmpty,
-              let firstChar = first.token.first,
+        guard let firstChar = first.token.first,
               !openDevWrappers.contains(firstChar) else {
             return nil
         }
@@ -215,22 +214,14 @@ nonisolated enum CleanupV3DeveloperITN {
         let prefix: String
         var cursor: Int
         var segments: [String]
-        if head == "v" || head == "V" {
+        let isShort = head == "v" || head == "V"
+        if isShort || head.caseInsensitiveCompare("version") == .orderedSame && head.allSatisfy(\.isLetter) {
             guard pieces.count >= 2,
                   let (major, step, majorTrail) = parseVersionNumberAt(Array(pieces.dropFirst()), requireSingleSpace: true),
                   majorTrail.isEmpty else {
                 return nil
             }
-            prefix = head
-            cursor = 1 + step
-            segments = [major]
-        } else if head.caseInsensitiveCompare("version") == .orderedSame && head.allSatisfy(\.isLetter) {
-            guard pieces.count >= 2,
-                  let (major, step, majorTrail) = parseVersionNumberAt(Array(pieces.dropFirst()), requireSingleSpace: true),
-                  majorTrail.isEmpty else {
-                return nil
-            }
-            prefix = "\(head) "
+            prefix = isShort ? head : "\(head) "
             cursor = 1 + step
             segments = [major]
         } else if (head.hasPrefix("v") || head.hasPrefix("V")),
@@ -268,7 +259,6 @@ nonisolated enum CleanupV3DeveloperITN {
 
         let tok2 = pieces[2].token
         guard pieces[2].gap == " ",
-              !tok2.isEmpty,
               let tok2First = tok2.first,
               !openDevWrappers.contains(tok2First) else {
             return nil
@@ -279,7 +269,6 @@ nonisolated enum CleanupV3DeveloperITN {
            pieces.count >= 5,
            isBareDot(pieces[3]),
            pieces[4].gap == " ",
-           !pieces[4].token.isEmpty,
            let tok4First = pieces[4].token.first,
            !openDevWrappers.contains(tok4First) {
             let (extCore, trail) = splitCloseDevPunct(pieces[4].token)

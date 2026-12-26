@@ -84,7 +84,7 @@ final class LearnedWordsStore {
     }
 
     nonisolated static func key(for language: String) -> String {
-        defaultsKey + "." + language
+        scopedPrefix + language
     }
 
     /// Whether `key` is a language's own list (`keyboard.learnedWords.<code>`) or a list's

@@ -73,12 +73,6 @@ final class AutocorrectBenchmarkTests: XCTestCase {
             .lowercased()
     }
 
-    private static func percentile(_ sorted: [Double], _ p: Double) -> Double {
-        guard !sorted.isEmpty else { return 0 }
-        let idx = min(sorted.count - 1, max(0, Int((Double(sorted.count - 1) * p).rounded())))
-        return sorted[idx]
-    }
-
     func testTapAutocorrectAndCleanPrecisionBenchmark() throws {
         let rig = try makeRig()
         defer { rig.defaults.removePersistentDomain(forName: rig.suiteName) }
@@ -486,8 +480,8 @@ final class AutocorrectBenchmarkTests: XCTestCase {
         let tapTop1Pct = Double(tapTop1) * 100.0 / Double(max(1, tapTotal))
         let tapTop3Pct = Double(tapTop3) * 100.0 / Double(max(1, tapTotal))
         let cleanFpPct = Double(cleanFalsePositives) * 100.0 / Double(max(1, cleanTotal))
-        let p50Ms = Self.percentile(latenciesMs, 0.50)
-        let p95Ms = Self.percentile(latenciesMs, 0.95)
+        let p50Ms = sortedPercentile(latenciesMs, 0.50)
+        let p95Ms = sortedPercentile(latenciesMs, 0.95)
 
         print(String(
             format: "HEX-BENCH-TAP total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) retype=%d/%d cleanTotal=%d cleanFP=%d (%.2f%%) p50_ms=%.3f p95_ms=%.3f",

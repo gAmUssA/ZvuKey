@@ -48,17 +48,8 @@ nonisolated enum CleanupV3Archive {
         let rawName: Data
     }
 
-    static func unpack(
-        archive: URL,
-        destination: URL,
-        root: String,
-        limits: Limits
-    ) throws {
-        try unpack(archive: archive, destination: destination, roots: [root], limits: limits)
-    }
-
-    /// As above for an archive with several things at its top level (the typing model's):
-    /// every entry must be one of `roots` or inside one, and anything else fails the whole.
+    /// Unpacks `archive` into `destination`. Every entry must be one of `roots` or inside one,
+    /// and anything else fails the whole.
     static func unpack(
         archive: URL,
         destination: URL,
@@ -400,10 +391,6 @@ nonisolated enum CleanupV3Archive {
             throw ArchiveError.invalid("the archive's files are damaged")
         }
         return (written, crc)
-    }
-
-    static func computeCRC32(_ data: Data) -> UInt32 {
-        updateCRC32(UInt32(zlib.crc32(0, nil, 0)), data: data)
     }
 
     private static func updateCRC32(_ initial: UInt32, data: Data) -> UInt32 {

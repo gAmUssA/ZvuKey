@@ -932,7 +932,7 @@ final class FullKeyboardEngine {
     }
 
     func touchEnded(id: Int, at point: CGPoint) {
-        if endTwoThumbSelection(id: id, at: point) { return }
+        if endTwoThumbSelection(id: id) { return }
         guard var touch = touches.removeValue(forKey: id) else { return }
         touchOrder.removeAll { $0 == id }
         lastKeyTouchAt = clock()
@@ -1101,9 +1101,6 @@ final class FullKeyboardEngine {
         logState("typed")
     }
 
-    /// Punctuation that closes a word, as Apple's keyboard treats it: , . ! ? ; : ) and ".
-    static let wordEnders: Set<Character> = SmartPunctuation.wordEnders
-
     /// Punctuation right after a word corrects it as space does ("teh," becomes "the,"), and
     /// goes in after the fix. Delete right after takes only the mark, as after a space.
     /// False when there is nothing to fix: the caller types the mark as usual. A "/" ends a
@@ -1112,7 +1109,7 @@ final class FullKeyboardEngine {
     func correctWord(endingWith text: String) -> Bool {
         guard text.count == 1, let mark = text.first, swipedWord == nil else { return false }
         let beforeSlash = mark == "/"
-        guard beforeSlash || Self.wordEnders.contains(mark) else { return false }
+        guard beforeSlash || SmartPunctuation.wordEnders.contains(mark) else { return false }
         if !beforeSlash, applyTextReplacement(ending: text) { return true }
         let before = typingContext
         guard let last = before?.last, last.isLetter || last == "'", let token = AutocorrectEngine.currentToken(in: before) else { return false }

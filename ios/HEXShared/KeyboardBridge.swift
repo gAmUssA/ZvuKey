@@ -32,15 +32,6 @@ nonisolated enum WarmSessionDuration: String, Codable, CaseIterable, Sendable {
         case .oneHour: String(localized: "1h")
         }
     }
-
-    var title: String {
-        switch self {
-        case .off: String(localized: "One shot")
-        case .fiveMinutes: String(localized: "5 minutes")
-        case .fifteenMinutes: String(localized: "15 minutes")
-        case .oneHour: String(localized: "1 hour")
-        }
-    }
 }
 
 nonisolated enum KeyboardCommandKind: String, Codable, Sendable {
@@ -300,10 +291,6 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         heartbeat: 0,
         expiresAt: 0
     )
-
-    var isAvailable: Bool {
-        isAvailable(at: Date().timeIntervalSince1970)
-    }
 
     /// True while the background warm session or an active capture/transcription heartbeat is live.
     func isAvailable(at now: TimeInterval) -> Bool {
@@ -739,17 +726,7 @@ struct KeyboardBridge {
     /// When the keyboard last ran with Full Access. Without Full Access the keyboard
     /// cannot write to the App Group at all, so only the keyboard sets this.
     var fullAccessSeenAt: TimeInterval? {
-        get {
-            let value = defaults?.double(forKey: Key.fullAccessSeenAt) ?? 0
-            return value > 0 ? value : nil
-        }
-        nonmutating set {
-            if let newValue {
-                defaults?.set(newValue, forKey: Key.fullAccessSeenAt)
-            } else {
-                defaults?.removeObject(forKey: Key.fullAccessSeenAt)
-            }
-        }
+        positiveTime(Key.fullAccessSeenAt)
     }
 
     /// Only the keyboard writes these, and a keyboard without Full Access may not be able to
@@ -827,10 +804,7 @@ struct KeyboardBridge {
     /// When the keyboard's own dictation last ended with nothing to insert (no speech, or too
     /// short). The keyboard stays quiet about it; onboarding's practice says it heard nothing.
     var lastEmptyDictationAt: TimeInterval? {
-        get {
-            let value = defaults?.double(forKey: Key.lastEmptyDictationAt) ?? 0
-            return value > 0 ? value : nil
-        }
+        get { positiveTime(Key.lastEmptyDictationAt) }
         nonmutating set {
             if let newValue {
                 defaults?.set(newValue, forKey: Key.lastEmptyDictationAt)
@@ -865,16 +839,16 @@ struct KeyboardBridge {
     func recordKeyboardHidden(at time: TimeInterval) {
         defaults?.set(time, forKey: Key.hiddenAt)
     }
-
+    /// A stored time, or nil when none is.
+    private func positiveTime(_ key: String) -> TimeInterval? {
+        let value = defaults?.double(forKey: key) ?? 0
+        return value > 0 ? value : nil
+    }
     /// Hex's keyboard is on screen now (`KeyboardPresence`).
     func isKeyboardShown(now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
-        func time(_ key: String) -> TimeInterval? {
-            let value = defaults?.double(forKey: key) ?? 0
-            return value > 0 ? value : nil
-        }
         return KeyboardPresence.isShown(
-            shownAt: time(Key.shownAt),
-            hiddenAt: time(Key.hiddenAt),
+            shownAt: positiveTime(Key.shownAt),
+            hiddenAt: positiveTime(Key.hiddenAt),
             heartbeat: fullAccessOnReport?.at,
             now: now
         )

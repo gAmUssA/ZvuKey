@@ -18,20 +18,14 @@ final class SwipeBenchmarkTests: XCTestCase {
         KeyboardLanguage.systemMajorVersion = savedMajorVersion
     }
 
-    private static func percentile(_ sorted: [Double], _ p: Double) -> Double {
-        guard !sorted.isEmpty else { return 0 }
-        let idx = min(sorted.count - 1, max(0, Int((Double(sorted.count - 1) * p).rounded())))
-        return sorted[idx]
-    }
-
-    private func makeDecoder(_ language: KeyboardLanguage = .english) throws -> (SwipeDecoder, TypingDecoder.Keys, KeyboardLayout) {
+    private func makeDecoder(_ language: KeyboardLanguage = .english) throws -> (SwipeDecoder, TypingDecoder.Keys) {
         let model = try XCTUnwrap(TypingDecoderModel.bundled(language.rawValue))
         var decoder = SwipeDecoder(model: model)
         decoder.neverSuggest = TypingDecoder.NeverSuggest(
             OffensiveWords.bundled(language.rawValue).blocked(allowSwearing: false), model: model
         )
         if language == .english {
-            decoder.extraWords = SwipeDecoder.ExtraWords(
+            decoder.extraWords.add(
                 AutocorrectEngine.englishContractions,
                 cost: { SwipeDecoder.costOfContraction($0) },
                 model: model
@@ -39,7 +33,7 @@ final class SwipeBenchmarkTests: XCTestCase {
         }
         let layout = KeyboardLayout(width: 402, language: language)
         let keys = try XCTUnwrap(TypingDecoder.Keys(layout: layout))
-        return (decoder, keys, layout)
+        return (decoder, keys)
     }
 
     /// Generates a swipe path for `word`, optionally drawing a small circular micro-loop of
@@ -113,7 +107,7 @@ final class SwipeBenchmarkTests: XCTestCase {
     }
 
     func testSwipeAccuracyDoubleLetterAndLatencyBenchmark() throws {
-        let (en, keys, _) = try makeDecoder(.english)
+        let (en, keys) = try makeDecoder(.english)
 
         var total = 0
         var top1 = 0
@@ -230,10 +224,10 @@ final class SwipeBenchmarkTests: XCTestCase {
         let contractions: [(raw: String, expected: String)] = [
             ("dont", "don't"), ("im", "i'm"), ("cant", "can't"), ("wont", "won't"), ("its", "it's"), ("youre", "you're"),
         ]
-        let (es, esKeys, _) = try makeDecoder(.spanish)
-        let (fr, frKeys, _) = try makeDecoder(.french)
-        let (de, deKeys, _) = try makeDecoder(.german)
-        let (pl, plKeys, _) = try makeDecoder(.polish)
+        let (es, esKeys) = try makeDecoder(.spanish)
+        let (fr, frKeys) = try makeDecoder(.french)
+        let (de, deKeys) = try makeDecoder(.german)
+        let (pl, plKeys) = try makeDecoder(.polish)
         for _ in 0..<4 {
             for c in contractions {
                 let pts = SwipePath.through(c.raw, keys: keys)
@@ -311,8 +305,8 @@ final class SwipeBenchmarkTests: XCTestCase {
         let top1Pct = Double(top1) * 100.0 / Double(max(1, total))
         let top3Pct = Double(top3) * 100.0 / Double(max(1, total))
         let doublePct = Double(doubleTop1) * 100.0 / Double(max(1, doubleTotal))
-        let p50Ms = Self.percentile(latenciesMs, 0.50)
-        let p95Ms = Self.percentile(latenciesMs, 0.95)
+        let p50Ms = sortedPercentile(latenciesMs, 0.50)
+        let p95Ms = sortedPercentile(latenciesMs, 0.95)
 
         print(String(
             format: "HEX-PR2-SWIPE total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) double=%d/%d (%.2f%%) return=%d/%d p50_ms=%.3f p95_ms=%.3f misses=%@",

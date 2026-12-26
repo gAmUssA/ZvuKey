@@ -76,7 +76,7 @@ nonisolated struct CompactUltraInstaller: Sendable {
         guard try Self.archive.matches(zip) else { throw Failure.integrity }
         let source = staging.appendingPathComponent("CompactUltra-Encoder", isDirectory: true)
         try CleanupV3Archive.unpack(
-            archive: zip, destination: staging, root: source.lastPathComponent,
+            archive: zip, destination: staging, roots: [source.lastPathComponent],
             limits: .init(entries: 5, bytes: UInt64(Self.archive.bytes))
         )
         try files.removeItem(at: zip)

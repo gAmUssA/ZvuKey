@@ -54,10 +54,10 @@ final class DotScopeTests: XCTestCase {
         XCTAssertEqual(recordingPose.cool, 0.0, accuracy: 0.01)
         XCTAssertGreaterThan(recordingPose.live, 0.70)
 
-        let peakDot = sim.dots.map(\.x).max() ?? 0
+        let peakDot = sim.peakDot
         XCTAssertGreaterThan(peakDot, 0.45)
 
-        let warmPalette = DotScopePalette.dark(pose: recordingPose)
+        let warmPalette = DotScopePalette.palette(isDark: true, pose: recordingPose)
         XCTAssertGreaterThan(warmPalette.base.x, warmPalette.base.z)
 
         for _ in 0..<45 {
@@ -74,7 +74,7 @@ final class DotScopeTests: XCTestCase {
         XCTAssertLessThan(processingPose.width, recordingPose.width)
         XCTAssertGreaterThan(processingPose.cool, 0.90)
 
-        let coolPalette = DotScopePalette.dark(pose: processingPose)
+        let coolPalette = DotScopePalette.palette(isDark: true, pose: processingPose)
         XCTAssertGreaterThan(coolPalette.base.z, coolPalette.base.x)
     }
 
@@ -273,14 +273,14 @@ final class DotScopeTests: XCTestCase {
             sim.advance(dt: 1.0 / 60.0, stage: .starting, visible: true, loudness: -18.0, reduceMotion: false)
         }
         let startingPose = sim.pose
-        let startingPeak = sim.dots.map(\.x).max() ?? 0
+        let startingPeak = sim.peakDot
         XCTAssertEqual(startingPose.cool, 0.0, accuracy: 0.01)
         XCTAssertLessThan(startingPose.live, 0.25, "starting stays at quiet resting level")
         XCTAssertLessThan(startingPeak, 0.45, "starting dots stay dimmer than live recording")
 
         // First frame of .recording after .starting must not flash black or drop the grid.
         sim.advance(dt: 1.0 / 60.0, stage: .recording, visible: true, loudness: -26.0, reduceMotion: false)
-        let firstRecordingPeak = sim.dots.map(\.x).max() ?? 0
+        let firstRecordingPeak = sim.peakDot
         XCTAssertEqual(sim.pose.grid, 1.0, accuracy: 0.01)
         XCTAssertGreaterThanOrEqual(firstRecordingPeak, startingPeak * 0.85, "no dark pop on starting -> recording")
 
@@ -288,8 +288,13 @@ final class DotScopeTests: XCTestCase {
         for _ in 0..<30 {
             sim.advance(dt: 1.0 / 60.0, stage: .recording, visible: true, loudness: -26.0, reduceMotion: false)
         }
-        let livePeak = sim.dots.map(\.x).max() ?? 0
+        let livePeak = sim.peakDot
         XCTAssertGreaterThan(sim.pose.live, 0.70)
         XCTAssertGreaterThan(livePeak, startingPeak + 0.15)
     }
+}
+
+private extension DotScopeSimulation {
+    /// The brightest dot, 0 to 1.
+    var peakDot: Float { packedDots.map { Float($0.x) / 65535 }.max() ?? 0 }
 }

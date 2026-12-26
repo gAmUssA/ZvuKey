@@ -206,9 +206,6 @@ final class FullKeyboardView: UIView {
     /// From the emoji key to the panel's suggestions laid out, for probes.
     var lastEmojiPanelLatency: TimeInterval?
 
-    /// Exposed so unit tests can verify lazy allocation and teardown of the Metal recording panel.
-    var hasAllocatedRecordingPanel: Bool { recordingPanel != nil }
-
     init(model: KeyboardViewModel, target: KeyboardTextTarget, autocorrect: AutocorrectEngine? = nil) {
         self.model = model
         routedTarget = EmojiRoutedTarget(document: target)
@@ -678,7 +675,8 @@ final class FullKeyboardView: UIView {
         closeClipboardPanel()
         refreshLanguageSignals()
         syncSettings()
-        engine.journal?.refreshNow()
+        // Once per appearance, so no key stroke has to check the file.
+        engine.journal?.refreshFromDisk(force: true)
         plane.cancelAllTouches()
         trackpadHaptics.tearDown()
         engine.configureForField()
@@ -711,13 +709,13 @@ final class FullKeyboardView: UIView {
         dismissStyleMenu()
         plane.cancelAllTouches()
         endCalloutLinger()
-        if !showsRecording, let panel = recordingPanel {
-            panel.tearDown()
-            panel.removeFromSuperview()
-            recordingPanel = nil
-        }
+        if !showsRecording { dropRecordingPanel() }
     }
-
+    func dropRecordingPanel() {
+        recordingPanel?.tearDown()
+        recordingPanel?.removeFromSuperview()
+        recordingPanel = nil
+    }
     /// Frees non-essential UI and Metal drawables when the extension approaches its memory ceiling.
     func handleMemoryWarning() {
         KeyboardKeyPlaneView.purgeCaches()
@@ -732,11 +730,7 @@ final class FullKeyboardView: UIView {
             EmojiLibrary.evictCached()
         }
         emojiPanel?.glyphs.purge()
-        if !showsRecording, let panel = recordingPanel {
-            panel.tearDown()
-            panel.removeFromSuperview()
-            recordingPanel = nil
-        }
+        if !showsRecording { dropRecordingPanel() }
     }
 
     /// Hex inserted a dictation between `before` and `after`; offer to take it back until the
@@ -827,7 +821,6 @@ final class FullKeyboardView: UIView {
             panel.frame = recordingPanelFrame
             panel.horizontalInset = layout.horizontalInset
             panel.metrics = layout.metrics
-            panel.sideKeyWidth = layout.modifierWidth
             panel.hexOnLeading = layout.hexOnLeading
             panel.column = layout.isSplit ? layout.liveColumn : nil
             panel.isLandscapeSplit = layout.split?.isLandscapePhone == true

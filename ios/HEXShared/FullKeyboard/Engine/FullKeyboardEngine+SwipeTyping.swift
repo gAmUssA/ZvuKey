@@ -1,4 +1,3 @@
-import QuartzCore
 import UIKit
 
 /// Settings › Keyboard › Swipe typing's read side: the word a swipe types and the readings the
@@ -241,10 +240,6 @@ extension FullKeyboardEngine {
         guard autocorrect.hasDictionary, word == word.lowercased(), word.count >= 2, let first = word.first else { return false }
         return autocorrect.checker.isWordValid(first.uppercased() + word.dropFirst()) && !autocorrect.checker.isWordValid(word)
     }
-
-    /// What goes against a swiped word, as on Apple's keyboard: closing punctuation and
-    /// brackets, an apostrophe, a hyphen and a slash (`attachesAfterWord` also joins closing `"`).
-    static let swipeJoiners: Set<Character> = SmartPunctuation.swipeJoiners
 
     /// A letter touch became a swipe: its key no longer types.
     func beginSwipe(touchID id: Int) {

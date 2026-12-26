@@ -100,7 +100,6 @@ struct FullKeyboardPalette: Equatable {
     var stripHexWarmPressedFill: UIColor { Self.rgb(0xEE382A, alpha: isDark ? 0.24 : 0.13) }
     var separator: UIColor { isDark ? UIColor(white: 1, alpha: 0.12) : UIColor(white: 0, alpha: 0.10) }
     var selectFill: UIColor { isDark ? UIColor(white: 1, alpha: 0.18) : UIColor(white: 0, alpha: 0.075) }
-    var selectText: UIColor { textBase }
 
     /// Apple's predictive bar, measured on its platter (dark (34,34,35), light (226,227,232),
     /// iOS 27.2): words (163,163,164) / (74,74,76), dividers (50,50,53) / (211,212,217), and the
@@ -108,10 +107,8 @@ struct FullKeyboardPalette: Equatable {
     /// (235,237,240) under (44,46,49).
     var stripText: UIColor { isDark ? UIColor(white: 1, alpha: 0.58) : UIColor(white: 0, alpha: 0.67) }
     var stripDivider: UIColor { isDark ? UIColor(white: 1, alpha: 0.075) : UIColor(white: 0, alpha: 0.066) }
-    /// A pending autocorrection's or pressed word's capsule.
+    /// A pending autocorrection's or pressed word's capsule (measured the same on Apple's bar).
     var stripPillFill: UIColor { isDark ? UIColor(white: 1, alpha: 0.37) : UIColor(white: 1, alpha: 0.33) }
-    /// A pressed word gets the same capsule (measured the same on Apple's bar).
-    var stripPillPressedFill: UIColor { stripPillFill }
     var stripPillText: UIColor { isDark ? .white : UIColor(white: 0, alpha: 0.81) }
     /// Review and Undo use blue ink directly on the keyboard glass.
     var stripActionText: UIColor { isDark ? Self.rgb(0xA8D9FF) : Self.rgb(0x00498D) }

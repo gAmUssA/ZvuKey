@@ -167,8 +167,8 @@ final class EmojiGlyphRenderer {
         guard !pieces.isEmpty, !ink.isNull else { return nil }
         let pad = 1 / scale
         ink = ink.insetBy(dx: -pad, dy: -pad)
-        // A centred label lays the line in a box as wide as the line and \`ascent + descent\`
-        // tall around its centre, the baseline \`ascent\` below the box's top.
+        // A centred label lays the line in a box as wide as the line and `ascent + descent`
+        // tall around its centre, the baseline `ascent` below the box's top.
         let baselineX = -width / 2
         let baselineY = -(box.ascent + box.descent) / 2 + box.ascent
         let rect = Self.pixelAligned(CGRect(
@@ -191,7 +191,7 @@ final class EmojiGlyphRenderer {
                   bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
               ) else { return nil }
         context.scaleBy(x: scale, y: scale)
-        // The bitmap's origin is its bottom left, and the baseline \`rect.maxY - baselineY\`
+        // The bitmap's origin is its bottom left, and the baseline `rect.maxY - baselineY`
         // above it.
         context.translateBy(x: baselineX - rect.minX, y: rect.maxY - baselineY)
         for piece in pieces {
@@ -232,7 +232,7 @@ final class EmojiGlyphRenderer {
 
     // MARK: - The font copy
 
-    /// The private copy at \`runFont\`'s size, when \`runFont\` is a face of the system emoji
+    /// The private copy at `runFont`'s size, when `runFont` is a face of the system emoji
     /// font (the text system's fallback is its UI face, ".AppleColorEmojiUI").
     private func privateFont(matching runFont: CTFont) -> CTFont? {
         let name = CTFontCopyPostScriptName(runFont) as String
@@ -276,9 +276,6 @@ final class EmojiGlyphRenderer {
         idleDrop = drop
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.idleDropDelay, execute: drop)
     }
-
-    /// Whether a font copy is held, for tests.
-    var holdsFont: Bool { font != nil }
 
     static let emojiFontName = "AppleColorEmoji"
 

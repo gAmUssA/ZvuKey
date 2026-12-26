@@ -106,12 +106,12 @@ final class SpeechModelActivityTests: XCTestCase {
         let controller = makeController(standard: standard)
 
         controller.prepareModel()
-        try await waitUntil { controller.phase == .ready }
+        try await waitForController { controller.phase == .ready }
         XCTAssertEqual(controller.speechModelActivity(), .ready("GigaAM Dev"))
 
         controller.selectGigaAM(nil)
         XCTAssertNil(controller.selectedGigaAM)
-        try await waitUntil { controller.preparingEngine == .appleSpeech }
+        try await waitForController { controller.preparingEngine == .appleSpeech }
         let waiting = controller.speechModelActivity()
         XCTAssertEqual(waiting.title, SpeechModelActivity.preparing(
             model: DictationEngine.appleSpeech.displayName, step: "", fraction: nil
@@ -119,7 +119,7 @@ final class SpeechModelActivityTests: XCTestCase {
         XCTAssertTrue(waiting.allowsSelection)
 
         controller.selectGigaAM(.developer)
-        try await waitUntil { controller.phase == .ready }
+        try await waitForController { controller.phase == .ready }
         XCTAssertEqual(controller.engine, .gigaAM(.developer))
         XCTAssertEqual(languages.gigaAMModel, .developer)
 
@@ -143,14 +143,14 @@ final class SpeechModelActivityTests: XCTestCase {
         let controller = makeController(standard: standard)
         languages.gigaAMModel = nil
         controller.prepareModel()
-        try await waitUntil { if case .failed = controller.phase { true } else { false } }
+        try await waitForController { if case .failed = controller.phase { true } else { false } }
         guard case let .failed(message) = controller.speechModelActivity() else {
             return XCTFail("\(controller.speechModelActivity())")
         }
         XCTAssertFalse(message.isEmpty)
 
         controller.selectGigaAM(.developer)
-        try await waitUntil { controller.phase == .ready }
+        try await waitForController { controller.phase == .ready }
         XCTAssertEqual(controller.speechModelActivity(), .ready("GigaAM Dev"))
     }
 
@@ -175,14 +175,6 @@ final class SpeechModelActivityTests: XCTestCase {
             languageSettings: languages,
             models: models.environment
         )
-    }
-
-    private func waitUntil(_ condition: () -> Bool) async throws {
-        for _ in 0 ..< 400 {
-            if condition() { return }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("the controller did not reach the expected state")
     }
 }
 

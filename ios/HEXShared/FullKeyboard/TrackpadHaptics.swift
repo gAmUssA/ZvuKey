@@ -37,7 +37,6 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
     }
 
     var isEnabled = false
-    var epoch: UInt64 = 0
     var hasAfterContext = false
     var committedCursor = 0
     var lastRow = 0
@@ -48,7 +47,15 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
     var lastWallAt: TimeInterval = -.infinity
     var wall: Wall = .none
     var pendingEvents: [TrackpadHapticEvent] = []
-
+    private mutating func stop(at edge: Wall, time: TimeInterval) {
+        guard wall != edge else { return }
+        wall = edge
+        lastBoundary = nil
+        if time - lastWallAt >= Self.minTickInterval {
+            lastWallAt = time
+            pendingEvents.append(TrackpadHapticEvent(kind: .wallStop, timestamp: time))
+        }
+    }
     static func isWordCharacter(_ character: Character) -> Bool {
         character.isLetter || character.isNumber || character == "'" || character == "\u{2019}"
     }
@@ -80,7 +87,6 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
 
     /// Silent rebase when `catchUp` prepends (`shift > 0`) or appends host context.
     mutating func rebase(shift: Int, cursor: Int, row: Int, textCount: Int, hasAfterContext: Bool) {
-        epoch &+= 1
         self.hasAfterContext = hasAfterContext
         committedCursor = cursor
         lastRow = row
@@ -129,14 +135,7 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
             if atStart {
                 committedCursor = 0
                 lastRow = 0
-                if wall != .start {
-                    wall = .start
-                    lastBoundary = nil
-                    if time - lastWallAt >= Self.minTickInterval {
-                        lastWallAt = time
-                        pendingEvents.append(TrackpadHapticEvent(kind: .wallStop, timestamp: time))
-                    }
-                }
+                stop(at: .start, time: time)
                 return
             }
 
@@ -148,14 +147,7 @@ nonisolated struct TrackpadBoundaryDetector: Equatable, Sendable {
             if cursor == layout.text.count, horizontalEnd || verticalEnd {
                 committedCursor = cursor
                 lastRow = currentRow
-                if wall != .end {
-                    wall = .end
-                    lastBoundary = nil
-                    if time - lastWallAt >= Self.minTickInterval {
-                        lastWallAt = time
-                        pendingEvents.append(TrackpadHapticEvent(kind: .wallStop, timestamp: time))
-                    }
-                }
+                stop(at: .end, time: time)
                 return
             }
         }
@@ -335,10 +327,6 @@ final class UIKitTrackpadHapticDriver: TrackpadHapticDriver {
 final class TrackpadHapticFeedback {
     static let maxWarmupsWithoutTrigger = 3
     static let minWarmupInterval: TimeInterval = 1.0
-
-    static func allows(hasFullAccess: Bool, hapticsEnabled: Bool) -> Bool {
-        hasFullAccess && hapticsEnabled
-    }
 
     var allowsHaptics: () -> Bool = { false }
     var boundaryHapticsEnabled: () -> Bool = { false }

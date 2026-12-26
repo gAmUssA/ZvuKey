@@ -39,7 +39,7 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
+import runpy
 import subprocess
 import sys
 import unicodedata
@@ -94,18 +94,6 @@ def centred(text, keys, holds, lang):
             raise ValueError(f'{lang}: no key for {ch!r} in {text!r}')
         want.append(ch)
     return taps, ''.join(want)
-
-
-def model_words(path):
-    b = path.read_bytes()
-    words, _, blob, letters = struct.unpack_from('<4I', b, 8)
-    chars = [' '] * (letters + 1)
-    for i in range(letters):
-        scalar, code = struct.unpack_from('<IB', b, 28 + 8 * i)
-        chars[code] = chr(scalar)
-    offsets = struct.unpack_from(f'<{words + 1}I', b, 28 + 8 * letters)
-    base = len(b) - blob
-    return {''.join(chars[c] for c in b[base + offsets[i]:base + offsets[i + 1]]) for i in range(words)}
 
 
 def lists_dir(lang):
@@ -196,14 +184,14 @@ def tally(hits, total):
 def score(out, langs):
     maps, limits = config('accent-keys.json'), config('thresholds.json')
     items = json.loads((out / 'input.json').read_text(encoding='utf-8'))['items']
+    model_words = runpy.run_path(str(IOS / 'scripts' / 'build-german-capitals.py'))['model_words']
     results = []
     for lang in langs:
         outputs = json.loads((out / f'output-{lang}.json').read_text(encoding='utf-8'))
         lists = lists_dir(lang)
-        scored = model_words(MODELS / (lang + '.hextm'))
+        scored = set(model_words(str(MODELS / (lang + '.hextm'))))
         packed = lists / (lang + '.validb')
         if packed.exists():
-            import runpy
             unpack = runpy.run_path(str(IOS / 'scripts' / 'pack-valid-words.py'))['unpack']
             valid = {word.decode('utf-8') for word in unpack(packed.read_bytes())}
         else:

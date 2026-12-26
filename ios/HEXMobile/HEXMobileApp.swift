@@ -32,11 +32,7 @@ struct HEXMobileApp: App {
 
     private static var initialOpenedFromKeyboard: Bool {
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "--snap-state"), idx + 1 < args.count else {
-            return false
-        }
-        return args[idx + 1].hasPrefix("handoff-")
+        return FullKeyboardSnapshotStage.argument(after: "--snap-state")?.hasPrefix("handoff-") == true
         #else
         return false
         #endif
@@ -52,7 +48,7 @@ struct HEXMobileApp: App {
         } else if let experimentsScene = ExperimentsSnapshotStage.requestedScene {
             ExperimentsSnapshotStage(scene: experimentsScene)
         } else if let hostedScene = HostedKeyboardConversationStage.requestedScene {
-            HostedKeyboardConversationStage(scene: hostedScene, dictation: dictation)
+            HostedKeyboardConversationStage(scene: hostedScene)
         }
     }
 
