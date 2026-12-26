@@ -583,6 +583,13 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(target.text, "past")
     }
 
+    private func roll(from start: CGPoint, to end: CGPoint, on plane: KeyboardKeyPlaneView) {
+        swipe(points: (0...12).map { index in
+            let t = CGFloat(index) / 12
+            return CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t)
+        }, on: plane)
+    }
+
     /// A quick two-key roll over adjacent letters is not a swipe: it types the letter it began
     /// on rather than a rare reading, while a common two-key word still swipes.
     func testAShortMicroRollTypesItsStartingLetter() throws {
@@ -593,12 +600,7 @@ extension FullKeyboardEngineTests {
             let start = CGPoint(x: first.frame.midX, y: first.frame.midY)
             let direction: CGFloat = second.frame.midX >= first.frame.midX ? 1 : -1
             let end = CGPoint(x: second.frame.midX + direction * 2, y: second.frame.midY)
-            let steps = 12
-            let points = (0...steps).map { index -> CGPoint in
-                let t = CGFloat(index) / CGFloat(steps)
-                return CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t)
-            }
-            swipe(points: points, on: plane)
+            roll(from: start, to: end, on: plane)
             XCTAssertEqual(field.text, from, "a micro-roll is the key it landed on")
         }
     }
@@ -611,12 +613,7 @@ extension FullKeyboardEngineTests {
             let last = plane.engine.layout.key(.character(String(word.last!)))!
             let start = CGPoint(x: first.frame.midX, y: first.frame.midY)
             let end = CGPoint(x: last.frame.midX + 2, y: last.frame.midY)
-            let steps = 12
-            let points = (0...steps).map { index -> CGPoint in
-                let t = CGFloat(index) / CGFloat(steps)
-                return CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t)
-            }
-            swipe(points: points, on: plane)
+            roll(from: start, to: end, on: plane)
             XCTAssertEqual(field.text, word, word)
         }
     }
@@ -738,7 +735,6 @@ extension FullKeyboardEngineTests {
         let (_, securePlane) = try swipeKeyboard(target: secureField)
         securePlane.engine.letterOdds = model
         lm.prefetchedKeys.removeAll()
-        lm.clearedCount = 0
         securePlane.engine.autocorrect.typingLM = lm
         securePlane.engine.configureForField()
         swipe("secret", on: securePlane)
@@ -1003,7 +999,6 @@ extension FullKeyboardEngineTests {
 
 private final class SwipeTestLM: TypingLMScoring, @unchecked Sendable {
     var prefetchedKeys: [String] = []
-    var clearedCount = 0
     var oddsByKey: [String: [String: Double]] = [:]
     var clauseScores: [String: Double]?
 
@@ -1026,7 +1021,7 @@ private final class SwipeTestLM: TypingLMScoring, @unchecked Sendable {
         MainActor.assumeIsolated { completion(scores) }
     }
 
-    func clearPrefetch() { clearedCount += 1 }
+    func clearPrefetch() {}
 }
 
 /// A host whose proxy keeps reporting `stale` until it is cleared, as one that has not caught

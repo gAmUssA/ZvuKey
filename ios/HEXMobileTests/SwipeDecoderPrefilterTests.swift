@@ -6,26 +6,6 @@ import XCTest
 /// prefilter top-K selection (`SwipeDecoder+Prefilter.swift`).
 @MainActor
 final class SwipeDecoderPrefilterTests: XCTestCase {
-    private struct SplitMix64 {
-        private var state: UInt64
-
-        init(seed: UInt64) {
-            self.state = seed
-        }
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-
-        mutating func int(inUpperBound bound: Int) -> Int {
-            Int(next() % UInt64(bound))
-        }
-    }
-
     /// Reference implementation of ascending top-`limit` selection with stable index tie-breaking
     /// (and non-NaN ahead of NaN), matching legacy `pool.sort { rough[$0] < rough[$1] }` on all
     /// non-NaN inputs and defining a total order on NaNs.
@@ -147,5 +127,10 @@ final class SwipeDecoderPrefilterTests: XCTestCase {
             XCTAssertEqual(actual, expected, "fuzz trial \(trial) mismatch (count=\(count), limit=\(limit))")
         }
     }
+}
 
+private extension SplitMix64 {
+    mutating func int(inUpperBound bound: Int) -> Int {
+        Int(next() % UInt64(bound))
+    }
 }

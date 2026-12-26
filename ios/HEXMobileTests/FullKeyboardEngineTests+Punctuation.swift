@@ -214,12 +214,7 @@ extension FullKeyboardEngineTests {
     /// keyboard; delete right after takes the mark, and the strip offers the typo back.
     func testPunctuationAfterATypoFixesItFirst() {
         for mark in [",", ".", "!", "?", ";", ":", ")", "\""] {
-            target = FixtureTextTarget()
-            target.autocapitalizationType = UITextAutocapitalizationType.none
-            engine = FullKeyboardEngine(suggestionExecution: .immediate, target: target, autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: defaults)))
-            engine.width = 393
-            engine.clock = { [unowned self] in self.now }
-            engine.configureForField()
+            smartField(quotes: nil, dashes: nil)
             type("see teh")
             punctuate(mark)
             XCTAssertEqual(target.text, "see the" + mark, mark)
@@ -298,13 +293,7 @@ extension FullKeyboardEngineTests {
     /// tapped too, in every French layout; dictation adds French spacing (`FrenchSpacing`).
     func testFrenchMarksGoInAsTyped() {
         for language in [KeyboardLanguage.french, .frenchCanadian, .frenchSwiss] {
-            target = FixtureTextTarget()
-            target.autocapitalizationType = UITextAutocapitalizationType.none
-            engine = FullKeyboardEngine(suggestionExecution: .immediate, target: target, autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: defaults)))
-            engine.width = 393
-            engine.clock = { [unowned self] in self.now }
-            engine.language = language
-            engine.configureForField()
+            smartField(quotes: nil, dashes: nil, language: language)
             type("salut")
             punctuate("?")
             XCTAssertEqual(target.text, "salut?", language.rawValue)
@@ -334,6 +323,4 @@ extension FullKeyboardEngineTests {
         XCTAssertEqual(DeleteWordSwipe.wordLength(before: "?!"), 2)
         XCTAssertEqual(DeleteWordSwipe.wordLength(before: "line\n"), 5)
     }
-
-    // MARK: - Swipe typing
 }

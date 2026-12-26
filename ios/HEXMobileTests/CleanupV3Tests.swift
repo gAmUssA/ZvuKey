@@ -535,6 +535,27 @@ final class CleanupV3Tests: XCTestCase {
         return out
     }
 
+    /// Packed bytes that span several reads, and one read that unpacks to several writes.
+    func testFilesLargerThanOneReadUnpackWhole() throws {
+        let scratch = try Self.tempDir("large")
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        var rng = SplitMix64(seed: 0x21F)
+        let noise = Data((0..<300_000).map { _ in UInt8(truncatingIfNeeded: rng.next()) })
+        let zeros = Data(repeating: 0, count: 500_000)
+        let zip = scratch.appendingPathComponent("large.zip")
+        try Self.buildZip([
+            PackedEntry(name: Data("model/noise".utf8), contents: noise),
+            PackedEntry(name: Data("model/zeros".utf8), contents: zeros),
+            PackedEntry(name: Data("model/stored".utf8), contents: noise, deflate: false),
+        ]).write(to: zip)
+        try CleanupV3Archive.unpack(
+            archive: zip, destination: scratch, roots: ["model"], limits: .init(entries: 3, bytes: 2 << 20)
+        )
+        for (name, expected) in [("noise", noise), ("zeros", zeros), ("stored", noise)] {
+            XCTAssertEqual(try Data(contentsOf: scratch.appendingPathComponent("model/\(name)")), expected, name)
+        }
+    }
+
     func testSafeZipUnpackerAndModelStoreInstallation() async throws {
         let scratch = try Self.tempDir("archive")
         defer { try? FileManager.default.removeItem(at: scratch) }

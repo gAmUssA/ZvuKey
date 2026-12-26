@@ -58,17 +58,6 @@ final class KeyboardBridgeTests: XCTestCase {
             jobID: "handoff"
         )
         let model = KeyboardViewModel()
-        func show(_ snapshot: KeyboardSnapshot, at now: TimeInterval, on model: KeyboardViewModel) {
-            model.applyBridgeState(
-                hasFullAccess: true,
-                snapshot: snapshot,
-                isModelInstalled: true,
-                style: .polished,
-                now: now,
-                animated: false
-            )
-        }
-
         show(recording, at: t0, on: model)
         XCTAssertEqual(model.stagePhase, .recording)
         show(recording, at: t0 + 5, on: model)
@@ -126,17 +115,6 @@ final class KeyboardBridgeTests: XCTestCase {
     func testAFailureHexWroteAWhileAgoIsOver() {
         let t0 = 20_000.0
         let busy = "Another app is using the microphone. Try again."
-        func show(_ snapshot: KeyboardSnapshot, at now: TimeInterval, on model: KeyboardViewModel) {
-            model.applyBridgeState(
-                hasFullAccess: true,
-                snapshot: snapshot,
-                isModelInstalled: true,
-                style: .polished,
-                now: now,
-                animated: false
-            )
-        }
-
         // A warm session's dictation failed just now: the keyboard says so and retries through Hex.
         let model = KeyboardViewModel()
         show(
@@ -1126,10 +1104,10 @@ final class KeyboardBridgeTests: XCTestCase {
         view.offerModelNotice(awaitsDownload: true)
         XCTAssertEqual(view.modelNotice?.dismissible, true)
         view.layoutIfNeeded()
-        let dismiss = try XCTUnwrap(dismissControl(in: view.stripView), "the notice's ✕")
+        let dismiss = try XCTUnwrap(control(in: view.stripView) { $0.accessibilityLabel == "Dismiss" }, "the notice's ✕")
         XCTAssertGreaterThanOrEqual(dismiss.bounds.width, 34)
         XCTAssertGreaterThanOrEqual(dismiss.bounds.height, 28, "a real touch target")
-        let open = try XCTUnwrap(control(in: view.stripView, titled: "Open ZvuKey"))
+        let open = try XCTUnwrap(control(in: view.stripView) { $0.configuration?.title == "Open ZvuKey" })
         XCTAssertFalse(dismiss.convert(dismiss.bounds, to: view).intersects(open.convert(open.bounds, to: view)), "a miss on ✕ never hits Open ZvuKey")
         dismiss.sendActions(for: .touchUpInside)
         XCTAssertNil(view.modelNotice, "gone at once")
@@ -1144,14 +1122,6 @@ final class KeyboardBridgeTests: XCTestCase {
         let again = FullKeyboardView(model: model, target: FixtureTextTarget(text: ""))
         again.offerModelNotice(now: Date().addingTimeInterval(2 * 86_400), awaitsDownload: true)
         XCTAssertNil(again.modelNotice, "nor in a new keyboard on a new day")
-    }
-
-    private func dismissControl(in view: UIView) -> UIButton? {
-        for sub in view.subviews {
-            if let button = sub as? UIButton, !button.isHidden, button.accessibilityLabel == "Dismiss" { return button }
-            if let found = dismissControl(in: sub) { return found }
-        }
-        return nil
     }
 
     func testLocalCapturePhaseProjectsSnapshotsAndCaptureOwnership() {
@@ -1231,20 +1201,9 @@ final class KeyboardBridgeTests: XCTestCase {
     func testKeyboardViewModelShowsStartingUntilAudioFlowsAndHandlesEarlyCancelAndFailure() {
         let t0 = 70_000.0
         let model = KeyboardViewModel()
-        func show(_ snap: KeyboardSnapshot, at now: TimeInterval) {
-            model.applyBridgeState(
-                hasFullAccess: true,
-                snapshot: snap,
-                isModelInstalled: true,
-                style: .polished,
-                now: now,
-                animated: false
-            )
-        }
-
         // Starting snapshot keeps UI in .starting with no running clock and quiet scope.
         let starting = KeyboardSnapshot(state: .starting, heartbeat: t0, expiresAt: t0 + 60, jobID: "j1")
-        show(starting, at: t0)
+        show(starting, at: t0, on: model)
         XCTAssertEqual(model.stagePhase, .starting)
         XCTAssertEqual(model.dotScopePhase, .starting)
         XCTAssertEqual(model.liveLoudnessDB, -62.0)
@@ -1259,7 +1218,7 @@ final class KeyboardBridgeTests: XCTestCase {
             loudnessDB: -26,
             jobID: "j1"
         )
-        show(recording, at: t0 + 2.25)
+        show(recording, at: t0 + 2.25, on: model)
         XCTAssertEqual(model.stagePhase, .recording)
         XCTAssertEqual(model.dotScopePhase, .recording)
         XCTAssertEqual(model.liveLoudnessDB, -26)
@@ -1267,7 +1226,7 @@ final class KeyboardBridgeTests: XCTestCase {
 
         // Early cancel while starting returns cleanly to idle.
         let startingAgain = KeyboardSnapshot(state: .starting, heartbeat: t0 + 10, expiresAt: t0 + 70, jobID: "j2")
-        show(startingAgain, at: t0 + 10)
+        show(startingAgain, at: t0 + 10, on: model)
         XCTAssertEqual(model.stagePhase, .starting)
         model.setPendingCommand(
             KeyboardViewModel.PendingCommand(kind: .cancel, jobID: "j2", sentAt: t0 + 10.05),
@@ -1275,13 +1234,13 @@ final class KeyboardBridgeTests: XCTestCase {
             animated: false
         )
         XCTAssertEqual(model.stagePhase, .idle)
-        show(.offline, at: t0 + 10.1)
+        show(.offline, at: t0 + 10.1, on: model)
         XCTAssertEqual(model.stagePhase, .idle)
         XCTAssertNil(model.pendingCommand)
 
         // Early stop while starting also returns cleanly to idle (never transcribing).
         let startingThird = KeyboardSnapshot(state: .starting, heartbeat: t0 + 20, expiresAt: t0 + 80, jobID: "j3")
-        show(startingThird, at: t0 + 20)
+        show(startingThird, at: t0 + 20, on: model)
         model.setPendingCommand(
             KeyboardViewModel.PendingCommand(kind: .stop, jobID: "j3", sentAt: t0 + 20.05),
             now: t0 + 20.05,
@@ -1297,16 +1256,16 @@ final class KeyboardBridgeTests: XCTestCase {
             message: UserFacingError.Context.microphone.fallback,
             messageAt: t0 + 30
         )
-        show(failed, at: t0 + 30)
+        show(failed, at: t0 + 30, on: model)
         XCTAssertEqual(model.stagePhase, .failed)
         XCTAssertEqual(model.statusMessage, UserFacingError.Context.microphone.fallback)
-        show(failed, at: t0 + 39)
+        show(failed, at: t0 + 39, on: model)
         XCTAssertEqual(model.stagePhase, .idle)
         XCTAssertNil(model.statusMessage)
 
         // Orphaned starting job drops cleanly to idle.
         XCTAssertTrue(starting.isOrphanedJob(at: t0 + KeyboardSnapshot.orphanedJobTimeout + 1))
-        show(starting, at: t0 + KeyboardSnapshot.orphanedJobTimeout + 1)
+        show(starting, at: t0 + KeyboardSnapshot.orphanedJobTimeout + 1, on: model)
         XCTAssertEqual(model.stagePhase, .idle)
 
         // Recording panel keeps spinner in Done's spot while starting, then shows checkmark when live.
@@ -1320,12 +1279,24 @@ final class KeyboardBridgeTests: XCTestCase {
         panel.tearDown()
     }
 
-    private func control(in view: UIView, titled title: String) -> UIButton? {
+    /// The first button shown in `view` that `matches`.
+    private func control(in view: UIView, where matches: (UIButton) -> Bool) -> UIButton? {
         for sub in view.subviews {
-            if let button = sub as? UIButton, !button.isHidden, button.configuration?.title == title { return button }
-            if let found = control(in: sub, titled: title) { return found }
+            if let button = sub as? UIButton, !button.isHidden, matches(button) { return button }
+            if let found = control(in: sub, where: matches) { return found }
         }
         return nil
+    }
+
+    private func show(_ snapshot: KeyboardSnapshot, at now: TimeInterval, on model: KeyboardViewModel) {
+        model.applyBridgeState(
+            hasFullAccess: true,
+            snapshot: snapshot,
+            isModelInstalled: true,
+            style: .polished,
+            now: now,
+            animated: false
+        )
     }
 }
 

@@ -135,8 +135,9 @@ extension FullKeyboardEngineTests {
     }
 
     func testAdaptiveTouchNeverLearnsFromSwipesOrSensitiveFields() throws {
-        func learnedTyping(_ configure: (TraitField) -> Void) -> Int {
-            let field = TraitField()
+        func learnedTyping(_ configure: (FixtureTextTarget) -> Void) -> Int {
+            let field = FixtureTextTarget()
+            field.autocapitalizationType = UITextAutocapitalizationType.none
             configure(field)
             let keys = FullKeyboardEngine(suggestionExecution: .immediate, target: field, autocorrect: AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: defaults)))
             keys.width = 393
@@ -703,23 +704,4 @@ extension FullKeyboardEngineTests {
         ac.decoderTaps = [CGPoint(x: deepLowI.x + 0.01, y: deepLowI.y), sCenter]
         XCTAssertEqual(ac.replacementOnSpace(beforeInput: "coffee js", field: .text, autocorrectionType: .default)?.replacement, "is")
     }
-}
-
-// MARK: - Adaptive touch (Settings › Labs)
-
-/// A text field with the traits Adaptive touch must not learn in.
-@MainActor
-private final class TraitField: KeyboardTextTarget {
-    private(set) var text = ""
-    var autocapitalizationType: UITextAutocapitalizationType? = UITextAutocapitalizationType.none
-    var autocorrectionType: UITextAutocorrectionType? = .default
-    var keyboardType: UIKeyboardType? = .default
-    var returnKeyType: UIReturnKeyType? = .default
-    var keyboardAppearance: UIKeyboardAppearance? { nil }
-    var textContentType: UITextContentType?
-    var isSecureTextEntry: Bool?
-    var documentContextBeforeInput: String? { text }
-    var hasText: Bool { !text.isEmpty }
-    func insertText(_ inserted: String) { text += inserted }
-    func deleteBackward() { if !text.isEmpty { text.removeLast() } }
 }

@@ -40,7 +40,6 @@ final class RealThumbGateTests: XCTestCase {
 
     private func makeEngine(
         context: String = "",
-        width: CGFloat = 402,
         execution: SuggestionWorker.Execution = .immediate,
         autocapitalization: UITextAutocapitalizationType = .none,
         model: TypingDecoderModel? = nil,
@@ -53,7 +52,7 @@ final class RealThumbGateTests: XCTestCase {
         ac.contextModel = resolvedModel
         ac.decoder = TypingDecoder(model: resolvedModel)
         let engine = FullKeyboardEngine(suggestionExecution: execution, target: target, autocorrect: ac)
-        engine.width = width
+        engine.width = 402
         engine.letterOdds = resolvedModel
         var now: TimeInterval = 1_000.0
         engine.clock = {
@@ -66,14 +65,12 @@ final class RealThumbGateTests: XCTestCase {
 
     private func makeSwipePlane(
         context: String = "",
-        width: CGFloat = 402,
         autocapitalization: UITextAutocapitalizationType = .none,
         model: TypingDecoderModel? = nil,
         step: TimeInterval = 0.08
     ) throws -> (target: FixtureTextTarget, plane: KeyboardKeyPlaneView, model: TypingDecoderModel) {
         let (target, engine, resolvedModel) = try makeEngine(
             context: context,
-            width: width,
             execution: .immediate,
             autocapitalization: autocapitalization,
             model: model,
@@ -84,13 +81,13 @@ final class RealThumbGateTests: XCTestCase {
         return (target, plane, resolvedModel)
     }
 
-    private func tapCentered(_ text: String, on engine: FullKeyboardEngine, id: Int = 1) throws {
+    private func tapCentered(_ text: String, on engine: FullKeyboardEngine) throws {
         for ch in text {
             let kind: KeyKind = ch == " " ? .space : .character(String(ch))
             let frame = try XCTUnwrap(engine.layout.key(kind), "missing key \(kind)").frame
             let pt = CGPoint(x: frame.midX, y: frame.midY)
-            engine.touchBegan(id: id, at: pt)
-            engine.touchEnded(id: id, at: pt)
+            engine.touchBegan(id: 1, at: pt)
+            engine.touchEnded(id: 1, at: pt)
         }
     }
 
@@ -669,7 +666,7 @@ final class RealThumbGateTests: XCTestCase {
 
         // 1. Lowercase mid-sentence swipe ranking prefers the common English word when within penalty margin;
         //    explicit shift restores the proper noun's unpenalised rank.
-        let (rankField, rankPlane, _) = try makeSwipePlane(context: "we have", autocapitalization: .sentences, model: model)
+        let (_, rankPlane, _) = try makeSwipePlane(context: "we have", autocapitalization: .sentences, model: model)
         rankPlane.engine.refreshAutoCapitalization()
         XCTAssertFalse(rankPlane.engine.isUppercase)
         XCTAssertFalse(rankPlane.engine.swipeStartsSentence)
@@ -704,7 +701,6 @@ final class RealThumbGateTests: XCTestCase {
                 "shifted swipe should restore unpenalised rank for '\(proper)'"
             )
         }
-        _ = rankField
 
         // 2. End-to-end mid-sentence glides of all 8 common words stay lowercase common words
         //    and never hijack into a >= 90%-capitalised proper noun.

@@ -25,27 +25,6 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
 
     // MARK: - Reference Helpers
 
-    private struct SplitMix64 {
-        private var state: UInt64
-
-        init(seed: UInt64) {
-            self.state = seed
-        }
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-
-        mutating func int(in range: Range<Int>) -> Int {
-            let span = UInt64(range.upperBound - range.lowerBound)
-            return range.lowerBound + Int(next() % span)
-        }
-    }
-
     /// Original two-pass binary search `narrow` kept here as an exact oracle.
     private nonisolated static func legacyNarrow<Words: TypingDecoderWords>(
         _ words: Words,
@@ -434,5 +413,12 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
         }
 
         XCTAssertEqual(failures.snapshot(), [])
+    }
+}
+
+private extension SplitMix64 {
+    mutating func int(in range: Range<Int>) -> Int {
+        let span = UInt64(range.upperBound - range.lowerBound)
+        return range.lowerBound + Int(next() % span)
     }
 }

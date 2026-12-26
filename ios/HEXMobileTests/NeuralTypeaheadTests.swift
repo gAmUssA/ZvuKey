@@ -215,18 +215,13 @@ final class NeuralTypeaheadTests: XCTestCase {
 /// A typing model that says what a test tells it to: the words it keeps for a boundary, and
 /// their odds, with the callback a keyboard installs.
 private final class FakeTypeaheadLM: TypingLMScoring, @unchecked Sendable {
-    /// The words each boundary keeps, in odds order (`TypingLMSnapshot.topWords`).
+    /// The words each boundary keeps, in odds order (`TypingLMSnapshot.ranked`).
     var words: [String: [TypingLMSnapshot.Word]] = [:]
     /// ln P(word) by boundary key, for the words `words` names.
     var logProbs: [String: [String: Double]] = [:]
-    private(set) var prefetched: [String] = []
-    private(set) var cleared = 0
     private(set) var observer: (@Sendable (String) -> Void)?
 
-    func prefetchBoundary(leftContext: String) {
-        let key = TypingLMContext.key(leftContext)
-        if !key.isEmpty, prefetched.last != key { prefetched.append(key) }
-    }
+    func prefetchBoundary(leftContext: String) {}
 
     func snapshot(leftContext: String) -> TypingLMSnapshot? {
         let key = TypingLMContext.key(leftContext)
@@ -248,9 +243,7 @@ private final class FakeTypeaheadLM: TypingLMScoring, @unchecked Sendable {
         self.observer = observer
     }
 
-    func clearPrefetch() {
-        cleared += 1
-    }
+    func clearPrefetch() {}
 
     func fire(_ key: String) {
         observer?(key)

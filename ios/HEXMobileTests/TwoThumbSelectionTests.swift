@@ -6,9 +6,9 @@ import XCTest
 /// finger picks a range the strip shows, and Delete, Cut, Copy, Dictate or Cancel act on it.
 /// Off, a second finger is ignored as it always was.
 @MainActor
-final class TwoThumbSelectionTests: XCTestCase {
+final class TwoThumbSelectionTests: XCTestCase, TwoThumbTyping {
     private var target: FixtureTextTarget!
-    private var engine: FullKeyboardEngine!
+    fileprivate var engine: FullKeyboardEngine!
     private var now: TimeInterval = 100
     private var suiteName: String!
     private var defaults: UserDefaults!
@@ -28,46 +28,6 @@ final class TwoThumbSelectionTests: XCTestCase {
 
     override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-    }
-
-    // MARK: - Helpers
-
-    private var space: CGPoint { point(.space) }
-    private var letterA: CGPoint { point(.character("a")) }
-
-    private func point(_ kind: KeyKind) -> CGPoint {
-        let key = engine.layout.key(kind)!
-        return CGPoint(x: key.frame.midX, y: key.frame.midY)
-    }
-
-    /// The characters a thumb passes over, measured as the trackpad measures them.
-    private func width(of characters: String) -> CGFloat {
-        characters.reduce(0) { $0 + FullKeyboardEngine.trackpadWidth($1) }
-    }
-
-    /// Holds the space bar into the trackpad, then lands second to start the selection.
-    private func beginSelection(second: CGPoint) {
-        engine.trackpadSelectionState.enabled = true
-        engine.touchBegan(id: 1, at: space)
-        engine.holdSpace(forTouch: 1)
-        XCTAssertTrue(engine.isTrackpadActive)
-        engine.touchBegan(id: 2, at: second)
-        XCTAssertTrue(engine.isSelectionActive)
-    }
-
-    private func liftBoth() {
-        engine.touchEnded(id: 2, at: .zero)
-        engine.touchEnded(id: 1, at: space)
-    }
-
-    /// Moves the thumb on id over characters (backwards, toward the text's start, for the
-    /// end before it), earning no gain (one sample, no time passed), so the distance is
-    /// exactly those characters' widths.
-    private func move(_ id: Int, over characters: String, from start: CGPoint, backwards: Bool = false) -> CGPoint {
-        let dx = backwards ? -width(of: characters) : width(of: characters)
-        let next = CGPoint(x: start.x + dx, y: start.y)
-        engine.touchMoved(id: id, to: next)
-        return next
     }
 
     /// The field already holds text when the keyboard opens on it, as when you come back to it.
@@ -519,9 +479,9 @@ final class UTF16TextTarget: KeyboardTextTarget {
 /// The same selection on a field whose cursor and text positions count UTF-16 units, as
 /// `UITextDocumentProxy.adjustTextPosition` does: an emoji is several of them.
 @MainActor
-final class TwoThumbSelectionUTF16Tests: XCTestCase {
+final class TwoThumbSelectionUTF16Tests: XCTestCase, TwoThumbTyping {
     private var target: UTF16TextTarget!
-    private var engine: FullKeyboardEngine!
+    fileprivate var engine: FullKeyboardEngine!
     private var now: TimeInterval = 100
     private var suiteName: String!
     private var defaults: UserDefaults!
@@ -539,40 +499,6 @@ final class TwoThumbSelectionUTF16Tests: XCTestCase {
 
     override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-    }
-
-    private var space: CGPoint {
-        let key = engine.layout.key(.space)!
-        return CGPoint(x: key.frame.midX, y: key.frame.midY)
-    }
-
-    private var letterA: CGPoint {
-        let key = engine.layout.key(.character("a"))!
-        return CGPoint(x: key.frame.midX, y: key.frame.midY)
-    }
-
-    private func width(of characters: String) -> CGFloat {
-        characters.reduce(0) { $0 + FullKeyboardEngine.trackpadWidth($1) }
-    }
-
-    private func beginSelection(second: CGPoint) {
-        engine.trackpadSelectionState.enabled = true
-        engine.touchBegan(id: 1, at: space)
-        engine.holdSpace(forTouch: 1)
-        engine.touchBegan(id: 2, at: second)
-        XCTAssertTrue(engine.isSelectionActive)
-    }
-
-    private func liftBoth() {
-        engine.touchEnded(id: 2, at: .zero)
-        engine.touchEnded(id: 1, at: space)
-    }
-
-    private func move(_ id: Int, over characters: String, from start: CGPoint, backwards: Bool = false) -> CGPoint {
-        let dx = backwards ? -width(of: characters) : width(of: characters)
-        let next = CGPoint(x: start.x + dx, y: start.y)
-        engine.touchMoved(id: id, to: next)
-        return next
     }
 
     /// The range ends before the cursor, four UTF-16 units back: Copy must move by UTF-16
@@ -728,3 +654,48 @@ final class TwoThumbSelectionUTF16Tests: XCTestCase {
     }
 }
 
+/// Two thumbs on the space bar's trackpad.
+@MainActor
+private protocol TwoThumbTyping: XCTestCase {
+    var engine: FullKeyboardEngine! { get }
+}
+
+private extension TwoThumbTyping {
+    var space: CGPoint { point(.space) }
+    var letterA: CGPoint { point(.character("a")) }
+
+    func point(_ kind: KeyKind) -> CGPoint {
+        let key = engine.layout.key(kind)!
+        return CGPoint(x: key.frame.midX, y: key.frame.midY)
+    }
+
+    /// The characters a thumb passes over, measured as the trackpad measures them.
+    func width(of characters: String) -> CGFloat {
+        characters.reduce(0) { $0 + FullKeyboardEngine.trackpadWidth($1) }
+    }
+
+    /// Holds the space bar into the trackpad, then lands second to start the selection.
+    func beginSelection(second: CGPoint) {
+        engine.trackpadSelectionState.enabled = true
+        engine.touchBegan(id: 1, at: space)
+        engine.holdSpace(forTouch: 1)
+        XCTAssertTrue(engine.isTrackpadActive)
+        engine.touchBegan(id: 2, at: second)
+        XCTAssertTrue(engine.isSelectionActive)
+    }
+
+    func liftBoth() {
+        engine.touchEnded(id: 2, at: .zero)
+        engine.touchEnded(id: 1, at: space)
+    }
+
+    /// Moves the thumb on id over characters (backwards, toward the text's start, for the
+    /// end before it), earning no gain (one sample, no time passed), so the distance is
+    /// exactly those characters' widths.
+    func move(_ id: Int, over characters: String, from start: CGPoint, backwards: Bool = false) -> CGPoint {
+        let dx = backwards ? -width(of: characters) : width(of: characters)
+        let next = CGPoint(x: start.x + dx, y: start.y)
+        engine.touchMoved(id: id, to: next)
+        return next
+    }
+}

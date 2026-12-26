@@ -24,32 +24,6 @@ final class ContextLanguageModelTests: XCTestCase {
 
     // MARK: - Deterministic Helpers
 
-    private struct SplitMix64 {
-        private var state: UInt64
-
-        init(seed: UInt64) {
-            self.state = seed
-        }
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-
-        mutating func unitFloat() -> Float {
-            Float(Double(next() >> 11) * 0x1.0p-53)
-        }
-
-        mutating func int8(in range: ClosedRange<Int8>) -> Int8 {
-            let span = UInt64(Int(range.upperBound) - Int(range.lowerBound) + 1)
-            let offset = Int(next() % span)
-            return Int8(Int(range.lowerBound) + offset)
-        }
-    }
-
     private static func appendUInt32(_ value: UInt32, to data: inout Data) {
         var le = value.littleEndian
         withUnsafeBytes(of: &le) { data.append(contentsOf: $0) }
@@ -573,5 +547,15 @@ final class ContextLanguageModelTests: XCTestCase {
         }
 
         XCTAssertEqual(failures.snapshot(), [])
+    }
+}
+
+private extension SplitMix64 {
+    mutating func unitFloat() -> Float { Float(unit()) }
+
+    mutating func int8(in range: ClosedRange<Int8>) -> Int8 {
+        let span = UInt64(Int(range.upperBound) - Int(range.lowerBound) + 1)
+        let offset = Int(next() % span)
+        return Int8(Int(range.lowerBound) + offset)
     }
 }

@@ -102,7 +102,6 @@ final class HexInboxTests: XCTestCase {
 
         let rawStaged = await HexInbox.stageCoordinated(source, privateFolder: privateFolder, hooks: hooks)
         let staged = try XCTUnwrap(rawStaged)
-        defer { staged.cleanup() }
 
         guard case .read(let file) = staged.result else {
             return XCTFail("Expected .read, got \(String(describing: staged.result))")
