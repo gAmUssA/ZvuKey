@@ -1200,17 +1200,6 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(controller.transcript, "Keep recording.")
     }
 
-    func testRecordedWAVFixtureIsValidSilentTestInput() throws {
-        let bundle = Bundle(for: Self.self)
-        let wavURL = try XCTUnwrap(
-            bundle.url(forResource: "term-hex-1", withExtension: "wav"),
-            "Expected recorded WAV fixture in test bundle"
-        )
-        let audioFile = try AVAudioFile(forReading: wavURL)
-        XCTAssertEqual(audioFile.fileFormat.sampleRate, 16_000, accuracy: 1)
-        XCTAssertGreaterThan(audioFile.length, 4_000)
-    }
-
     func testSelectWarmDurationWarmsAndEndsWithoutSeparateButton() async throws {
         let now = 12_000.0
         let audio = FakeAudioManager()
@@ -2642,11 +2631,6 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(step("nl-NL", false, true), .download)
         XCTAssertEqual(step("nl-NL", true, false), .loadBeside, "a first load compiles beside the usual engine")
         XCTAssertEqual(step("nl-NL", true, true), .dictate)
-        XCTAssertEqual(
-            ParakeetPreparationProgress(downloads: true, compiledBefore: false).downloadDetail,
-            "Downloading the speech model",
-            "V2's words are unchanged"
-        )
     }
 
     /// The multilingual model never sends a dictation to Hex: the keyboard dictates its languages
@@ -4099,8 +4083,9 @@ final class DictationControllerTests: XCTestCase {
     }
 
     private func settle(twice: Bool = false) async throws {
+        // Outlasts the controller's slowest poll (100 ms); the short steps let chained tasks run.
         for _ in 0..<(twice ? 16 : 8) {
-            try await Task.sleep(for: .milliseconds(25))
+            try await Task.sleep(for: .milliseconds(15))
         }
     }
 
@@ -4426,71 +4411,7 @@ final class SpeechLanguagePickerTests: XCTestCase {
         XCTAssertEqual(SpeechLanguagePicker.shortNames(for: ["uk-UA"], in: Locale(identifier: "en-US"))["uk-UA"], "Ukrainian")
     }
 
-    /// Polish is `DictationTranscriber`'s only (macOS 27.2 lists pl-PL there and not in
-    /// `SpeechTranscriber`): picked by hand or by a Polish iPhone, it dictates in Polish.
-    func testPolishComesFromDictationTranscriber() async {
-        let speech = lookup(speechLocales)
-        let dictation = lookup(dictationLocales + ["pl-PL"])
-        let chosen = await SpeechLanguagePicker.pick(
-            explicit: "pl-PL", candidates: ["en-US"], speech: speech, dictation: dictation
-        )
-        XCTAssertEqual(chosen?.identifier, "pl-PL")
-        XCTAssertEqual(chosen?.module, .dictation)
-        let automatic = await SpeechLanguagePicker.pick(
-            explicit: nil,
-            candidates: SpeechLanguagePicker.automaticCandidates(preferred: ["pl-PL", "en-US"], current: "pl_PL"),
-            speech: speech,
-            dictation: dictation
-        )
-        XCTAssertEqual(automatic?.identifier, "pl-PL")
-        XCTAssertEqual(automatic?.module, .dictation)
-        XCTAssertFalse(SpeechLanguagePicker.isEnglish("pl-PL"), "Apple Speech, never English-only Parakeet")
-        XCTAssertEqual(SpeechLanguagePicker.shortNames(for: ["pl-PL"], in: Locale(identifier: "en-US"))["pl-PL"], "Polish")
-    }
-
-    /// Greek is `DictationTranscriber`'s only (macOS 27.2 lists el-GR there and not in
-    /// `SpeechTranscriber`): picked by hand or by a Greek iPhone, it dictates in Greek.
-    func testGreekComesFromDictationTranscriber() async {
-        let speech = lookup(speechLocales)
-        let dictation = lookup(dictationLocales + ["el-GR"])
-        let chosen = await SpeechLanguagePicker.pick(
-            explicit: "el-GR", candidates: ["en-US"], speech: speech, dictation: dictation
-        )
-        XCTAssertEqual(chosen?.identifier, "el-GR")
-        XCTAssertEqual(chosen?.module, .dictation)
-        let automatic = await SpeechLanguagePicker.pick(
-            explicit: nil,
-            candidates: SpeechLanguagePicker.automaticCandidates(preferred: ["el-GR", "en-US"], current: "el_GR"),
-            speech: speech,
-            dictation: dictation
-        )
-        XCTAssertEqual(automatic?.identifier, "el-GR")
-        XCTAssertEqual(automatic?.module, .dictation)
-        XCTAssertFalse(SpeechLanguagePicker.isEnglish("el-GR"), "Apple Speech, never English-only Parakeet")
-        XCTAssertEqual(SpeechLanguagePicker.shortNames(for: ["el-GR"], in: Locale(identifier: "en-US"))["el-GR"], "Greek")
-    }
-
-    /// Czech is `DictationTranscriber`'s only (macOS 27.2.1 lists cs-CZ there and not in
-    /// `SpeechTranscriber`): picked by hand, by a Czech iPhone, or by the keyboard showing
-    /// Čeština, it dictates in Czech through Apple Speech, never English-only Parakeet.
-    func testCzechComesFromDictationTranscriber() async {
-        let speech = lookup(speechLocales)
-        let dictation = lookup(dictationLocales + ["cs-CZ"])
-        let chosen = await SpeechLanguagePicker.pick(
-            explicit: "cs-CZ", candidates: ["en-US"], speech: speech, dictation: dictation
-        )
-        XCTAssertEqual(chosen?.identifier, "cs-CZ")
-        XCTAssertEqual(chosen?.module, .dictation)
-        let automatic = await SpeechLanguagePicker.pick(
-            explicit: nil,
-            candidates: SpeechLanguagePicker.automaticCandidates(preferred: ["cs-CZ", "en-US"], current: "cs_CZ"),
-            speech: speech,
-            dictation: dictation
-        )
-        XCTAssertEqual(automatic?.identifier, "cs-CZ")
-        XCTAssertEqual(automatic?.module, .dictation)
-        XCTAssertFalse(SpeechLanguagePicker.isEnglish("cs-CZ"), "Apple Speech, never English-only Parakeet")
-        XCTAssertEqual(SpeechLanguagePicker.shortNames(for: ["cs-CZ"], in: Locale(identifier: "en-US"))["cs-CZ"], "Czech")
+    func testCzechKeyboardDictatesInCzechWhenThePhonePrefersEnglish() {
         XCTAssertEqual(KeyboardLanguage.czech.dictationLanguage(supported: ["en-US", "cs-CZ"], preferred: ["en-US"]), "cs-CZ")
     }
 

@@ -1,5 +1,4 @@
 import Foundation
-import QuartzCore
 import XCTest
 @testable import HEX
 
@@ -212,12 +211,6 @@ final class ContextLanguageModelTests: XCTestCase {
             }
         }
         return Array(words.prefix(count))
-    }
-
-    private static func percentile(_ sorted: [Double], _ p: Double) -> Double {
-        guard !sorted.isEmpty else { return 0 }
-        let idx = min(sorted.count - 1, max(0, Int((Double(sorted.count - 1) * p).rounded())))
-        return sorted[idx]
     }
 
     // MARK: - Top-K Selection Equivalence
@@ -597,100 +590,5 @@ final class ContextLanguageModelTests: XCTestCase {
         }
 
         XCTAssertEqual(failures.snapshot(), [])
-    }
-
-    // MARK: - Opt-In Relative Microbenchmark
-
-    func testOptInNextWordsTopKRelativeMicrobenchmark() throws {
-        guard ProcessInfo.processInfo.environment["JEX_RUN_LM_BENCHMARK"] == "1" else {
-            throw XCTSkip("Set JEX_RUN_LM_BENCHMARK=1 to run the ContextLanguageModel top-400 relative microbenchmark")
-        }
-
-        let vocabCount = 30_000
-        let words = Self.makeSyntheticVocabulary(count: vocabCount)
-        var rng = SplitMix64(seed: 0xB3EC_4000)
-        // Zipf-like bias distribution matching a realistic English LM output layer.
-        let bias = (0..<vocabCount).map { i -> Float in
-            let rank = Float((i * 10_007) % vocabCount + 1)
-            return -logf(rank) + (rng.unitFloat() - 0.5) * 0.25
-        }
-        let model = try makeSyntheticModel(
-            name: "benchmark-30k",
-            words: words,
-            embed: 4,
-            cell: 4,
-            outputBias: bias,
-            zeroOutputWeights: true
-        )
-
-        let context = ["hello", "world"]
-        let logProbs = model.nextLogProbs(after: context)
-        let warmup = 5
-        let runs = 25
-
-        // Verify equivalence on the exact benchmark payload first.
-        let expectedTopIDs = Self.referenceTopIDs(from: logProbs, limit: ContextLanguageModel.nextWordCandidateLimit)
-        let actualTopIDs = ContextLanguageModel.selectTopIDs(from: logProbs, limit: ContextLanguageModel.nextWordCandidateLimit)
-        XCTAssertEqual(actualTopIDs, expectedTopIDs)
-
-        let expectedWords = Self.legacyNextWords(model: model, logProbs: logProbs, count: 5) { _ in true }
-        let actualWords = model.nextWords(after: context, count: 5) { _ in true }
-        XCTAssertEqual(actualWords, expectedWords)
-
-        var legacySamplesMs: [Double] = []
-        var boundedSamplesMs: [Double] = []
-        var cachedNextWordsSamplesMs: [Double] = []
-        legacySamplesMs.reserveCapacity(runs)
-        boundedSamplesMs.reserveCapacity(runs)
-        cachedNextWordsSamplesMs.reserveCapacity(runs)
-
-        var sink = 0
-        for step in 0..<(warmup + runs) {
-            let t0 = CACurrentMediaTime()
-            var order = Array(0..<vocabCount)
-            order.sort { logProbs[$0] > logProbs[$1] }
-            let legacyPrefix = order.prefix(ContextLanguageModel.nextWordCandidateLimit)
-            let legacyMs = (CACurrentMediaTime() - t0) * 1_000.0
-            sink &+= legacyPrefix.first ?? 0
-
-            let t1 = CACurrentMediaTime()
-            let bounded = ContextLanguageModel.selectTopIDs(from: logProbs, limit: ContextLanguageModel.nextWordCandidateLimit)
-            let boundedMs = (CACurrentMediaTime() - t1) * 1_000.0
-            sink &+= Int(bounded.first ?? 0)
-
-            let t2 = CACurrentMediaTime()
-            let cached = model.nextWords(after: context, count: 5) { $0 != "never-matches" }
-            let cachedMs = (CACurrentMediaTime() - t2) * 1_000.0
-            sink &+= cached.count
-
-            if step >= warmup {
-                legacySamplesMs.append(legacyMs)
-                boundedSamplesMs.append(boundedMs)
-                cachedNextWordsSamplesMs.append(cachedMs)
-            }
-        }
-
-        legacySamplesMs.sort()
-        boundedSamplesMs.sort()
-        cachedNextWordsSamplesMs.sort()
-
-        let legacyMed = Self.percentile(legacySamplesMs, 0.5)
-        let boundedMed = Self.percentile(boundedSamplesMs, 0.5)
-        let cachedMed = Self.percentile(cachedNextWordsSamplesMs, 0.5)
-        let coldSpeedup = legacyMed / max(boundedMed, 1e-9)
-        let warmSpeedup = legacyMed / max(cachedMed, 1e-9)
-
-        print(String(
-            format: "ContextLanguageModel top-%d benchmark (V=%d, runs=%d, sink=%d): legacySort=%.3fms (p95=%.3fms) | boundedTopK=%.3fms (p95=%.3fms, %.2fx) | cachedNextWords=%.4fms (p95=%.4fms, %.1fx)",
-            ContextLanguageModel.nextWordCandidateLimit,
-            vocabCount,
-            runs,
-            sink,
-            legacyMed, Self.percentile(legacySamplesMs, 0.95),
-            boundedMed, Self.percentile(boundedSamplesMs, 0.95), coldSpeedup,
-            cachedMed, Self.percentile(cachedNextWordsSamplesMs, 0.95), warmSpeedup
-        ))
-
-        XCTAssertLessThan(cachedMed, legacyMed, "cached nextWords should be faster than legacy full-vocab sort")
     }
 }

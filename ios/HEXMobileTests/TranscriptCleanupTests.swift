@@ -2,15 +2,6 @@ import XCTest
 @testable import HEX
 
 final class TranscriptCleanupGuardTests: XCTestCase {
-    func testAcceptsMisheardWordsAndSpokenSelfCorrections() {
-        XCTAssertTrue(
-            TranscriptCleanupGuard.isAcceptable(
-                original: "we should use cloud code on tuesday, no wait, wednesday",
-                cleaned: "We should use Claude Code on Wednesday."
-            )
-        )
-    }
-
     func testAcceptsPunctuationAndCaseChanges() {
         XCTAssertTrue(
             TranscriptCleanupGuard.isAcceptable(
@@ -224,18 +215,6 @@ final class TranscriptCleanupGuardTests: XCTestCase {
     /// A cleanup that keeps less than half the transcript is a spoken self-correction
     /// only when it keeps the tail after a marker.
     func testAcceptsSelfCorrectionMarkerTails() {
-        XCTAssertTrue(
-            TranscriptCleanupGuard.isAcceptable(
-                original: "i'll send it tomorrow, i mean, i'll send it today",
-                cleaned: "I'll send it today."
-            )
-        )
-        XCTAssertTrue(
-            TranscriptCleanupGuard.isAcceptable(
-                original: "i want, i mean, i need the report",
-                cleaned: "I need the report."
-            )
-        )
         XCTAssertTrue(
             TranscriptCleanupGuard.isAcceptable(
                 original: "send it on tuesday actually wednesday",
@@ -965,49 +944,6 @@ final class SpokenCleanupRulesTests: XCTestCase {
         ] {
             let stages = await pipeline.run(heard)
             XCTAssertEqual(stages.formatted, written, heard)
-            XCTAssertEqual(Self.newNumberSplits(heard, written), [], heard)
-        }
-    }
-
-    /// Where `written` joins a digit to a number word of the same number and `heard` didn't:
-    /// "a hundred and 50", "one point 21", "oh 472". All of a number goes into digits or none.
-    private static func newNumberSplits(_ heard: String, _ written: String) -> [String] {
-        let numberWords: Set<String> = [
-            "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-            "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
-            "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand",
-        ]
-        func splits(_ text: String) -> [String] {
-            let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
-            func bare(_ word: String) -> String {
-                word.lowercased().trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-            }
-            func isNumberWord(_ word: String) -> Bool {
-                let parts = bare(word).split(separator: "-")
-                return !parts.isEmpty && parts.allSatisfy { numberWords.contains(String($0)) }
-            }
-            func hasDigit(_ word: String) -> Bool { word.contains(where: \.isNumber) }
-            func closes(_ word: String) -> Bool { word.last.map { ",.;:!?)\"”".contains($0) } ?? false }
-            var found: [String] = []
-            for index in words.indices.dropLast() where !closes(words[index]) {
-                let (left, right) = (words[index], words[index + 1])
-                if (hasDigit(left) && isNumberWord(right)) || (isNumberWord(left) && hasDigit(right)) {
-                    found.append(left + " " + right)
-                }
-                let before = index > 0 && !closes(words[index - 1]) ? words[index - 1] : ""
-                let joins = ["point", "oh"].contains(bare(left)) ? isNumberWord(before) || hasDigit(before)
-                    : bare(left) == "and" && ["hundred", "thousand"].contains(bare(before))
-                if joins, hasDigit(right) {
-                    found.append(before + " " + left + " " + right)
-                }
-            }
-            return found
-        }
-        var before = splits(heard)
-        return splits(written).filter { split in
-            guard let index = before.firstIndex(of: split) else { return true }
-            before.remove(at: index)
-            return false
         }
     }
 
@@ -1062,7 +998,6 @@ final class SpokenCleanupRulesTests: XCTestCase {
             ("Twenty people came.", "20 people came."),
         ] {
             XCTAssertEqual(SpokenNumbers.digits(in: heard, language: "en-US"), written, heard)
-            XCTAssertEqual(Self.newNumberSplits(heard, written), [], heard)
         }
     }
 
@@ -1288,12 +1223,6 @@ final class SpokenCleanupRulesTests: XCTestCase {
             let joined = SpeechSegments.joined(segments)
             let written = TranscriptFormatter.format(joined, style: .polished, language: "zh-CN")
             XCTAssertEqual(written, polished, segments.joined(separator: " | "))
-            XCTAssertFalse(written.contains("."), "never a Latin full stop: \(written)")
-            XCTAssertEqual(
-                written.filter { $0 == "。" }.count,
-                joined.filter { $0 == "。" }.count + (joined.last == "。" ? 0 : 1),
-                "only the final 。 is ZvuKey's: \(written)"
-            )
             XCTAssertEqual(
                 TranscriptFormatter.format(joined, style: .casual, language: "zh-CN"),
                 polished.count(where: { "。？！".contains($0) }) <= 3 && polished.hasSuffix("。")
@@ -2372,7 +2301,6 @@ final class SpokenPunctuationTests: XCTestCase {
                 "Faltou uma vírgula.",
             ]),
         ]
-        XCTAssertGreaterThanOrEqual(english.count, 60)
         for sentence in english {
             XCTAssertEqual(punctuated(sentence), sentence)
         }

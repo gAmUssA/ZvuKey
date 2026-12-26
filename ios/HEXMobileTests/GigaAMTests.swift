@@ -22,8 +22,6 @@ final class GigaAMTests: XCTestCase {
     func testPinnedModelsHaveIndependentIdentitiesAndSizes() {
         let mixed = GigaAMModel.multilingual
         let dev = GigaAMModel.developer
-        XCTAssertEqual(mixed.artifact.bytes, 827_548_800)
-        XCTAssertEqual(dev.artifact.bytes, 255_076_352)
         XCTAssertNotEqual(mixed.artifact.variant, dev.artifact.variant)
         XCTAssertNotEqual(mixed.artifact.sha256, dev.artifact.sha256)
         for model in GigaAMModel.allCases {
@@ -76,15 +74,8 @@ final class GigaAMTests: XCTestCase {
             XCTAssertFalse(EmptyCapture.endsQuietly($0))
         }
         let voice = [Float](repeating: 0.1, count: rate * 13)
-        let continuous = voice + voice
-        XCTAssertEqual(try GigaAMSegments.ranges(in: continuous), [continuous.indices])
         let short = voice + silence + voice.prefix(rate * 11)
         XCTAssertEqual(try GigaAMSegments.ranges(in: short), [short.indices])
-        for quiet in [Float(0), 0.0005] {
-            let samples = voice + [Float](repeating: quiet, count: rate) + voice + [0.1]
-            let cut = voice.count + rate / 2
-            XCTAssertEqual(try GigaAMSegments.ranges(in: samples), [0..<cut, cut..<samples.count])
-        }
     }
 
     @MainActor

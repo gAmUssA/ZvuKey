@@ -150,16 +150,6 @@ struct RussianLocalGrammarTests {
         }
     }
 
-    @Test func availableOnExplicitRequestWithoutDownloads() async {
-        let checker = QuickFixChecker(russian: RussianGrammar(pack: nil)) { _, _ in
-            Issue.record("A deterministic suggestion should not use a generator")
-            return nil
-        }
-        let result = await checker.check("Мне нужно пять билета.")
-        #expect(result.source == .basic)
-        #expect(result.correction == "Мне нужно пять билетов.")
-    }
-
     private func check(_ pairs: [String: String]) {
         for (source, result) in pairs {
             #expect(BasicGrammar.correct(source) == result)

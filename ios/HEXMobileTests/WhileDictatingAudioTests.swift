@@ -229,18 +229,15 @@ final class WhileDictatingAudioTests: XCTestCase {
         XCTAssertEqual(session.calls, [.active(false, .notifyOthersOnDeactivation)])
     }
 
-    func testKeyboardCategoryOptionsStayMixableWithoutDuckingForEveryLabChoice() {
-        for behavior in WhileDictatingAudioBehavior.allCases {
-            WhileDictatingAudioSettings(defaults: defaults).behavior = behavior
-            for bluetooth in [false, true] {
-                for isolation in [false, true] {
-                    let options = MicrophoneRoute.categoryOptions(
-                        allowingBluetooth: bluetooth, voiceIsolation: isolation
-                    )
-                    XCTAssertTrue(options.contains(.mixWithOthers))
-                    XCTAssertFalse(options.contains(.duckOthers))
-                    XCTAssertFalse(options.contains(.interruptSpokenAudioAndMixWithOthers))
-                }
+    func testKeyboardCategoryOptionsStayMixableWithoutDucking() {
+        for bluetooth in [false, true] {
+            for isolation in [false, true] {
+                let options = MicrophoneRoute.categoryOptions(
+                    allowingBluetooth: bluetooth, voiceIsolation: isolation
+                )
+                XCTAssertTrue(options.contains(.mixWithOthers))
+                XCTAssertFalse(options.contains(.duckOthers))
+                XCTAssertFalse(options.contains(.interruptSpokenAudioAndMixWithOthers))
             }
         }
     }

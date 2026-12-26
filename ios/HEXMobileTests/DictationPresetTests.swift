@@ -43,7 +43,6 @@ struct DictationPresetTests {
         for label in ["deployment", "GigaAM", String(localized: "Apply"), String(localized: "Keep mic warm")] {
             #expect(copy.contains(label))
         }
-        #expect(!copy.contains("110M"))
     }
 
     @MainActor @Test func englishOnlyDisclosesAnEnabledRelay() {

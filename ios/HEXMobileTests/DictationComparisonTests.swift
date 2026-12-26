@@ -104,7 +104,6 @@ struct DictationComparisonTests {
         #expect(sample.peak > 0)
         #expect(sample.peakResident > 0)
         #expect(sample.neural >= 0)
-        #expect(sample.available >= 0)
     }
 
     @Test func cpuControlChangesOnlyTheComputeUnits() throws {

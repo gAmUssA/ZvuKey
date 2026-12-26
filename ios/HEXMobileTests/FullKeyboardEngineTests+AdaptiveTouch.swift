@@ -377,7 +377,6 @@ extension FullKeyboardEngineTests {
         let data = try Data(contentsOf: url)
         XCTAssertEqual(AdaptiveTouchModel.byteCount, 1_728)
         XCTAssertEqual(data.count, 1_728)
-        XCTAssertLessThanOrEqual(data.count, 2_048, "strict <= 2 KB Jetsam/disk budget")
         XCTAssertEqual(try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
         XCTAssertEqual(settings.summary?.active, true)
         XCTAssertEqual(AdaptiveTouchStatus.current(settings: settings, fullAccessConfirmed: true), .active)

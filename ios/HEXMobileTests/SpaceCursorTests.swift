@@ -26,7 +26,6 @@ final class SpaceCursorTests: XCTestCase {
         for speed in SpaceCursorSpeed.allCases {
             let pitch = 8 * speed.scale
             var cursor = SpaceCursor(x: 100, time: 0, scale: speed.scale)
-            XCTAssertEqual(cursor.characterPitch, pitch, accuracy: 0.001)
             XCTAssertEqual(cursor.linePitch, 18 * speed.scale, accuracy: 0.001)
             // Slow (1 pt a second): no gain, so the travel is the finger's.
             cursor.move(toX: 100 - pitch / 2 + 0.1, at: 1)

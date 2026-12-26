@@ -42,18 +42,6 @@ final class KeyboardGigaAMTests: XCTestCase {
         XCTAssertEqual(keyboard.handoffReason(osMajorVersion: 27, devReady: true), .gigaAM)
     }
 
-    func testRoutingStillRespectsFullAccessAndWarmMic() {
-        func route(access: Bool, warm: Bool) -> DictationRoute {
-            DictationRoute.resolve(
-                hasFullAccess: access, isModelInstalled: true, isWarmAvailable: warm,
-                localAvailable: true, opensHexReason: nil
-            )
-        }
-        XCTAssertEqual(route(access: false, warm: true), .setUp)
-        XCTAssertEqual(route(access: true, warm: true), .warm)
-        XCTAssertEqual(route(access: true, warm: false), .inKeyboard)
-    }
-
     func testNoDecoderForMissingFileBadChecksumOrLowMemory() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

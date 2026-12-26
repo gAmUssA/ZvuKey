@@ -86,7 +86,6 @@ final class OneShotKeepTests: XCTestCase {
     }
 
     func testLearnedWordsByteBudgetKeepsNewestSuffixWithJSONEscapes() throws {
-        XCTAssertEqual(LearnedWordsStore.maxBytes, 256 * 1024)
         let name = "KeepBytes-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }

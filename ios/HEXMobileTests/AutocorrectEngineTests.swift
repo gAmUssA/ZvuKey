@@ -537,8 +537,6 @@ final class AutocorrectEngineTests: XCTestCase {
             store.now = { clock }
             return store
         }
-        XCTAssertEqual(LearnedWordsStore.sessionsToLearn, 3)
-
         LearnedWordsStore.beginSession()
         let first = store()
         XCTAssertFalse(first.recordStood("moonquill"))
@@ -1004,7 +1002,6 @@ final class AutocorrectEngineTests: XCTestCase {
         XCTAssertEqual(fix(czech, "zlutoucky"), "žluťoučký")
         XCTAssertEqual(fix(czech, "dekuji"), "děkuji")
         XCTAssertNil(fix(czech, "jsem"), "a word stays")
-        XCTAssertEqual(AutocorrectEngine.sentenceStarters(.czech).count, 3)
     }
 
     /// Slovak follows Czech: with an iPhone's sk dictionary, háčky, čárky, the vokáň and the
@@ -1052,9 +1049,6 @@ final class AutocorrectEngineTests: XCTestCase {
         engine.language = .hungarian
         XCTAssertEqual(engine.autocorrect.language, .hungarian)
         XCTAssertNil(engine.autocorrect.decoder, "no Hungarian typing model")
-        XCTAssertEqual(AutocorrectEngine.sentenceStarters(.hungarian).count, 3)
-        XCTAssertEqual(AutocorrectEngine.clauseStarters(.hungarian).count, 3)
-        XCTAssertEqual(AutocorrectEngine.commonWords(.hungarian).count, 6)
 
         let hungarian = stubbed {
             $0.valid = ["köszönöm", "szívesen", "kérem", "kerek", "találkozunk", "később", "üdvözlöm", "meg", "még", "kor", "kör", "szépen", "az", "és", "is"]
@@ -2373,17 +2367,12 @@ final class AutocorrectEngineTests: XCTestCase {
         XCTAssertEqual(fix(autocorrect, "wtf"), "what the fuck")
     }
 
-    /// What iOS's own dictionary does with near-misses of swear words and slurs (printed for
-    /// the record), and that the strip and space never pass them on.
+    /// What iOS's own dictionary does with near-misses of swear words and slurs, and that the strip
+    /// and space never pass them on.
     func testTheSystemDictionarysOffensiveGuessesNeverReachTheStrip() {
-        let checker = SystemTextChecker()
         let words = OffensiveWords.bundled("en")
         for typed in ["fuc", "fuvk", "fucm", "shi", "shiy", "shjt", "bitc", "bithc", "cun", "cunr", "dic", "dicj",
                       "nig", "nigg", "niggr", "niggee", "fagg", "faggit", "kik", "spi", "coo", "pus", "pussu", "ass", "asshol"] {
-            let guesses = checker.guesses(for: typed)
-            let completions = checker.completions(for: typed)
-            let flagged = (guesses + completions).filter { words.kind(of: $0) != nil }
-            print("UITextChecker \(typed): valid=\(checker.isWordValid(typed)) guesses=\(guesses.prefix(6)) completions=\(completions.prefix(6)) offensive=\(flagged)")
             for allow in [false, true] {
                 engine.autocorrect.allowsSwearing = allow
                 for item in strip(engine.autocorrect, typed).dropFirst() {

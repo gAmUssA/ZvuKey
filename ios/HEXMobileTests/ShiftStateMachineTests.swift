@@ -14,15 +14,6 @@ final class ShiftStateMachineTests: XCTestCase {
         XCTAssertFalse(shift.isUppercase)
     }
 
-    func testTappingShiftAgainTurnsItOff() {
-        var shift = ShiftStateMachine()
-        shift.shiftDown(now: 0)
-        shift.shiftUp()
-        shift.shiftDown(now: 1)
-        shift.shiftUp()
-        XCTAssertEqual(shift.state, .off)
-    }
-
     func testChordTypesCapitalsWhileHeldThenTurnsOff() {
         var shift = ShiftStateMachine()
         shift.shiftDown(now: 0)

@@ -148,11 +148,6 @@ struct RussianDictationReviewTests {
         #expect(copy.russianReview == developer)
         #expect(copy.heard == nil)
         #expect(copy.stages == nil)
-        let old = KeyboardSnapshot(state: .ready, heartbeat: 100, expiresAt: 160, transcript: "тест")
-        let legacy = try JSONEncoder().encode(old)
-        let payload = try #require(String(data: legacy, encoding: .utf8))
-        #expect(!payload.contains("russianReview"))
-        #expect(try JSONDecoder().decode(KeyboardSnapshot.self, from: legacy).russianReview == nil)
         let stale = KeyboardSnapshot(
             state: .transcribing, heartbeat: 1, expiresAt: 2, jobID: "job", resultID: "r",
             transcript: "текст", message: "old", messageAt: 1, russianReview: usual

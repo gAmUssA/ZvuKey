@@ -63,7 +63,6 @@ final class LanguageLearningTests: XCTestCase {
 
         journal.flush()
         let stored = TypingJournal.load(from: directory.appendingPathComponent(TypingJournal.fileName))
-        XCTAssertEqual(stored.corrections.first?.language, "en")
         XCTAssertEqual(
             stored.corrections.map(\.language).compactMap { $0 },
             ["en", "en", "fr", "fr", "en", "en", "fr", "fr"]

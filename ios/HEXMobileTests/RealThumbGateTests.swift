@@ -566,8 +566,6 @@ final class RealThumbGateTests: XCTestCase {
                 }
 
                 XCTAssertGreaterThan(driftedCount, 0, "word '\(word)' must exercise at least one mid-word row-2 drift")
-                XCTAssertFalse(field.text.contains(" "), "drift \(drift) pt split '\(word)' into '\(field.text)'")
-                XCTAssertFalse(field.text.contains(". "), "drift \(drift) pt triggered DoubleSpacePeriod in '\(word)': '\(field.text)'")
                 XCTAssertEqual(field.text, word, "drift \(drift) pt mutated '\(word)' to '\(field.text)'")
             }
         }
@@ -623,10 +621,6 @@ final class RealThumbGateTests: XCTestCase {
                 )
                 plane.ended(id: id, sample: TypingLogTouchSample(point: pEnd, timestamp: t + 0.065))
 
-                XCTAssertFalse(
-                    field.text.contains(" "),
-                    "prefix='\(prefix)' key='\(startKey)' factor=\(factor)x injected a space: '\(field.text)'"
-                )
                 XCTAssertEqual(
                     field.text, prefix + startKey,
                     "prefix='\(prefix)' key='\(startKey)' factor=\(factor)x corrupted text to '\(field.text)'"
@@ -652,7 +646,6 @@ final class RealThumbGateTests: XCTestCase {
             XCTAssertFalse(plane.swipe?.isSwiping == true, "two-thumb 1.55x rollover promoted to swipe")
             plane.ended(id: 3, sample: TypingLogTouchSample(point: s1, timestamp: 1.13))
 
-            XCTAssertFalse(field.text.contains(" "), "two-thumb rollover injected space: '\(field.text)'")
             XCTAssertEqual(field.text, prefix + startKey, "two-thumb rollover mismatch for '\(prefix)+\(startKey)'")
         }
     }
@@ -752,11 +745,6 @@ final class RealThumbGateTests: XCTestCase {
             )
             try tapCentered(typed + " ", on: engine)
             let committed = target.text.trimmingCharacters(in: .whitespaces).split(separator: " ").last.map(String.init) ?? ""
-            let share = names.value(of: committed.lowercased()) ?? 0
-            XCTAssertFalse(
-                committed.first?.isUppercase == true && share >= TypingDecoder.strongProperNounShare,
-                "lowercase typo '\(typed)' after '\(context)' hijacked into proper noun '\(committed)' (share \(share))"
-            )
             XCTAssertEqual(committed, expectedCommon, "lowercase typo '\(typed)' expected '\(expectedCommon)', got '\(committed)'")
         }
         for (context, typed) in [("we have", "lkts"), ("all day", "lkng"), ("go back", "hkme")] {

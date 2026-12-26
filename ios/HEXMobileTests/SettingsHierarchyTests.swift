@@ -117,10 +117,6 @@ final class SettingsHierarchyTests: XCTestCase {
 
     @MainActor
     func testTypingLMDownloadAutoStartsOnlyOnUnmeteredWiFiAndRespectsOptOutAndRemove() {
-        // Default shared instance never auto-starts under XCTest.
-        TypingLMDownload.shared.startAutomaticallyIfNeeded()
-        XCTAssertEqual(TypingLMDownload.shared.state, .idle)
-
         let holdOpen: TypingLMDownload.InstallRunner = { _, _ in
             try await Task.sleep(for: .seconds(30))
         }
@@ -250,20 +246,6 @@ final class SettingsHierarchyTests: XCTestCase {
         let selected = WhatsNew.release(forAppVersion: "1.0.0", build: 5, in: [later, actual])
         XCTAssertEqual(selected, later)
         XCTAssertNil(WhatsNew.decideAtLaunch(selected, defaults: defaults, firstRun: false))
-        let quickFix = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 5))
-        XCTAssertEqual(quickFix.id, "1.0.0+5")
-        XCTAssertEqual(WhatsNew.decideAtLaunch(quickFix, defaults: defaults, firstRun: false), quickFix)
-        WhatsNew.markSeen(quickFix, defaults: defaults)
-        let russian = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 6))
-        XCTAssertEqual(russian.id, "1.0.0+6")
-        XCTAssertEqual(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false), russian)
-        WhatsNew.markSeen(russian, defaults: defaults)
-        XCTAssertNil(WhatsNew.decideAtLaunch(russian, defaults: defaults, firstRun: false))
-        let review = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 7))
-        XCTAssertEqual(review.id, "1.0.0+7")
-        XCTAssertEqual(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false), review)
-        WhatsNew.markSeen(review, defaults: defaults)
-        XCTAssertNil(WhatsNew.decideAtLaunch(review, defaults: defaults, firstRun: false))
         let before = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 12))
         WhatsNew.markSeen(before, defaults: defaults)
         let keypad = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 13))

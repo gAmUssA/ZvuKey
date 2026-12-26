@@ -345,29 +345,6 @@ extension FullKeyboardEngineTests {
         }
     }
 
-    /// Suggestion slots update synchronously with static `UILabel`s and zero `CADisplayLink`
-    /// glyph-roll animations across keyboard appearances and field switches.
-    func testTheStripsWordsJustShowUntilTheKeyboardIsOnScreen() throws {
-        let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first)
-        let view = FullKeyboardView(model: KeyboardViewModel(), target: target)
-        view.frame = CGRect(x: 0, y: 0, width: 393, height: 254)
-        window.addSubview(view)
-        defer { view.removeFromSuperview() }
-        view.layoutIfNeeded()
-        let strip = view.stripView
-        func show(_ words: [String]) -> Double? {
-            strip.update(suggestions: words.map { KeyboardSuggestion(displayText: $0, replacement: $0, kind: .nextWord) }, showsUndo: false, statusText: nil)
-            strip.layoutIfNeeded()
-            return strip.debugMotionSample()["slot1"]
-        }
-        XCTAssertEqual(show(["I", "the", "I'm"]), 1)
-        XCTAssertEqual(show(["I", "The", "I’m"]), 1)
-        view.keyboardDidAppear()
-        XCTAssertEqual(show(["I", "They", "I’m"]), 1, "static UILabel settles immediately without display-link churn")
-        view.prepareForField()
-        XCTAssertEqual(show(["I", "There", "I’m"]), 1)
-    }
-
     /// The Hex key's menu ends with Open Hex: opening the menu opens nothing (#2707: only a tap
     /// that says Open Hex opens Hex), and a tap on the row closes the menu and opens Hex at Home.
     func testTheHexKeyMenusOpenHexOpensHexAtHomeOnlyWhenTapped() throws {

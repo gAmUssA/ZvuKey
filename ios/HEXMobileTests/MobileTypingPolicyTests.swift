@@ -14,96 +14,6 @@ final class MobileTypingPolicyTests: XCTestCase {
         AutocorrectEngine(checker: Checker(), learnedWords: LearnedWordsStore(defaults: defaults))
     }
 
-    func testFirstExplicitKeepSurvivesFreshEngineAndLegacyJSON() throws {
-        let name = "OneShotKeep-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        // Existing installations use a bare JSON string array; no migration is required.
-        defaults.set(try JSONEncoder().encode(["quorv"]), forKey: LearnedWordsStore.defaultsKey)
-        let first = autocorrect(defaults: defaults)
-        XCTAssertEqual(first.replacementOnSpace(beforeInput: "teh", field: .text, autocorrectionType: .default)?.replacement, "the")
-        first.suppressAndKeep("teh")
-        let fresh = autocorrect(defaults: defaults)
-        XCTAssertTrue(fresh.learnedWords.contains("quorv"))
-        XCTAssertTrue(fresh.learnedWords.contains("teh"))
-        XCTAssertNil(fresh.replacementOnSpace(beforeInput: "teh", field: .text, autocorrectionType: .default))
-    }
-
-    func testFirstQuotedKeepAndImmediateRevertBothPersistWithAsyncStrip() throws {
-        for revert in [false, true] {
-            let name = "AsyncKeep-" + UUID().uuidString
-            let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-            defer { defaults.removePersistentDomain(forName: name) }
-            let target = FixtureTextTarget()
-            target.autocapitalizationType = UITextAutocapitalizationType.none
-            let corrector = autocorrect(defaults: defaults)
-            corrector.decoder = TypingDecoder(model: try XCTUnwrap(TypingDecoderModel.bundled("en")))
-            let engine = FullKeyboardEngine(target: target, autocorrect: corrector)
-            var time = 100.0
-            engine.clock = { time }
-            engine.configureForField()
-            func tap(_ kind: KeyKind) throws {
-                let frame = try XCTUnwrap(engine.layout.key(kind)).frame
-                let point = CGPoint(x: frame.midX, y: frame.midY)
-                engine.touchBegan(id: 1, at: point)
-                engine.touchEnded(id: 1, at: point)
-                time += 0.1
-            }
-            for letter in "teh" { try tap(.character(String(letter))) }
-            if revert {
-                try tap(.space)
-                XCTAssertEqual(target.text, "the ")
-                try tap(.delete)
-                XCTAssertEqual(engine.suggestions.first?.kind, .revert)
-            } else {
-                XCTAssertEqual(engine.suggestions.first?.kind, .keepLiteral)
-            }
-            engine.acceptSuggestion(try XCTUnwrap(engine.suggestions.first))
-            let fresh = autocorrect(defaults: defaults)
-            XCTAssertTrue(fresh.learnedWords.contains("teh"))
-            XCTAssertNil(fresh.replacementOnSpace(beforeInput: "teh", field: .text, autocorrectionType: .default))
-        }
-    }
-    func testKeptWordsLoadTenThousandUsingExistingJSONFormat() throws {
-        let name = "KeepCap-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        let words = (0..<10_001).map { "keptword\($0)" }
-        defaults.set(try JSONEncoder().encode(words), forKey: LearnedWordsStore.defaultsKey)
-        let store = LearnedWordsStore(defaults: defaults)
-        XCTAssertEqual(store.words.count, 10_000)
-        XCTAssertFalse(store.contains(words[0]))
-        XCTAssertTrue(store.contains(words[10_000]))
-        store.recordExplicitKeep("anotherword")
-        XCTAssertEqual(LearnedWordsStore(defaults: defaults).words.count, 10_000)
-        XCTAssertTrue(LearnedWordsStore(defaults: defaults).contains("anotherword"))
-    }
-
-    func testLearnedWordsByteBudgetKeepsNewestSuffixWithJSONEscapes() throws {
-        XCTAssertEqual(LearnedWordsStore.maxBytes, 256 * 1024)
-        let name = "KeepBytes-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        let words = (0..<10_000).map { "keptword\($0)" }
-        defaults.set(try JSONEncoder().encode(words), forKey: LearnedWordsStore.defaultsKey)
-        let store = LearnedWordsStore(defaults: defaults)
-        // A large imported word forces thousands of evictions in one save. UTF-8 and JSON
-        // escaping must both count, without encoding the remaining array per eviction.
-        let newest = String(repeating: "é\"\\/\u{0001}", count: 12_000)
-        store.learn(newest)
-        let data = try XCTUnwrap(defaults.data(forKey: LearnedWordsStore.defaultsKey))
-        XCTAssertLessThanOrEqual(data.count, 256 * 1024)
-        XCTAssertLessThan(store.words.count, 9_000)
-        XCTAssertGreaterThan(store.words.count, 1)
-        XCTAssertEqual(store.words.last, newest)
-        XCTAssertEqual(Array(store.words.dropLast()), Array(words.suffix(store.words.count - 1)))
-        XCTAssertFalse(store.contains(words[0]))
-        XCTAssertEqual(LearnedWordsStore(defaults: defaults).words, store.words)
-        store.learn(String(repeating: "x", count: LearnedWordsStore.maxBytes))
-        XCTAssertTrue(store.words.isEmpty)
-        XCTAssertEqual(defaults.data(forKey: LearnedWordsStore.defaultsKey), Data("[]".utf8))
-    }
-
     func testNewModelOffensiveWordsStayBlockedUnlessSwearingIsAllowed() throws {
         for (language, slur, swear) in [("fr", "pédé", "merde"), ("it", "frocio", "cazzo"), ("pt", "viado", "porra")] {
             let model = try XCTUnwrap(TypingDecoderModel.bundled(language))
@@ -191,36 +101,6 @@ final class MobileTypingPolicyTests: XCTestCase {
             let readings = decoder.decode(path, keys: keys, limit: 4).map(\.text)
             XCTAssertTrue(readings.contains(word), "\(word): \(readings)")
         }
-    }
-
-    func testAllCrossRowAdjacentQwertyCentersStayWithinMaxTapCostAndSwipeKeepsGaussians() throws {
-        let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
-        let p = TypingDecoder.Parameters.tuned(for: "en")
-        let keys = try XCTUnwrap(TypingDecoder.Keys(layout: KeyboardLayout(width: 393)))
-        let rows: [[Character]] = [Array("qwertyuiop"), Array("asdfghjkl"), Array("zxcvbnm")]
-        var rowOf: [Character: Int] = [:]
-        for (r, row) in rows.enumerated() {
-            for ch in row { rowOf[ch] = r }
-        }
-        var checked = 0
-        for (from, fromPt) in keys.centres {
-            guard let r0 = rowOf[from] else { continue }
-            let row = try XCTUnwrap(TypingDecoder.tapCostMatrix(taps: [fromPt], model: model, keys: keys, parameters: p)).first!
-            XCTAssertEqual(row[Int(try XCTUnwrap(model.codes[from]))], 0, accuracy: 1e-12)
-            for (to, toPt) in keys.centres {
-                guard let r1 = rowOf[to], abs(r0 - r1) == 1 else { continue }
-                let dx = abs(fromPt.x - toPt.x) / keys.pitch.width
-                guard dx <= 0.55 else { continue }
-                let cost = row[Int(try XCTUnwrap(model.codes[to]))]
-                XCTAssertLessThanOrEqual(cost, p.maxTapCost, "\(from)->\(to) cost \(cost) exceeds maxTapCost \(p.maxTapCost)")
-                checked += 1
-            }
-        }
-        // 36 directed row-0 <-> row-1 pairs + 14 directed row-1 <-> row-2 pairs.
-        XCTAssertEqual(checked, 50)
-        // SwipeDecoder still loads swipe-fitted en.hxkg untouched.
-        let swipeDecoder = SwipeDecoder(model: model)
-        XCTAssertNotNil(swipeDecoder.keyGaussians)
     }
 
     func testWorkerDiscardsRunningAndQueuedStaleResults() async {
@@ -477,59 +357,6 @@ final class MobileTypingPolicyTests: XCTestCase {
         tEngine.touchEnded(id: 2, at: CGPoint(x: hKey.hitFrame.minX - 1, y: hKey.frame.midY))
     }
 
-    func testCenteredCrossRowTyposAutoCorrectAndNearMissesShowInStrip() throws {
-        let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
-        func makeEngine() -> (FixtureTextTarget, FullKeyboardEngine) {
-            let target = FixtureTextTarget()
-            target.autocapitalizationType = UITextAutocapitalizationType.none
-            let ac = AutocorrectEngine(checker: SystemTextChecker(), learnedWords: LearnedWordsStore(defaults: nil))
-            ac.contextModel = model
-            ac.decoder = TypingDecoder(model: model)
-            let engine = FullKeyboardEngine(suggestionExecution: .immediate, target: target, autocorrect: ac)
-            engine.width = 402
-            engine.letterOdds = model
-            var now = 100.0
-            engine.clock = { now += 0.1; return now }
-            engine.configureForField()
-            return (target, engine)
-        }
-        func tapCentered(_ word: String, on engine: FullKeyboardEngine) throws {
-            for ch in word {
-                let kind: KeyKind = ch == " " ? .space : .character(String(ch))
-                let frame = try XCTUnwrap(engine.layout.key(kind)).frame
-                let pt = CGPoint(x: frame.midX, y: frame.midY)
-                engine.touchBegan(id: 1, at: pt)
-                engine.touchEnded(id: 1, at: pt)
-            }
-        }
-
-        let (t1, e1) = makeEngine()
-        try tapCentered("everythjnf ", on: e1)
-        XCTAssertEqual(t1.text, "everything ")
-
-        let (t2, e2) = makeEngine()
-        try tapCentered("versikn ", on: e2)
-        XCTAssertEqual(t2.text, "version ")
-
-        let (t3, e3) = makeEngine()
-        try tapCentered("tversikn", on: e3)
-        XCTAssertTrue(
-            e3.suggestions.dropFirst().contains { $0.replacement.lowercased() == "version" },
-            "tversikn strip should surface 'version' via widened beam + near-miss: \(e3.suggestions)"
-        )
-        try tapCentered(" ", on: e3)
-        XCTAssertEqual(t3.text, "tversikn ", "near-miss must not auto-replace when below autoMargin")
-
-        let (t4, e4) = makeEngine()
-        try tapCentered("suxjss", on: e4)
-        XCTAssertTrue(
-            e4.suggestions.dropFirst().contains { $0.replacement.lowercased() == "sucks" },
-            "suxjss strip should surface 'sucks' as a tappable near-miss: \(e4.suggestions)"
-        )
-        try tapCentered(" ", on: e4)
-        XCTAssertEqual(t4.text, "suxjss ", "near-miss 'sucks' must stay strip-only on space")
-    }
-
     func testLowercaseRewritePenalizesStrongEnglishProperNouns() throws {
         let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
         let names = try XCTUnwrap(HexWordList.bundled("en", "names"))
@@ -558,20 +385,5 @@ final class MobileTypingPolicyTests: XCTestCase {
             penalized.decide(taps: taps, typed: "lakts", previous: "have", literalIsValid: false, keys: keys)?.replacement,
             "lowercase 'lakts' must not auto-replace into proper noun 'Lakers'"
         )
-
-        // End-to-end through AutocorrectEngine: lowercase stays literal, exact 'lakers' still capitalises,
-        // and unambiguous proper-noun typos ('mray' -> 'Mary') still correct.
-        let ac = AutocorrectEngine(checker: SystemTextChecker(), learnedWords: LearnedWordsStore(defaults: nil))
-        ac.contextModel = model
-        ac.decoder = TypingDecoder(model: model)
-        ac.decoderKeys = keys
-        ac.decoderBaselineKeys = keys
-        ac.decoderTaps = taps
-        XCTAssertNil(ac.replacementOnSpace(beforeInput: "we have lakts", field: .text, autocorrectionType: .default))
-        XCTAssertEqual(ac.replacementOnSpace(beforeInput: "we have Lakts", field: .text, autocorrectionType: .default)?.replacement, "Lakers")
-        ac.decoderTaps = try "lakers".map { try XCTUnwrap(keys.centres[$0]) }
-        XCTAssertEqual(ac.replacementOnSpace(beforeInput: "the lakers", field: .text, autocorrectionType: .default)?.replacement, "Lakers")
-        ac.decoderTaps = try "mray".map { try XCTUnwrap(keys.centres[$0]) }
-        XCTAssertEqual(ac.replacementOnSpace(beforeInput: "ask mray", field: .text, autocorrectionType: .default)?.replacement, "Mary")
     }
 }

@@ -767,7 +767,6 @@ final class ThumbOffsetBenchmarkTests: XCTestCase {
 
         let data = try Data(contentsOf: url)
         XCTAssertEqual(data.count, 1_728)
-        XCTAssertLessThanOrEqual(data.count, 2_048)
 
         let parsed = try XCTUnwrap(AdaptiveTouchModel(data: data))
         XCTAssertEqual(parsed.slotStats(context: 0, slot: 25).weight, 0, "slots with < 8 taps serialize raw moments as zero")

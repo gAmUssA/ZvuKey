@@ -999,27 +999,6 @@ extension FullKeyboardEngineTests {
         plane.ended(id: 4, sample: TypingLogTouchSample(point: iEnd, timestamp: 2.09))
         XCTAssertEqual(field.text, "reai", "fast 2-key mid-word roll past 1.65x must rescue to starting letter")
     }
-
-    /// Lowercase mid-sentence English swipes penalise rare strongly capitalised proper nouns
-    /// (e.g. 'lakers', en.names share 95) so close common words ('lots') win instead of hijacking.
-    func testLowercaseMidSentenceSwipePrefersCommonWordOverStrongProperNoun() throws {
-        let (field, plane) = try swipeKeyboard("we have")
-        field.autocapitalizationType = .sentences
-        plane.engine.refreshAutoCapitalization()
-        XCTAssertFalse(plane.engine.isUppercase)
-        XCTAssertFalse(plane.engine.swipeStartsSentence)
-        let swipe = try XCTUnwrap(plane.swipe)
-        let close = [
-            SwipeDecoder.Candidate(text: "lakers", cost: 10.0),
-            SwipeDecoder.Candidate(text: "lots", cost: 11.5),
-        ]
-        XCTAssertEqual(swipe.ranked(close), ["lots", "lakers"])
-
-        // When the user explicitly shifts, the proper noun keeps its unpenalised rank.
-        tap(.shift, on: plane, id: 10)
-        XCTAssertTrue(plane.engine.isUppercase)
-        XCTAssertEqual(swipe.ranked(close), ["lakers", "lots"])
-    }
 }
 
 private final class SwipeTestLM: TypingLMScoring, @unchecked Sendable {

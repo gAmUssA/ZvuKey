@@ -672,10 +672,6 @@ final class DictationSSOTTests: XCTestCase {
             ),
             line(.shortOfMemory)
         )
-        let reasons: [KeyboardParakeetSettings.UnavailableReason?] = [.shortOfMemory, .noNeuralEngine, .notOnNeuralEngine, .loadFailed, nil]
-        for reason in reasons {
-            XCTAssertFalse(line(reason)?.contains("right now") ?? true)
-        }
 
         // The two memory causes say their numbers, whole megabytes rounded down, when the keyboard
         // measured them; without them, the same words without numbers, never "0 MB".

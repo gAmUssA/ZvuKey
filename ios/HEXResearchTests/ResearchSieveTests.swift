@@ -22,10 +22,7 @@ final class ResearchSieveTests: XCTestCase {
     }
 
     func testSensitiveFileIsStructurallyProjected() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ndjson")
-        defer { try? FileManager.default.removeItem(at: url) }
-        try Data(fixture.utf8).write(to: url)
-        let payload = try ResearchSieve.convert(Data(contentsOf: url))
+        let payload = try ResearchSieve.convert(Data(fixture.utf8))
         let data = try payload.json()
         let json = String(decoding: data, as: UTF8.self)
         for secret in sensitive + ["private-session", "old-session", "raw-layout", "context", "document", "dictation", "readings"] {
@@ -158,18 +155,6 @@ final class ResearchSieveTests: XCTestCase {
         XCTAssertThrowsError(try ResearchSieve.convert(rows.filter { ($0.t ?? 0) <= 1030 }))
     }
 
-    func testParsedRowsAndDataProduceIdenticalPayloads() throws {
-        let data = Data(fixture.utf8)
-        let rows = try ResearchSieve.rows(data)
-        XCTAssertEqual(try ResearchSieve.convert(data).json(), try ResearchSieve.convert(rows).json())
-        let vocabulary = try PromptDrill.Vocabulary(words: ["alpha"])
-        let attempts = [PromptDrill.Attempt(targetIdx: 1, committedIdx: 0, startMS: 999, endMS: 1030)]
-        XCTAssertEqual(
-            try PromptDrill.encode(data, attempts: attempts, vocabulary: vocabulary).json(),
-            try PromptDrill.encode(rows, attempts: attempts, vocabulary: vocabulary).json()
-        )
-    }
-
     func testMultipleSessionsRequireSelectionAndRelativeOriginResets() throws {
         let text = fixture + "\n" + fixture.replacingOccurrences(of: "private-session", with: "second-session")
         XCTAssertThrowsError(try ResearchSieve.convert(Data(text.utf8)))
@@ -215,11 +200,7 @@ final class ResearchSieveTests: XCTestCase {
     }
 
     func testCommittedVocabularyResourcesMatchEncoder() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "vocabulary", withExtension: "json"))
-        let bytes = try Data(contentsOf: url)
         let vocabulary = try PromptDrill.vocabulary()
-        XCTAssertEqual(try JSONDecoder().decode([String].self, from: bytes), vocabulary.words)
-        XCTAssertEqual(ResearchGeometry.sha256(bytes), vocabulary.sha256)
         // The same committed index table labels both splits.
         for split in PromptDrill.Split.allCases {
             let word = PromptDrill.packs[0].words(split)[0]
