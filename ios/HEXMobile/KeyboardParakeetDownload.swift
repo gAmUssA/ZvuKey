@@ -126,6 +126,23 @@ final class KeyboardParakeetDownload {
     private(set) var state = State.idle
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var watching = false
+    /// Calls to `stop` still waiting for the cancelled download.
+    @ObservationIgnored private var stops = 0
+    @ObservationIgnored private var startsAfterStop = false
+    @ObservationIgnored private let download: Download
+
+    typealias Download = @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Void
+
+    /// Replaces `mayStart` in tests.
+    @ObservationIgnored private let mayStartOverride: (() -> Bool)?
+
+    init(
+        download: @escaping Download = { try await ParakeetTranscriber.downloadModel(progress: $0) },
+        mayStart: (() -> Bool)? = nil
+    ) {
+        self.download = download
+        mayStartOverride = mayStart
+    }
 
     /// What the download weighs: Parakeet V2's four models and vocabulary, about 464 MB.
     static let bytes: Int64 = 464_400_000
@@ -226,18 +243,16 @@ final class KeyboardParakeetDownload {
     }
 
     func startIfWanted() {
-        let settings = KeyboardParakeetSettings()
-        guard !LanguageSettings().englishOnly, settings.isEnabled, KeyboardParakeetSettings.fits(),
-              !isDownloaded, task == nil else {
+        guard stops == 0 else {
+            startsAfterStop = true
             return
         }
-        if !settings.isTurnedOnByHand { watch() }
-        guard Self.downloads(turnedOnByHand: settings.isTurnedOnByHand, hold: hold) else { return }
+        guard task == nil, mayStartOverride?() ?? mayStart() else { return }
         state = .downloading(0)
-        task = Task { [weak self] in
+        task = Task { [weak self, download] in
             do {
-                try await ParakeetTranscriber.downloadModel { fraction in
-                    Task { @MainActor in KeyboardParakeetDownload.shared.show(fraction) }
+                try await download { fraction in
+                    Task { @MainActor in self?.show(fraction) }
                 }
                 guard let self, !Task.isCancelled else { return }
                 self.task = nil
@@ -250,6 +265,16 @@ final class KeyboardParakeetDownload {
                 self.state = .failed(String(localized: "The speech model didn't download. Check your connection and try again."))
             }
         }
+    }
+
+    private func mayStart() -> Bool {
+        let settings = KeyboardParakeetSettings()
+        guard !LanguageSettings().englishOnly, settings.isEnabled, KeyboardParakeetSettings.fits(),
+              !isDownloaded else {
+            return false
+        }
+        if !settings.isTurnedOnByHand { watch() }
+        return Self.downloads(turnedOnByHand: settings.isTurnedOnByHand, hold: hold)
     }
 
     /// `--snap-state model-card-waiting|downloading|ready`: Home's card in each state on the
@@ -280,13 +305,21 @@ final class KeyboardParakeetDownload {
         state = .downloading(fraction)
     }
 
-    /// Stops it and waits until nothing writes to the folder any more.
-    func stop() async {
+    /// Stops it, waits until nothing writes to the folder any more, then runs `cleanUp`. A
+    /// download asked for meanwhile starts after that, so `cleanUp` never deletes its files.
+    func stop(cleanUp: () -> Void = {}) async {
+        stops += 1
         let running = task
-        task = nil
         running?.cancel()
         await running?.value
+        cleanUp()
+        stops -= 1
+        guard stops == 0 else { return }
+        task = nil
         state = .idle
+        guard startsAfterStop else { return }
+        startsAfterStop = false
+        startIfWanted()
     }
 
     func retry() {
@@ -356,10 +389,10 @@ extension DictationController {
     /// Hex itself dictates with it. Remove, where the keyboard can't use it, does the same with
     /// the switch left on; `startIfWanted` then never downloads it again there.
     func deleteKeyboardParakeet() {
-        let keeps = dictatesWithKeyboardParakeet
         Task {
-            await KeyboardParakeetDownload.shared.stop()
-            if !keeps {
+            await KeyboardParakeetDownload.shared.stop {
+                // Hex may have picked Parakeet V2 while the download stopped.
+                guard !self.dictatesWithKeyboardParakeet else { return }
                 try? FileManager.default.removeItem(at: ParakeetTranscriber.cacheDirectory)
             }
         }
