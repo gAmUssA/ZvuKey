@@ -212,6 +212,7 @@ private struct RepeatDeleteKey: View {
     let palette: KeyboardChromePalette
     var glyphOpacity: Double = 1
     let onDelete: () -> Void
+    @GestureState private var isTouching = false
     @State private var isPressing = false
     @State private var repeatTask: Task<Void, Never>?
 
@@ -229,6 +230,7 @@ private struct RepeatDeleteKey: View {
             .contentShape(RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous))
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .updating($isTouching) { _, touching, _ in touching = true }
                     .onChanged { _ in
                         guard !isPressing else { return }
                         isPressing = true
@@ -241,13 +243,20 @@ private struct RepeatDeleteKey: View {
                             }
                         }
                     }
-                    .onEnded { _ in
-                        isPressing = false
-                        repeatTask?.cancel()
-                        repeatTask = nil
-                    }
+                    .onEnded { _ in stopRepeating() }
             )
+            // A cancelled touch never reaches onEnded, nor does one whose key goes away.
+            .onChange(of: isTouching) { _, touching in
+                if !touching { stopRepeating() }
+            }
+            .onDisappear { stopRepeating() }
             .accessibilityLabel("Delete")
+    }
+
+    private func stopRepeating() {
+        isPressing = false
+        repeatTask?.cancel()
+        repeatTask = nil
     }
 }
 
