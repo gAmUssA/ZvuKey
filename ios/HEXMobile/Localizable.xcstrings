@@ -16106,6 +16106,214 @@
           }
         }
       }
+    },
+    "Tap for the letter. Flick for the corner symbol." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Касание вводит букву, движение вниз — символ из угла."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点输入字母，下拉输入角上的小符号。"
+          }
+        }
+      }
+    },
+    "em dash" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "длинное тире"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破折号"
+          }
+        }
+      }
+    },
+    "at sign" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "знак «собака»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艾特符号"
+          }
+        }
+      }
+    },
+    "Practice language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык упражнения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习语言"
+          }
+        }
+      }
+    },
+    "Insert %@ without a gesture" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести %@ без жеста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不用手势输入 %@"
+          }
+        }
+      }
+    },
+    "No corner symbol is available on this layout. Try another language or skip this lesson." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой раскладке нет символа в углу клавиши. Выберите другой язык или пропустите урок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此布局没有角标符号。可以切换语言或跳过本课。"
+          }
+        }
+      }
+    },
+    "You typed %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы ввели %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已输入 %@"
+          }
+        }
+      }
+    },
+    "Key flicks are off. Try the symbol here without changing your settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жесты вниз отключены. Нажмите кнопку ниже, чтобы ввести символ, не меняя настройки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下拉按键已关闭。用下方按钮试试输入符号，无需更改设置。"
+          }
+        }
+      }
+    },
+    "With VoiceOver on, use the button below to try the symbol." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver включён. Нажмите кнопку ниже, чтобы ввести символ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旁白已开启。用下方按钮试试输入符号。"
+          }
+        }
+      }
+    },
+    "Pull %@ down a little, then lift to type “%@”." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть потяните «%@» вниз и отпустите, чтобы ввести «%@»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住 %@ 稍稍下拉再松手，即可输入 %@。"
+          }
+        }
+      }
+    },
+    "Try again from the middle of the key. Lift before you reach the next row." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните с середины клавиши. Отпустите палец до следующего ряда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再试一次。从按键中间往下拉，在到达下一行前松手。"
+          }
+        }
+      }
+    },
+    "You typed “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы ввели «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已输入“%@”"
+          }
+        }
+      }
+    },
+    "Insert “%@” without a gesture" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести «%@» без жеста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不用手势输入“%@”"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

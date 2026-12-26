@@ -260,24 +260,33 @@ configuration](#reproduce-the-optional-build-12-configuration) to keep that expe
 
 1. Home should name the model and where it runs under **Dictation**. The Dictation
    page should start with the same model and the one in the keyboard.
-2. With GigaAM Dev selected and Parakeet Ultra downloaded, open **Models and downloads**
-   and choose **Standard speech models**, then Dev again while Ultra loads. The card
-   should name the model and its step. Neither change should download anything.
+2. With GigaAM Dev selected and Parakeet Ultra downloaded, tap **Change model**.
+   Read the keyboard behavior under each choice. Close the list without choosing.
+   Check that the model stayed the same. Choose **Standard speech models**, then
+   Dev again while Ultra loads. The card should name the model and its step.
+   Neither change should download anything.
 3. Repeat with **Speech model in keyboard** on and off, then right after a restart, when
    loading is slowest. Start a dictation and check that the page says why the model can't
    be changed until it ends.
 4. Lock the phone during a load, and try once in Airplane Mode. The page should recover
-   or offer a retry.
+   or offer a retry. In **Download or remove models**, check the installed and
+   available groups. Start an optional pack on Wi-Fi, cancel and retry. Watch for
+   verification before the pack appears under **Installed**. Check that the same
+   status appears on the pack’s settings page.
 
 **Corner symbols**
 
-5. In Notes, pull `e` down a little and let go: `3`. On ЙЦУКЕН pull `ю`: `—`. The pop-up
-   should show the symbol before you let go. Hold `е` for `ё` and `ь` for `ъ`.
+5. In **Try ZvuKey › Pull down for symbols**, tap and hold English `e` separately.
+   Neither should pass. Pull `e` down a little to type `3` without dragging the sheet.
+   Switch to Russian and pull `ю` for `—`. Repeat with left hints and the number
+   row on. English should now teach `a` for `@`. Repeat the pulls in Notes. Check
+   the symbol in the pop-up before you let go. Hold `е` for `ё` and `ь` for `ъ`.
 6. Type and swipe for a few minutes as usual, in both languages, with one thumb and with
    two. Count symbols you didn't mean and pulls that typed the letter. Swipe "in", "um",
    "он" and "от".
 7. Turn **Key flicks** off in Settings › Keyboard. The Russian symbols should disappear and
-   English holds should still work.
+   English holds should still work. In the lesson, use the button to insert the
+   symbol and check that the setting stays off.
 
 **Keypad**
 
@@ -290,28 +299,29 @@ configuration](#reproduce-the-optional-build-12-configuration) to keep that expe
 
 **VoiceOver**
 
-11. Check that model changes are announced once and that a number field's pad reads
-    1, 2, 3 across. With both pads on, the left one comes first. The letter keys have no
-    VoiceOver elements yet.
+11. Check that model changes are announced once, that download controls name the
+    pack, and that you can switch lesson languages and insert a symbol without
+    flicking. A number field's pad should read 1, 2, 3 across. With both pads on,
+    the left one comes first. The extension's letter keys have no VoiceOver elements yet.
 
 ### What to Test in build 13
 
 English:
 
-> - Pull a letter down a little to type the small symbol in its corner. Russian layouts now have symbols too. Did you ever get a symbol by accident while typing or swiping? You can turn this off in Settings, Keyboard, Key flicks.
+> - In Try ZvuKey, choose Pull down for symbols. Practice in English and Russian, then try it in Notes. Did any symbols appear by accident while typing or swiping? You can turn this off in Settings › Keyboard › Key flicks.
 > - Need to type many digits? Tap 123, then the key with dots. ABC takes you back.
 > - iPhone Duo: turn on Keypad on both sides in Settings, Keyboard, and type with both thumbs.
-> - Settings, Dictation now starts with the model in use and where it runs. If a model can’t be changed yet, the page says why.
+> - In Settings › Dictation, tap Change model. Does each choice tell you when the keyboard will open ZvuKey? Check the list of installed and available downloads.
 > - Your settings and downloaded models should be the same after the update.
 >
 > In your feedback, include your iPhone model, iOS version and keyboard layout. Please use sample text, not private messages.
 
 Russian:
 
-> - Чуть потяните букву вниз, чтобы ввести маленький символ из её угла. Теперь символы есть и в русских раскладках. Появлялись ли они случайно, когда вы печатали или вели пальцем по буквам? Это можно выключить: «Настройки», «Клавиатура», «Смахивание по клавише».
+> - В «Уроках ZvuKey» выберите «Символы движением вниз». Попробуйте обе раскладки, затем повторите в «Заметках». Появлялись ли символы случайно при печати или свайпе? Жест можно отключить в «Настройках» › «Клавиатура» › «Смахивание по клавише».
 > - Нужно ввести много цифр? Нажмите 123, затем клавишу с точками. Клавиша ABC вернёт буквы.
 > - iPhone Duo: включите «Цифры с двух сторон» в настройках клавиатуры и печатайте двумя большими пальцами.
-> - Раздел «Диктовка» теперь начинается с текущей модели и показывает, где она работает. Если модель пока нельзя сменить, там написано почему.
+> - В разделе «Диктовка» нажмите «Сменить модель». Понятно ли, когда клавиатура откроет ZvuKey? Проверьте списки установленных и доступных для загрузки моделей.
 > - После обновления настройки и загруженные модели должны остаться прежними.
 >
 > В отзыве укажите модель iPhone, версию iOS и раскладку. Используйте примеры текста, а не личные сообщения.

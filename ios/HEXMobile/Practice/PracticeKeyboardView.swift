@@ -31,6 +31,12 @@ final class PracticeKeys: UIView {
         plane = KeyboardKeyPlaneView(engine: practice.engine)
         super.init(frame: .zero)
         addSubview(plane)
+        // Claim drags that start on a key before the sheet can cancel them for dismissal.
+        // The plane still needs the original touches to distinguish flicks, swipes and holds.
+        let keyPan = UIPanGestureRecognizer()
+        keyPan.cancelsTouchesInView = false
+        keyPan.delaysTouchesEnded = false
+        plane.addGestureRecognizer(keyPan)
         plane.palette = FullKeyboardPalette(isDark: true)
         plane.keyHintsOnLeft = practice.keyHintsOnLeft
         practice.engine.onChange = { [weak self] in
@@ -63,6 +69,19 @@ final class PracticeKeys: UIView {
     }
 
     // The plane draws glyphs directly. Give VoiceOver the same labels, frames and actions.
+    private func title(for key: KeyboardKey) -> String? {
+        switch key.kind {
+        case .character: practice.engine.keycapLabel(for: key)
+        case .delete: String(localized: "Delete")
+        case .shift: String(localized: "Shift")
+        case .space: String(localized: "Space")
+        case .returnKey: String(localized: "Return")
+        case .layerSwitch(.keypad): String(localized: "Keypad")
+        case .layerSwitch: key.label
+        case .hex, .globe, .emoji, .dismiss: nil
+        }
+    }
+
     private func updateAccessibleKeys() {
         let engine = practice.engine
         let outputs = engine.translitHints
@@ -72,17 +91,7 @@ final class PracticeKeys: UIView {
         uppercase = engine.isUppercase
         hints = outputs
         accessibilityElements = engine.layout.keys.compactMap { key -> PracticeKey? in
-            let title: String
-            switch key.kind {
-            case .character: title = engine.keycapLabel(for: key)
-            case .delete: title = String(localized: "Delete")
-            case .shift: title = String(localized: "Shift")
-            case .space: title = String(localized: "Space")
-            case .returnKey: title = String(localized: "Return")
-            case .layerSwitch(.keypad): title = String(localized: "Keypad")
-            case .layerSwitch: title = key.label
-            case .hex, .globe, .emoji, .dismiss: return nil
-            }
+            guard let title = self.title(for: key) else { return nil }
             let item = PracticeKey(accessibilityContainer: self)
             item.accessibilityFrameInContainerSpace = key.frame
             item.accessibilityIdentifier = "practice.key.\(title.lowercased())"

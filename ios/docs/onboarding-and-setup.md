@@ -78,15 +78,24 @@ this visit. **Try again** clears the current input.
 | Phrase | `ya lyublyu tebya` | я люблю тебя |
 | Swipe | Slide through `shkola` in one gesture | школа |
 | Languages | Swipe across the space bar | Русский → English |
+| Pull down for symbols | Pull down on English `e` or Russian `ю` and lift | `3` or `—` |
 | Optional dictation | Use ZvuKey in the lesson’s text field | A new dictation is inserted |
 
-The first five lessons run the regular keyboard engine and touch handling in
+The first six lessons run the regular keyboard engine and touch handling in
 the app. The swipe lesson uses the keyboard’s bundled Russian dictionary.
 Practice has its own temporary text target with no shared learned words,
 journal or typing log. Leaving a lesson discards the text. Closing practice
 clears the checkmarks. Dictation uses the installed keyboard with its usual
 permissions and speech settings. A new insertion ID and text in the field
 confirm that ZvuKey supplied the dictation.
+
+**Pull down for symbols** uses the hints on the practice keyboard. With
+**Number row** on, try `a` for `@` instead of `e` for `3`. The sample key
+mirrors the side chosen for hints. Taps and holds do not count as flicks.
+The button below the example inserts the same symbol without a gesture.
+With VoiceOver on or **Key flicks** off, the lesson hides the practice
+keyboard and keeps this button. You can switch between English and Russian
+without changing the installed layouts. **Try again** keeps the chosen language.
 
 **Use in apps → Add layouts** saves English, ЙЦУКЕН, the selected phonetic
 map and Транслит. Existing languages stay in order, including the language
