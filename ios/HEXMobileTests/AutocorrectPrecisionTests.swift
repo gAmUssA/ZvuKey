@@ -232,14 +232,17 @@ final class AutocorrectPrecisionTests: XCTestCase {
         checker.warmUp()
 
         // Tapping "tallow" with a slight drift on 't' (still well inside 't's keycap) must stay nil replacement.
-        for word in ["tallow", "falcons", "orchards", "glaciers"] where checker.isWordValid(word) {
+        for word in ["tallow", "falcons", "orchards", "glaciers"] {
+            XCTAssertTrue(checker.isWordValid(word), word)
             var taps: [CGPoint] = []
             for (idx, ch) in word.enumerated() {
                 let f = layout.key(.character(String(ch)))!.frame
                 taps.append(CGPoint(x: f.midX + (idx == 0 ? 11.0 : 0), y: f.midY + (idx == 0 ? 4.0 : 0)))
             }
-            let decision = decoder.decide(taps: taps, typed: word, previous: "the", literalIsValid: true, keys: keys)
-            XCTAssertNil(decision?.replacement, "\(word) was wrongly rewritten to \(String(describing: decision?.replacement))")
+            let decision = try XCTUnwrap(
+                decoder.decide(taps: taps, typed: word, previous: "the", literalIsValid: true, keys: keys), word
+            )
+            XCTAssertNil(decision.replacement, "\(word) was wrongly rewritten to \(String(describing: decision.replacement))")
         }
     }
 }

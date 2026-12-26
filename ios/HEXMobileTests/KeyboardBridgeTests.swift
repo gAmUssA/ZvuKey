@@ -667,6 +667,23 @@ final class KeyboardBridgeTests: XCTestCase {
         )
     }
 
+    func testFillersLeaveNoStrayMarksAndKeepLineBreaks() {
+        for (heard, expected) in [
+            ("Um. Hello there", "Hello there."),
+            ("Um. Uh. Hello there", "Hello there."),
+            ("We left. Uh! Then it rained", "We left. Then it rained."),
+            ("See you, uh.", "See you."),
+            ("See you uh, um?", "See you?"),
+            ("First, um, call the bank", "First, call the bank."),
+            ("milk um\neggs", "Milk.\nEggs."),
+            ("milk\num, eggs", "Milk.\nEggs."),
+            ("milk\nUm.\neggs", "Milk.\nEggs."),
+            ("Umbrella. Ahead", "Umbrella. Ahead."),
+        ] {
+            XCTAssertEqual(TranscriptFormatter.format(heard, style: .polished, language: "en-US"), expected, heard)
+        }
+    }
+
     func testSmartInsertionSpacingRespectsSurroundingContext() {
         XCTAssertEqual(
             TranscriptFormatter.insertionText(for: "world.", beforeContext: "Hello", afterContext: nil),
