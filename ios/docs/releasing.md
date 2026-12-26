@@ -3,7 +3,7 @@
 Part of [ZvuKey for iPhone](../README.md).
 
 For this fork, use the [ZvuKey TestFlight guide](testflight.md) and
-[local signing setup](../Signing/README.md). The tag script, release schedule
+[local signing setup](../Signing/README.md). The release schedule
 and TestFlight team below belong to upstream Hex.
 
 [Hex Mobile in App Store Connect](https://appstoreconnect.apple.com/apps/6836837368/testflight/ios)
@@ -14,8 +14,8 @@ from desktop releases. The marketing version stays fixed across beta builds.
 `MARKETING_VERSION` stays 9.0.0 for TestFlight, so every `dev` build reaches testers
 without a new beta review; it's never submitted to the App Store. App Store releases are
 1.0.x and use their own version. Apple rejects any upload below the highest approved App
-Store version, so TestFlight's version must stay above every App Store release. To build one, run `scripts/marketing-release.sh <version> [commit]`, which pushes
-the tag `ios-beta-appstore-<version>` (e.g. `ios-beta-appstore-1.0.0`) on that `dev` commit:
+Store version, so TestFlight's version must stay above every App Store release. To build one, upstream pushes
+the tag `ios-beta-appstore-<version>` (e.g. `ios-beta-appstore-1.0.0`) on a `dev` commit:
 it matches the Xcode Cloud start condition, and `ci_scripts/ci_post_clone.sh` stamps that
 version into `project.yml` before generating the project. Once Apple approves a
 version, later uploads must be higher than it. Hex Mobile is iPhone only (`TARGETED_DEVICE_FAMILY` 1).

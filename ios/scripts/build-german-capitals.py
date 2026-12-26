@@ -178,14 +178,6 @@ def percent(capitalized_count, total):
     return (200 * capitalized_count + total) // (2 * total)
 
 
-def read_counts(path):
-    counts = {}
-    for line in open(path, "rb"):
-        token, count = line.rstrip(b"\n").split(b"\t")
-        counts[token] = int(count)
-    return counts
-
-
 def model_counts(model_path):
     """The merged corpus counts of every token the rules can ask for, from the cache if kept.
 
@@ -204,7 +196,7 @@ def model_counts(model_path):
     work = os.path.join(WORK, hashlib.sha256(b"\n".join(sorted(tokens))).hexdigest()[:16])
     merged = os.path.join(work, "counts.tsv")
     if os.path.exists(merged):
-        counts = read_counts(merged)
+        counts = merge_counts([merged])
         print(f"{merged}: {len(counts):,} tokens counted earlier", flush=True)
         return words, counts
     os.makedirs(work, exist_ok=True)
@@ -220,12 +212,6 @@ def model_counts(model_path):
     for part in parts:
         os.remove(part)
     return words, counts
-
-
-def share_of(word, low, cap):
-    """The share of the word's corpus occurrences written with a capital, 0-100."""
-    total = low[word] + cap[word]
-    return percent(cap[word], total) if total else 0
 
 
 def conjugation(word, low, cap, infinitive, min_low, min_share, min_ratio, max_ratio):
@@ -292,7 +278,7 @@ def build(model_path, out_path):
         total = low[w] + cap[w]
         if total < MIN_TOTAL:
             continue
-        p = share_of(w, low, cap)
+        p = percent(cap[w], total)
         if p < SOMETIMES:
             continue
         if p > CAP:

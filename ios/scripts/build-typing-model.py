@@ -20,7 +20,7 @@ ranked by their counts with the rest. The capitals of the first come from the ph
 (iOS) and en.capitals (Android); the second are written to <output>.spellings beside the model, one
 word<TAB>spelling line each, sorted by UTF-8 bytes.
 Last, after pairs are counted (the books barely have them), words newer than the books: the 2023-2025
-English news of the Leipzig Corpora Collection (ENGLISH_NEWS, CC BY 4.0, pinned by size and
+English news of the Leipzig Corpora Collection (ENGLISH_NEWS, CC BY 4.0, pinned by
 SHA-256), each a word the vocabulary lacks that NEWS_SITES news sites use, NAME_LETTERS letters or
 more and not an acronym ("ChatGPT", "TikTok", "Nvidia", "wellbeing"), at the count its share of the
 news stands for; its commonest spelling after a sentence's first word goes to <output>.spellings
@@ -274,18 +274,16 @@ def scowl_spellings(work):
     return spellings
 
 
-def news_input(name, work):
-    """`name` from ENGLISH_NEWS in `work`, fetched once and checked against its size and SHA-256."""
+def checked_input(inputs, name, work):
+    """`name` from `inputs` in `work`, fetched once and checked against its SHA-256."""
     import hashlib
-    url, _, size, digest = ENGLISH_NEWS[name]
+    url, *_, digest = inputs[name]
     path = os.path.join(work, name)
     fetch(url, path)
-    h = hashlib.sha256()
     with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    if os.path.getsize(path) != size or h.hexdigest() != digest:
-        sys.exit(f"{path}: {os.path.getsize(path)} bytes, SHA-256 {h.hexdigest()}; expected {size}, {digest}")
+        got = hashlib.file_digest(f, "sha256").hexdigest()
+    if got != digest:
+        sys.exit(f"{path}: {os.path.getsize(path)} bytes, SHA-256 {got}; expected {digest}")
     return path
 
 
@@ -302,7 +300,7 @@ def news_counts(work):
         word = re.compile(r"[^\w'’]*([A-Za-z]+)(?:['’][sS])?[^\w'’]*")
         site_ids = {}
         for name in ENGLISH_NEWS:
-            with tarfile.open(news_input(name, work)) as t:
+            with tarfile.open(checked_input(ENGLISH_NEWS, name, work)) as t:
                 files = {m.name.rsplit("-", 1)[-1]: m for m in t.getmembers() if m.isfile()}
                 def text(kind):
                     return io.TextIOWrapper(t.extractfile(files[kind]), encoding="utf-8", errors="replace")
@@ -446,7 +444,29 @@ def main(lang, work, out_path):
                 f.write(f"{w}\t{spellings[w]}\n")
         print(f"{os.path.splitext(out_path)[0]}.spellings: {len(spellings)} spellings")
 
-
+def pack_hxtm(lang, letters, words, costs, pairs):
+    """The HXTM v3 file: `letters` as (character, code, base code), `words` encoded and sorted with
+    their `costs`, and `pairs` sorted as (first word, second word, cost)."""
+    rows = [0] * (len(words) + 1)
+    for a, _, _ in pairs:
+        rows[a + 1] += 1
+    for i in range(len(words)):
+        rows[i + 1] += rows[i]
+    offsets = [0]
+    for w in words:
+        offsets.append(offsets[-1] + len(w))
+    out = bytearray(b"HXTM")
+    out += struct.pack("<IIIII", 3, len(words), len(pairs), offsets[-1], len(letters))
+    out += lang.encode("ascii").ljust(4, b"\0")
+    for c, code, base in letters:
+        out += struct.pack("<IBBH", ord(c), code, base, 0)
+    out += struct.pack(f"<{len(offsets)}I", *offsets)
+    out += bytes(costs)
+    out += b"\0" * (-len(out) % 4)
+    out += struct.pack(f"<{len(rows)}I", *rows)
+    out += struct.pack(f"<{len(pairs)}I", *(b for _, b, _ in pairs))
+    out += bytes(c for _, _, c in pairs)
+    return out + b"".join(words)
 def write_model(lang, vocab, total, pairs, out_path, min_pair=MIN_PAIR):
     scalars = sorted({c for w in vocab for c in w})
     code = {c: i + 1 for i, c in enumerate(scalars)}
@@ -473,48 +493,12 @@ def write_model(lang, vocab, total, pairs, out_path, min_pair=MIN_PAIR):
             scored.append((gain, index[a], index[b], min(p, 1.0)))
     scored.sort(reverse=True)
     kept = sorted((a, b, p) for _, a, b, p in scored[:budget])
-    rows = [0] * (len(words) + 1)
-    for a, _, _ in kept:
-        rows[a + 1] += 1
-    for i in range(len(words)):
-        rows[i + 1] += rows[i]
-
-    offsets, at = [], 0
-    for w in words:
-        offsets.append(at)
-        at += len(enc[w])
-    offsets.append(at)
-    out = bytearray(b"HXTM")
-    out += struct.pack("<IIIII", 3, len(words), len(kept), len(blob), len(scalars))
-    out += lang.encode("ascii").ljust(4, b"\0")
-    for c in scalars:
-        out += struct.pack("<IBBH", ord(c), code[c], base(c), 0)
-    out += struct.pack(f"<{len(offsets)}I", *offsets)
-    out += bytes(cost(vocab[w] / total) for w in words)
-    out += b"\0" * (-len(out) % 4)
-    out += struct.pack(f"<{len(rows)}I", *rows)
-    out += struct.pack(f"<{len(kept)}I", *(b for _, b, _ in kept))
-    out += bytes(cost(p) for _, _, p in kept)
-    out += blob
+    out = pack_hxtm(lang, [(c, code[c], base(c)) for c in scalars], [enc[w] for w in words],
+                    [cost(vocab[w] / total) for w in words], [(a, b, cost(p)) for a, b, p in kept])
     with open(out_path, "wb") as f:
         f.write(out)
     print(f"{out_path}: {lang}, {len(words)} words, {len(kept)} pairs of {len(scored)} useful, "
           f"{len(scalars)} letters, {len(out) / 1e6:.2f} MB")
-
-
-def polish_input(name, work):
-    """`name` from POLISH_INPUTS in `work`, fetched once and checked against its SHA-256."""
-    import hashlib
-    url, _, digest = POLISH_INPUTS[name]
-    path = os.path.join(work, name)
-    fetch(url, path)
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    if h.hexdigest() != digest:
-        sys.exit(f"{path}: SHA-256 {h.hexdigest()}, expected {digest}")
-    return path
 
 
 POLISH_WORD = re.compile("[" + LETTERS["pl"] + "]+")
@@ -542,7 +526,7 @@ def polish_counts(source, work):
                     pairs[k] = pairs.get(k, 0) + count
             prev = w
     if source == "parlamint":
-        path = polish_input("ParlaMint-PL.tgz", work)
+        path = checked_input(POLISH_INPUTS, "ParlaMint-PL.tgz", work)
         seg = re.compile(r"<seg\b[^>]*>(.*?)</seg>", re.S)
         with tarfile.open(path) as t:
             for m in t:
@@ -554,7 +538,7 @@ def polish_counts(source, work):
                     add(POLISH_TOKEN.findall(unicodedata.normalize("NFC", body).lower()))
         return words, pairs
     for n in (1, 2):
-        path = polish_input(f"nkjp-{n}grams.gz", work)
+        path = checked_input(POLISH_INPUTS, f"nkjp-{n}grams.gz", work)
         with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
             for line in f:
                 parts = line.split()
@@ -575,7 +559,7 @@ def polish_counts(source, work):
 
 
 def polimorf_forms(work):
-    path = polish_input("polimorf.tab.gz", work)
+    path = checked_input(POLISH_INPUTS, "polimorf.tab.gz", work)
     forms = set()
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:

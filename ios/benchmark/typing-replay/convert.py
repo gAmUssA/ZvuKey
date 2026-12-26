@@ -197,9 +197,6 @@ def howweswipe_log(stream, session, writer, limit, stats):
         gestures, first = [], None
         for rows in chosen:
             rows = sorted(rows, key=lambda row: row["time"])
-            if not rows:
-                gestures = []
-                break
             start = rows[0]["time"]
             if first is None:
                 first = start
@@ -211,9 +208,6 @@ def howweswipe_log(stream, session, writer, limit, stats):
                  for row in rows),
                 start=start - first,
             ))
-        if not gestures:
-            stats["short"] += 1
-            continue
         writer.write("howweswipe", session, words, "gestures", gestures)
         stats["words"] += len(words)
 
@@ -245,7 +239,7 @@ def howweswipe(paths, writer, limit):
     print(
         f"howweswipe: {writer.count} sentences, {stats['words']} words, {stats['logs']} logs, "
         f"{stats['rows']} rows, {stats['chunks']} swipes; skipped {stats['incomplete']} incomplete "
-        f"sentences, {stats['short']} empty gestures",
+        "sentences",
         file=sys.stderr,
     )
 

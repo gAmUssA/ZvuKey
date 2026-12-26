@@ -19,7 +19,7 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -42,17 +42,8 @@ def default_cache_dir() -> Path:
 
 
 def load_english_vocab() -> set[str]:
-    b = MODEL_PATH.read_bytes()
-    magic, _, words_n, _, blob_len, letters_n = struct.unpack_from("<4sI4I", b, 0)
-    if magic != b"HXTM":
-        raise RuntimeError(f"unexpected typing model header {magic!r} in {MODEL_PATH}")
-    chars = [" "] * (letters_n + 1)
-    for i in range(letters_n):
-        scalar, code = struct.unpack_from("<IB", b, 28 + 8 * i)
-        chars[code] = chr(scalar)
-    offsets = struct.unpack_from(f"<{words_n + 1}I", b, 28 + 8 * letters_n)
-    base = len(b) - blob_len
-    vocab = {"".join(chars[c] for c in b[base + offsets[i] : base + offsets[i + 1]]) for i in range(words_n)}
+    load_hxtm = runpy.run_path(str(IOS_DIR / "scripts/build-modern-hextm.py"))["load_hxtm"]
+    vocab = set(load_hxtm(MODEL_PATH)[1])
     if DICT_SWIFT.exists():
         txt = DICT_SWIFT.read_text(encoding="utf-8")
         for match in re.findall(r'"([a-zA-Z]+\'[a-zA-Z]+)"', txt):

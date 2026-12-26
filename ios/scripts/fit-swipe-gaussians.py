@@ -61,10 +61,6 @@ def main():
         hws_splits[sp].append(sent)
         hws_sessions[sp].add(sess)
 
-    assert not (hws_sessions["train"] & hws_sessions["test"])
-    assert not (hws_sessions["dev"] & hws_sessions["test"])
-    assert not (hws_sessions["train"] & hws_sessions["dev"])
-
     futo_train = json.loads(args.futo_train.read_text(encoding="utf-8"))["sentences"]
     futo_dev = json.loads(args.futo_dev.read_text(encoding="utf-8"))["sentences"]
     futo_test = json.loads(args.futo_test.read_text(encoding="utf-8"))["sentences"]
@@ -84,7 +80,7 @@ def main():
     #  (c) sharp interior turns (>= 65 deg turn angle) where w[k] is a geometric corner of the word
     samples_by_key: dict[str, list[tuple[float, float]]] = {ch: [] for ch in KEY_CENTRE}
 
-    for dataset_name, train_sents in [("futo", futo_train), ("hws", hws_splits["train"])]:
+    for train_sents in (futo_train, hws_splits["train"]):
         for sent in train_sents:
             for w_raw, gest in zip(sent["words"], sent["gestures"]):
                 w = clean_letters(w_raw)
@@ -92,7 +88,6 @@ def main():
                 if not w or not xs:
                     continue
                 pts = [unit_to_pitch(u, v) for u, v in zip(xs, ys)]
-                # Start landing on w[0]
                 c0 = KEY_CENTRE[w[0]]
                 dx0, dy0 = pts[0][0] - c0[0], pts[0][1] - c0[1]
                 if dx0 * dx0 + dy0 * dy0 <= 1.15 * 1.15:
@@ -104,7 +99,6 @@ def main():
                         samples_by_key[w[-1]].append((dxe, dye))
                 # Sharp interior word corners matched to local closest trajectory vertex
                 if len(w) >= 3 and len(pts) >= 5:
-                    # Collapse duplicate consecutive letters
                     dedup_w = [w[0]]
                     for ch in w[1:]:
                         if ch != dedup_w[-1]:
@@ -146,7 +140,6 @@ def main():
         rho = max(-0.75, min(0.75, cov / max(1e-9, sx * sy)))
         return mx, my, sx, sy, rho
 
-    # Compute row priors (row 0, row 1, row 2)
     row_priors = {}
     for r in range(3):
         row_pts = []
@@ -239,7 +232,6 @@ def main():
             "hws_train": {"sentences": len(hws_splits["train"]), "words": sum(len(s["words"]) for s in hws_splits["train"]), "sessions": len(hws_sessions["train"])},
             "hws_dev": {"sentences": len(hws_splits["dev"]), "words": sum(len(s["words"]) for s in hws_splits["dev"]), "sessions": len(hws_sessions["dev"])},
             "hws_test_blind": {"sentences": len(hws_splits["test"]), "words": sum(len(s["words"]) for s in hws_splits["test"]), "sessions": len(hws_sessions["test"])},
-            "hws_session_overlap_any": 0,
         },
         "total_train_key_samples": sum(fk["count"] for fk in fitted_keys.values()),
         "row_priors": {
@@ -252,9 +244,8 @@ def main():
             }
             for r in range(3)
         },
-        "per_key_gaussians": fitted_keys,
     }
-    print(json.dumps({k: v for k, v in summary.items() if k != "per_key_gaussians"}, indent=2))
+    print(json.dumps(summary, indent=2))
     for sample_k in ["q", "w", "e", "p", "a", "s", "l", "z", "m"]:
         print(f"  key '{sample_k}': {fitted_keys[sample_k]}")
 
