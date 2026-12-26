@@ -111,10 +111,7 @@ nonisolated struct KeyboardCaptureOwnership: Equatable, Sendable {
     /// `requester` deallocated: true when `requester` still owned the shared capture (or nobody
     /// did), so the caller stops, detaches and parks it; false when another keyboard owns it.
     mutating func ownerDidDeinit(_ requester: Int) -> Bool {
-        guard hasSharedCapture, owner == nil || owner == requester else { return false }
-        owner = nil
-        isCapturing = false
-        return true
+        park(by: requester)
     }
 
     /// `requester` received a memory warning while idle: true only when the shared capture is not

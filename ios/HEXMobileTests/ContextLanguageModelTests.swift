@@ -50,23 +50,6 @@ final class ContextLanguageModelTests: XCTestCase {
         }
     }
 
-    private final class FailureCollector: @unchecked Sendable {
-        private let lock = NSLock()
-        private var messages: [String] = []
-
-        func record(_ message: String) {
-            lock.lock()
-            messages.append(message)
-            lock.unlock()
-        }
-
-        func snapshot() -> [String] {
-            lock.lock()
-            defer { lock.unlock() }
-            return messages
-        }
-    }
-
     private static func appendUInt32(_ value: UInt32, to data: inout Data) {
         var le = value.littleEndian
         withUnsafeBytes(of: &le) { data.append(contentsOf: $0) }

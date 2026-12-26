@@ -87,15 +87,8 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
         }
 
         static func current() -> Memory {
-            var info = task_vm_info_data_t()
-            var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-            let result = withUnsafeMutablePointer(to: &info) {
-                $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                    task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-                }
-            }
             let available = Int(os_proc_available_memory())
-            guard result == KERN_SUCCESS else { return Memory(footprint: 0, available: available, neural: 0) }
+            guard let info = processMemory() else { return Memory(footprint: 0, available: available, neural: 0) }
             return Memory(
                 footprint: Int(info.phys_footprint),
                 available: available,
@@ -493,13 +486,14 @@ nonisolated final class KeyboardNeuralLM: TypingLMScoring, @unchecked Sendable {
     /// holds what it compiled: iOS may empty Caches, and then a load is a first load again.
     private func hasLoadedBefore(_ name: String) -> Bool {
         guard local.string(forKey: Self.loadedKey) == name else { return false }
+        return Self.compiledCaches.contains { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    /// Where Core ML keeps what it compiled for this process.
+    static var compiledCaches: [URL] {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        var folders = [caches.appendingPathComponent("com.apple.e5rt.e5bundlecache", isDirectory: true)]
-        if let bundle = Bundle.main.bundleIdentifier {
-            folders.append(caches.appendingPathComponent(bundle, isDirectory: true)
-                .appendingPathComponent("com.apple.e5rt.e5bundlecache", isDirectory: true))
-        }
-        return folders.contains { FileManager.default.fileExists(atPath: $0.path) }
+        let owners = [caches] + (Bundle.main.bundleIdentifier.map { [caches.appendingPathComponent($0, isDirectory: true)] } ?? [])
+        return owners.map { $0.appendingPathComponent("com.apple.e5rt.e5bundlecache", isDirectory: true) }
     }
 
     /// Whether Core ML plans the model's work for the Neural Engine, where its memory there

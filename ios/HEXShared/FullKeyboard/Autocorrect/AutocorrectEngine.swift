@@ -1208,8 +1208,7 @@ final class AutocorrectEngine {
     /// as the dictionary path leaves them, and the table only holds non-words of this
     /// language, so it may decide before a bilingual partner's dictionary does.
     private func accentRestoration(for token: String) -> String? {
-        let isAllCaps = token.count >= 2 && token == token.uppercased() && token != token.lowercased()
-        guard !isAllCaps, !token.dropFirst().contains(where: \.isUppercase) else { return nil }
+        guard !isAllCapsOrMixed(token) else { return nil }
         let lower = token.lowercased()
         guard let accented = language.accentRestorations[lower], mayOffer(accented, replacing: token) else {
             return nil
@@ -1276,13 +1275,13 @@ final class AutocorrectEngine {
         return decision
     }
 
-    /// Capture UIKit/user state before crossing the worker boundary. The worker only reads
-    /// value snapshots and immutable mmap models.
     /// Maximum normalised distance from each key's geometric centre for an unknown two-letter
     /// token's taps to count as precise deliberate hits (keeps the real-word 7-nat wall without
     /// adding a stray title-case capital). Measured on 50 two-letter abbreviations + en/es/fr gates.
     static let preciseTwoLetterMaxPitch = 0.25
 
+    /// Capture UIKit/user state before crossing the worker boundary. The worker only reads
+    /// value snapshots and immutable mmap models.
     func suggestionSearch(token: String, before: String?, predictionModel: TypingDecoderModel?) -> SuggestionSearch {
         syncUserWords()
         let previous = Self.previousWord(before ?? "", token: token)

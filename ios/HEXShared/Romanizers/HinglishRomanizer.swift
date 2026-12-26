@@ -1,12 +1,12 @@
 import Foundation
 
 /// Labs › Hinglish: Hindi dictation as people text it, in Latin letters ("kya kar rahe
-/// ho", "meeting kal 5 baje hai"), never translated. Apple's \`SpeechTranscriber\` already writes
+/// ho", "meeting kal 5 baje hai"), never translated. Apple's `SpeechTranscriber` already writes
 /// Hindi in Latin letters, English words in English (macOS and iOS 27: "meeting kal panch baje
-/// hai"); \`DictationTranscriber\`, the module on iPhones without it, writes Devanagari, English
+/// hai"); `DictationTranscriber`, the module on iPhones without it, writes Devanagari, English
 /// words included ("मीटिंग"). So each word is handled by its script:
 /// - Devanagari: the lexicon's spelling when it has the word (common Hindi words, English
-///   loanwords back in English: मीटिंग → meeting), else ICU's \`Devanagari-Latin\` after schwa
+///   loanwords back in English: मीटिंग → meeting), else ICU's `Devanagari-Latin` after schwa
 ///   deletion (कमल → kamal, not kamala), reduced to casual spelling: no diacritics, aa, ee and
 ///   oo only where people stress them (aaj, baat, theek, bhookh), ch/chh, sh, w before a/o.
 /// - Latin: a few of Apple's spellings changed to the usual ones (mei → main, hoo → hoon), and
@@ -71,7 +71,7 @@ nonisolated enum HinglishRomanizer {
         return .other
     }
 
-    /// Splits \`text\` into words by script, with Devanagari digits as 0–9 and dandas as periods.
+    /// Splits `text` into words by script, with Devanagari digits as 0–9 and dandas as periods.
     /// An apostrophe between Latin letters stays in its word ("don't").
     private static func runs(in text: String) -> [Run] {
         var result: [Run] = []
@@ -338,10 +338,9 @@ nonisolated enum HinglishRomanizer {
             default:
                 if let mapped = consonants[value] {
                     result.append(.consonant(mapped))
-                } else if let scalar = Unicode.Scalar(value), scalar.properties.isAlphabetic {
-                    result.append(.consonant(String(scalar)))
-                } else if let scalar = Unicode.Scalar(value) {
-                    result.append(.other(String(scalar)))
+                } else {
+                    let scalar = scalars[index]
+                    result.append(scalar.properties.isAlphabetic ? .consonant(String(scalar)) : .other(String(scalar)))
                 }
             }
             index += step

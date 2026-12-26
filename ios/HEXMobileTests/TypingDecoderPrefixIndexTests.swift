@@ -46,23 +46,6 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
         }
     }
 
-    private final class FailureCollector: @unchecked Sendable {
-        private let lock = NSLock()
-        private var messages: [String] = []
-
-        func record(_ message: String) {
-            lock.lock()
-            messages.append(message)
-            lock.unlock()
-        }
-
-        func snapshot() -> [String] {
-            lock.lock()
-            defer { lock.unlock() }
-            return messages
-        }
-    }
-
     /// Original two-pass binary search `narrow` kept here as an exact oracle.
     private nonisolated static func legacyNarrow<Words: TypingDecoderWords>(
         _ words: Words,
@@ -158,7 +141,7 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
             guard let model = TypingDecoderModel.bundled(lang) else { continue }
             checked += 1
 
-            XCTAssertTrue(model.prefixIndex.hasSecondLevel, "\(lang) should build two-level prefix index")
+            XCTAssertFalse(model.prefixIndex.second.isEmpty, "\(lang) should build two-level prefix index")
             XCTAssertLessThanOrEqual(
                 model.prefixIndex.byteCount,
                 32_768,
@@ -340,7 +323,7 @@ final class TypingDecoderPrefixIndexTests: XCTestCase {
             wideWords.append(SyntheticWord(codes: [UInt8(i), UInt8(min(wideCount, i + 1))], unigram: 20))
         }
         let wideModel = try makeSyntheticModel(name: "wide", alphabet: wideAlphabet, words: wideWords)
-        XCTAssertFalse(wideModel.prefixIndex.hasSecondLevel, "wide alphabet must skip dense second-level table")
+        XCTAssertTrue(wideModel.prefixIndex.second.isEmpty, "wide alphabet must skip dense second-level table")
         XCTAssertLessThanOrEqual(wideModel.prefixIndex.byteCount, 1_024)
         for c1 in 1...wideCount {
             let (lo1, hi1) = wideModel.narrow(0, wideModel.wordCount, depth: 0, byte: c1)

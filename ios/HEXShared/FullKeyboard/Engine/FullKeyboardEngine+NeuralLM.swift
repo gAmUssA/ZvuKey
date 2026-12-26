@@ -216,12 +216,8 @@ extension FullKeyboardEngine {
     }
 
     /// The candidate the model prefers to the word as typed by its margin, the taps' count
-    /// against it taken off; nil to leave the word.
-    static func neuralChoice(_ request: NeuralRepairRequest, scores: [String: Double]) -> String? {
-        neuralChoiceDetail(request, scores: scores)?.text
-    }
-
-    /// Chosen candidate plus raw neural clause `Δ log P` (`ln P(chosen) - ln P(typed)` in nats).
+    /// against it taken off; nil to leave the word. With it, the
+    /// raw neural clause `Δ log P` (`ln P(chosen) - ln P(typed)` in nats).
     static func neuralChoiceDetail(_ request: NeuralRepairRequest, scores: [String: Double]) -> (text: String, delta: Double)? {
         guard let literal = scores[request.finished.text] else { return nil }
         var best: (text: String, gain: Double, delta: Double)?

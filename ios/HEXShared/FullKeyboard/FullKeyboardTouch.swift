@@ -1,4 +1,3 @@
-import QuartzCore
 import UIKit
 
 /// The full keyboard's touches, as data: one finger's key, where it started and where it is,

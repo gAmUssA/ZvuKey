@@ -21,22 +21,18 @@ enum KeyboardSpeechRoute: Equatable {
         var verifyingCopy = false
 
         func active(warm: Bool) -> KeyboardSpeechRoute {
-            warm ? .warmSession : KeyboardSpeechRoute(self)
+            warm ? .warmSession : .resolve(self)
         }
 
         // Preview the cold start for Russian and English without changing the saved language or model.
         func preview(for model: GigaAMModel?) -> KeyboardSpeechRoute {
             var candidate = self
             candidate.gigaAM = model
-            return KeyboardSpeechRoute(candidate)
+            return .resolve(candidate)
         }
     }
 
-    init(_ state: State) {
-        self = Self.resolve(state)
-    }
-
-    private static func resolve(_ state: State) -> KeyboardSpeechRoute {
+    static func resolve(_ state: State) -> KeyboardSpeechRoute {
         guard state.osMajorVersion >= KeyboardSelfDictation.firstVersion, !state.captureUnavailable else {
             return .opensApp
         }

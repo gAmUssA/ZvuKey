@@ -152,11 +152,6 @@ nonisolated struct SpaceCursor: Equatable {
     /// Lines owed, or one under way.
     var hasLineWork: Bool { line != nil || pendingLines != 0 }
 
-    /// The finger is at `x` at `time`, on the same height.
-    mutating func move(toX x: CGFloat, at time: TimeInterval) {
-        move(to: CGPoint(x: x, y: path.last!.point.y), at: time)
-    }
-
     /// The finger is at `point` at `time`.
     mutating func move(to point: CGPoint, at time: TimeInterval) {
         let last = path.last!

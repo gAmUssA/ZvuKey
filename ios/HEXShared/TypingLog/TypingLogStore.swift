@@ -52,7 +52,6 @@ nonisolated final class TypingLogStore: @unchecked Sendable {
     private let queue = DispatchQueue(label: "anomaly.hex.typing-log.writer", qos: .utility)
 
     private struct OpenFile {
-        let day: String
         let url: URL
         let handle: FileHandle
         let start: TimeInterval
@@ -173,7 +172,6 @@ nonisolated final class TypingLogStore: @unchecked Sendable {
             let handle = try FileHandle(forWritingTo: url)
             let bytes = Int(try handle.seekToEnd())
             return OpenFile(
-                day: day,
                 url: url,
                 handle: handle,
                 start: interval.start.timeIntervalSince1970,
@@ -238,8 +236,7 @@ nonisolated final class TypingLogStore: @unchecked Sendable {
             let url = directory.appendingPathComponent(name)
             let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
             let bytes = (attributes?[.size] as? NSNumber)?.intValue ?? 0
-            let modified = attributes?[.modificationDate] as? Date ?? .distantPast
-            return TypingLogDay(day: day, url: url, bytes: bytes, modified: modified)
+            return TypingLogDay(day: day, url: url, bytes: bytes)
         }
         .sorted { $0.day > $1.day }
     }
@@ -275,7 +272,6 @@ nonisolated struct TypingLogDay: Identifiable, Equatable, Sendable {
     let day: String
     let url: URL
     let bytes: Int
-    let modified: Date
 
     var id: String { day }
 

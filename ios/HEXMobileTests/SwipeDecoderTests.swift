@@ -15,7 +15,7 @@ final class SwipeDecoderTests: XCTestCase {
             OffensiveWords.bundled(language.rawValue).blocked(allowSwearing: swearing), model: model
         )
         if language == .english {
-            decoder.extraWords = SwipeDecoder.ExtraWords(
+            decoder.extraWords.add(
                 AutocorrectEngine.englishContractions, cost: { SwipeDecoder.costOfContraction($0) }, model: model
             )
         }
@@ -475,7 +475,7 @@ final class SwipeDecoderTests: XCTestCase {
             blocked.words.insert(dzienIdx)
         }
         plDecoder.neverSuggest = blocked
-        plDecoder.extraWords = SwipeDecoder.ExtraWords(["custompolishword"], cost: 9.0, model: plModel)
+        plDecoder.extraWords.add(["custompolishword"], cost: 9.0, model: plModel)
         let plLayout = KeyboardLayout(width: 402, language: .polish)
         let plKeys = try XCTUnwrap(TypingDecoder.Keys(layout: plLayout))
         let plCandidates = plDecoder.decode(SwipePath.through("dzień", keys: plKeys), keys: plKeys).map(\.text)

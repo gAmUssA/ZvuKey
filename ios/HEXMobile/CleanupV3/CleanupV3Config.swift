@@ -17,8 +17,6 @@ nonisolated enum CleanupV3Asr: String, CaseIterable, Equatable, Sendable {
         }
     }
 
-    var name: String { rawValue }
-
     var punctuated: Bool {
         self != .parakeet
     }
@@ -36,15 +34,7 @@ nonisolated struct CleanupV3Decode: Equatable, Sendable, Decodable {
 
     static let defaultMinNonseamPunctEditProb: Float = 0.85
 
-    static let `default` = CleanupV3Decode(
-        keepBias: 0.2,
-        minSpanProb: 0.5,
-        minPunctEditProb: 0.95,
-        minNonseamPunctEditProb: defaultMinNonseamPunctEditProb,
-        minCaseEditProb: 0.95,
-        deleteOpeners: false,
-        useItn: true
-    )
+    static let `default` = CleanupV3Decode()
 
     init(
         keepBias: Double = 0.2,
@@ -171,18 +161,12 @@ nonisolated struct CleanupV3Config: Equatable, Sendable {
         let heads: [String: [String]]
     }
 
-    var schemaVersion: UInt32
     var maxSeqLen: Int
-    var expectedFoldedMatmuls: Int
     var actionCRF: CleanupV3CRF
     var punctPair: CleanupV3PairReadout
     var prefixTokens: Bool
     var decode: CleanupV3Decode
     var decodeByAsr: [String: CleanupV3Decode]
-
-    static func parse(_ json: String) throws -> CleanupV3Config {
-        try parse(Data(json.utf8))
-    }
 
     static func parse(_ data: Data) throws -> CleanupV3Config {
         let raw: RawConfig
@@ -215,9 +199,7 @@ nonisolated struct CleanupV3Config: Equatable, Sendable {
             }
         }
         return CleanupV3Config(
-            schemaVersion: raw.schema_version,
             maxSeqLen: raw.max_seq_len,
-            expectedFoldedMatmuls: raw.expected_folded_matmuls,
             actionCRF: raw.action_crf,
             punctPair: raw.punct_pair,
             prefixTokens: raw.prefix_tokens ?? false,
@@ -227,7 +209,7 @@ nonisolated struct CleanupV3Config: Equatable, Sendable {
     }
 
     func decode(for asr: CleanupV3Asr) -> CleanupV3Decode {
-        decodeByAsr[asr.name] ?? decode
+        decodeByAsr[asr.rawValue] ?? decode
     }
 }
 

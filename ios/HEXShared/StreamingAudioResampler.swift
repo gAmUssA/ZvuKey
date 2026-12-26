@@ -28,8 +28,6 @@ nonisolated struct AudioLoadReport: Sendable {
     let usedFastPath: Bool
     /// Frame capacity of the largest temporary read/convert scratch `AVAudioPCMBuffer` allocated.
     let scratchBufferFrames: Int
-    let sourceSampleRate: Double
-    let sourceChannels: Int
 }
 
 /// Incremental, stateful audio resampler and channel downmixer (e.g. 48 kHz or 44.1 kHz → 16 kHz mono)
@@ -476,9 +474,7 @@ nonisolated final class StreamingAudioResampler {
             return AudioLoadReport(
                 samples: [],
                 usedFastPath: sourceRate == targetSampleRate,
-                scratchBufferFrames: 0,
-                sourceSampleRate: sourceRate,
-                sourceChannels: sourceChannels
+                scratchBufferFrames: 0
             )
         }
 
@@ -498,9 +494,7 @@ nonisolated final class StreamingAudioResampler {
         return AudioLoadReport(
             samples: samples,
             usedFastPath: resampler == nil,
-            scratchBufferFrames: max(Int(scratchFrames), resampler?.maxScratchBufferFrames ?? 0),
-            sourceSampleRate: sourceRate,
-            sourceChannels: sourceChannels
+            scratchBufferFrames: max(Int(scratchFrames), resampler?.maxScratchBufferFrames ?? 0)
         )
     }
 

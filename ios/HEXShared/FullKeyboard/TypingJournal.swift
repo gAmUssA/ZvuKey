@@ -201,11 +201,12 @@ final class TypingJournal {
 
     /// Completed disk writes performed by this journal instance (for tests).
     var writeCount: Int { Self.writeQueue.sync { completedWrites } }
-
+    /// The App Group container the keyboard and the app share.
+    nonisolated static var groupDirectory: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup)
+    }
     init(
-        directory: URL? = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup
-        ),
+        directory: URL? = TypingJournal.groupDirectory,
         settings: TypingJournalSettings = TypingJournalSettings(),
         saveInterval: TimeInterval = TypingJournal.defaultSaveInterval
     ) {
@@ -243,9 +244,7 @@ final class TypingJournal {
     /// autocorrect learned to keep, and (through `erasedAt`) whatever another process still
     /// holds in memory.
     static func delete(
-        in directory: URL? = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup
-        ),
+        in directory: URL? = TypingJournal.groupDirectory,
         settings: TypingJournalSettings = TypingJournalSettings()
     ) {
         let now = Date().timeIntervalSince1970
@@ -266,9 +265,7 @@ final class TypingJournal {
     static func removeTypingFix(
         typed: String,
         final: String,
-        in directory: URL? = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup
-        ),
+        in directory: URL? = TypingJournal.groupDirectory,
         settings: TypingJournalSettings = TypingJournalSettings()
     ) {
         guard !typed.isEmpty, !final.isEmpty, let url = directory?.appendingPathComponent(fileName) else { return }
@@ -298,9 +295,7 @@ final class TypingJournal {
         fromFinal: String,
         toTyped: String,
         toFinal: String,
-        in directory: URL? = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup
-        ),
+        in directory: URL? = TypingJournal.groupDirectory,
         settings: TypingJournalSettings = TypingJournalSettings()
     ) {
         let nextTyped = toTyped.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -345,9 +340,7 @@ final class TypingJournal {
     /// The learned dictation fixes on disk, for the app's dictation; empty while off.
     static func storedDictationCorrections(
         settings: TypingJournalSettings = TypingJournalSettings(),
-        directory: URL? = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup
-        ),
+        directory: URL? = TypingJournal.groupDirectory,
         language: String? = nil
     ) -> [DictationCorrection] {
         guard settings.isEnabled else { return [] }
@@ -372,7 +365,7 @@ final class TypingJournal {
     var current: TypingJournalSnapshot {
         syncExternalChanges()
         var merged = snapshot
-        Self.add(pendingKeys, to: &merged)
+        Self.add(pendingKeys, to: &merged.keys)
         return merged
     }
 
@@ -381,19 +374,8 @@ final class TypingJournal {
         syncExternalChanges()
         guard !pendingKeys.isEmpty else { return snapshot.keys }
         var merged = snapshot.keys
-        for (key, stats) in pendingKeys {
-            var entry = merged[key] ?? TypingJournalKeyStats()
-            entry.count += stats.count
-            entry.dx += stats.dx
-            entry.dy += stats.dy
-            merged[key] = entry
-        }
+        Self.add(pendingKeys, to: &merged)
         return merged
-    }
-
-    /// Picks up external writes on keyboard appearance without per-keystroke `stat()` churn.
-    func refreshNow() {
-        refreshFromDisk(force: true)
     }
 
     /// Typo fixes, rejected autocorrections, and single-word dictation spellings for the keys,
@@ -537,7 +519,7 @@ final class TypingJournal {
             scheduleSave()
             return
         }
-        Self.add(pendingKeys, to: &snapshot)
+        Self.add(pendingKeys, to: &snapshot.keys)
         pendingKeys = [:]
         unsavedTaps = 0
         needsSave = false
@@ -583,7 +565,7 @@ final class TypingJournal {
         if !needsSave, inFlightWrites == 0 {
             refreshFromDisk(force: true)
         }
-        Self.add(pendingKeys, to: &snapshot)
+        Self.add(pendingKeys, to: &snapshot.keys)
         pendingKeys = [:]
         unsavedTaps = 0
         needsSave = false
@@ -598,10 +580,6 @@ final class TypingJournal {
         fileDate = writtenDate
     }
 
-    func save() {
-        flush()
-    }
-
     nonisolated private static func writeSnapshot(_ snapshot: TypingJournalSnapshot, to url: URL) -> Date? {
         autoreleasepool {
             guard let data = try? JSONEncoder().encode(snapshot),
@@ -613,7 +591,7 @@ final class TypingJournal {
 
     /// Picks up what another process (the keyboard, or the app's keyboard preview) wrote,
     /// and forgets everything when Delete what Hex learned ran since this journal loaded.
-    private func refreshFromDisk(force: Bool = false) {
+    func refreshFromDisk(force: Bool) {
         syncExternalChanges()
         guard !needsSave, inFlightWrites == 0, let url else { return }
         let now = CACurrentMediaTime()
@@ -667,13 +645,13 @@ final class TypingJournal {
         keysRevision &+= 1
     }
 
-    private static func add(_ pending: [String: TypingJournalKeyStats], to snapshot: inout TypingJournalSnapshot) {
+    private static func add(_ pending: [String: TypingJournalKeyStats], to keys: inout [String: TypingJournalKeyStats]) {
         for (key, stats) in pending {
-            var merged = snapshot.keys[key] ?? TypingJournalKeyStats()
+            var merged = keys[key] ?? TypingJournalKeyStats()
             merged.count += stats.count
             merged.dx += stats.dx
             merged.dy += stats.dy
-            snapshot.keys[key] = merged
+            keys[key] = merged
         }
     }
 

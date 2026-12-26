@@ -473,7 +473,7 @@ extension FullKeyboardEngineTests {
         keys.width = 801
         let layout = keys.layout
         let split = try XCTUnwrap(layout.split)
-        XCTAssertEqual(plane.swipe?.threshold, SplitGeometry.pitch)
+        XCTAssertEqual(plane.swipe?.threshold, SplitGeometry.keyWidth + SplitGeometry.gap)
         /// Straight strokes through the drawn keys; of a letter's two keys, the one nearer the
         /// key before it (the first letter's: the side `firstOnRight` says, else the left).
         func path(_ word: String, firstOnRight: Bool = false) -> [CGPoint] {

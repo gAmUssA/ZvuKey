@@ -13,7 +13,7 @@ extension FullKeyboardView {
            AutocorrectEngine.startsSentence(before: engine.target.documentContextBeforeInput ?? "", token: word) {
             word = first.lowercased() + word.dropFirst()
         }
-        guard suggestion.kind == .keepLiteral, engine.autocorrect.vocabularyTerm(for: word) == nil,
+        guard engine.autocorrect.vocabularyTerm(for: word) == nil,
               VocabularySpelling.normalizedKey(word).count >= 2 else { return }
         typingLog?.ui("vocabulary_offer")
         selectionFeedback()

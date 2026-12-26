@@ -212,13 +212,6 @@ nonisolated enum AppleSpeechModule {
         }
     }
 
-    var name: String {
-        switch self {
-        case .speech: "SpeechTranscriber"
-        case .dictation: "DictationTranscriber"
-        }
-    }
-
     /// The final results joined (`SpeechSegments.joined`), once the analyzer has finished the file.
     func finalText() async throws -> String {
         var segments: [String] = []

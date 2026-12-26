@@ -55,9 +55,6 @@ nonisolated enum GreeklishRomanizer {
                     let base = decomposed.first.map { String($0).lowercased() } ?? ""
                     if let character = base.first {
                         word.append(Letter(base: character, barred: barred, uppercase: uppercase))
-                    } else {
-                        flush()
-                        output.append(String(scalar))
                     }
                     index += 1
                     // A mark typed on its own (NFD input) belongs to the letter before it.
@@ -67,11 +64,6 @@ nonisolated enum GreeklishRomanizer {
                         }
                         index += 1
                     }
-                } else if isCombiningMark(scalar) {
-                    // A mark that follows non-Greek text is part of that text, not ours.
-                    flush()
-                    output.append(String(scalar))
-                    index += 1
                 } else {
                     flush()
                     output.append(String(scalar))

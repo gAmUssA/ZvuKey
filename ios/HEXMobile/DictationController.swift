@@ -147,9 +147,7 @@ final class DictationController {
     }
     var copied = false
     var keyboardSessionEnabled: Bool { warmSession.isWarm }
-    @ObservationIgnored private var rawKeyboardSessionRemaining: TimeInterval = 0
     private(set) var keyboardSessionDisplayRemaining = "0:00"
-    var keyboardSessionRemaining: TimeInterval { rawKeyboardSessionRemaining }
     @ObservationIgnored private var lastPublishedSnapshotSignature: String?
     @ObservationIgnored private var lastPublishedSnapshotAt: TimeInterval = -100
     var warmDuration: WarmSessionDuration
@@ -339,23 +337,6 @@ final class DictationController {
         phase == .recording
     }
 
-    var primaryTitle: String {
-        switch phase {
-        case .modelRequired, .failed:
-            "Prepare \(engineName)"
-        case .preparingModel:
-            "Preparing \(engineName)"
-        case .ready:
-            "Start dictation"
-        case .requestingPermission:
-            "Checking microphone"
-        case .recording:
-            "Finish"
-        case .transcribing:
-            "Transcribing…"
-        }
-    }
-
     // MARK: - State Transitions
 
     func transition(model newState: ModelState) {
@@ -409,7 +390,6 @@ final class DictationController {
     }
 
     private func updateWarmSessionRemaining(_ remaining: TimeInterval) {
-        rawKeyboardSessionRemaining = remaining
         let formatted = HexTheme.formatRemaining(remaining)
         if keyboardSessionDisplayRemaining != formatted {
             keyboardSessionDisplayRemaining = formatted
@@ -659,17 +639,6 @@ final class DictationController {
         UIPasteboard.general.string = transcript
         KeyboardClipboardTracker(defaults: keyboardBridge.defaults).markOwnedCopy()
         copied = true
-    }
-
-    func toggleWarmSession() {
-        if keyboardSessionEnabled {
-            turnOffWarmSession()
-        } else {
-            if warmDuration == .off {
-                setWarmDuration(.fifteenMinutes)
-            }
-            requestWarmSession()
-        }
     }
 
     func endWarmSession(message: String? = nil) {

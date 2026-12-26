@@ -75,7 +75,7 @@ extension FullKeyboardEngine {
 
     /// A selection finger lifted: with both up and a range, the strip offers its actions; an
     /// empty range ends like a normal trackpad lift.
-    func endTwoThumbSelection(id: Int, at point: CGPoint) -> Bool {
+    func endTwoThumbSelection(id: Int) -> Bool {
         guard let session = trackpadSelectionState.session, session.touchRoles[id] != nil else { return false }
         switch session.lift(touch: id) {
         case .selecting:
@@ -143,7 +143,9 @@ extension FullKeyboardEngine {
         copy: (String) -> Void
     ) -> Bool {
         guard let session = trackpadSelectionState.session, session.phase == .actions else { return false }
-        let verification = verifySelection(session)
+        if action != .cancel, let reason = selectionStaleReason(session) {
+            return dismissSelection(reason: reason)
+        }
         let range = session.range
         let selected = session.selectedText
         let fields = [
@@ -157,7 +159,6 @@ extension FullKeyboardEngine {
             trackpadSelectionState.session = nil
             onChange?()
         case .copy:
-            guard case .ok = verification else { return dismissSelection(reason: Self.staleReason(verification)) }
             typingLog?.ui("selection_action", fields)
             copy(selected)
             let delta = session.endFromAnchor
@@ -174,22 +175,17 @@ extension FullKeyboardEngine {
             typingLog?.context("selection")
             onChange?()
         case .cut:
-            guard case .ok = verification else { return dismissSelection(reason: Self.staleReason(verification)) }
             typingLog?.ui("selection_action", fields)
             copy(selected)
             deleteSelectedRange(session, source: "selection_cut")
             trackpadSelectionState.session = nil
             onChange?()
         case .delete:
-            guard case .ok = verification else { return dismissSelection(reason: Self.staleReason(verification)) }
             typingLog?.ui("selection_action", fields)
             deleteSelectedRange(session, source: "selection")
             trackpadSelectionState.session = nil
             onChange?()
         case .dictate:
-            guard case .ok = verification else {
-                return dismissSelection(reason: Self.staleReason(verification))
-            }
             typingLog?.ui("selection_action", fields)
             // Nothing is taken out now: the words replace the range only when they arrive.
             trackpadSelectionState.pendingDictation = PendingSelectionDictation(
@@ -220,10 +216,8 @@ extension FullKeyboardEngine {
         let reason: String?
         if pending.document != target.documentIdentifier {
             reason = "field"
-        } else if case .stale(let stale) = verifySelection(pending.session) {
-            reason = stale
         } else {
-            reason = nil
+            reason = selectionStaleReason(pending.session)
         }
         if let reason {
             typingLog?.ui("selection_action", [
@@ -266,39 +260,23 @@ extension FullKeyboardEngine {
         return false
     }
 
-    private enum SelectionVerification {
-        case ok(before: Int, after: Int)
-        case stale(String)
-    }
-
     /// Why the range can't act on the field now, or nil when it can. The host shares only so
     /// much around the cursor, and that may be less than the session knows (the trackpad
     /// learns more at its edges): the parts both agree on must cover the whole range, in the
     /// host's and the session's own units.
-    private func verifySelection(_ session: TrackpadSelectionSession) -> SelectionVerification {
+    func selectionStaleReason(_ session: TrackpadSelectionSession) -> String? {
         let hostBefore = target.documentContextBeforeInput ?? ""
         let hostAfter = target.documentContextAfterInput ?? ""
         guard let before = matchingBeforeLength(known: session.before, host: hostBefore),
               let after = matchingAfterLength(known: session.after, host: hostAfter) else {
-            return .stale("text")
+            return "text"
         }
         let lower = session.anchor - before
         let upper = session.anchor + after
         guard session.range.lowerBound >= lower, session.range.upperBound <= upper else {
-            return .stale("context")
+            return "context"
         }
-        return .ok(before: before, after: after)
-    }
-
-    /// Test hook: the stale reason, or nil when the range can act.
-    func selectionStaleReason(_ session: TrackpadSelectionSession) -> String? {
-        if case .stale(let reason) = verifySelection(session) { return reason }
         return nil
-    }
-
-    private static func staleReason(_ verification: SelectionVerification) -> String {
-        if case .stale(let reason) = verification { return reason }
-        return "text"
     }
 
     /// UTF-16 units of before-text both share up to the cursor, or nil when they don't meet

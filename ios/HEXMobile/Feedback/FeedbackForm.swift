@@ -99,8 +99,8 @@ struct FeedbackForm: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 switch phase {
-                case .sent(let number, let pending, let email):
-                    thanks(number: number, emailPending: pending, email: email)
+                case .sent(_, let pending, let email):
+                    thanks(emailPending: pending, email: email)
                 default:
                     form
                 }
@@ -379,7 +379,7 @@ struct FeedbackForm: View {
     // MARK: - After
 
     @ViewBuilder
-    private func thanks(number: Int, emailPending: Bool, email: String) -> some View {
+    private func thanks(emailPending: Bool, email: String) -> some View {
         FeedbackHeader(title: String(localized: "Thanks for your feedback"), close: { dismiss() })
         Text(emailPending
             ? String(localized: """
@@ -409,17 +409,7 @@ private struct FeedbackHeader: View {
                 .tracking(-0.2)
                 .foregroundStyle(HexTheme.textBase)
             Spacer(minLength: 8)
-            Button(action: close) {
-                Image(systemName: "xmark")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(HexTheme.textMuted)
-                    .frame(width: 30, height: 30)
-                    .background(Color.white.opacity(0.07), in: Circle())
-                    .frame(width: 44, height: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close")
+            SheetCloseButton(action: close)
         }
     }
 }

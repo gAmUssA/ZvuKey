@@ -382,12 +382,10 @@ final class TypingReplayTests: XCTestCase {
         }
 
         // The recording says whether a swipe was there to read. `SwipeTyping.moved` promotes a
-        // letter touch once it travels more than the layout's `swipePitch` (`threshold`,
-        // SwipeTyping.swift:70 and :123), so a path that never does is a tap: FUTO records a
+        // letter touch once it travels more than the layout's `swipePitch` (`threshold`), so a path that never does is a tap: FUTO records a
         // one-letter word as a still finger, and a keyboard types that key's letter for it. The
         // field keeps that letter, because a person who tapped "a" has an "a" in their text —
-        // deleting it rewrites the sentence the next word is read in (`swipePreviousWord`,
-        // FullKeyboardEngine+SwipeTyping.swift:35, and the casing that reads the text before
+        // deleting it rewrites the sentence the next word is read in (`swipePreviousWord`, and the casing that reads the text before
         // the cursor). A path that does travel a pitch and still wasn't promoted is a swipe the
         // keyboard missed; one that was promoted and read nothing is a swipe it failed.
         let travelled = samples.dropLast().contains {
@@ -425,16 +423,16 @@ final class TypingReplayTests: XCTestCase {
     }
 
     /// Gives the main queue a turn after a touch, as the keyboard gets between touches.
-    /// `SwipeTyping.schedulePreview` decodes off the main thread and posts its completion there
-    /// (SwipeTyping.swift:251), which resets `previewInFlight` (SwipeTyping.swift:254); without
+    /// `SwipeTyping.schedulePreview` decodes off the main thread and posts its completion there,
+    /// which resets `previewInFlight`; without
     /// a turn the flag would stay true, and only the first swipe of a sentence would preview.
     /// A turn runs the completions already posted — one still decoding runs at a later drain —
     /// so a swipe's own preview decode can overlap its timed final decode, and a `decode-ms`
     /// sample may include that overlap. The words are unaffected: a completion whose swipe has
-    /// ended drops itself at the generation check (SwipeTyping.swift:255). Nothing else posted
-    /// is due: the accent and trackpad holds are real-time `asyncAfter`s 0.36 s and 0.35 s away
-    /// (FullKeyboardEngine.swift:67, :79) and each has been cancelled by its own touch's lift,
-    /// and the function-key linger's redraw (KeyboardKeyPlaneView.swift:577) only touches views
+    /// ended drops itself at the generation check. Nothing else posted
+    /// is due: the accent and trackpad holds are real-time `asyncAfter`s 0.36 s and 0.35 s away,
+    /// and each has been cancelled by its own touch's lift,
+    /// and the function-key linger's redraw only touches views
     /// that are not in a window.
     private func drainMainQueue() {
         RunLoop.main.run(until: Date())
@@ -525,8 +523,8 @@ final class TypingReplayTests: XCTestCase {
     /// Auto-capitalization from the switches, the typing model for the letter odds and, while
     /// Spatial autocorrect is on, its decoder (`FullKeyboardView.syncSpatialAutocorrect`), and
     /// Swipe typing's model while the switch is on (`FullKeyboardView.syncSwipeTyping`). The
-    /// field keeps `FixtureTextTarget`'s own default, `.sentences`
-    /// (FullKeyboardSnapshotStage.swift:583): the people who recorded these sentences typed
+    /// field keeps `FixtureTextTarget`'s own default, `.sentences`:
+    /// the people who recorded these sentences typed
     /// them into ordinary fields, which capitalise sentence starts, and the report compares
     /// letters only. It leaves out the typing journal and adaptive touch, which
     /// `FullKeyboardView.syncSettings` supplies: each sentence starts on a fresh engine, so it
@@ -555,7 +553,7 @@ final class TypingReplayTests: XCTestCase {
             }
         }
         let plane = KeyboardKeyPlaneView(engine: engine)
-        if settings.swipeTyping, settings.swipesIn(engine.language) {
+        if settings.swipeTyping, settings.swipeModel(for: engine.language) != nil {
             plane.swipe = SwipeTyping(engine: engine, model: words)
             // SwipeTyping's clock runs from the recorded time plus the real time since the
             // last sample: preview throttling sees the recorded gaps, and its own

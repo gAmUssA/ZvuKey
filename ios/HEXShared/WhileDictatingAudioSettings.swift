@@ -5,14 +5,6 @@ nonisolated enum WhileDictatingAudioBehavior: String, CaseIterable, Sendable {
     case doNothing = "do-nothing"
     case lowerAudio = "lower-audio"
     case pauseMedia = "pause-media"
-
-    var label: String {
-        switch self {
-        case .doNothing: String(localized: "Do nothing")
-        case .lowerAudio: String(localized: "Lower audio")
-        case .pauseMedia: String(localized: "Pause media")
-        }
-    }
 }
 
 /// Labs › Dictation › While dictating. Reading an absent or unknown value writes nothing.

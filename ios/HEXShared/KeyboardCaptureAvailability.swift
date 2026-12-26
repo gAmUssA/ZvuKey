@@ -6,8 +6,6 @@ nonisolated struct KeyboardWebCaptureCapability: Equatable, Sendable {
     let hasAudioContext: Bool
 
     var isUnavailable: Bool { !hasGetUserMedia || !hasAudioContext }
-
-    static let available = KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true)
 }
 
 /// Share the last page's capability with the app and subsequent keyboards. Every new
@@ -34,11 +32,6 @@ nonisolated struct KeyboardCaptureAvailability {
     func record(_ capability: KeyboardWebCaptureCapability, osVersion: String = Self.osVersion) {
         defaults?.set(!capability.isUnavailable, forKey: Self.availableKey)
         defaults?.set(osVersion, forKey: Self.checkedOnKey)
-    }
-
-    func forget() {
-        defaults?.removeObject(forKey: Self.availableKey)
-        defaults?.removeObject(forKey: Self.checkedOnKey)
     }
 
     /// The running system, as stamped with each verdict.

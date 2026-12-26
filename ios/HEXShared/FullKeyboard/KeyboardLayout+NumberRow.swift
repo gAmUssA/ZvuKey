@@ -6,12 +6,6 @@ extension KeyboardLayout {
     static let numberRowIndex = -2
     static let numberRowDigits = "1234567890".map(String.init)
 
-    /// Whether this layout has the band: its switch is on and this is an iPhone. Every page
-    /// draws keys in it, so the keyboard keeps its height from page to page.
-    static func drawsNumberRow(_ metrics: KeyboardMetrics) -> Bool {
-        metrics.numberRowHeight > 0
-    }
-
     /// What the band holds on a page: 1 to 0 on the letters and #+= pages, which have no digits
     /// of their own. The 123 page's row 1 is those digits, so its band holds the #+= page's row 1
     /// ([ ] { } # % ^ * + =), as Apple's 13-inch iPad keyboard puts those symbols right under its

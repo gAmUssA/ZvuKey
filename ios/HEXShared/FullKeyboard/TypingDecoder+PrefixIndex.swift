@@ -21,8 +21,6 @@ nonisolated extension TypingDecoderModel {
         let first: [PrefixRange]
         let second: [PrefixRange]
 
-        var hasSecondLevel: Bool { !second.isEmpty }
-
         /// Total heap bytes held by the prefix tables.
         var byteCount: Int {
             (first.count + second.count) * MemoryLayout<PrefixRange>.stride

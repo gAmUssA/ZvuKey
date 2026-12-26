@@ -569,7 +569,7 @@ final class KeyboardClipboardTests: XCTestCase {
         XCTAssertEqual(store.filtered(.dictations, now: now).map(\.text), ["Voice note from yesterday"])
 
         // Clear unpinned clips keeps pinned clips and dictations intact.
-        store.clearUnpinnedClips(now: now)
+        store.clearUnpinned(.clip, now: now)
         XCTAssertEqual(Set(store.entries.map(\.text)), ["Pinned snippet", "Voice note from yesterday"])
     }
 
@@ -590,14 +590,14 @@ final class KeyboardClipboardTests: XCTestCase {
 
         let heightBefore = view.preferredHeight
         view.openClipboardPanel()
-        XCTAssertTrue(view.isShowingClipboard)
+        XCTAssertNotNil(view.clipboardPanel)
         XCTAssertEqual(view.preferredHeight, heightBefore, "opening Clipboard panel must never jump keyboard height")
         XCTAssertEqual(view.clipboardPanel?.frame, view.bounds)
 
         // Inserting closes the panel and types the clip.
         let entry = try XCTUnwrap(store.entries.first)
         view.clipboardPanel?.onInsert?(entry)
-        XCTAssertFalse(view.isShowingClipboard)
+        XCTAssertNil(view.clipboardPanel)
         XCTAssertEqual(target.text, "Quick reply text")
         XCTAssertEqual(view.preferredHeight, heightBefore)
 
@@ -609,6 +609,6 @@ final class KeyboardClipboardTests: XCTestCase {
         secureView.clipboardHistoryOverride = true
         XCTAssertFalse(secureView.showsClipboardHistoryInStrip)
         secureView.openClipboardPanel()
-        XCTAssertFalse(secureView.isShowingClipboard)
+        XCTAssertNil(secureView.clipboardPanel)
     }
 }

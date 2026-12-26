@@ -87,7 +87,7 @@ extension KeyboardLayout {
         }
 
         // The number row over row 1's halves: 1 to 5 and 6 to 0 (the 123 page's symbols alike).
-        let numberRow = drawsNumberRow(m)
+        let numberRow = m.numberRowHeight > 0
         if numberRow {
             _ = addRow(numberRowKeys(for: layer, language: language), row: numberRowIndex, leftStart: left, rightEnd: right)
         }

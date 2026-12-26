@@ -203,7 +203,7 @@ final class TrackpadSelectionSession {
     var endFromAnchor: Int { range.upperBound - anchor }
 
     /// What the strip shows: the text around the range, or its actions.
-    var presentation: Presentation? {
+    var presentation: Presentation {
         let characters = selectedCharacters
         let sharedStart = character(at: anchor - sharedBefore)
         let sharedEnd = character(at: anchor + sharedAfter)

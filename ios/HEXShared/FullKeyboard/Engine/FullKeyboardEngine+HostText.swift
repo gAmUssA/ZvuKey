@@ -245,7 +245,7 @@ extension FullKeyboardEngine {
     /// experiment is off (the keyboard leaves `emojiShortcode` nil).
     func typeEmojiShortcode(_ text: String) -> Bool {
         guard text == ":", let emojiShortcode,
-              let replacement = emojiShortcode(typingContext ?? textBefore) else { return false }
+              let replacement = emojiShortcode(typingContext) else { return false }
         return replaceWithEmojiShortcode(replacement.emoji, token: replacement.token)
     }
 

@@ -163,7 +163,6 @@ final class KeyboardViewController: UIInputViewController {
         quickFix.onChange = { [weak self] in self?.updateQuickFixPanel() }
         quickFix.onEdit = { [weak self] in self?.fullKeyboard?.didQuickFix() }
         configureView()
-        lastSettingsSyncAt = 0
         syncFromBridge(animated: false)
     }
 
@@ -1220,7 +1219,7 @@ final class KeyboardViewController: UIInputViewController {
         // A two-thumb Dictate's words replace the range it picked, if the field still shows
         // it; either way, the context below is read after that, so spacing sees the result.
         fullKeyboard?.engine.commitComposition()
-        fullKeyboard?.applyPendingSelectionDictation()
+        fullKeyboard?.engine.applyPendingSelectionDictation()
         // Type as I speak's words come out first: the text goes in where and as it would without them.
         let context = liveTyping.handOver() ?? editContext
         let insertion = TranscriptFormatter.insertionText(

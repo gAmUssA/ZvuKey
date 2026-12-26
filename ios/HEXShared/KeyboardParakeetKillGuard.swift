@@ -18,12 +18,11 @@ nonisolated enum KeyboardParakeetKillGuard {
         multilingual: Bool,
         compact: Bool = false,
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
-        build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
-        now: @escaping () -> Date = Date.init
+        build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     ) -> ParakeetLoadGuard {
         ParakeetLoadGuard(
             model: model(multilingual: multilingual, compact: compact),
-            defaults: defaults ?? .standard, build: build, now: now
+            defaults: defaults ?? .standard, build: build
         )
     }
 
@@ -43,11 +42,10 @@ nonisolated enum KeyboardParakeetKillGuard {
         multilingual: Bool,
         compact: Bool = false,
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
-        build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
-        now: @escaping () -> Date = Date.init
+        build: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     ) -> Bool {
         loads(
-            multilingual: multilingual, compact: compact, defaults: defaults, build: build, now: now
+            multilingual: multilingual, compact: compact, defaults: defaults, build: build
         ).lastLoadWasInterrupted
     }
 

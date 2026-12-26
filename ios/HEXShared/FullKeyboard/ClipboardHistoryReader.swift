@@ -1,4 +1,3 @@
-import Foundation
 import UIKit
 
 /// Non-blocking, Universal-Clipboard-aware pasteboard observer and reader for `HEXKeyboard`.
@@ -32,12 +31,11 @@ final class ClipboardHistoryReader {
 
     init(
         store: ClipboardHistoryStore,
-        tracker: KeyboardClipboardTracker,
-        settings: ClipboardHistorySettings? = nil
+        tracker: KeyboardClipboardTracker
     ) {
         self.store = store
         self.tracker = tracker
-        self.settings = settings ?? store.settings
+        self.settings = store.settings
     }
 
     func startObserving() {
@@ -121,10 +119,8 @@ final class ClipboardHistoryReader {
             let general = UIPasteboard.general
             let value: String? = if hasStrings {
                 general.string
-            } else if hasURLs {
-                general.url?.absoluteString
             } else {
-                nil
+                general.url?.absoluteString
             }
             let elapsed = ProcessInfo.processInfo.systemUptime - started
 

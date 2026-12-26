@@ -7,23 +7,30 @@ import zlib
 final class CleanupV3Tests: XCTestCase {
     // MARK: - Fixtures & Helpers
 
-    private static func fixtureJSON(
+    static func fixtureJSON(
         prefixTokens: Bool = false,
         deleteOpeners: Bool = true,
-        minPunctEditProb: Double = 0.5
-    ) -> String {
+        minPunctEditProb: Double = 0.5,
+        keepPunctBias: Int = 0,
+        stripPunctWeight: Int = 0
+    ) -> Data {
         let zeros15 = "[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]"
         let trans15 = "[" + Array(repeating: zeros15, count: 15).joined(separator: ",") + "]"
         let zeros131 = "[" + Array(repeating: "0", count: 131).joined(separator: ",") + "]"
-        let weight9x131 = "[" + Array(repeating: zeros131, count: 9).joined(separator: ",") + "]"
-        return """
+        // STRIP_PUNCT's weight for the seam feature, set beside a deletion.
+        var stripRow = Array(repeating: "0", count: 131)
+        stripRow[128] = "\(stripPunctWeight)"
+        var rows = Array(repeating: zeros131, count: 9)
+        rows[1] = "[" + stripRow.joined(separator: ",") + "]"
+        let weight9x131 = "[" + rows.joined(separator: ",") + "]"
+        return Data("""
         {
           "schema_version": 3,
           "max_seq_len": 512,
           "expected_folded_matmuls": 45,
           "prefix_tokens": \(prefixTokens ? "true" : "false"),
           "action_crf": {"start": \(zeros15), "end": \(zeros15), "trans": \(trans15)},
-          "punct_pair": {"weight": \(weight9x131), "bias": [0,0,0,0,0,0,0,0,0]},
+          "punct_pair": {"weight": \(weight9x131), "bias": [\(keepPunctBias),0,0,0,0,0,0,0,0]},
           "decode": {"delete_openers": \(deleteOpeners ? "true" : "false"), "min_punct_edit_prob": \(minPunctEditProb)},
           "schema": {
             "heads": {
@@ -34,7 +41,7 @@ final class CleanupV3Tests: XCTestCase {
             }
           }
         }
-        """
+        """.utf8)
     }
 
     private static func testConfig(prefixTokens: Bool = false) throws -> CleanupV3Config {
@@ -132,7 +139,7 @@ final class CleanupV3Tests: XCTestCase {
     // MARK: - 2. Byte-Level BPE, Prefix Tokens & Central-Margin Window Stitching
 
     func testBpeTokenizerPrefixTokensAndOverlappingCentralStitching() throws {
-        let bpe = try BpeTokenizer.fromJSON(Self.tinyTokenizerJSON())
+        let bpe = try BpeTokenizer.fromJSON(Data(Self.tinyTokenizerJSON().utf8))
         XCTAssertEqual(bpe.encodeWord("hello"), [259])
         XCTAssertEqual(bpe.encodeWord("helo"), [257, UInt32(UInt8(ascii: "o"))])
         XCTAssertEqual(
@@ -142,8 +149,8 @@ final class CleanupV3Tests: XCTestCase {
         XCTAssertEqual(bpe.encodeWord("e\u{301}"), [0xC3, 0xA9])
         XCTAssertEqual(bpe.encodeWord("hello[MASK]lo"), [259, 262, 258])
 
-        XCTAssertThrowsError(try BpeTokenizer.fromJSON(Self.tinyTokenizerJSON(prefixSpace: true)))
-        XCTAssertThrowsError(try BpeTokenizer.fromJSON("{}"))
+        XCTAssertThrowsError(try BpeTokenizer.fromJSON(Data(Self.tinyTokenizerJSON(prefixSpace: true).utf8)))
+        XCTAssertThrowsError(try BpeTokenizer.fromJSON(Data("{}".utf8)))
 
         let config = try CleanupV3Config.parse(Self.fixtureJSON(prefixTokens: true))
         var smallMaxConfig = config
@@ -188,8 +195,6 @@ final class CleanupV3Tests: XCTestCase {
     // MARK: - 3. Schema-3 Config, Head Validation & Span-CRF Posterior Gating
 
     func testSchema3ConfigAndSpanCRFGating() throws {
-        let config = try Self.testConfig()
-        XCTAssertEqual(config.expectedFoldedMatmuls, 45)
         XCTAssertEqual(CleanupV3Asr(engine: .parakeetV2), .parakeet)
         XCTAssertEqual(CleanupV3Asr(engine: .parakeetUltra), .parakeet)
         XCTAssertEqual(CleanupV3Asr(engine: .appleSpeech), .apple)
@@ -205,7 +210,8 @@ final class CleanupV3Tests: XCTestCase {
             ("B_OPENER", "DELETE_OPENER"),
             ("\"max_seq_len\": 512", "\"max_seq_len\": 2"),
         ] {
-            XCTAssertThrowsError(try CleanupV3Config.parse(Self.fixtureJSON().replacingOccurrences(of: from, with: to)))
+            let edited = String(decoding: Self.fixtureJSON(), as: UTF8.self).replacingOccurrences(of: from, with: to)
+            XCTAssertThrowsError(try CleanupV3Config.parse(Data(edited.utf8)))
         }
         XCTAssertThrowsError(try CleanupV3Logits.fromHeads([[Float](repeating: 0, count: 15)], count: 1))
         let validHeads = CleanupV3Config.widths.map { [Float](repeating: 0, count: 2 * $0) }
@@ -482,7 +488,9 @@ final class CleanupV3Tests: XCTestCase {
         var directory = Data()
         for entry in entries {
             let packed = entry.deflate ? try rawDeflate(entry.contents) : entry.contents
-            let crc = entry.crcOverride ?? CleanupV3Archive.computeCRC32(entry.contents)
+            let crc = entry.crcOverride ?? entry.contents.withUnsafeBytes {
+                UInt32(zlib.crc32(0, $0.bindMemory(to: UInt8.self).baseAddress, uInt($0.count)))
+            }
             let size = entry.declaredSize ?? UInt32(entry.contents.count)
             let method = entry.deflate ? CleanupV3Archive.deflated : CleanupV3Archive.stored
             let offset = UInt32(out.count)
@@ -561,7 +569,7 @@ final class CleanupV3Tests: XCTestCase {
             try badData.write(to: zipURL)
             try FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
             XCTAssertThrowsError(
-                try CleanupV3Archive.unpack(archive: zipURL, destination: outURL, root: "cleanup-v3", limits: limits)
+                try CleanupV3Archive.unpack(archive: zipURL, destination: outURL, roots: ["cleanup-v3"], limits: limits)
             )
         }
 
@@ -571,7 +579,7 @@ final class CleanupV3Tests: XCTestCase {
         let validZip = try Self.buildZip([
             PackedEntry(name: Data("cleanup-v3/".utf8), contents: Data(), deflate: false, mode: CleanupV3Archive.directoryMode | 0o755),
             PackedEntry(name: Data("cleanup-v3/tokenizer.json".utf8), contents: Data(tokJSON.utf8)),
-            PackedEntry(name: Data("cleanup-v3/runtime.json".utf8), contents: Data(runJSON.utf8)),
+            PackedEntry(name: Data("cleanup-v3/runtime.json".utf8), contents: runJSON),
             PackedEntry(name: Data("cleanup-v3/CleanupTaggerV3.mlpackage/".utf8), contents: Data(), deflate: false, mode: CleanupV3Archive.directoryMode | 0o755),
             PackedEntry(name: Data("cleanup-v3/CleanupTaggerV3.mlpackage/Manifest.json".utf8), contents: Data("{\"v\":1}".utf8), deflate: false),
             PackedEntry(name: Data("cleanup-v3/CleanupTaggerV3.mlpackage/weights.bin".utf8), contents: Data(repeating: 7, count: 4096)),

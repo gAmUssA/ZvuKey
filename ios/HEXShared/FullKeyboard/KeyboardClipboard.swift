@@ -65,11 +65,6 @@ enum KeyboardInputModes {
         var className: String
     }
 
-    @MainActor
-    static func hasAppleKeyboard(_ modes: [UITextInputMode] = UITextInputMode.activeInputModes) -> Bool {
-        hasAppleKeyboard(modes.map { Mode(primaryLanguage: $0.primaryLanguage, className: NSStringFromClass(type(of: $0))) })
-    }
-
     /// Apple's own keyboard for a language: not Emoji or dictation, and not an extension.
     static func hasAppleKeyboard(_ modes: [Mode]) -> Bool {
         modes.contains { mode in
@@ -145,11 +140,6 @@ struct KeyboardClipboardTracker {
     static let askedReadDuration: TimeInterval = 0.3
     /// How many pastes that asked point to the setting; one refused always does.
     static let allowPasteHintLimit = 3
-
-    /// The strip's pointer to the setting that stops Allow Paste.
-    static var allowPasteHint: String {
-        String(localized: "Settings › Apps › ZvuKey › Paste from Other Apps › Allow")
-    }
 
     /// The two-line tappable strip notice after iOS asks Allow Paste or refuses a read:
     /// names the exact row in Settings and offers a button that jumps straight there.

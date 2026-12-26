@@ -75,12 +75,6 @@ final class SwipeHumanEvalTests: XCTestCase {
         return out
     }
 
-    private static func percentile(_ sorted: [Double], _ p: Double) -> Double {
-        guard !sorted.isEmpty else { return 0 }
-        let idx = min(sorted.count - 1, max(0, Int((Double(sorted.count - 1) * p).rounded())))
-        return sorted[idx]
-    }
-
     private func makeEnglishDecoder() throws -> (SwipeDecoder, TypingDecoder.Keys, KeyboardLayout) {
         let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
         var decoder = SwipeDecoder(model: model)
@@ -170,18 +164,17 @@ final class SwipeHumanEvalTests: XCTestCase {
         let (en, keys, _) = try makeEnglishDecoder()
         // Real 60 Hz human deceleration before lifting on "the", "there", "to", "son", "of" must not
         // misread as "three", "too", "soon", or "off".
-        let cases: [(prev: String?, word: String, rival: String)] = [
-            (nil, "the", "three"),
-            (nil, "there", "three"),
-            ("strength", "to", "too"),
-            ("a", "son", "soon"),
-            ("kind", "of", "off"),
+        let cases: [(prev: String?, word: String)] = [
+            (nil, "the"),
+            (nil, "there"),
+            ("strength", "to"),
+            ("a", "son"),
+            ("kind", "of"),
         ]
         for item in cases {
             let (pts, times) = Self.humanTrajectory(item.word, keys: keys, decelerateEndFrames: 4)
             let got = en.decode(pts, times: times, keys: keys, previous: item.prev, startsSentence: item.prev == nil).map(\.text)
             XCTAssertEqual(got.first?.lowercased(), item.word, "60 Hz deceleration on \(item.word) got \(got)")
-            XCTAssertNotEqual(got.first?.lowercased(), item.rival)
         }
     }
 
@@ -398,7 +391,7 @@ final class SwipeHumanEvalTests: XCTestCase {
                 let endRank = wordVecs.last.map { lastV in
                     allCentres.filter { SwipeDecoder.squared($0, rawVecs[rawVecs.count - 1]) < SwipeDecoder.squared(lastV, rawVecs[rawVecs.count - 1]) - 1e-9 }.count
                 } ?? 99
-                let maxNear = wordVecs.map { SwipeDecoder.distance(from: $0, toPolyline: rawVecs) }.max() ?? 0
+                let maxNear = (SwipeDecoder.polylineDistancesSq(from: wordVecs, toPolyline: rawVecs).max() ?? 0).squareRoot()
                 let lenRatio = gestureLen > 0 ? idealLen / gestureLen : 0
 
                 let gotLetters = candLetters.first ?? ""
@@ -443,8 +436,8 @@ final class SwipeHumanEvalTests: XCTestCase {
         let total = corpus.swipes.count
         let top1Pct = Double(top1) * 100.0 / Double(max(1, total))
         let top3Pct = Double(top3) * 100.0 / Double(max(1, total))
-        let p50Ms = Self.percentile(latenciesMs, 0.50)
-        let p95Ms = Self.percentile(latenciesMs, 0.95)
+        let p50Ms = sortedPercentile(latenciesMs, 0.50)
+        let p95Ms = sortedPercentile(latenciesMs, 0.95)
 
         print(String(
             format: "HEX-FUTO-SUMMARY split=%@ total=%d top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
@@ -576,7 +569,7 @@ final class SwipeHumanEvalTests: XCTestCase {
                     format: "HEX-FUTO-ABLATION arm=%@ top1=%d (%.2f%%) top3=%d (%.2f%%) empty=%d p50_ms=%.3f p95_ms=%.3f",
                     armName, aTop1, Double(aTop1) * 100.0 / Double(total),
                     aTop3, Double(aTop3) * 100.0 / Double(total),
-                    aEmpty, Self.percentile(aTimes, 0.50), Self.percentile(aTimes, 0.95)
+                    aEmpty, sortedPercentile(aTimes, 0.50), sortedPercentile(aTimes, 0.95)
                 ))
             }
         }

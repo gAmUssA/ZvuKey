@@ -136,7 +136,7 @@ final class KeyboardKeyPlaneView: UIView {
         let hideGlyphs = engine.isTrackpadActive || (engine.isSelectionActive && !engine.selectionActionsShown)
         lastDrawnLayoutRevision = engine.layoutRevision
         lastDrawnLayer = layout.layer
-        lastDrawnUppercase = engine.keycapsUppercase
+        lastDrawnUppercase = engine.isUppercase
         lastDrawnShift = engine.shift
         lastDrawnPressed = pressed
         lastDrawnTranslitHints = engine.translitHints
@@ -399,7 +399,7 @@ final class KeyboardKeyPlaneView: UIView {
             drawRussianKey(label, output: output, in: labelFrame, scale: labelScale)
             return
         }
-        let isUpperLetter = layout.layer == .letters && engine.keycapsUppercase && label.first?.isUppercase == true
+        let isUpperLetter = layout.layer == .letters && engine.isUppercase && label.first?.isUppercase == true
         var style = isLandscape
             ? (isUpperLetter ? Self.landscapeCapital
                 : label.first?.isLetter == true ? Self.landscapeLowercase
@@ -666,7 +666,7 @@ final class KeyboardKeyPlaneView: UIView {
 
         @MainActor private static var fonts: [FontKey: UIFont] = [:]
 
-        /// Lowercase letters: 24.5 pt (Hex drew 22.5), 2.3 pt above the centre.
+        /// Lowercase letters: 24.5 pt, 2.3 pt above the centre.
         static let lowercase = LabelStyle(size: 24.5, yOffset: -2.33)
         /// Capitals: 21 pt a little heavier than regular, 1.33 pt up. At 1 pt they sat 0.27 pt
         /// below Apple's (ink centroids, every letter, light and dark, 17 Pro and Pro Max); text
@@ -691,7 +691,7 @@ final class KeyboardKeyPlaneView: UIView {
             // Apple's bullet is a large dot, the shape of U+2981.
             "\u{2022}": LabelStyle(size: 25.25, weight: UIFont.Weight(rawValue: 0.12), yOffset: -3, caseSensitive: true, shows: "\u{2981}"),
         ]
-        /// 123 and ABC on row 4: 17.75 pt (Hex drew 15.5).
+        /// 123 and ABC on row 4: 17.75 pt.
         static let pageKey = LabelStyle(size: 17.75, weight: UIFont.Weight(rawValue: 0.06), yOffset: -1)
         /// #+= on row 3: small, 12.25 pt and heavier.
         static let symbolsPageKey = LabelStyle(size: 12.25, weight: UIFont.Weight(rawValue: 0.2), yOffset: -0.33)
@@ -923,7 +923,7 @@ final class KeyboardKeyPlaneView: UIView {
         let hasActiveFlick = engine.touches.values.contains(where: \.isPulled)
         guard lastDrawnLayoutRevision == engine.layoutRevision,
               lastDrawnLayer == layout.layer,
-              lastDrawnUppercase == engine.keycapsUppercase,
+              lastDrawnUppercase == engine.isUppercase,
               lastDrawnShift == engine.shift,
               lastDrawnHideGlyphs == hideGlyphs,
               glyphFade == nil,
@@ -1208,7 +1208,8 @@ final class KeyCalloutView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let balloon, let context = UIGraphicsGetCurrentContext() else { return }
-        let path = Self.path(for: balloon)
+        // A rounded rectangle floating over the key (iOS 27), with no stem.
+        let path = UIBezierPath(roundedRect: balloon.bubble, cornerRadius: 12).cgPath
         context.saveGState()
         context.setShadow(offset: CGSize(width: 0, height: 1), blur: 6, color: palette.bubbleShadow.cgColor)
         context.addPath(path)
@@ -1244,10 +1245,5 @@ final class KeyCalloutView: UIView {
             at: CGPoint(x: balloon.bubble.midX - size.width / 2, y: balloon.bubble.midY - size.height / 2 + labelStyle.yOffset),
             withAttributes: attributes
         )
-    }
-
-    /// The bubble: a rounded rectangle floating over the key (iOS 27), with no stem.
-    static func path(for balloon: KeyBalloon) -> CGPath {
-        UIBezierPath(roundedRect: balloon.bubble, cornerRadius: 12).cgPath
     }
 }

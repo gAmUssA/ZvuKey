@@ -189,19 +189,10 @@ final class TranslationPasteSwitchTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
-    func testTheChoiceNamesBothLanguagesAndShowsOnlyWhileTranslating() {
-        let settings = DictationTranslationSettings(defaults: defaults)
-        XCTAssertNil(settings.pasteChoice(source: "es-MX"), "off: no switch")
-
-        settings.isEnabled = true
-        settings.targetLanguage = "en"
-        let choice = settings.pasteChoice(source: "es-MX")
-        XCTAssertEqual(choice?.translatedTitle, "Paste in English")
-        XCTAssertEqual(choice?.spokenTitle, "Paste in Spanish")
-        XCTAssertNil(settings.pasteChoice(source: "en-GB"), "dictating in the target: nothing to choose")
-        XCTAssertEqual(settings.pasteChoice(source: nil)?.spokenTitle, "Paste as spoken")
-        settings.targetLanguage = "nb"
-        XCTAssertEqual(settings.pasteChoice(source: "de-DE")?.translatedTitle, "Paste in Norwegian")
+    func testTheChoiceShowsOnlyWhereTheLanguagesDiffer() {
+        XCTAssertEqual(TranslationPasteChoice(target: "en", source: "es-MX")?.target, "en")
+        XCTAssertNil(TranslationPasteChoice(target: "en", source: "en-GB"), "dictating in the target: nothing to choose")
+        XCTAssertNotNil(TranslationPasteChoice(target: "en", source: nil), "an unknown language may be another one")
     }
 
     /// Build 56's "Paste in Hindi" kept as spoken in its own key while Settings' switch stayed on,
@@ -236,7 +227,7 @@ final class TranslationPasteSwitchTests: XCTestCase {
         XCTAssertEqual(model.languageSummary, "Español")
 
         model.translationTarget = "en"
-        XCTAssertEqual(model.pasteChoice?.translatedTitle, "Paste in English")
+        XCTAssertEqual(model.pasteChoice?.target, "en")
         XCTAssertEqual(model.languageSummary, "Español → English")
         model.hasFullAccess = false
         XCTAssertNil(model.pasteChoice, "no Full Access, no translation")

@@ -193,11 +193,6 @@ final class ClipboardHistoryStore {
         return entries
     }
 
-    /// Seeds in-memory state for snapshot fixtures without writing to disk.
-    func loadPreviewEntries(_ preview: [ClipboardEntry]) {
-        entries = preview
-    }
-
     @discardableResult
     func addClip(
         _ rawText: String,
@@ -274,20 +269,11 @@ final class ClipboardHistoryStore {
         persist()
     }
 
-    /// Removes all unpinned `.clip` items; pinned clips and dictations stay intact.
-    func clearUnpinnedClips(now: Date = Date()) {
+    /// Removes all unpinned items of `kind`; pinned ones and the other kind stay intact.
+    func clearUnpinned(_ kind: ClipboardEntry.Kind, now: Date = Date()) {
         reload(now: now)
         let before = entries.count
-        entries.removeAll { $0.kind == .clip && !$0.pinned }
-        guard entries.count != before else { return }
-        persist()
-    }
-
-    /// Removes all unpinned `.dictation` items; pinned dictations and clips stay intact.
-    func clearUnpinnedDictations(now: Date = Date()) {
-        reload(now: now)
-        let before = entries.count
-        entries.removeAll { $0.kind == .dictation && !$0.pinned }
+        entries.removeAll { $0.kind == kind && !$0.pinned }
         guard entries.count != before else { return }
         persist()
     }
@@ -297,12 +283,6 @@ final class ClipboardHistoryStore {
     func deleteAllClips() {
         reload()
         entries.removeAll { $0.kind == .clip }
-        persist()
-    }
-
-    /// Removes every entry (clips and dictations) and deletes `clips.json`.
-    func deleteAll() {
-        entries = []
         persist()
     }
 
@@ -389,10 +369,6 @@ final class ClipboardHistoryStore {
             }
         }
         return result
-    }
-
-    static func waitForWrites() {
-        ClipboardFileIO.queue.sync {}
     }
 
     private func persist() {

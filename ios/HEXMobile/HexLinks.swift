@@ -12,14 +12,20 @@ enum HexLinks {
 /// Opens a web page in Safari inside Hex (`SFSafariViewController`), over whatever is showing.
 @MainActor
 enum SafariSheet {
-    static func present(_ url: URL) {
+    /// The view controller on top of the active scene, to present over.
+    static var topViewController: UIViewController? {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }
-        guard var top = scene?.keyWindow?.rootViewController else { return }
+        guard var top = scene?.keyWindow?.rootViewController else { return nil }
         while let presented = top.presentedViewController, !presented.isBeingDismissed {
             top = presented
         }
+        return top
+    }
+
+    static func present(_ url: URL) {
+        guard let top = topViewController else { return }
         let controller = SFSafariViewController(url: url)
         controller.overrideUserInterfaceStyle = .dark
         top.present(controller, animated: true)

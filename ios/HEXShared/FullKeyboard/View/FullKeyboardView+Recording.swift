@@ -1,7 +1,5 @@
 import UIKit
 
-/// Recording in and out: the Hex key hands its spot to the recording panel, and the words and
-/// the dots trade places behind one soft edge. Moved out of FullKeyboardView.swift unchanged.
 @MainActor
 extension FullKeyboardView {
     /// Recording in and out with no shape between: the Hex key hands its spot to ✓ (the key
@@ -59,9 +57,7 @@ extension FullKeyboardView {
                 guard let self, !self.showsRecording, let panel, panel === self.recordingPanel else { return }
                 self.stripView.holdsStill = false
                 self.endReveal(panel)
-                panel.tearDown()
-                panel.removeFromSuperview()
-                self.recordingPanel = nil
+                self.dropRecordingPanel()
             }
             guard travels else {
                 endReveal(panel)
@@ -145,14 +141,12 @@ extension FullKeyboardView {
     private func fade(
         in shown: [UIView],
         out hidden: [UIView],
-        duration requested: TimeInterval = 0.2,
-        delay: TimeInterval = 0,
+        duration: TimeInterval,
         after: (() -> Void)? = nil
     ) {
         shown.forEach { $0.isHidden = false }
         let globeHidden = engine.layout.key(.globe) == nil
         let accentHidden = engine.activeAccentMenu == nil
-        let duration = window == nil ? 0 : requested
         if duration == 0 {
             shown.forEach { $0.alpha = 1 }
             hidden.forEach {
@@ -164,7 +158,7 @@ extension FullKeyboardView {
             after?()
             return
         }
-        UIView.animate(springDuration: duration, bounce: 0, initialSpringVelocity: 0, delay: delay * MotionDebug.slow, options: [.beginFromCurrentState, .allowUserInteraction]) {
+        UIView.animate(springDuration: duration, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
             shown.forEach { $0.alpha = 1 }
             hidden.forEach { $0.alpha = 0 }
         } completion: { _ in

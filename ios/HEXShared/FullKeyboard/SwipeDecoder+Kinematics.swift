@@ -167,7 +167,6 @@ nonisolated extension SwipeDecoder {
     /// resampling so uniform spatial resampling does not erase where the thumb sped up, slowed,
     /// touched down already in motion, or flicked off the final key.
     struct StrokeKinematics: Sendable {
-        var medianSpeed = 0.0
         var medianDt = 0.0
         var startOrigin: Vec
         var startProjected: Vec
@@ -231,7 +230,6 @@ nonisolated extension SwipeDecoder {
         }
         validSpeeds.sort()
         let medSpeed = max(validSpeeds[validSpeeds.count / 2], 1e-3)
-        kin.medianSpeed = medSpeed
 
         // 1. Launch back-projection for moving late touch-downs.
         if totalLength >= 1.1 {

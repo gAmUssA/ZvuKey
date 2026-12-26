@@ -62,7 +62,4 @@ extension DictationController {
         suppressedAutomaticWarmUntilForeground = true
         endWarmSession()
     }
-
-    /// Always visible: users can choose seamless keyboard audio with the orange mic indicator.
-    var showsKeepMicWarm: Bool { true }
 }

@@ -38,7 +38,6 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
     private var reading: Task<Void, Never>?
     private var accumulator = LiveTranscriptAccumulator()
     private var stopped = false
-    private var firstChunkAt: Date?
     /// Audio fed to the analyzer, in its own frames, for each buffer's start time.
     private var fedFrames: AVAudioFramePosition = 0
     /// When the analyzer was ready, from `init`, for the log.
@@ -96,7 +95,7 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
             do {
                 try await analyzer.prepareToAnalyze(in: format)
             } catch {
-                self?.fail("prepare failed: \(Self.describe(error))")
+                self?.fail("prepare failed: \(KeyboardLocalDictation.describe(error))")
                 return
             }
             guard let self, !self.stopped else {
@@ -112,21 +111,21 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
                 do {
                     if let speech {
                         for try await result in speech.results {
-                            self?.receive(String(result.text.characters), isFinal: result.isFinal, range: result.range)
+                            self?.receive(String(result.text.characters), isFinal: result.isFinal)
                         }
                     } else if let dictation {
                         for try await result in dictation.results {
-                            self?.receive(String(result.text.characters), isFinal: result.isFinal, range: result.range)
+                            self?.receive(String(result.text.characters), isFinal: result.isFinal)
                         }
                     }
                 } catch {
-                    self?.fail("results failed: \(Self.describe(error))")
+                    self?.fail("results failed: \(KeyboardLocalDictation.describe(error))")
                 }
             }
             do {
                 try await analyzer.start(inputSequence: input)
             } catch {
-                self.fail("start failed: \(Self.describe(error))")
+                self.fail("start failed: \(KeyboardLocalDictation.describe(error))")
                 return
             }
             self.readyAfter = Date().timeIntervalSince(self.createdAt)
@@ -148,7 +147,6 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
 
     func append(_ pcm: Data) {
         guard !stopped, !pcm.isEmpty else { return }
-        if firstChunkAt == nil { firstChunkAt = Date() }
         guard isCaughtUp else {
             pending.append(pcm)
             pendingBytes += pcm.count
@@ -202,7 +200,7 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
         continuation.yield(AnalyzerInput(buffer: buffer, bufferStartTime: start))
     }
 
-    private func receive(_ text: String, isFinal: Bool, range _: CMTimeRange) {
+    private func receive(_ text: String, isFinal: Bool) {
         guard !stopped else { return }
         onUpdate?(accumulator.apply(text, isFinal: isFinal))
     }
@@ -213,11 +211,6 @@ final class AppleLiveTranscriber: LiveTranscriptSource {
         let failure = onFailure
         stop()
         failure?(reason)
-    }
-
-    nonisolated private static func describe(_ error: Error) -> String {
-        let ns = error as NSError
-        return "\(ns.domain) \(ns.code) \(ns.localizedDescription)"
     }
 }
 

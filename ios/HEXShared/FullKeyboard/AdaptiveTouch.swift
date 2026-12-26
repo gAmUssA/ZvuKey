@@ -71,9 +71,6 @@ struct AdaptiveTouchSettings {
         if let url = AdaptiveTouch.defaultURL {
             try? FileManager.default.removeItem(at: url)
         }
-        if let legacy = AdaptiveTouch.legacyV1URL {
-            try? FileManager.default.removeItem(at: legacy)
-        }
     }
 }
 
@@ -105,8 +102,6 @@ nonisolated struct AdaptiveTouchGeometry: Equatable, Sendable {
     var letters: [Unicode.Scalar]
     var frames: [CGRect]
     var hitFrames: [CGRect]
-    /// Row and thumb-zone index (`row * 2 + (isRightZone ? 1 : 0)`).
-    var groups: [Int]
     /// True for keys in the right-thumb zone (split right half, or right of `touchAreaFrame.midX`).
     var isRightZone: [Bool]
     /// Slots on rows above one another whose keys overlap across (centres within 0.75 pitch):
@@ -140,7 +135,6 @@ nonisolated struct AdaptiveTouchGeometry: Equatable, Sendable {
         var frames: [CGRect] = []
         var hitFrames: [CGRect] = []
         var rowsSeen: [Int] = []
-        var groups: [Int] = []
         var isRightZone: [Bool] = []
 
         let rowsSig = "\(Int((m.keyHeight * 4).rounded())):\(Int((pitchHeight * 4).rounded()))"
@@ -159,7 +153,6 @@ nonisolated struct AdaptiveTouchGeometry: Equatable, Sendable {
             hitFrames.append(key.hitFrame)
             rowsSeen.append(key.row)
             isRightZone.append(right)
-            groups.append(key.row * 2 + (right ? 1 : 0))
             signature.unicodeScalars.append(scalar)
             signature += "\(key.row)\(right ? "r" : "")"
         }
@@ -178,7 +171,6 @@ nonisolated struct AdaptiveTouchGeometry: Equatable, Sendable {
         for rowIndices in byRow.values {
             let sorted = rowIndices.sorted { frames[$0].midX < frames[$1].midX }
             for (column, slot) in sorted.enumerated() { columns[slot] = column }
-            guard sorted.count >= 2 else { continue }
             for k in 0..<(sorted.count - 1) {
                 let l = sorted[k], r = sorted[k + 1]
                 let dx = frames[r].midX - frames[l].midX
@@ -203,7 +195,6 @@ nonisolated struct AdaptiveTouchGeometry: Equatable, Sendable {
         self.letters = letters
         self.frames = frames
         self.hitFrames = hitFrames
-        self.groups = groups
         self.isRightZone = isRightZone
         self.adjacentPairs = pairs
         self.stackedPairs = stacked
@@ -258,7 +249,6 @@ final class AdaptiveTouch {
 
     enum Mode {
         case learn
-        case monitor
         case frozen
     }
 
@@ -313,12 +303,6 @@ final class AdaptiveTouch {
             .appendingPathComponent(fileName)
     }
 
-    nonisolated static var legacyV1URL: URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("AdaptiveTouch", isDirectory: true)
-            .appendingPathComponent("adaptive-touch.bin")
-    }
-
     let storage: Storage
     private let settings: AdaptiveTouchSettings
     private(set) var model: AdaptiveTouchModel
@@ -344,9 +328,6 @@ final class AdaptiveTouch {
         var model = AdaptiveTouchModel()
         let resetAt = settings.resetAt
         if case .file(let url) = storage {
-            if let legacy = Self.legacyV1URL, legacy != url {
-                try? FileManager.default.removeItem(at: legacy)
-            }
             if let data = try? Data(contentsOf: url, options: [.mappedIfSafe]),
                let loaded = AdaptiveTouchModel(data: data),
                loaded.generation >= resetAt {
@@ -439,9 +420,8 @@ final class AdaptiveTouch {
         unsavedWords = 0
         let data = model.serialized()
         let generation = model.generation
-        let resetDefaults = settings
         settings.summary = (Int(model.contexts.map(\.accepted).max() ?? 0), model.contexts.contains(where: \.inUse))
-        let latestResetAt = resetDefaults.resetAt
+        let latestResetAt = settings.resetAt
         Self.writer.async {
             let groupReset = KeyboardBridge.sharedDefaults?.double(forKey: AdaptiveTouchSettings.Key.resetAt) ?? 0
             guard max(latestResetAt, groupReset) <= generation else {
@@ -478,7 +458,7 @@ final class AdaptiveTouch {
     func admit(slot: Int, point: CGPoint, quality: Float) {
         guard mode != .frozen, let geometry, geometry.letters.indices.contains(slot) else { return }
         let frame = geometry.frames[slot]
-        guard frame.width > 0, frame.height > 0, geometry.pitch.width > 0, geometry.pitch.height > 0 else { return }
+        guard frame.width > 0, frame.height > 0 else { return }
         let px = (point.x - frame.midX) / geometry.pitch.width
         let py = (point.y - frame.midY) / geometry.pitch.height
         let distance = (px * px + py * py).squareRoot()

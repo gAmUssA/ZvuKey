@@ -1,4 +1,3 @@
-import os
 import QuartzCore
 import UIKit
 
@@ -224,7 +223,6 @@ private final class LiveWordsCanvas: UIView {
     private let storage = NSTextStorage()
     private let layout = NSLayoutManager()
     private let container = NSTextContainer(size: .zero)
-    private var lineHeight: CGFloat = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -242,7 +240,6 @@ private final class LiveWordsCanvas: UIView {
 
     /// Lays `text` out at `width` and returns its height in whole lines.
     func layOut(_ text: NSAttributedString, width: CGFloat, lineHeight: CGFloat) -> CGFloat {
-        self.lineHeight = lineHeight
         container.size = CGSize(width: width, height: .greatestFiniteMagnitude)
         storage.setAttributedString(text)
         layout.ensureLayout(for: container)

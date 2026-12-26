@@ -9,28 +9,14 @@ import Foundation
 nonisolated struct CleanupTaggerSettings: Sendable {
     static let enabledKey = "experiments.cleanupTagger"
 
-    private let suiteName: String?
-    private nonisolated(unsafe) let explicitDefaults: UserDefaults?
+    private nonisolated(unsafe) let defaults: UserDefaults?
 
     init(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) {
-        self.suiteName = nil
-        self.explicitDefaults = defaults
-    }
-
-    init(suiteName: String?) {
-        self.suiteName = suiteName
-        self.explicitDefaults = nil
-    }
-
-    private var resolvedDefaults: UserDefaults? {
-        if let suiteName {
-            return KeyboardBridge.defaults(suiteName: suiteName)
-        }
-        return explicitDefaults
+        self.defaults = defaults
     }
 
     var isEnabled: Bool {
-        get { resolvedDefaults?.object(forKey: Self.enabledKey) as? Bool ?? true }
-        nonmutating set { resolvedDefaults?.set(newValue, forKey: Self.enabledKey) }
+        get { defaults?.object(forKey: Self.enabledKey) as? Bool ?? true }
+        nonmutating set { defaults?.set(newValue, forKey: Self.enabledKey) }
     }
 }

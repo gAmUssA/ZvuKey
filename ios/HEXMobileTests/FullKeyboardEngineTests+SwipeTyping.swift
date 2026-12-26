@@ -82,7 +82,7 @@ extension FullKeyboardEngineTests {
         let model = try XCTUnwrap(TypingDecoderModel.bundled("en"))
         engine.letterOdds = model
         engine.autocorrect.decoder = TypingDecoder(model: model)
-        XCTAssertTrue(engine.layout.hasNumberRow)
+        XCTAssertTrue(engine.layout.metrics.numberRowHeight > 0)
         XCTAssertEqual(engine.layout.layer, .letters)
         tap(.shift)
         type("flat 12b at 9pm")
@@ -182,12 +182,12 @@ extension FullKeyboardEngineTests {
 
     /// Without the switch, or on an iPad, the keys have no number row.
     func testNumberRowNeedsItsSwitchAndAnIPhone() {
-        XCTAssertFalse(engine.layout.hasNumberRow, "off by default")
+        XCTAssertFalse(engine.layout.metrics.numberRowHeight > 0, "off by default")
         engine.showsNumberRow = true
-        XCTAssertTrue(engine.layout.hasNumberRow)
+        XCTAssertTrue(engine.layout.metrics.numberRowHeight > 0)
         engine.pad = .docked(.mini)
         XCTAssertFalse(engine.hasNumberRow)
-        XCTAssertFalse(engine.layout.hasNumberRow)
+        XCTAssertFalse(engine.layout.metrics.numberRowHeight > 0)
     }
 
     /// TestFlight (build 56): "Swipe keyboard doesn't handle next word capitalization

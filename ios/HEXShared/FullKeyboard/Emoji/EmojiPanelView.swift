@@ -310,10 +310,9 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
     }
 
     /// The bar's keys take the whole band under the grid: the gap above them and the margin
-    /// down to the keyboard's edge, where a thumb aiming at a small icon often lands. Taps
-    /// there used to hit nothing, so a category could take two taps. Between ABC and delete
-    /// the bar takes it, each category the full width of its slot, so a finger can also slide
-    /// along it.
+    /// down to the keyboard's edge, where a thumb aiming at a small icon often lands. Between
+    /// ABC and delete the bar takes it, each category the full width of its slot, so a finger
+    /// can also slide along it.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard !isHidden, isUserInteractionEnabled, alpha > 0.01, self.point(inside: point, with: event) else { return nil }
         if tonePicker.menu == nil, point.y >= grid.frame.maxY {
@@ -363,7 +362,7 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
                 count: g.rows
             )
             let section = NSCollectionLayoutSection(group: group)
-            let count = counts[safe: index] ?? 0
+            let count = counts.indices.contains(index) ? counts[index] : 0
             let columns = max(1, (count + g.rows - 1) / g.rows)
             // Above the section and as wide as it; scrolling keeps its name in view
             // (keepHeadersInView), as a pinned header would.
@@ -703,11 +702,5 @@ final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollectionView
         deleteUp()
         tonePicker.show(nil)
         callout.show(nil, label: "")
-    }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
     }
 }

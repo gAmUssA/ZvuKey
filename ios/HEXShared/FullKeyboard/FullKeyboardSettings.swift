@@ -258,11 +258,6 @@ struct FullKeyboardSettings {
         return typingModel(for: language)
     }
 
-    /// Without a matching word list a drag stays a slide to another key.
-    func swipesIn(_ language: KeyboardLanguage) -> Bool {
-        swipeModel(for: language) != nil
-    }
-
     /// Suggestions and autocorrect may offer swear words (`OffensiveWords`); slurs never.
     /// Off by default, like Apple's keyboard.
     /// Settings › Keyboard › Switch for passwords (`PasswordsHandOver`), off by default.
@@ -450,7 +445,7 @@ struct FullKeyboardSettings {
 
     /// Settings › Keyboard › Swipe typing: slide through a word's letters to type it, on the
     /// English, Spanish and Russian layouts, and with Swipe typing in more languages on
-    /// also every layout with a typing model (`swipesIn(_:)`). On by default. Stored as
+    /// also every layout with a typing model (`swipeModel(for:)`). On by default. Stored as
     /// `experiments.swipeTyping`, from when it was an experiment (off by default): unset or
     /// true is on and false off, so testers who turned it off keep it off.
     var swipeTyping: Bool {

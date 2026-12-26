@@ -7,11 +7,6 @@ nonisolated struct LiveTranscript: Equatable, Sendable {
     var settled = ""
     var tentative = ""
 
-    init(settled: String = "", tentative: String = "") {
-        self.settled = settled
-        self.tentative = tentative
-    }
-
     /// Both parts as one line, one space between them unless either already has one.
     var text: String {
         settled + tentativeJoined
@@ -146,8 +141,7 @@ nonisolated struct LiveDictationSettings {
     /// What one dictation does with its live words: typed into the field where Type as I speak
     /// is on and can type this dictation, and shown over the keys where Show what I say is on,
     /// or where Type as I speak is on but can't (Translate what I say on, or a field
-    /// `LiveFieldTyping` never types in), so the words still show, as they did while the two
-    /// were separate switches (TestFlight build 147).
+    /// `LiveFieldTyping` never types in), so the words still show.
     func liveWords(translating: Bool, fieldTakesTyping: Bool) -> (showsPreview: Bool, typesIntoField: Bool) {
         let types = typesIntoField && !translating && fieldTakesTyping
         return (showsPreview || (typesIntoField && !types), types)

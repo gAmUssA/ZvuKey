@@ -28,7 +28,6 @@ actor ParakeetUltraTranscriber: LocalTranscribing {
         }
     }
 
-    static let name = DictationEngine.parakeetUltra.displayName
     /// After a load that ended Hex (`ParakeetLoadGuard`), beside Try again.
     nonisolated static var setAsideMessage: String {
         String(localized: "ZvuKey closed while getting the multilingual model ready, likely short of memory.")
@@ -98,12 +97,7 @@ actor ParakeetUltraTranscriber: LocalTranscribing {
             ParakeetPreparationProgress(downloads: false, compiledBefore: compiled.isCurrent),
             emit: progressHandler
         )
-        let ticker = Task {
-            while !Task.isCancelled {
-                progress.tick()
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-        }
+        let ticker = progress.startTicking()
         defer { ticker.cancel() }
 
         // As V2: only the load, where iOS can end Hex short of memory, counts for the guard,

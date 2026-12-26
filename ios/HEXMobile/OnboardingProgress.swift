@@ -9,24 +9,6 @@ enum OnboardingPage: String, CaseIterable {
     case waiting
     case practice = "try"
     case ready
-
-    /// A saved page, including the ones earlier builds saved.
-    init?(saved: String) {
-        switch saved {
-        case "welcome": self = .setup
-        case "allow": self = .permissions
-        default: self.init(rawValue: saved)
-        }
-    }
-
-    var number: Int {
-        (Self.allCases.firstIndex(of: self) ?? 0) + 1
-    }
-
-    /// The demo and the practice: the pages setup doesn't need, which show a quiet Skip.
-    var isOptional: Bool {
-        self == .demo || self == .practice
-    }
 }
 
 /// The practice counts once it has really been tried: a dictation inserted, or a few words
@@ -80,7 +62,7 @@ enum OnboardingProgress {
         if defaults.bool(forKey: completedKey) {
             return nil
         }
-        if let saved = defaults.string(forKey: pageKey).flatMap(OnboardingPage.init(saved:)) {
+        if let saved = defaults.string(forKey: pageKey).flatMap(OnboardingPage.init(rawValue:)) {
             return saved
         }
         // Someone whose keyboard and microphone already work (an earlier build) never sees it.

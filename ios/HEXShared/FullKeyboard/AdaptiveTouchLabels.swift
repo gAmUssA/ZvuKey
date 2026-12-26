@@ -19,12 +19,12 @@ nonisolated struct AdaptiveTouchTap: Equatable {
     var erasedPoint: CGPoint { CGPoint(x: CGFloat(erasedX), y: CGFloat(erasedY)) }
 }
 
-/// 1-word staging buffer for Adaptive touch: holds the word being typed and up to
-/// `pendingLimit` finished words in memory until the following word finishes cleanly.
+/// 1-word staging buffer for Adaptive touch: holds the word being typed and the last finished
+/// words in memory until the following word finishes cleanly.
 ///
 /// Strict hygiene rules:
 /// - Autocorrected words (`.corrected`) teach nothing.
-/// - Reverted autocorrections (`undone`) teach nothing and are forgotten immediately.
+/// - Reverted autocorrections (`forget`) teach nothing and are forgotten immediately.
 /// - Unmodified `.typed` words must be attested known words in the language's lexicon and
 ///   only admit taps that landed inside their unshifted hit rectangle within 0.85 pitch.
 nonisolated struct AdaptiveTouchSpans {
@@ -52,7 +52,6 @@ nonisolated struct AdaptiveTouchSpans {
 
     static let wordLimit = 32
     static let erasedLimit = 8
-    static let pendingLimit = 2
     static let timeout: TimeInterval = 30
     static let changedLetterLimit = 2
 
@@ -69,8 +68,6 @@ nonisolated struct AdaptiveTouchSpans {
         word.reserveCapacity(Self.wordLimit)
         erased.reserveCapacity(Self.erasedLimit)
     }
-
-    var isEmpty: Bool { word.isEmpty && pending.isEmpty }
 
     mutating func forget() {
         word.removeAll(keepingCapacity: true)
@@ -137,13 +134,6 @@ nonisolated struct AdaptiveTouchSpans {
         } else {
             forget()
         }
-    }
-
-    /// Reverting an applied autocorrection drops the staged word rather than learning from a
-    /// potentially mistyped or OOV token.
-    mutating func undone(original: String) {
-        _ = original
-        forget()
     }
 
     mutating func finish(
@@ -229,7 +219,7 @@ extension AdaptiveTouch {
     }
 
     func typed(_ character: String, down: CGPoint, slid: Bool) {
-        guard mode == .learn || mode == .monitor, let geometry, let letter = character.unicodeScalars.first,
+        guard mode == .learn, let geometry, let letter = character.unicodeScalars.first,
               character.unicodeScalars.count == 1 else { return }
         let usable = !slid && down.y >= geometry.touchTop
         spans.typed(
@@ -240,10 +230,6 @@ extension AdaptiveTouch {
 
     func willDelete(before: String?) {
         spans.willDelete(before: before)
-    }
-
-    func undone(original: String) {
-        spans.undone(original: original)
     }
 
     func forget() {

@@ -187,17 +187,11 @@ enum DictationLanguageFixture {
     ]
 
     static var explicit: String? {
-        argument(after: "--dictation-language")
+        FullKeyboardSnapshotStage.argument(after: "--dictation-language")
     }
 
     static var translationTarget: String? {
-        argument(after: "--translate-to")
-    }
-
-    private static func argument(after flag: String) -> String? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
-        return args[idx + 1]
+        FullKeyboardSnapshotStage.argument(after: "--translate-to")
     }
 
     @MainActor
@@ -238,16 +232,10 @@ enum DictationLanguageFixture {
 /// extension process at the bottom of the screen.
 struct HostedKeyboardConversationStage: View {
     let scene: String
-    @Bindable var dictation: DictationController
     @State private var draft = HostedFieldSpec.current.initialDraft
 
     static var requestedScene: String? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "--snap-state"), idx + 1 < args.count else {
-            return nil
-        }
-        let value = args[idx + 1]
-        return value.hasPrefix("hosted-keyboard") ? value : nil
+        FullKeyboardSnapshotStage.argument(after: "--snap-state").flatMap { $0.hasPrefix("hosted-keyboard") ? $0 : nil }
     }
 
     private var spec: HostedFieldSpec { .current }
@@ -285,7 +273,6 @@ struct HostedKeyboardConversationStage: View {
             : Color.white.opacity(0.08)
 
         VStack(spacing: 0) {
-            // Conversation header
             HStack {
                 Image(systemName: "chevron.left")
                     .font(.body.weight(.semibold))
@@ -318,37 +305,10 @@ struct HostedKeyboardConversationStage: View {
 
             Spacer(minLength: 12)
 
-            // Thread bubbles
             VStack(spacing: 10) {
-                HStack {
-                    Text("When are we reviewing the updated iOS keyboard build?")
-                        .font(.body)
-                        .foregroundStyle(primaryInk)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(incomingFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    Spacer(minLength: 56)
-                }
-
-                HStack {
-                    Spacer(minLength: 56)
-                    Text("Testing the full-width Dot Scope bar right now.")
-                        .font(.body)
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(outgoingFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-
-                HStack {
-                    Text("Nice — send the time once it's ready.")
-                        .font(.body)
-                        .foregroundStyle(primaryInk)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(incomingFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    Spacer(minLength: 56)
-                }
+                bubble("When are we reviewing the updated iOS keyboard build?", ink: primaryInk, fill: incomingFill)
+                bubble("Testing the full-width Dot Scope bar right now.", ink: .white, fill: outgoingFill, isOutgoing: true)
+                bubble("Nice — send the time once it's ready.", ink: primaryInk, fill: incomingFill)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 14)
@@ -387,6 +347,19 @@ struct HostedKeyboardConversationStage: View {
             }
         }
     }
+
+    private func bubble(_ text: LocalizedStringKey, ink: Color, fill: Color, isOutgoing: Bool = false) -> some View {
+        HStack {
+            if isOutgoing { Spacer(minLength: 56) }
+            Text(text)
+                .font(.body)
+                .foregroundStyle(ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            if !isOutgoing { Spacer(minLength: 56) }
+        }
+    }
 }
 
 private struct HostedFieldSpec {
@@ -406,9 +379,9 @@ private struct HostedFieldSpec {
             return HostedFieldSpec(initialDraft: "", isLightApp: nil, darkKeyboard: false, keyboardType: .default, returnKeyType: .send)
         }
         switch args[idx + 1] {
-        case "letters-dark":
+        case "letters-dark", "recording-dark":
             return HostedFieldSpec(initialDraft: "Running 10 min late, ", isLightApp: false, darkKeyboard: false, keyboardType: .default, returnKeyType: .default)
-        case "letters-light":
+        case "letters-light", "recording-light":
             return HostedFieldSpec(initialDraft: "Running 10 min late, ", isLightApp: true, darkKeyboard: false, keyboardType: .default, returnKeyType: .default)
         case "dark-field":
             return HostedFieldSpec(initialDraft: "Running 10 min late, ", isLightApp: true, darkKeyboard: true, keyboardType: .default, returnKeyType: .default)
@@ -438,10 +411,6 @@ private struct HostedFieldSpec {
             return HostedFieldSpec(initialDraft: "", isLightApp: false, darkKeyboard: false, keyboardType: .emailAddress, returnKeyType: .next)
         case "url-dark":
             return HostedFieldSpec(initialDraft: "https://anoma.ly/", isLightApp: false, darkKeyboard: false, keyboardType: .URL, returnKeyType: .go)
-        case "recording-dark":
-            return HostedFieldSpec(initialDraft: "Running 10 min late, ", isLightApp: false, darkKeyboard: false, keyboardType: .default, returnKeyType: .default)
-        case "recording-light":
-            return HostedFieldSpec(initialDraft: "Running 10 min late, ", isLightApp: true, darkKeyboard: false, keyboardType: .default, returnKeyType: .default)
         case "landscape-dark":
             return HostedFieldSpec(initialDraft: "Running 10 min late. ", isLightApp: false, darkKeyboard: false, keyboardType: .default, returnKeyType: .default, isLandscape: true)
         case "landscape-light":
@@ -461,7 +430,7 @@ private struct PlainKeyboardHostTextField: UIViewRepresentable {
     var returnKeyType: UIReturnKeyType = .send
     var textContentType: UITextContentType?
 
-    final class Coordinator: NSObject, UITextFieldDelegate {
+    final class Coordinator: NSObject {
         var parent: PlainKeyboardHostTextField
         init(parent: PlainKeyboardHostTextField) { self.parent = parent }
 
@@ -476,7 +445,6 @@ private struct PlainKeyboardHostTextField: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UITextField {
         let tf = UITextField()
-        tf.delegate = context.coordinator
         tf.addTarget(
             context.coordinator,
             action: #selector(Coordinator.editingChanged(_:)),

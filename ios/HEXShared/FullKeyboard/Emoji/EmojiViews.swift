@@ -136,7 +136,6 @@ final class EmojiRowView: UIView, UICollectionViewDataSource, UICollectionViewDe
         didSet { refreshEmpty() }
     }
     var onPick: ((Int) -> Void)?
-    var onHighlight: ((Int?) -> Void)?
     var fontSize: CGFloat = 27 {
         didSet { if fontSize != oldValue { collection.reloadData() } }
     }
@@ -239,20 +238,6 @@ final class EmojiRowView: UIView, UICollectionViewDataSource, UICollectionViewDe
 
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         (cell as? EmojiCell)?.clear()
-    }
-
-    func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath) {
-        onHighlight?(indexPath.item)
-    }
-
-    func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) {
-        onHighlight?(nil)
-    }
-
-    /// Where an item sits, in this view's coordinates.
-    func frame(ofItem index: Int) -> CGRect? {
-        guard let attributes = collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0)) else { return nil }
-        return collection.convert(attributes.frame, to: self)
     }
 }
 

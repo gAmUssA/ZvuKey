@@ -102,12 +102,12 @@ final class RetroactiveRepairTests: XCTestCase {
         }
     }
 
-    private func makeRig(smartQuotes: UITextSmartQuotesType? = .yes) throws -> Rig {
+    private func makeRig() throws -> Rig {
         let suiteName = "RetroactiveRepairTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         let target = CountingTextTarget()
         target.autocapitalizationType = UITextAutocapitalizationType.none
-        target.smartQuotesType = smartQuotes
+        target.smartQuotesType = .yes
         target.documentIdentifier = UUID()
         let checker = SystemTextChecker()
         checker.warmUp()
@@ -124,10 +124,6 @@ final class RetroactiveRepairTests: XCTestCase {
         engine.clock = { now }
         engine.configureForField()
         return Rig(target: target, engine: engine, defaults: defaults, suiteName: suiteName, advance: { now += $0 })
-    }
-
-    private static func plain(_ text: String) -> String {
-        SmartPunctuation.plain(text)
     }
 
     func testProtectedFieldTextStaysLiteral() throws {
@@ -269,7 +265,7 @@ final class RetroactiveRepairTests: XCTestCase {
             } else {
                 rig.typeText(item.typedFirst + " " + item.nextWord + " ")
             }
-            if Self.plain(rig.target.text) == item.expected {
+            if SmartPunctuation.plain(rig.target.text) == item.expected {
                 positiveHits += 1
             }
         }
@@ -318,7 +314,7 @@ final class RetroactiveRepairTests: XCTestCase {
         for phrase in cleanTrapPhrases {
             rig.reset()
             rig.typeText(phrase)
-            let got = Self.plain(rig.target.text)
+            let got = SmartPunctuation.plain(rig.target.text)
             if got != phrase {
                 trapFalseFlips += 1
                 falseFlipDetails.append("\(phrase) -> \(got)")
@@ -395,7 +391,7 @@ final class RetroactiveRepairTests: XCTestCase {
                     rig.typeText(item.typed + " ")
                 }
                 rig.typeText(item.rest)
-                return Self.plain(rig.target.text)
+                return SmartPunctuation.plain(rig.target.text)
             }
         }
         let rig = try makeRig()
@@ -426,7 +422,7 @@ final class RetroactiveRepairTests: XCTestCase {
             sub.target.keyboardType = kt
             sub.engine.configureForField()
             sub.typeText("form the ")
-            XCTAssertEqual(Self.plain(sub.target.text), "form the ", "must abort in keyboardType=\(kt.rawValue)")
+            XCTAssertEqual(SmartPunctuation.plain(sub.target.text), "form the ", "must abort in keyboardType=\(kt.rawValue)")
         }
 
         let secureRig = try makeRig()
@@ -434,13 +430,13 @@ final class RetroactiveRepairTests: XCTestCase {
         secureRig.target.isSecureTextEntry = true
         secureRig.engine.configureForField()
         secureRig.typeText("well see ")
-        XCTAssertEqual(Self.plain(secureRig.target.text), "well see ")
+        XCTAssertEqual(SmartPunctuation.plain(secureRig.target.text), "well see ")
 
         // 2. Slack @mentions, #channels, /slash commands, inline code `backticks`, and U+FFFC pills.
         for prefix in ["@", "#", "/", "https://", "user@", "`", "\u{FFFC}"] {
             rig.reset(prefix)
             rig.typeText("form the ")
-            XCTAssertEqual(Self.plain(rig.target.text), prefix + "form the ", "must abort after prefix \(prefix.debugDescription)")
+            XCTAssertEqual(SmartPunctuation.plain(rig.target.text), prefix + "form the ", "must abort after prefix \(prefix.debugDescription)")
             XCTAssertEqual(rig.target.deleteCalls, 0, "must issue 0 deletes after prefix \(prefix.debugDescription)")
         }
 
@@ -448,7 +444,7 @@ final class RetroactiveRepairTests: XCTestCase {
         for emojiPrefix in ["👍🏽", "👨‍👩‍👧‍👦"] {
             rig.reset(emojiPrefix)
             rig.typeText("well see ")
-            XCTAssertEqual(Self.plain(rig.target.text), emojiPrefix + "well see ")
+            XCTAssertEqual(SmartPunctuation.plain(rig.target.text), emojiPrefix + "well see ")
             XCTAssertEqual(rig.target.deleteCalls, 0)
         }
         rig.reset()
@@ -481,30 +477,30 @@ final class RetroactiveRepairTests: XCTestCase {
         rig.typeText("form ")
         rig.advance(5.5)
         rig.typeText("the ")
-        XCTAssertEqual(Self.plain(rig.target.text), "form the ", "stale >5s pause must not jump back")
+        XCTAssertEqual(SmartPunctuation.plain(rig.target.text), "form the ", "stale >5s pause must not jump back")
 
         rig.reset()
         rig.typeText("form ")
         rig.engine.trackpadMovedCursor(by: 0)
         rig.typeText("the ")
-        XCTAssertEqual(Self.plain(rig.target.text), "form the ", "trackpad cursor move must abort")
+        XCTAssertEqual(SmartPunctuation.plain(rig.target.text), "form the ", "trackpad cursor move must abort")
 
         // 5. Vocabulary, lexicon, and mid-sentence proper nouns stay locked.
         rig.engine.autocorrect.setVocabulary(["Untied"])
         rig.reset("the ")
         rig.typeText("untied states ")
-        XCTAssertEqual(Self.plain(rig.target.text), "the Untied states ")
+        XCTAssertEqual(SmartPunctuation.plain(rig.target.text), "the Untied states ")
         rig.engine.autocorrect.setVocabulary([])
 
         rig.reset("ask ")
         rig.typeText("Well see ")
-        XCTAssertEqual(Self.plain(rig.target.text), "ask Well see ", "mid-sentence capitalized name stays untouched")
+        XCTAssertEqual(SmartPunctuation.plain(rig.target.text), "ask Well see ", "mid-sentence capitalized name stays untouched")
     }
 
     // MARK: - 3. Host textDidChange Echo, Minimal-Prefix Diff, 1-Tap Backspace & Strip-Pill Undo
 
     func testHostEchoMinimalDiffOneTapBackspaceAndStripPillUndoSuppressesReflip() throws {
-        let rig = try makeRig(smartQuotes: .yes)
+        let rig = try makeRig()
         defer { rig.cleanup() }
 
         // 1. Async host `textDidChange()` echoes after Space on `w_{t-1}` and `w_t` preserve repair + undo,
@@ -538,7 +534,7 @@ final class RetroactiveRepairTests: XCTestCase {
 
         // Retyping "well see " in the same session stays suppressed (zero nag!).
         rig.typeText("and well see ")
-        XCTAssertEqual(Self.plain(rig.target.text), "well see and well see ")
+        XCTAssertEqual(SmartPunctuation.plain(rig.target.text), "well see and well see ")
 
         // Same 1-tap Backspace undo + session suppression on transposition repair ("form the " -> "from the "),
         // plus clause-punctuation commit ("away form the," -> "away from the,").
@@ -558,7 +554,7 @@ final class RetroactiveRepairTests: XCTestCase {
     // MARK: - 4. Per-Keystroke Host Echoes & Lagging Empty-Field Proxies
 
     func testPerKeystrokeHostEchoesPreserveSpatialAutocorrectRetroactiveRepairMergeDoubleSpaceAndManualShift() throws {
-        let rig = try makeRig(smartQuotes: .yes)
+        let rig = try makeRig()
         defer { rig.cleanup() }
 
         // Deliver UIKit's async `textDidChange()` echo after EVERY single `insertText` / `deleteBackward`.
@@ -889,7 +885,7 @@ final class RetroactiveRepairTests: XCTestCase {
             model.odds = odds.map { [context: $0] } ?? [:]
             rig.typeWithBoundaryDrift(word: "thus", driftIndex: 2, toward: "i", alpha: 0.36)
             rig.tapKey(.space)
-            return Self.plain(rig.target.text)
+            return SmartPunctuation.plain(rig.target.text)
         }
         XCTAssertEqual(type(after: "quartz", nil), "quartz thus ", "no answer: the typing model's own decision")
         XCTAssertEqual(type(after: "basalt", ["this": -2]), "basalt thus ", "without the typed word's own odds nothing is blended")
@@ -901,7 +897,7 @@ final class RetroactiveRepairTests: XCTestCase {
     }
 
     func testTypingModelRepairsTheWordBeforeOnlyWhileTheFieldReadsTheSameAndUndoesInOneTap() throws {
-        let rig = try makeRig(smartQuotes: .yes)
+        let rig = try makeRig()
         defer { rig.cleanup() }
         let model = FakeTypingLM()
         rig.engine.autocorrect.typingLM = model
@@ -954,7 +950,7 @@ final class RetroactiveRepairTests: XCTestCase {
         }
         ask()
         slow.release()
-        XCTAssertEqual(Self.plain(late.target.text), "what the user's intent ", "nothing changed: applied when it arrives")
+        XCTAssertEqual(SmartPunctuation.plain(late.target.text), "what the user's intent ", "nothing changed: applied when it arrives")
         ask()
         late.tapKey(.character("i"))
         slow.release()

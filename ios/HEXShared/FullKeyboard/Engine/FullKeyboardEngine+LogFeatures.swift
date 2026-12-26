@@ -84,7 +84,7 @@ extension FullKeyboardEngine {
         return fields
     }
 
-    /// Neural LM decision telemetry for a `swipe` insert edit, matching `#3512` conventions.
+    /// Neural LM decision telemetry for a `swipe` insert edit, matching `forwardLMFields`.
     /// Returns `[]` while logging is off.
     func swipeLMFields(
         leftContext: String,

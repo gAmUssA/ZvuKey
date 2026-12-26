@@ -18,13 +18,7 @@ nonisolated enum CleanupV3ModelStore {
         let name: String
 
         var downloadURL: URL {
-            #if DEBUG
-            if let override = ProcessInfo.processInfo.environment["HEX_CLEANUP_MODEL_URL"],
-               let url = URL(string: override), !override.isEmpty {
-                return url
-            }
-            #endif
-            return URL(string: "https://github.com/anomalyco/hex/releases/download/\(tag)/\(asset)")!
+            URL(string: "https://github.com/anomalyco/hex/releases/download/\(tag)/\(asset)")!
         }
 
         func partialURL(in modelsDir: URL) -> URL {
@@ -76,10 +70,7 @@ nonisolated enum CleanupV3ModelStore {
 
     static var usesDefaultDirectory: Bool {
         #if DEBUG
-        let env = ProcessInfo.processInfo.environment
-        for key in ["HEX_CLEANUP_MODEL_DIR", "HEX_CLEANUP_V2_DIR"] {
-            if let value = env[key], !value.isEmpty { return false }
-        }
+        if let value = ProcessInfo.processInfo.environment["HEX_CLEANUP_MODEL_DIR"], !value.isEmpty { return false }
         #endif
         return true
     }
@@ -91,11 +82,8 @@ nonisolated enum CleanupV3ModelStore {
 
     static var defaultDirectory: URL {
         #if DEBUG
-        let env = ProcessInfo.processInfo.environment
-        for key in ["HEX_CLEANUP_MODEL_DIR", "HEX_CLEANUP_V2_DIR"] {
-            if let override = env[key], !override.isEmpty {
-                return URL(fileURLWithPath: override, isDirectory: true)
-            }
+        if let override = ProcessInfo.processInfo.environment["HEX_CLEANUP_MODEL_DIR"], !override.isEmpty {
+            return URL(fileURLWithPath: override, isDirectory: true)
         }
         #endif
         return modelsDirectory.appendingPathComponent(taggerV3MacOS.root, isDirectory: true)
@@ -123,7 +111,7 @@ nonisolated enum CleanupV3ModelStore {
         artifact: Artifact = taggerV3MacOS
     ) -> Bool {
         let fm = FileManager.default
-        guard isRegularFile(folder.appendingPathComponent(tokenizerName), fileManager: fm) else {
+        guard CohereNanoModelStore.isRegularFile(folder.appendingPathComponent(tokenizerName), fm) else {
             return false
         }
         if requirePin && !pinMatches(in: folder, artifact: artifact) {
@@ -133,8 +121,8 @@ nonisolated enum CleanupV3ModelStore {
               (try? CleanupV3Config.parse(runtimeData)) != nil else {
             return false
         }
-        return isDirectory(folder.appendingPathComponent(packageName), fileManager: fm)
-            || isDirectory(folder.appendingPathComponent(precompiledName), fileManager: fm)
+        return CohereNanoModelStore.isDirectory(folder.appendingPathComponent(packageName), fm)
+            || CohereNanoModelStore.isDirectory(folder.appendingPathComponent(precompiledName), fm)
     }
 
     /// Recursive content hash across all filenames and file digests inside `CleanupTaggerV3.mlpackage`
@@ -156,7 +144,7 @@ nonisolated enum CleanupV3ModelStore {
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
         for entry in urls {
             hasher.update(data: Data(entry.lastPathComponent.utf8))
-            if isDirectory(entry, fileManager: fm) {
+            if CohereNanoModelStore.isDirectory(entry, fm) {
                 try hashDirectoryContents(at: entry, into: &hasher)
             } else {
                 let fileDigest = try sha256(of: entry)
@@ -170,16 +158,16 @@ nonisolated enum CleanupV3ModelStore {
         compile: (URL, URL) throws -> Void = compilePackage
     ) throws -> URL {
         let fm = FileManager.default
-        guard isRegularFile(folder.appendingPathComponent(tokenizerName), fileManager: fm),
-              isRegularFile(folder.appendingPathComponent(runtimeName), fileManager: fm) else {
+        guard CohereNanoModelStore.isRegularFile(folder.appendingPathComponent(tokenizerName), fm),
+              CohereNanoModelStore.isRegularFile(folder.appendingPathComponent(runtimeName), fm) else {
             throw StoreError.notInstalled
         }
         let precompiled = folder.appendingPathComponent(precompiledName, isDirectory: true)
-        if isDirectory(precompiled, fileManager: fm) {
+        if CohereNanoModelStore.isDirectory(precompiled, fm) {
             return precompiled
         }
         let package = folder.appendingPathComponent(packageName, isDirectory: true)
-        guard isDirectory(package, fileManager: fm) else {
+        guard CohereNanoModelStore.isDirectory(package, fm) else {
             throw StoreError.notInstalled
         }
 
@@ -190,7 +178,7 @@ nonisolated enum CleanupV3ModelStore {
             throw StoreError.compileFailed(error.localizedDescription)
         }
         let target = folder.appendingPathComponent(name, isDirectory: true)
-        if isDirectory(target, fileManager: fm) {
+        if CohereNanoModelStore.isDirectory(target, fm) {
             return target
         }
 
@@ -198,7 +186,7 @@ nonisolated enum CleanupV3ModelStore {
         try? fm.removeItem(at: staging)
         do {
             try compile(package, staging)
-            if isDirectory(target, fileManager: fm) {
+            if CohereNanoModelStore.isDirectory(target, fm) {
                 try? fm.removeItem(at: staging)
             } else {
                 try fm.moveItem(at: staging, to: target)
@@ -256,7 +244,7 @@ nonisolated enum CleanupV3ModelStore {
             try CleanupV3Archive.unpack(
                 archive: partial,
                 destination: staging,
-                root: artifact.root,
+                roots: [artifact.root],
                 limits: archiveLimits
             )
             let extracted = staging.appendingPathComponent(artifact.root, isDirectory: true)
@@ -393,16 +381,6 @@ nonisolated enum CleanupV3ModelStore {
             try? FileManager.default.removeItem(at: temporary)
             throw error
         }
-    }
-
-    private static func isDirectory(_ url: URL, fileManager: FileManager) -> Bool {
-        var isDir: ObjCBool = false
-        return fileManager.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
-    }
-
-    private static func isRegularFile(_ url: URL, fileManager: FileManager) -> Bool {
-        var isDir: ObjCBool = false
-        return fileManager.fileExists(atPath: url.path, isDirectory: &isDir) && !isDir.boolValue
     }
 
     private static let installCoordinator = InstallCoordinator()

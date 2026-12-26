@@ -105,7 +105,6 @@ final class TypingLogger {
 
     /// A session is open and its field may be logged.
     var isRecording: Bool { session?.skipped == false }
-    var sessionID: String? { session?.id }
 
     // MARK: - Sessions
 
@@ -348,8 +347,6 @@ final class TypingLogger {
         guard session?.skipped == false else { return }
         session?.candidates = suggestions
     }
-
-    var shownSuggestions: [KeyboardSuggestion] { session?.candidates ?? [] }
 
     private func emitPendingCandidates() {
         guard let current = session, !current.skipped, current.candidates != current.shownCandidates else { return }

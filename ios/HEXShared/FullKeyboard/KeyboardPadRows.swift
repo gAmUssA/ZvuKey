@@ -30,16 +30,15 @@ extension KeyboardLayout {
     }
 
     static func padRows(layer: KeyboardLayer, language: KeyboardLanguage, letters: KeyboardLetterLayout) -> (top: [String], middle: [String], bottom: [(String, String?)]) {
-        let digits = "1234567890".map(String.init)
         switch layer {
         case .letters:
             // The iPhone's French apostrophe key is the iPad's ' and : pair key (`padPairs`).
             let rows = language.letterRows(letters).map { language.isFrench ? $0.filter { $0 != FrenchTyping.key } : $0 }
             return (rows[0], rows[1], padPairs(letters: rows[2], layer: .letters))
         case .numbers, .keypad:
-            return (digits, ["@", "#", "$", "&", "*", "(", ")", "'", "\""], padPairs(letters: [], layer: .numbers))
+            return (numberRowDigits, ["@", "#", "$", "&", "*", "(", ")", "'", "\""], padPairs(letters: [], layer: .numbers))
         case .symbols:
-            return (digits, ["€", "£", "¥", "_", "^", "[", "]", "{", "}"], padPairs(letters: [], layer: .symbols))
+            return (numberRowDigits, ["€", "£", "¥", "_", "^", "[", "]", "{", "}"], padPairs(letters: [], layer: .symbols))
         }
     }
 

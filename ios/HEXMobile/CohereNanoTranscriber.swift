@@ -25,18 +25,11 @@ actor CohereNanoTranscriber: LocalTranscribing {
         }
     }
 
-    static let name = DictationEngine.cohereNano.displayName
     nonisolated static var setAsideMessage: String {
         String(localized: "ZvuKey closed while getting the 14-language speech model ready, likely short of memory.")
     }
     static let loadGuardModel = "cohereNano"
     static let compileRecordKey = "cohereNano.compiledForSystem"
-
-    nonisolated static let loadMemory: UInt64 = CohereNanoModelStore.appLoadMemory
-
-    nonisolated static func hasRoomToLoad(available: UInt64) -> Bool {
-        CohereNanoModelStore.hasRoomToLoadInApp(available: available)
-    }
 
     nonisolated let engine: DictationEngine = .cohereNano
     let languageIdentifier: String
@@ -63,15 +56,11 @@ actor CohereNanoTranscriber: LocalTranscribing {
     ) -> (identifier: String, tokenID: Int32)? {
         guard settings.isEnabled,
               !setAside,
-              hasRoomToLoad(available: availableMemory),
+              CohereNanoModelStore.hasRoomToLoadInApp(available: availableMemory),
               let resolved = CohereNanoSettings.resolvedLanguage(settings: languageSettings) else {
             return nil
         }
         return resolved
-    }
-
-    nonisolated static var isCompiled: Bool {
-        ParakeetCompileRecord(key: compileRecordKey).isCurrent
     }
 
     func prepare(
@@ -87,16 +76,11 @@ actor CohereNanoTranscriber: LocalTranscribing {
             ParakeetPreparationProgress(downloads: false, compiledBefore: compiled.isCurrent),
             emit: progressHandler
         )
-        let ticker = Task {
-            while !Task.isCancelled {
-                progress.tick()
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-        }
+        let ticker = progress.startTicking()
         defer { ticker.cancel() }
 
         let loads = ParakeetLoadGuard(model: Self.loadGuardModel)
-        guard Self.hasRoomToLoad(available: CohereNanoModelStore.currentAvailableMemory()) else {
+        guard CohereNanoModelStore.hasRoomToLoadInApp(available: CohereNanoModelStore.currentAvailableMemory()) else {
             loads.setAside()
             throw TranscriberError.notEnoughMemory
         }

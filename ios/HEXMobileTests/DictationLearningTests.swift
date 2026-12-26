@@ -430,7 +430,7 @@ final class TypingJournalLearningTests: XCTestCase {
         TypingJournal.delete(in: directory, settings: settings)
         XCTAssertTrue(TypingJournal.load(from: directory.appendingPathComponent(TypingJournal.fileName)).isEmpty)
         XCTAssertTrue(journal.dictationCorrections().isEmpty, "a journal still in memory forgets too")
-        journal.save()
+        journal.flush()
         XCTAssertTrue(TypingJournal.load(from: directory.appendingPathComponent(TypingJournal.fileName)).isEmpty,
                       "and never writes the old data back")
     }

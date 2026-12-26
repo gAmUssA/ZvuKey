@@ -70,8 +70,6 @@ nonisolated struct SuggestionBlockList: Equatable, Sendable {
         self.words = Set(words.map(Self.key).filter { !$0.isEmpty })
     }
 
-    var isEmpty: Bool { words.isEmpty }
-
     static func key(_ word: String) -> String {
         word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
@@ -91,13 +89,6 @@ nonisolated struct SuggestionBlockList: Equatable, Sendable {
     func filtered(_ suggestions: [KeyboardSuggestion]) -> [KeyboardSuggestion] {
         guard !words.isEmpty else { return suggestions }
         return suggestions.filter { $0.kind == .keepLiteral || $0.kind == .revert || $0.kind == .emoji || !blocks($0.replacement) }
-    }
-
-    func adding(_ word: String) -> SuggestionBlockList {
-        var copy = self
-        let key = Self.key(word)
-        if !key.isEmpty { copy.words.insert(key) }
-        return copy
     }
 
     func removing(_ word: String) -> SuggestionBlockList {

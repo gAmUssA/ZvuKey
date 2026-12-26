@@ -7,7 +7,6 @@ import UIKit
 /// (`TrackpadSelectionSession`); this is the keyboard's side of it.
 @MainActor
 extension FullKeyboardView {
-    /// Delete, Cut, Copy, Dictate or Cancel on the range two thumbs picked.
     func selectionAction(_ action: TrackpadSelectionSession.Action) {
         keyFeedback()
         if action == .dictate {
@@ -64,12 +63,6 @@ extension FullKeyboardView {
             engine.clearPendingSelectionDictation()
             selectionDictationStarted = false
         }
-    }
-
-    /// The dictation's text is about to insert: replace the range it was dictated for, when
-    /// the field still shows it.
-    func applyPendingSelectionDictation() {
-        engine.applyPendingSelectionDictation()
     }
 
     func scheduleSelectionDictationClear(after delay: TimeInterval) {

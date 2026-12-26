@@ -116,13 +116,11 @@ nonisolated struct CleanupV3CRF: Equatable, Sendable, Decodable {
 
         var beta = [[Double]](repeating: [Double](repeating: -.infinity, count: n), count: count)
         beta[count - 1] = end
-        if count >= 2 {
-            for t in stride(from: count - 2, through: 0, by: -1) {
-                beta[t] = (0..<n).map { i in
-                    Self.lse((0..<n).map { j in
-                        trans[i][j] + Double(emissions[t + 1][j]) + beta[t + 1][j]
-                    })
-                }
+        for t in stride(from: count - 2, through: 0, by: -1) {
+            beta[t] = (0..<n).map { i in
+                Self.lse((0..<n).map { j in
+                    trans[i][j] + Double(emissions[t + 1][j]) + beta[t + 1][j]
+                })
             }
         }
 

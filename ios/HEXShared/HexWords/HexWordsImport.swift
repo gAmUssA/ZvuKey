@@ -29,10 +29,9 @@ nonisolated struct HexWordsImport {
     func preview(
         _ file: HexWordsFile,
         parts: HexWordsMerge.Parts = HexWordsMerge.Parts(),
-        useTheirs: Set<String> = [],
-        limits: HexWordsMerge.Limits = HexWordsMerge.Limits()
+        useTheirs: Set<String> = []
     ) -> HexWordsMergeResult {
-        HexWordsMerge.phone(before: lists, incoming: file, limits: limits, parts: parts, useTheirs: useTheirs)
+        HexWordsMerge.phone(before: lists, incoming: file, parts: parts, useTheirs: useTheirs)
     }
 
     /// Add: merges into both lists, turns Custom vocabulary on when the person asked the sheet

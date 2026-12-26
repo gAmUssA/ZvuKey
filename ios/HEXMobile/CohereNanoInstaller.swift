@@ -78,7 +78,7 @@ nonisolated enum CohereNanoInstaller {
             )
             let encPkg = staging.appendingPathComponent(CohereNanoModelStore.encoderPackageName, isDirectory: true)
             let decPkg = staging.appendingPathComponent(CohereNanoModelStore.decoderPackageName, isDirectory: true)
-            guard isDirectory(encPkg, fm), isDirectory(decPkg, fm),
+            guard CohereNanoModelStore.isDirectory(encPkg, fm), CohereNanoModelStore.isDirectory(decPkg, fm),
                   CohereNanoModelStore.requiredFiles.allSatisfy({
                       fm.fileExists(atPath: staging.appendingPathComponent($0).path)
                   }) else {
@@ -203,11 +203,6 @@ nonisolated enum CohereNanoInstaller {
         }
         let writer = CohereNanoArchiveWriter(url: partial, offset: offset, expected: release.bytes, progress: progress)
         try await writer.run(request, session: session)
-    }
-
-    private static func isDirectory(_ url: URL, _ fm: FileManager) -> Bool {
-        var isDir: ObjCBool = false
-        return fm.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
     }
 }
 

@@ -215,6 +215,19 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         return supported.first { Self.matching($0)?.baseLanguage == baseLanguage }
     }
 
+    /// How Spanish, Italian and Portuguese hold ordinals on 1 to 9.
+    private static let ordinalHolds: [String: [String]] = [
+        "1": ["1", "1º", "1ª"],
+        "2": ["2", "2º", "2ª"],
+        "3": ["3", "3º", "3ª"],
+        "4": ["4", "4º", "4ª"],
+        "5": ["5", "5º", "5ª"],
+        "6": ["6", "6ª", "6º"],
+        "7": ["7", "7ª", "7º"],
+        "8": ["8", "8ª", "8º"],
+        "9": ["9", "9º", "9ª"],
+    ]
+
     /// The three letter rows of the language's own layout (its `defaultLetterLayout`), lowercase.
     var letterRows: [[String]] { letterRows(defaultLetterLayout) }
 
@@ -721,18 +734,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
                 "$": ["$", "kr", "¢", "€", "£", "¥", "₩", "₽"],
             ]
         case .spanish, .italian:
-            [
-                "1": ["1", "1º", "1ª"],
-                "2": ["2", "2º", "2ª"],
-                "3": ["3", "3º", "3ª"],
-                "4": ["4", "4º", "4ª"],
-                "5": ["5", "5º", "5ª"],
-                "6": ["6", "6ª", "6º"],
-                "7": ["7", "7ª", "7º"],
-                "8": ["8", "8ª", "8º"],
-                "9": ["9", "9º", "9ª"],
-                "0": ["0", "0º", "°", "0ª"],
-            ]
+            Self.ordinalHolds.merging(["0": ["0", "0º", "°", "0ª"]]) { $1 }
         case .german:
             [
                 "\"": ["\"", "„", "“", "”", "«", "»"],
@@ -744,17 +746,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
                 ".": [".", "…", "·"],
             ]
         case .portuguese:
-            [
-                "1": ["1", "1º", "1ª"],
-                "2": ["2", "2º", "2ª"],
-                "3": ["3", "3º", "3ª"],
-                "4": ["4", "4º", "4ª"],
-                "5": ["5", "5º", "5ª"],
-                "6": ["6", "6ª", "6º"],
-                "7": ["7", "7ª", "7º"],
-                "8": ["8", "8ª", "8º"],
-                "9": ["9", "9º", "9ª"],
-            ]
+            Self.ordinalHolds
         case .czech, .slovak:
             // The system Czech and Slovak keyboards' 123 and #+= pages, and every held symbol,
             // are English's.
@@ -1093,7 +1085,7 @@ nonisolated struct KeyboardLanguageList: Equatable, Sendable {
     /// The language a swipe along the space bar goes to: `step` 1 the next, -1 the one
     /// before, round the list.
     func switched(by step: Int) -> KeyboardLanguage {
-        guard let index = languages.firstIndex(of: current), !languages.isEmpty else { return current }
+        guard let index = languages.firstIndex(of: current) else { return current }
         let count = languages.count
         return languages[((index + step) % count + count) % count]
     }

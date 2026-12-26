@@ -69,12 +69,6 @@ nonisolated struct KeyboardParakeetSettings {
         defaults?.object(forKey: Self.enabledKey) as? Bool == true
     }
 
-    /// Turned off by the person, as stored: an App Group iOS doesn't let Hex read yet (before
-    /// the first unlock) reads nil, which must not delete a download.
-    var isTurnedOff: Bool {
-        defaults?.object(forKey: Self.enabledKey) as? Bool == false
-    }
-
     var keyboardState: (state: KeyboardState, at: Date)? {
         guard let raw = defaults?.string(forKey: Self.keyboardStateKey), let state = KeyboardState(rawValue: raw) else {
             return nil

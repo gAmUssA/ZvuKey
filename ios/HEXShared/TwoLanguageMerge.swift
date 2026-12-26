@@ -8,13 +8,6 @@ nonisolated struct TwoLanguageTimedWord: Equatable, Sendable {
     let end: TimeInterval
     let confidence: Double
 
-    init(text: String, start: TimeInterval, end: TimeInterval, confidence: Double) {
-        self.text = text
-        self.start = start
-        self.end = end
-        self.confidence = confidence
-    }
-
     /// Where the word sits on the recording, which is what a segment holds.
     var midpoint: TimeInterval { (start + end) / 2 }
 
@@ -69,9 +62,6 @@ nonisolated enum TwoLanguageMerger {
         secondary: [TwoLanguageTimedWord]
     ) -> TwoLanguageMerged {
         let readings = [primary, secondary]
-        guard !(primary.isEmpty && secondary.isEmpty) else {
-            return TwoLanguageMerged(text: "", winner: .primary, usedSecondary: false)
-        }
         let cuts = cutPoints(primary: primary, secondary: secondary)
         guard cuts.count > 1 else {
             return TwoLanguageMerged(text: "", winner: .primary, usedSecondary: false)
@@ -101,29 +91,25 @@ nonisolated enum TwoLanguageMerger {
         var value = scores[0]
         var previous = [[Int]](repeating: [0, 0], count: segments.count)
         previous[0] = [-1, -1]
-        if segments.count > 1 {
-            for index in 1..<segments.count {
-                var next = [-Double.infinity, -Double.infinity]
-                for state in 0...1 {
-                    for prior in 0...1 {
-                        let candidate = value[prior] + scores[index][state]
-                            - (prior == state ? 0 : switchCost)
-                        if candidate > next[state] {
-                            next[state] = candidate
-                            previous[index][state] = prior
-                        }
+        for index in 1..<segments.count {
+            var next = [-Double.infinity, -Double.infinity]
+            for state in 0...1 {
+                for prior in 0...1 {
+                    let candidate = value[prior] + scores[index][state]
+                        - (prior == state ? 0 : switchCost)
+                    if candidate > next[state] {
+                        next[state] = candidate
+                        previous[index][state] = prior
                     }
                 }
-                value = next
             }
+            value = next
         }
 
         var chosen = [Int](repeating: 0, count: segments.count)
         chosen[segments.count - 1] = value[0] >= value[1] ? 0 : 1
-        if segments.count > 1 {
-            for index in stride(from: segments.count - 2, through: 0, by: -1) {
-                chosen[index] = previous[index + 1][chosen[index + 1]]
-            }
+        for index in stride(from: segments.count - 2, through: 0, by: -1) {
+            chosen[index] = previous[index + 1][chosen[index + 1]]
         }
 
         // Keep each chosen piece's timed words until the join, so a seam duplicate can be

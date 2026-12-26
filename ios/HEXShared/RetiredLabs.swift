@@ -25,7 +25,7 @@ nonisolated enum RetiredLabs {
         GreeklishSettings.enabledKey,
         TwoLanguageDictationSettings.enabledKey,
         "experiments.learnPerLanguage",            // TypingJournalSettings.learnsPerLanguage
-        "experiments.emojiLettersUnderEmojiKey",   // ABC under the emoji key: off since Dec 9, the bar's spacing
+        "experiments.emojiLettersUnderEmojiKey",   // ABC under the emoji key
     ]
 
     /// Promoted: on for everyone, with no switch. Each one's default is already on.

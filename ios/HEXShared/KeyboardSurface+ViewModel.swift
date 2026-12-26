@@ -198,13 +198,8 @@ final class KeyboardViewModel: ObservableObject {
         )
     }
 
-    /// A tap on Dictate or the Hex key records through Hex's warm session (including retrying
-    /// after a warm-session failure).
-    var dictatesThroughHex: Bool {
-        route == .warm
-    }
-
-    /// Push-to-talk is available when idle or after a failure and dictation stays in-place.
+    /// Push-to-talk is available when idle or after a failure and dictation stays in-place;
+    /// opening ZvuKey or setup stays a tap.
     var canPushToTalk: Bool {
         route.dictatesInPlace && (stagePhase == .idle || stagePhase == .failed)
     }
@@ -368,7 +363,6 @@ final class KeyboardViewModel: ObservableObject {
     // Non-published live telemetry read directly by `DotScopeHostView` / button tap handlers
     // so 25–30 Hz polling never invalidates SwiftUI views mid-spring.
     var liveLoudnessDB: Float = -62.0
-    var currentTimestamp: TimeInterval = Date().timeIntervalSince1970
     private(set) var currentSnapshot: KeyboardSnapshot = .offline
     var coldStartURL: URL = KeyboardLaunchRequest.startSession(requestedAt: nil).url
     private(set) var pendingCommand: PendingCommand?
@@ -420,15 +414,15 @@ final class KeyboardViewModel: ObservableObject {
     /// Its own short name ("Norsk", "English"), for the switch and the space bar.
     var languageLabel: String? {
         if englishOnly == true { return String(localized: "English only") }
-        return effectiveLanguage.map(DictationLanguageSwitch.nativeName(for:))
+        return effectiveLanguage.map { DictationLanguageSwitch.nativeName(for: $0) }
     }
 
     var showsLanguageSwitch: Bool {
         hasFullAccess && (englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty)
     }
 
-    /// "Paste in English" or "Paste in Spanish", when Translate what I say is on and you
-    /// dictate in another language than its target.
+    /// The translation's target and source, when Translate what I say is on and you dictate in
+    /// another language than its target.
     var pasteChoice: TranslationPasteChoice? {
         guard hasFullAccess, let translationTarget else { return nil }
         return TranslationPasteChoice(target: translationTarget, source: effectiveLanguage)
@@ -482,7 +476,6 @@ final class KeyboardViewModel: ObservableObject {
     }
 
     func setPendingCommand(_ command: PendingCommand?, now: TimeInterval, animated: Bool) {
-        currentTimestamp = now
         pendingCommand = command
         reconcileVisualState(
             hasFullAccess: hasFullAccess,
@@ -508,7 +501,6 @@ final class KeyboardViewModel: ObservableObject {
         // transcribing for good, with Done and Cancel sent to no one.
         // A failure Hex wrote a while ago is over too (`KeyboardSnapshot.hasStaleMessage`).
         let newSnapshot = newSnapshot.droppingOrphanedJob(at: now).droppingStaleMessage(at: now)
-        currentTimestamp = now
         currentSnapshot = newSnapshot
         let active = newFullAccess ? newSnapshot.activeAstraStatus : nil
         if activeAstraStatus != active { activeAstraStatus = active }

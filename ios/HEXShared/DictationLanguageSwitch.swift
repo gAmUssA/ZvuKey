@@ -41,7 +41,6 @@ nonisolated enum DictationLanguageSwitch {
         let offered = (hinglish ? [HinglishSettings.language] : [])
             + (greeklish ? [GreeklishSettings.language] : [])
         for identifier in recent + offered + preferred {
-            guard result.count < maxChoices else { break }
             offer(identifier)
         }
         return result
@@ -177,21 +176,9 @@ nonisolated enum DictationLanguageSwitch {
     /// here) adds the region where it offers more than one of the language, as Apple's own
     /// keyboards do: "Español (US)" while it also has Spain's, "English (GB)"; Norwegian stays
     /// "Norsk" because it has only one.
-    static func nativeName(for identifier: String) -> String {
-        nativeName(for: identifier, supported: [])
-    }
-
-    static func nativeName(for identifier: String, hinglish: HinglishSettings) -> String {
-        nativeName(for: identifier, supported: [], hinglish: hinglish)
-    }
-
-    static func nativeName(for identifier: String, greeklish: GreeklishSettings) -> String {
-        nativeName(for: identifier, supported: [], greeklish: greeklish)
-    }
-
     static func nativeName(
         for identifier: String,
-        supported: [String],
+        supported: [String] = [],
         hinglish: HinglishSettings = HinglishSettings(),
         greeklish: GreeklishSettings = GreeklishSettings()
     ) -> String {
@@ -203,15 +190,7 @@ nonisolated enum DictationLanguageSwitch {
     /// language with another region it doesn't show still names the one in the list.
     static func nativeNames(
         for identifiers: [String],
-        hinglish: HinglishSettings = HinglishSettings(),
-        greeklish: GreeklishSettings = GreeklishSettings()
-    ) -> [String: String] {
-        nativeNames(for: identifiers, supported: [], hinglish: hinglish, greeklish: greeklish)
-    }
-
-    static func nativeNames(
-        for identifiers: [String],
-        supported: [String],
+        supported: [String] = [],
         hinglish: HinglishSettings = HinglishSettings(),
         greeklish: GreeklishSettings = GreeklishSettings()
     ) -> [String: String] {

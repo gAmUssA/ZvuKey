@@ -10,33 +10,7 @@ struct SuggestionBlocksEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(words, id: \.self) { word in
-                HStack(spacing: 10) {
-                    Text(word)
-                        .font(.callout)
-                        .foregroundStyle(HexTheme.textBase)
-                        .lineLimit(1)
-
-                    Spacer(minLength: 8)
-
-                    Button {
-                        remove(word)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(HexTheme.textMuted)
-                            .frame(width: 26, height: 26)
-                            .background(HexTheme.layer02, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Suggest \(word) again")
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, 6)
-                .frame(minHeight: 36)
-                .background(
-                    HexTheme.layer01,
-                    in: RoundedRectangle(cornerRadius: HexTheme.controlRadius, style: .continuous)
-                )
+                RemovableWordRow(word: word, removeLabel: "Suggest \(word) again") { remove(word) }
             }
 
             Text(words.isEmpty

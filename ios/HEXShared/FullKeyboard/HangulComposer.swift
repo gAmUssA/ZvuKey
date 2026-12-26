@@ -208,10 +208,7 @@ nonisolated struct HangulComposer {
         "ㅂㅅ": "ㅄ",
     ]
 
-    private static let finalHalves: [String: [String]] = [
-        "ㄳ": ["ㄱ", "ㅅ"], "ㄵ": ["ㄴ", "ㅈ"], "ㄶ": ["ㄴ", "ㅎ"],
-        "ㄺ": ["ㄹ", "ㄱ"], "ㄻ": ["ㄹ", "ㅁ"], "ㄼ": ["ㄹ", "ㅂ"],
-        "ㄽ": ["ㄹ", "ㅅ"], "ㄾ": ["ㄹ", "ㅌ"], "ㄿ": ["ㄹ", "ㅍ"],
-        "ㅀ": ["ㄹ", "ㅎ"], "ㅄ": ["ㅂ", "ㅅ"],
-    ]
+    private static let finalHalves: [String: [String]] = Dictionary(uniqueKeysWithValues: compoundFinals.map { halves, final in
+        (final, halves.map(String.init))
+    })
 }

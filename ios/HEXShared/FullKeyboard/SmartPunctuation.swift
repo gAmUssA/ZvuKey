@@ -197,7 +197,7 @@ extension FullKeyboardEngine {
     /// Whether `mark` attaches directly to a preceding swiped or held-space word (no space
     /// inserted before it): any mark in `swipeJoiners`, or `"` when closing an open quote.
     static func attachesAfterWord(_ mark: Character, before plainBefore: String?) -> Bool {
-        if swipeJoiners.contains(mark) { return true }
+        if SmartPunctuation.swipeJoiners.contains(mark) { return true }
         if mark == "\"" { return SmartPunctuation.closesOpenDoubleQuote(in: plainBefore) }
         return false
     }

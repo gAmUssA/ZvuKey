@@ -282,8 +282,6 @@ final class HexKeyRecordingPanel: UIView {
     private let doneSpinner = UIActivityIndicatorView(style: .medium)
     private var currentPhase: DotScopePhase?
     private var showsSpinner = false
-    /// Width of one modifier key, so ✕ lines up with 123 + space's start.
-    var sideKeyWidth: CGFloat = 50 { didSet { setNeedsLayout() } }
     var horizontalInset: CGFloat = 0 { didSet { setNeedsLayout() } }
     var metrics = KeyboardMetrics.portrait { didSet { setNeedsLayout() } }
     /// The Hex key sits on the left (Settings › Keyboard › Hex key): ✓ and ✕ lead.
@@ -326,7 +324,6 @@ final class HexKeyRecordingPanel: UIView {
         doneButton.addTarget(self, action: #selector(done), for: .touchUpInside)
 
         doneSpinner.hidesWhenStopped = true
-        doneSpinner.color = palette.keyText
         doneSpinner.isUserInteractionEnabled = false
         for view in [well, cancelButton, doneButton, doneSpinner] {
             addSubview(view)
@@ -692,7 +689,6 @@ final class HexStyleMenuView: UIView {
         backgroundColor = .clear
         panel.layer.cornerRadius = 13
         panel.layer.cornerCurve = .continuous
-        panel.layer.borderWidth = 1 / 3.0
         panel.layer.shadowOffset = CGSize(width: 0, height: 4)
         panel.layer.shadowRadius = 12
         panel.layer.shadowOpacity = 1
@@ -1042,7 +1038,7 @@ final class HexStyleMenuView: UIView {
                 fill.setFill()
                 UIBezierPath(roundedRect: bounds, cornerRadius: 8.5).fill()
             }
-            let ink = isChosen ? palette.selectText : palette.textBase
+            let ink = palette.textBase
             let font = UIFont.systemFont(ofSize: 15.5, weight: isChosen ? .medium : .regular)
             let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
             let size = (title as NSString).size(withAttributes: attributes)

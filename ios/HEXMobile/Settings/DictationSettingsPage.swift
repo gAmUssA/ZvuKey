@@ -13,8 +13,6 @@ struct DictationSettingsPage: View {
     private let keyboardParakeetFits = KeyboardParakeetSettings.fits()
     /// Parakeet V2 or Ultra, on iPhones with the memory for either.
     @State private var speechModel = SpeechModelChoice.current
-    /// Keep mic warm stays on the page once picked, even Off where it would hide.
-    @State private var keepsWarmRow = false
     @State private var showsModels = SettingsSnapshotFixture.opensGigaAM
 
     private var showsStyleFormatting: Bool {
@@ -267,35 +265,32 @@ struct DictationSettingsPage: View {
 
             SettingsCard {
                 // Available on every iOS version; Off remains the iOS 26+ default.
-                if keepsWarmRow || dictation.showsKeepMicWarm {
-                    VStack(alignment: .leading, spacing: 4) {
-                        SettingsAdaptiveRow(title: String(localized: "Keep mic warm")) {
-                            SettingsSegments(
-                                items: WarmSessionDuration.allCases,
-                                selected: dictation.warmDuration,
-                                label: \.shortLabel,
-                                onSelect: { duration in
-                                    keepsWarmRow = true
-                                    withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
-                                        dictation.selectWarmDuration(duration)
-                                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    SettingsAdaptiveRow(title: String(localized: "Keep mic warm")) {
+                        SettingsSegments(
+                            items: WarmSessionDuration.allCases,
+                            selected: dictation.warmDuration,
+                            label: \.shortLabel,
+                            onSelect: { duration in
+                                withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
+                                    dictation.selectWarmDuration(duration)
                                 }
-                            )
-                        }
-                        // A privacy point too: the microphone stays open for the time picked.
-                        // Under the row, full width: beside the four segments it wrapped to three
-                        // lines.
-                        Text("A duration warms the mic when you open ZvuKey, so keyboard dictation starts at once and your music keeps playing. Shows iOS’s orange mic indicator while active.")
-                            .font(.footnote)
-                            .foregroundStyle(HexTheme.textMuted)
-                            .fixedSize(horizontal: false, vertical: true)
+                            }
+                        )
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 50)
-
-                    SettingsDivider()
+                    // A privacy point too: the microphone stays open for the time picked.
+                    // Under the row, full width: beside the four segments it wrapped to three
+                    // lines.
+                    Text("A duration warms the mic when you open ZvuKey, so keyboard dictation starts at once and your music keeps playing. Shows iOS’s orange mic indicator while active.")
+                        .font(.footnote)
+                        .foregroundStyle(HexTheme.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(minHeight: 50)
+
+                SettingsDivider()
 
                 // With a car, headset or headphones connected (`MicrophoneRoute`).
                 HStack(spacing: 12) {

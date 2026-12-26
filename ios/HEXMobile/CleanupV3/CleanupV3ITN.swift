@@ -105,11 +105,6 @@ nonisolated enum CleanupV3ITN {
     ]
     private static let clockAnchors: Set<String> = ["hours", "local", "utc", "gmt"]
 
-    static func isDigitWord(_ word: String) -> Bool {
-        if let value = onesTable[word] { return value < 10 }
-        return false
-    }
-
     private static func digitWord(_ word: String) -> UInt64? {
         guard let value = onesTable[word], value < 10 else { return nil }
         return value
@@ -166,7 +161,7 @@ nonisolated enum CleanupV3ITN {
     }
 
     private static func isDigitString(_ words: [String]) -> Bool {
-        words.count >= 2 && words.allSatisfy { isDigitWord($0) || matches(digitRegex, $0) }
+        words.count >= 2 && words.allSatisfy { digitWord($0) != nil || matches(digitRegex, $0) }
     }
 
     private static func digitString(_ words: [String]) -> String {

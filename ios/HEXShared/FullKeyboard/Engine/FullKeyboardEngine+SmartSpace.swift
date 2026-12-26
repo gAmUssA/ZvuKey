@@ -17,8 +17,6 @@ import Foundation
 /// space instead, which reads right both ways.
 @MainActor
 extension FullKeyboardEngine {
-    /// Marks a space never goes before: closing punctuation, quotes and apostrophes.
-    static let closingMarks: Set<Character> = SmartPunctuation.closingMarks
     /// French puts a space before these (`FrenchSpacing`), so there they take it as usual.
     static let frenchSpacedMarks: Set<Character> = ["?", "!", ";", ":", "»"]
 
@@ -27,7 +25,7 @@ extension FullKeyboardEngine {
     var textAfterSeparates: Bool {
         guard let first = target.documentContextAfterInput.map(SmartPunctuation.plain)?.first else { return false }
         if first.isWhitespace { return !first.isNewline }
-        guard Self.closingMarks.contains(first) else { return false }
+        guard SmartPunctuation.closingMarks.contains(first) else { return false }
         let french = [KeyboardLanguage.french, .frenchCanadian, .frenchSwiss].contains(layout.language)
         return !(french && Self.frenchSpacedMarks.contains(first))
     }
@@ -70,6 +68,10 @@ extension FullKeyboardEngine {
               !isRetroactiveReapplySuggestion(suggestion),
               suggestions.contains(suggestion) else { return }
         suggestionSpaceBefore = nil
+        insertHeldSpace()
+    }
+
+    private func insertHeldSpace() {
         typingLog?.edit("insert", [
             TypingLogField("inserted", .string(" ")),
             TypingLogField("src", .string("held_space")),
@@ -100,12 +102,7 @@ extension FullKeyboardEngine {
         }
         retroactiveRepair.clearTransient()
         suggestionSpaceBefore = nil
-        typingLog?.edit("insert", [
-            TypingLogField("inserted", .string(" ")),
-            TypingLogField("src", .string("held_space")),
-        ])
-        rememberTypingContext(before: typingContext, inserted: " ")
-        withOwnEdit { target.insertText(" ") }
+        insertHeldSpace()
         if shift.state == .off { refreshAutoCapitalization() }
     }
 

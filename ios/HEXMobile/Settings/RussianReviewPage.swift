@@ -65,13 +65,13 @@ struct RussianReviewPage: View {
             }
             .disabled(!downloads.available)
             if style == .verbatim {
-                note("Choose a style other than Verbatim to see suggestions.")
+                SettingsNote("Choose a style other than Verbatim to see suggestions.")
             } else if KeyboardIncognito.isOn() {
-                note("Review is paused in Incognito.")
+                SettingsNote("Review is paused in Incognito.")
             } else if lowercase {
-                note("Lowercase keeps capitals and developer terms off.")
+                SettingsNote("Lowercase keeps capitals and developer terms off.")
             }
-            note("""
+            SettingsNote("""
                 After dictating on this iPhone, tap Review above the keys. Tap × to keep your words \
                 or Apply to change them. Undo restores the original.
                 """)
@@ -80,7 +80,7 @@ struct RussianReviewPage: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("More punctuation", systemImage: "text.quote")
                         .font(.headline)
-                    note("""
+                    SettingsNote("""
                         The optional RUPunct model finds more commas and question marks. \
                         ZvuKey downloads it from Hugging Face. Your text stays on this iPhone.
                         """)
@@ -127,12 +127,5 @@ struct RussianReviewPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
         }
-    }
-
-    private func note(_ text: LocalizedStringKey) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(HexTheme.textMuted)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }

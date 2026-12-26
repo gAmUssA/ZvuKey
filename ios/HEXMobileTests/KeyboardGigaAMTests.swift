@@ -35,7 +35,7 @@ final class KeyboardGigaAMTests: XCTestCase {
         XCTAssertEqual(KeyboardBridge(defaults: defaults).warmDuration, .off)
         KeyboardCaptureAvailability(defaults: defaults).record(.init(hasGetUserMedia: false, hasAudioContext: true))
         XCTAssertEqual(keyboard.handoffReason(osMajorVersion: 27, devReady: true), .webCapture)
-        KeyboardCaptureAvailability(defaults: defaults).record(.available)
+        KeyboardCaptureAvailability(defaults: defaults).record(KeyboardWebCaptureCapability(hasGetUserMedia: true, hasAudioContext: true))
         settings.currentKeyboardLanguage = .english
         XCTAssertNil(keyboard.handoffReason(osMajorVersion: 27, devReady: true))
         settings.gigaAMModel = .multilingual

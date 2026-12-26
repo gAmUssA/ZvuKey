@@ -66,8 +66,7 @@ final class KeyboardLocalDictation {
     }
 
     /// Startup and streaming resources for one active capture. Holding `AudioSink` inside
-    /// `.awaitingFirstAudio` and `.streaming` makes `.recording` without a PCM file unrepresentable
-    /// and replaces `startPending`, `pcmFile`, `live`, `sendHeld`, and `timeline`.
+    /// `.awaitingFirstAudio` and `.streaming` makes `.recording` without a PCM file unrepresentable.
     @MainActor
     private enum CaptureResources {
         case awaitingAudioSession(timeline: CaptureTimeline)
@@ -269,9 +268,6 @@ final class KeyboardLocalDictation {
             try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
         }
     }
-    /// A touch-down capture neither kept nor dropped by then is dropped, so a lost touch never
-    /// leaves the microphone open. A hold keeps it at 0.35 s.
-    static let armedTimeout: TimeInterval = 3
     /// Learn how I type's dictation fixes, read when a dictation starts; empty while off.
     var corrections: () -> [DictationCorrection] = { [] }
     var astraField: () -> AstraField? = { nil }
@@ -566,15 +562,10 @@ final class KeyboardLocalDictation {
     /// WebKit's capture session doesn't mix: other apps' video and music pause while it
     /// records, and `releaseAudioSession` asks them to resume afterwards.
     /// `pressedAt` is the Hex key's touch-down (wall clock), where the start's timeline begins.
-    /// A capture armed at touch-down becomes this dictation.
     func start(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval? = nil,
                automatic: Bool = false) {
-        if case .armed = session {
-            keepArmed()
-            return
-        }
         guard !isActive else { return }
-        begin(in: host, microphone: microphone, pressedAt: pressedAt, armed: false, automatic: automatic)
+        begin(in: host, microphone: microphone, pressedAt: pressedAt, automatic: automatic)
     }
 
     /// The touch became a slide (the style menu) or was cancelled: the touch-down capture
@@ -592,21 +583,6 @@ final class KeyboardLocalDictation {
         KeyboardProbeLog.shared.write("touch-down capture discarded after \(Int((Date().timeIntervalSince1970 - startedAt) * 1000)) ms (\(reason))")
     }
 
-    private func keepArmed() {
-        guard case .armed(let armed) = session else { return }
-        switch armed {
-        case .failed(_, _, let message, let detail):
-            endCaptureOwnership()
-            releaseAudioSession()
-            KeyboardProbeLog.shared.write("FAILED: \(detail ?? message) \(KeyboardProbeLog.memory())")
-            setSession(.failed(message: message, until: Date().timeIntervalSince1970 + 6))
-        case .capturing(let state):
-            setSession(.active(state))
-            let liveLabel = state.resources.isStreaming ? "already live" : "waiting for first audio"
-            KeyboardProbeLog.shared.write("touch-down capture kept after \(Int((Date().timeIntervalSince1970 - state.requestedAt) * 1000)) ms (\(liveLabel))")
-        }
-    }
-
     /// This process keeps the permission it read when it started, so a keyboard opened before
     /// Hex was allowed the microphone (onboarding's practice field) still reads it as not
     /// allowed: Hex's own reading counts too. WebKit still checks (NotAllowedError).
@@ -614,25 +590,23 @@ final class KeyboardLocalDictation {
         AVAudioApplication.shared.recordPermission == .granted || KeyboardBridge().appMicrophoneAllowed
     }
 
-    /// Opens the microphone for a new job, armed (touch-down) or recording; nil when it can't.
-    @discardableResult
-    private func begin(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval?,
-                       armed: Bool, automatic: Bool) -> String? {
+    /// Opens the microphone for a new job.
+    private func begin(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval?, automatic: Bool) {
         let log = KeyboardProbeLog.shared
-        guard !KeyboardParakeet.shared.compactBusy else { return nil }
+        guard !KeyboardParakeet.shared.compactBusy else { return }
         if KeyboardParakeet.usesCompactUltra {
-            guard !Self.microphoneInUse else { return nil }
+            guard !Self.microphoneInUse else { return }
             guard hasMemoryToStart else {
                 KeyboardParakeet.shared.releaseForOtherModel()
                 fail(UserFacingError.Context.microphone.fallback)
-                return nil
+                return
             }
         }
         let appAllowed = KeyboardBridge().appMicrophoneAllowed
         guard Self.microphoneAllowed else {
-            log.write("start(web\(armed ? ", touch-down" : "")): mic=\(Self.describe(AVAudioApplication.shared.recordPermission)) app=no")
+            log.write("start(web): mic=\(Self.describe(AVAudioApplication.shared.recordPermission)) app=no")
             fail("Allow the microphone in ZvuKey first")
-            return nil
+            return
         }
         let jobID = UUID().uuidString
         let requestedAt = Date()
@@ -647,11 +621,11 @@ final class KeyboardLocalDictation {
             guard choice.model == .developer, settings.keyboardDevEnabled, KeyboardGigaAM.shared.canStart() else {
                 devCheck = nil
                 fail(String(localized: "Open ZvuKey to dictate with GigaAM"))
-                return nil
+                return
             }
             job.devLanguage = choice.language
         }
-        if !armed, let field = astraField() {
+        if let field = astraField() {
             let route = AstraKeyboardRoute(field: field, warm: false, automatic: automatic)
             let lab = AstraDictation()
             job.route = route
@@ -670,16 +644,15 @@ final class KeyboardLocalDictation {
         )
         guard let capture = acquireCaptureForStart(in: host) else {
             fail(UserFacingError.Context.microphone.fallback, detail: "No memory or slot for secondary capture web view")
-            return nil
+            return
         }
-        setSession(armed ? .armed(.capturing(state)) : .active(state))
+        setSession(.active(state))
         capture.onEvent = { [weak self] event in
             self?.handle(event, jobID: jobID, requestedAt: requestedAt)
         }
         let voiceIsolationEnabled = VoiceIsolationSettings().isEnabled
-        let label = armed ? ", touch-down" : ""
         Self.audioSessionQueue.async { [weak self, weak capture] in
-            log.write("start(web\(label)): mic=\(Self.describe(AVAudioApplication.shared.recordPermission)) app=\(appAllowed ? "granted" : "no") speech=\(Self.describe(SFSpeechRecognizer.authorizationStatus())) \(KeyboardProbeLog.memory())")
+            log.write("start(web): mic=\(Self.describe(AVAudioApplication.shared.recordPermission)) app=\(appAllowed ? "granted" : "no") speech=\(Self.describe(SFSpeechRecognizer.authorizationStatus())) \(KeyboardProbeLog.memory())")
             let otherAudio = AVAudioSession.sharedInstance().isOtherAudioPlaying
             let input = Self.microphone(for: microphone, voiceIsolation: voiceIsolationEnabled)
             DispatchQueue.main.async {
@@ -695,7 +668,6 @@ final class KeyboardLocalDictation {
                 }
             }
         }
-        return jobID
     }
 
     private func advanceFromAudioSession(jobID: String) -> Bool {
@@ -1429,7 +1401,7 @@ final class KeyboardLocalDictation {
         setSession(.idle)
     }
 
-    nonisolated private static func describe(_ error: Error) -> String {
+    nonisolated static func describe(_ error: Error) -> String {
         let ns = error as NSError
         return "\(ns.domain) \(ns.code) \(ns.localizedDescription)"
     }

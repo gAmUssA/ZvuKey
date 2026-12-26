@@ -37,8 +37,6 @@ nonisolated struct EmojiContext: Equatable, Sendable {
         }
         self.init(words: content.reversed(), tokens: tokens, partial: endsInWord ? tokens.last : nil)
     }
-
-    var isEmpty: Bool { words.isEmpty && partial == nil }
 }
 
 /// Ranks emoji for the text before the cursor, on the iPhone: the words' own emoji

@@ -56,7 +56,6 @@ nonisolated struct KeyboardSelfDictation {
     /// Written by Hex as the keyboard opens it for a dictation, for any reason (one the keyboard
     /// didn't record, such as a dictation it couldn't start), keeping the keyboard's reason.
     func recordOpenedHex(at now: Date = Date()) {
-        guard LanguageSettings(defaults: defaults).gigaAMChoice() == nil else { return }
         recordHandedToHex(handedToHex?.reason ?? .openedHex, at: now)
     }
 

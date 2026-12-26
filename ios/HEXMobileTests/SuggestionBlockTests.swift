@@ -49,7 +49,7 @@ final class SuggestionBlockTests: XCTestCase {
         XCTAssertFalse(settings.isEnabled)
         settings.block("Ship")
         XCTAssertEqual(settings.words, ["ship"], "kept lowercased")
-        XCTAssertTrue(settings.active.isEmpty, "off: saved, but nothing blocked")
+        XCTAssertEqual(settings.active, SuggestionBlockList(), "off: saved, but nothing blocked")
         settings.isEnabled = true
         XCTAssertTrue(settings.active.blocks("SHIP"))
     }
@@ -185,18 +185,17 @@ final class SuggestionBlockTests: XCTestCase {
     }
 
     func testHoldingASuggestionOffersDontSuggestOnlyWithTheLabOn() throws {
-        let group = try XCTUnwrap(defaults)
         let off = keyboard()
         off.offerVocabulary(held("the"))
         XCTAssertNil(off.vocabularyNotice, "off: holding a suggestion does nothing, as before")
 
-        group.set(true, forKey: "experiments.suggestionBlocks")
+        defaults.set(true, forKey: "experiments.suggestionBlocks")
         let view = keyboard()
         view.offerVocabulary(held("the"))
         XCTAssertEqual(view.vocabularyNotice, KeyboardStripNotice(title: "“the”", detail: "Never suggested again", button: "Don't suggest"))
         view.stripView.onOpenNotice?()
         XCTAssertNil(view.vocabularyNotice)
-        XCTAssertEqual(group.stringArray(forKey: "suggestionBlocks.words"), ["the"])
+        XCTAssertEqual(defaults.stringArray(forKey: "suggestionBlocks.words"), ["the"])
         XCTAssertTrue(view.engine.autocorrect.blockedSuggestions.blocks("The"))
         XCTAssertFalse(view.engine.suggestions.contains { $0.kind != .keepLiteral && $0.replacement.lowercased() == "the" })
 
@@ -207,23 +206,22 @@ final class SuggestionBlockTests: XCTestCase {
         // Taken back (as Add to vocabulary and Labs' list do).
         view.unblockSuggestion("the")
         XCTAssertFalse(view.engine.autocorrect.blockedSuggestions.blocks("the"))
-        XCTAssertEqual(group.stringArray(forKey: "suggestionBlocks.words"), [])
+        XCTAssertEqual(defaults.stringArray(forKey: "suggestionBlocks.words"), [])
     }
 
     func testIncognitoBlocksForNowAndWritesNothing() throws {
-        let group = try XCTUnwrap(defaults)
-        group.set(true, forKey: "experiments.suggestionBlocks")
-        group.set(true, forKey: KeyboardIncognito.key)
+        defaults.set(true, forKey: "experiments.suggestionBlocks")
+        defaults.set(true, forKey: KeyboardIncognito.key)
         let view = keyboard()
         view.offerVocabulary(held("and", .secondary))
         XCTAssertEqual(view.vocabularyNotice?.detail, "Not saved while Incognito is on")
         view.stripView.onOpenNotice?()
-        XCTAssertNil(group.stringArray(forKey: "suggestionBlocks.words"), "nothing written")
+        XCTAssertNil(defaults.stringArray(forKey: "suggestionBlocks.words"), "nothing written")
         XCTAssertTrue(view.engine.autocorrect.blockedSuggestions.blocks("and"), "still blocked in this keyboard")
         view.syncSettings(FullKeyboardSettings(defaults: defaults))
         XCTAssertTrue(view.engine.autocorrect.blockedSuggestions.blocks("and"), "a settings sync keeps it")
         view.unblockSuggestion("and")
-        XCTAssertNil(group.stringArray(forKey: "suggestionBlocks.words"), "taking it back writes nothing either")
+        XCTAssertNil(defaults.stringArray(forKey: "suggestionBlocks.words"), "taking it back writes nothing either")
     }
 
     func testChangingToASecureFieldCancelsPendingBlock() {
@@ -239,8 +237,7 @@ final class SuggestionBlockTests: XCTestCase {
     }
 
     func testNeverOfferedInLiteralFieldsNorForYourOwnSlots() throws {
-        let group = try XCTUnwrap(defaults)
-        group.set(true, forKey: "experiments.suggestionBlocks")
+        defaults.set(true, forKey: "experiments.suggestionBlocks")
         let password = FixtureTextTarget(text: "")
         password.isSecureTextEntry = true
         let secure = keyboard(password)
@@ -258,6 +255,6 @@ final class SuggestionBlockTests: XCTestCase {
             view.offerVocabulary(held("the", kind))
             XCTAssertNil(view.suggestionBlockOffer, "\(kind)")
         }
-        XCTAssertNil(group.stringArray(forKey: "suggestionBlocks.words"))
+        XCTAssertNil(defaults.stringArray(forKey: "suggestionBlocks.words"))
     }
 }

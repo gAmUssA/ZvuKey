@@ -32,15 +32,8 @@ final class TwoThumbSelectionTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private var space: CGPoint {
-        let key = engine.layout.key(.space)!
-        return CGPoint(x: key.frame.midX, y: key.frame.midY)
-    }
-
-    private var letterA: CGPoint {
-        let key = engine.layout.key(.character("a"))!
-        return CGPoint(x: key.frame.midX, y: key.frame.midY)
-    }
+    private var space: CGPoint { point(.space) }
+    private var letterA: CGPoint { point(.character("a")) }
 
     private func point(_ kind: KeyKind) -> CGPoint {
         let key = engine.layout.key(kind)!
@@ -470,13 +463,12 @@ final class TwoThumbSelectionTests: XCTestCase {
 /// A field whose cursor counts UTF-16 units, as `UITextDocumentProxy` moves it, and whose
 /// `deleteBackward` takes one Character (a grapheme), as a host's does.
 @MainActor
-private final class UTF16TextTarget: KeyboardTextTarget {
+final class UTF16TextTarget: KeyboardTextTarget {
     private(set) var text: String
     private(set) var cursor: Int
     var documentIdentifier: UUID?
     /// How much around the cursor the host shares, in UTF-16 units; nil shares it all.
     var beforeWindow: Int?
-    var afterWindow: Int?
     var autocapitalizationType: UITextAutocapitalizationType? = UITextAutocapitalizationType.none
     var autocorrectionType: UITextAutocorrectionType? = .default
     var keyboardType: UIKeyboardType? = .default
@@ -485,10 +477,9 @@ private final class UTF16TextTarget: KeyboardTextTarget {
     var smartQuotesType: UITextSmartQuotesType?
     var smartDashesType: UITextSmartDashesType?
 
-    init(text: String, cursor: Int? = nil, document: UUID? = nil) {
+    init(text: String) {
         self.text = text
-        self.cursor = cursor ?? text.utf16.count
-        documentIdentifier = document
+        cursor = text.utf16.count
     }
 
     private func index(_ offset: Int) -> String.Index {
@@ -503,9 +494,7 @@ private final class UTF16TextTarget: KeyboardTextTarget {
         return String(all.suffix(beforeWindow))
     }
     var documentContextAfterInput: String? {
-        let all = String(text[index(cursor)...])
-        guard let afterWindow else { return all }
-        return String(all.prefix(afterWindow))
+        String(text[index(cursor)...])
     }
     var hasText: Bool { !text.isEmpty }
 
@@ -734,8 +723,8 @@ final class TwoThumbSelectionUTF16Tests: XCTestCase {
         session.move(touch: 2, to: CGPoint(x: -11 * 8, y: 0), time: 0)
         session.move(touch: 2, to: CGPoint(x: -11 * 8, y: -20), time: 0)
         XCTAssertEqual(session.range, 11..<22, "the line the host shared")
-        XCTAssertEqual(session.presentation?.selected, "second line")
-        XCTAssertEqual(session.presentation?.before, "")
+        XCTAssertEqual(session.presentation.selected, "second line")
+        XCTAssertEqual(session.presentation.before, "")
     }
 }
 

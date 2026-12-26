@@ -9,10 +9,6 @@ extension FullKeyboardView {
         clipboardHistoryOverride ?? clipboardStore.settings.isEnabled
     }
 
-    var isShowingClipboard: Bool {
-        clipboardPanel != nil
-    }
-
     /// Incognito and sensitive fields stop capture and hide history without deleting old clips.
     var isSensitiveClipboardField: Bool {
         clipboardStore.settings.isIncognito || ClipboardPrivacy.isSensitiveField(
@@ -127,9 +123,9 @@ extension FullKeyboardView {
             guard let self else { return }
             self.selectionFeedback()
             if filter == .dictations {
-                self.clipboardStore.clearUnpinnedDictations()
+                self.clipboardStore.clearUnpinned(.dictation)
             } else {
-                self.clipboardStore.clearUnpinnedClips()
+                self.clipboardStore.clearUnpinned(.clip)
             }
             self.refreshClipboardPanelIfOpen()
         }
@@ -225,13 +221,6 @@ extension FullKeyboardView {
         clipboardStore.settings.pasteAccessNeedsAllow = false
         guard !clipboard.isOwnedCopy(changeCount: changeCount) else { return }
         clipboardStore.addClip(text)
-        refreshClipboardPanelIfOpen()
-    }
-
-    /// Records a finished dictation locally under `.dictation` while the Lab is enabled.
-    func recordClipboardDictation(_ text: String) {
-        guard clipboardHistoryEnabled, !isSensitiveClipboardField else { return }
-        clipboardStore.addDictation(text)
         refreshClipboardPanelIfOpen()
     }
 }

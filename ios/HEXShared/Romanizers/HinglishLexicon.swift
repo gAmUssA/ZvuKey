@@ -1,11 +1,11 @@
 import Foundation
 
-/// The words \`HinglishRomanizer\` spells from a table rather than by rule: common Hindi words
+/// The words `HinglishRomanizer` spells from a table rather than by rule: common Hindi words
 /// whose casual spelling the rules miss (है hai, नहीं nahi, यह yeh), and English words
-/// \`DictationTranscriber\` writes in Devanagari, back in English (मीटिंग meeting). Keys are
+/// `DictationTranscriber` writes in Devanagari, back in English (मीटिंग meeting). Keys are
 /// matched with and without nukta, and chandrabindu as anusvara (हूँ, हूं).
 nonisolated enum HinglishLexicon {
-    /// \`word\` as the tables key it: NFC, chandrabindu as anusvara, no joiners.
+    /// `word` as the tables key it: NFC, chandrabindu as anusvara, no joiners.
     static func key(_ word: String) -> String {
         var scalars = String.UnicodeScalarView()
         for scalar in word.precomposedStringWithCanonicalMapping.unicodeScalars {
@@ -56,7 +56,7 @@ nonisolated enum HinglishLexicon {
         ("हिंदी", "Hindi"), ("काफ़ी", "kaafi"), ("अंग्रेज़ी", "English"), ("इंग्लिश", "English"), ("ॐ", "om"),
     ]
 
-    /// English words in the Devanagari \`DictationTranscriber\` writes for them.
+    /// English words in the Devanagari `DictationTranscriber` writes for them.
     private static let loanwords: [(String, String)] = [
         ("ऑफिस", "office"), ("ओफिस", "office"), ("मीटिंग", "meeting"), ("फोन", "phone"), ("कॉल", "call"),
         ("कौल", "call"), ("कोल", "call"), ("बिजी", "busy"), ("ईमेल", "email"), ("इमेल", "email"),
@@ -125,7 +125,7 @@ nonisolated enum HinglishLexicon {
         ("सिम", "SIM"), ("प्लेन", "plane"),
     ]
 
-    /// Apple's \`SpeechTranscriber\` Hindi in Latin letters, where people usually spell it another way.
+    /// Apple's `SpeechTranscriber` Hindi in Latin letters, where people usually spell it another way.
     static let latinSpellings: [String: String] = [
         "mei": "main", "hoo": "hoon", "nahin": "nahi", "khatm": "khatam", "jaega": "jayega",
         "jaaega": "jayega", "aaega": "aayega", "gae": "gaye",

@@ -269,7 +269,7 @@ final class DictationControllerTests: XCTestCase {
             try await waitUntil { controller.phase == .ready }
             controller.selectWarmDuration(.fifteenMinutes)
             defer { controller.selectWarmDuration(.off) }
-            try await waitUntil { bridge.snapshot().isAvailable }
+            try await waitUntil { bridge.snapshot().isAvailable(at: Date().timeIntervalSince1970) }
             controller.appMovedToBackground()
 
             for layout in [KeyboardLanguage.russianPhonetic, .english, .russian] {
@@ -288,7 +288,7 @@ final class DictationControllerTests: XCTestCase {
                 try await waitUntil { controller.isRecording }
                 bridge.send(.cancel, jobID: job)
                 controller.processPendingKeyboardCommandForTesting()
-                try await waitUntil { controller.phase == .ready && bridge.snapshot().isAvailable }
+                try await waitUntil { controller.phase == .ready && bridge.snapshot().isAvailable(at: Date().timeIntervalSince1970) }
                 XCTAssertFalse(bridge.snapshot().hasDeliverableResult())
             }
             XCTAssertEqual(loads, 1)
@@ -599,7 +599,7 @@ final class DictationControllerTests: XCTestCase {
 
         // Start Job A and suspend its transcription in-flight.
         await transcriber.armSuspension()
-        controller.toggleWarmSession()
+        controller.selectWarmDuration(.fifteenMinutes)
         try await settle()
         XCTAssertTrue(controller.keyboardSessionEnabled)
 
@@ -1009,7 +1009,7 @@ final class DictationControllerTests: XCTestCase {
         )
         controller.prepareModel()
         try await settle()
-        controller.toggleWarmSession()
+        controller.selectWarmDuration(.fifteenMinutes)
         try await settle()
 
         // Long capture (>= 0.3s) interrupted by phone call saves and transcribes spoken words!
@@ -1257,7 +1257,6 @@ final class DictationControllerTests: XCTestCase {
         controller.prepareModel()
         try await settle()
         XCTAssertEqual(controller.warmDuration, .off)
-        XCTAssertTrue(controller.showsKeepMicWarm)
 
         let record = KeyboardSelfDictation(defaults: defaults)
         XCTAssertNil(record.handedToHex)
@@ -1266,7 +1265,6 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(controller.handoffNotice, String(localized: "Timed out"))
         XCTAssertEqual(record.handedToHex?.reason, .openedHex, "no record from the keyboard: ZvuKey writes one")
         XCTAssertEqual(controller.warmDuration, .fifteenMinutes)
-        XCTAssertTrue(controller.showsKeepMicWarm)
         XCTAssertTrue(controller.keyboardSessionEnabled, "a late handoff warms, as before 129")
         XCTAssertTrue(audio.isKeepaliveRunning)
 
@@ -1279,7 +1277,6 @@ final class DictationControllerTests: XCTestCase {
         controller.refreshWarmDuration()
         XCTAssertEqual(controller.warmDuration, .off)
         XCTAssertFalse(controller.keyboardSessionEnabled, "an idle warm session ends")
-        XCTAssertTrue(controller.showsKeepMicWarm)
     }
 
     func testMeterRecoversAfterCaptureStartsTemporarilyNotRecording() async throws {
@@ -1726,6 +1723,18 @@ final class DictationControllerTests: XCTestCase {
     }
 
     func testCustomVocabularySurvivesCasualFormatting() async throws {
+        // Casual lowercases the whole sentence, so the second spelling pass has to
+        // restore the listed term.
+        try await checkCustomVocabulary(style: .casual, expected: "iPhone 17 broke")
+    }
+
+    func testCustomVocabularySurvivesPolishedFormatting() async throws {
+        // Polished capitalizes the sentence start ("IPhone"), so the second pass
+        // has to restore the listed term.
+        try await checkCustomVocabulary(style: .polished, expected: "iPhone 17 broke.")
+    }
+
+    private func checkCustomVocabulary(style: DictationStyle, expected: String) async throws {
         let now = 70_000.0
         let audio = FakeAudioManager()
         let transcriber = ControlledTranscriber()
@@ -1748,45 +1757,11 @@ final class DictationControllerTests: XCTestCase {
         controller.prepareModel()
         try await settle()
 
-        // Casual lowercases the whole sentence, so the second spelling pass has to
-        // restore the listed term.
-        controller.startRecording(keyboardJobID: "vocabulary-casual", styleOverride: .casual)
+        controller.startRecording(keyboardJobID: "vocabulary-\(style.rawValue)", styleOverride: style)
         try await settle()
         controller.finishRecording()
         try await settle()
-        XCTAssertEqual(controller.transcript, "iPhone 17 broke")
-    }
-
-    func testCustomVocabularySurvivesPolishedFormatting() async throws {
-        let now = 80_000.0
-        let audio = FakeAudioManager()
-        let transcriber = ControlledTranscriber()
-        await transcriber.setCannedOutput("iphone 17 broke")
-        let bridge = KeyboardBridge(defaults: defaults)
-        let settings = CustomVocabularySettings(defaults: defaults)
-        settings.terms = ["iPhone 17"]
-        settings.isEnabled = true
-        let controller = DictationController(
-            audio: audio,
-            keyboardBridge: bridge,
-            transcriber: transcriber,
-            transcriberFactory: { transcriber },
-            now: { now },
-            autoPrepareOnInit: false,
-            customVocabularySettings: settings,
-            languageSettings: LanguageSettings(defaults: defaults),
-            models: models.environment
-        )
-        controller.prepareModel()
-        try await settle()
-
-        // Polished capitalizes the sentence start ("IPhone"), so the second pass
-        // has to restore the listed term.
-        controller.startRecording(keyboardJobID: "vocabulary-polished", styleOverride: .polished)
-        try await settle()
-        controller.finishRecording()
-        try await settle()
-        XCTAssertEqual(controller.transcript, "iPhone 17 broke.")
+        XCTAssertEqual(controller.transcript, expected)
     }
 
     func testLearnedDictationFixesApplyHintAndReachTheKeyboard() async throws {
@@ -2695,11 +2670,9 @@ final class DictationControllerTests: XCTestCase {
     func testSpeechModelInKeyboardIsOnUnlessTurnedOffAndNeedsTheMemory() {
         let settings = KeyboardParakeetSettings(defaults: defaults)
         XCTAssertTrue(settings.isEnabled, "on by default")
-        XCTAssertFalse(settings.isTurnedOff, "never set: nothing to delete")
         XCTAssertFalse(settings.isTurnedOnByHand, "on by default waits for Wi-Fi and the keyboard's measure")
         settings.isEnabled = false
         XCTAssertFalse(settings.isEnabled)
-        XCTAssertTrue(settings.isTurnedOff)
         settings.isEnabled = true
         XCTAssertTrue(settings.isTurnedOnByHand, "turned back on: downloads at once")
         XCTAssertNil(settings.keyboardLimit, "until the keyboard first opens")
@@ -3618,11 +3591,9 @@ final class DictationControllerTests: XCTestCase {
             retired.hold(recorder, for: .milliseconds(200))
         }
         XCTAssertNotNil(released, "held past its owner")
-        XCTAssertEqual(retired.count, 1)
 
         try await Task.sleep(for: .milliseconds(700))
         XCTAssertNil(released, "and let go after the hold")
-        XCTAssertEqual(retired.count, 0)
         try? FileManager.default.removeItem(at: url)
     }
 
@@ -3844,8 +3815,6 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(stub.inputs.count, 1, "not tried again: another wait wouldn't bring a session")
         XCTAssertEqual(settings.lastFailure?.reason, .needsHexOpen, "Settings says why")
     }
-
-    /// `twice` lets the warm session loop (every 100 ms) look at least twice.
 
     private func automaticWarmController(_ audio: FakeAudioManager) -> DictationController {
         let transcriber = ControlledTranscriber()
@@ -4082,6 +4051,7 @@ final class DictationControllerTests: XCTestCase {
         }
     }
 
+    /// `twice` lets the warm session loop (every 100 ms) look at least twice.
     private func settle(twice: Bool = false) async throws {
         // Outlasts the controller's slowest poll (100 ms); the short steps let chained tasks run.
         for _ in 0..<(twice ? 16 : 8) {

@@ -2,7 +2,6 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-@available(iOS 18.0, *)
 struct HexDictationControl: ControlWidget {
     static let kind = "anomaly.hex.mobile.control.dictate"
 

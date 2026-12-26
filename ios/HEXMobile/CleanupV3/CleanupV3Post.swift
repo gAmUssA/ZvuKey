@@ -350,23 +350,16 @@ nonisolated enum CleanupV3Post {
 
     private static func isPlainAlnum(_ token: String) -> Bool {
         !token.isEmpty && token.unicodeScalars.allSatisfy {
-            $0.properties.isAlphabetic || CleanupV3ProtectedTermsIsNumeric($0)
+            $0.properties.isAlphabetic || CleanupV3ProtectedTerms.isNumericScalar($0)
         }
     }
 
     private static func alnumLower(_ text: String) -> String {
         var view = String.UnicodeScalarView()
-        for ch in text.unicodeScalars where ch.properties.isAlphabetic || CleanupV3ProtectedTermsIsNumeric(ch) {
+        for ch in text.unicodeScalars where ch.properties.isAlphabetic || CleanupV3ProtectedTerms.isNumericScalar(ch) {
             view.append(ch)
         }
         return String(view).lowercased()
-    }
-
-    private static func CleanupV3ProtectedTermsIsNumeric(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.properties.generalCategory {
-        case .decimalNumber, .letterNumber, .otherNumber: true
-        default: false
-        }
     }
 
     // MARK: Mixed-dot & Surname Email Normalization

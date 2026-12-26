@@ -81,7 +81,7 @@ extension FullKeyboardEngine {
         rememberTypingContext(before: prefix, inserted: rendered)
         tokenTaps.removeAll()
         finishedWord = nil
-        adaptiveLearning?.undone(original: correction.original)
+        adaptiveLearning?.forget()
         withOwnEdit {
             for _ in 0..<(correction.corrected.count + ending.count) {
                 target.deleteBackward()

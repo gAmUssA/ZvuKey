@@ -78,7 +78,7 @@ struct DictationLanguageRow: View {
                         }
                     }
                 } label: {
-                    LanguageMenuValue(value: selectedName)
+                    SettingsMenuValue(value: selectedName)
                 }
             }
             .padding(.horizontal, 16)
@@ -421,7 +421,7 @@ struct KeyboardLanguagesPage: View {
                     }
                 }
             } label: {
-                LanguageMenuValue(value: language.layoutName(current))
+                SettingsMenuValue(value: language.layoutName(current))
             }
             .accessibilityLabel(Text(language.displayName))
             .accessibilityValue(Text(language.layoutName(current)))
@@ -521,25 +521,5 @@ private struct LanguageRowDivider: View {
             .fill(HexTheme.borderWeak)
             .frame(height: 0.5)
             .padding(.leading, 16)
-    }
-}
-
-/// A menu's current value with the up-down chevron, as the settings card's other menus show it.
-private struct LanguageMenuValue: View {
-    let value: String
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Text(value)
-                .font(.body)
-                .foregroundStyle(HexTheme.textMuted)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(HexTheme.textMuted)
-        }
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
     }
 }

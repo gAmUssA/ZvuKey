@@ -2,7 +2,7 @@
 import Foundation
 
 nonisolated enum PromptDrill {
-    enum Split: String, CaseIterable, Codable, Sendable { case train, holdout }
+    enum Split: String, CaseIterable, Sendable { case train, holdout }
     struct Pack: Identifiable, Sendable {
         let id: String
         let title: String
