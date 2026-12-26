@@ -39,11 +39,15 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 `ExperimentsSettingsPage`):
 
 - **Dictation** starts with **Speech model** (`SpeechModelSummary`): the model the app
-  uses or is preparing, the one the keyboard uses, and **Change model**, a menu of
-  the standard models and the GigaAM models already on the iPhone. The keyboard row
-  names a downloaded model only after the keyboard reports it ready; it says
-  **Opens ZvuKey** when the app has to record. The line below says whether speech
-  stays on the iPhone. Home shows the model and where it runs under **Dictation**.
+  uses or is preparing and what the keyboard can use now. Expand **Change model**
+  to compare installed options before picking one. The rows describe a new
+  dictation with Full Access on and the mic session off. A running mic session
+  takes priority. GigaAM Dev needs a verified keyboard copy and enough memory
+  to stay in the text field. Multilingual v2 opens ZvuKey. Other languages
+  still use standard models. Picking a model turns **English only** off.
+  Expanding the list never changes your selection or starts a download.
+  The line below says whether speech stays on the iPhone. Home shows the
+  model and where it runs under **Dictation**.
   **Style and language** has Style, Dictation language,
   [English only](dictation.md#english-only) and Translate what I say.
   **Models and downloads**, after Microphone, has
@@ -51,7 +55,8 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   model in keyboard. Compact Ultra is last, under **Experiments**. The Russian and English page (`settings-dictation-gigaam`,
   or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
   for each state its status card explains; `settings-dictation-speech-<state>` shows
-  the same states on Dictation) offers two independent downloads. Selecting a GigaAM model preserves the
+  the same states on Dictation) groups both speech models and the optional
+  Russian grammar and punctuation packs by installation status. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
   Under **Formatting**, [Dictation review](russian-dictation-review.md)
   (`settings-dictation-review`) offers **Review after dictation** for Russian

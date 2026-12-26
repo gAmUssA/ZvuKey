@@ -5,6 +5,9 @@ enum KeyboardSpeechRoute: Equatable {
     /// In the keyboard itself. The name is nil for an engine only the keyboard picks.
     case inKeyboard(String?)
     case opensApp
+    case warmSession
+    case languageUnavailable
+    case verifyingCopy
 
     struct State {
         var osMajorVersion = KeyboardSelfDictation.firstVersion
@@ -13,6 +16,20 @@ enum KeyboardSpeechRoute: Equatable {
         var needsApp = false
         var picksOwnEngine = false
         var loadedModel: KeyboardParakeetPlan.Model?
+        var captureUnavailable = false
+        var languageUnavailable = false
+        var verifyingCopy = false
+
+        func active(warm: Bool) -> KeyboardSpeechRoute {
+            warm ? .warmSession : KeyboardSpeechRoute(self)
+        }
+
+        // Preview the cold start for Russian and English without changing the saved language or model.
+        func preview(for model: GigaAMModel?) -> KeyboardSpeechRoute {
+            var candidate = self
+            candidate.gigaAM = model
+            return KeyboardSpeechRoute(candidate)
+        }
     }
 
     init(_ state: State) {
@@ -20,11 +37,15 @@ enum KeyboardSpeechRoute: Equatable {
     }
 
     private static func resolve(_ state: State) -> KeyboardSpeechRoute {
-        guard state.osMajorVersion >= KeyboardSelfDictation.firstVersion else { return .opensApp }
-        if let gigaAM = state.gigaAM {
-            return gigaAM == .developer && state.hasDevCopy ? .inKeyboard(gigaAM.name) : .opensApp
+        guard state.osMajorVersion >= KeyboardSelfDictation.firstVersion, !state.captureUnavailable else {
+            return .opensApp
         }
-        if state.needsApp { return .opensApp }
+        if let gigaAM = state.gigaAM {
+            guard gigaAM == .developer else { return .opensApp }
+            if state.verifyingCopy { return .verifyingCopy }
+            return state.hasDevCopy ? .inKeyboard(gigaAM.name) : .opensApp
+        }
+        if state.needsApp { return state.languageUnavailable ? .languageUnavailable : .opensApp }
         if state.picksOwnEngine { return .inKeyboard(nil) }
         switch state.loadedModel {
         case .parakeetV2: return .inKeyboard(DictationRecognizer.parakeetV2.name)
@@ -33,7 +54,10 @@ enum KeyboardSpeechRoute: Equatable {
         }
     }
 
-    static func current(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) -> KeyboardSpeechRoute {
+    static func snapshot(
+        defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
+        devCopyReady: Bool
+    ) -> State {
         let languages = LanguageSettings(defaults: defaults)
         let parakeet = KeyboardParakeetSettings(defaults: defaults)
         var loaded = KeyboardParakeetPlan.current(defaults: defaults).modelChoice?.model
@@ -41,15 +65,18 @@ enum KeyboardSpeechRoute: Equatable {
         if parakeet.keyboardState?.state != .ready || parakeet.keyboardStateIsMultilingual != loaded?.isMultilingual {
             loaded = nil
         }
-        return KeyboardSpeechRoute(State(
+        return State(
             osMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
             gigaAM: languages.gigaAMChoice()?.model,
-            hasDevCopy: languages.keyboardDevEnabled,
+            hasDevCopy: languages.keyboardDevEnabled && devCopyReady,
             needsApp: languages.keyboardNeedsHex(),
             picksOwnEngine: CohereNanoSettings(defaults: defaults).isEnabled
                 || TwoLanguageDictationSettings(defaults: defaults).isEnabled,
-            loadedModel: loaded
-        ))
+            loadedModel: loaded,
+            captureUnavailable: KeyboardCaptureAvailability(defaults: defaults).isUnavailable
+                || KeyboardSelfDictation.simulatesShortMemory(defaults),
+            languageUnavailable: languages.keyboardLanguageUnavailable
+        )
     }
 
     var label: String {
@@ -57,6 +84,9 @@ enum KeyboardSpeechRoute: Equatable {
         case let .inKeyboard(name?): name
         case .inKeyboard(nil): String(localized: "Its own model")
         case .opensApp: String(localized: "Opens ZvuKey")
+        case .warmSession: String(localized: "Uses the active mic session")
+        case .languageUnavailable: String(localized: "Speech unavailable for this language")
+        case .verifyingCopy: String(localized: "Verifying keyboard copy…")
         }
     }
 }
@@ -73,15 +103,25 @@ extension SpeechModelActivity {
     }
 }
 
-/// Settings › Dictation starts here: what recognizes speech in the app and in the keyboard,
-/// and a menu of the models already on this iPhone.
 struct SpeechModelSummary: View {
     let dictation: DictationController
     /// Changes when a setting below may have moved the keyboard to another engine.
     let refresh: Int
     let openModels: () -> Void
     @State private var downloads = GigaAMDownloads.shared
-    @State private var route = KeyboardSpeechRoute.current()
+    @State private var snapshot = KeyboardSpeechRoute.State()
+    @State private var expanded = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var routes: KeyboardSpeechRoute.State {
+        var state = snapshot
+        state.verifyingCopy = downloads.preparingKeyboard
+        return state
+    }
+
+    private var route: KeyboardSpeechRoute {
+        routes.active(warm: dictation.keyboardSessionEnabled && dictation.isModelReady)
+    }
 
     private var activity: SpeechModelActivity {
         dictation.speechModelActivity(verifyingCopy: downloads.preparingKeyboard)
@@ -96,12 +136,8 @@ struct SpeechModelSummary: View {
         VStack(alignment: .leading, spacing: 8) {
             SpeechModelStatusCard(activity: activity, prepare: { dictation.prepareModel() }, rows: {
                 SettingsDivider()
-                HStack(spacing: 12) {
-                    SettingsRowLabel(title: String(localized: "In the keyboard"))
-                    Spacer(minLength: 8)
-                    Text(route.label)
-                        .foregroundStyle(HexTheme.textMuted)
-                        .multilineTextAlignment(.trailing)
+                SettingsAdaptiveRow(title: String(localized: "In the keyboard")) {
+                    Text(route.label).foregroundStyle(HexTheme.textMuted)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -110,14 +146,13 @@ struct SpeechModelSummary: View {
                 .accessibilityIdentifier("dictation-keyboard-route")
 
                 SettingsDivider()
-                HStack(spacing: 12) {
-                    SettingsRowLabel(title: String(localized: "Change model"))
-                    Spacer(minLength: 8)
-                    modelMenu
+                picker
+                if expanded {
+                    SpeechModelOptions(
+                        dictation: dictation, downloads: downloads, routes: routes,
+                        openModels: openModels, close: { expanded = false }
+                    )
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                .frame(minHeight: 48)
             })
             Text(footer)
                 .font(.footnote)
@@ -125,12 +160,21 @@ struct SpeechModelSummary: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
         }
-        .onAppear {
-            if SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
-            route = .current()
-        }
-        .onChange(of: refresh) { route = .current() }
-        .onChange(of: activity.announcement) { route = .current() }
+        .onAppear(perform: refreshRoutes)
+        .onChange(of: scenePhase) { if scenePhase == .active { refreshRoutes() } }
+        .onChange(of: refresh) { refreshRoutes() }
+        .onChange(of: activity.title) { refreshRoutes() }
+        .onChange(of: dictation.selectedGigaAM) { refreshRoutes() }
+        .onChange(of: dictation.englishOnly) { refreshRoutes() }
+        .onChange(of: dictation.dictationLanguage) { refreshRoutes() }
+        .onChange(of: downloads.keyboardDevEnabled) { refreshRoutes() }
+    }
+
+    private func refreshRoutes() {
+        let fixture = SettingsSnapshotFixture.gigaAMState != nil
+        if !fixture { downloads.refresh() }
+        let ready = downloads.keyboardDevEnabled && (fixture || KeyboardGigaAM.shared.hasCopy())
+        snapshot = KeyboardSpeechRoute.snapshot(devCopyReady: ready)
     }
 
     private var footer: String {
@@ -149,32 +193,27 @@ struct SpeechModelSummary: View {
         return dictation.selectedGigaAM?.name ?? String(localized: "Standard")
     }
 
-    private var modelMenu: some View {
-        Menu {
-            item(nil, String(localized: "Standard speech models"))
-            ForEach(GigaAMModel.allCases.filter(downloads.installed.contains), id: \.self) { model in
-                item(model, model.name)
-            }
-            Divider()
-            Button(action: openModels) {
-                Label("Download or remove models", systemImage: "arrow.down.circle")
-            }
+    private var picker: some View {
+        Button {
+            if !expanded { refreshRoutes() }
+            expanded.toggle()
         } label: {
-            SettingsMenuValue(value: choice)
+            HStack(spacing: 8) {
+                SettingsAdaptiveRow(title: String(localized: "Change model")) {
+                    Text(choice).foregroundStyle(HexTheme.textMuted)
+                }
+                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(HexTheme.textMuted)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(Text("Change model"))
         .accessibilityValue(Text(choice))
         .accessibilityIdentifier("dictation-change-model")
-    }
-
-    private func item(_ model: GigaAMModel?, _ name: String) -> some View {
-        Button { dictation.selectGigaAM(model) } label: {
-            if !dictation.englishOnly, dictation.selectedGigaAM == model {
-                Label(name, systemImage: "checkmark")
-            } else {
-                Text(name)
-            }
-        }
-        .disabled(!activity.allowsSelection)
     }
 }

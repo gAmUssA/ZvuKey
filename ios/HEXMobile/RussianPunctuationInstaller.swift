@@ -13,6 +13,8 @@ nonisolated struct RussianPunctuationInstaller: RussianPackInstaller {
         bytes: 1_080_667, sha256: "f056a69b097422652053bf87565c35543e5d81540ca4b7dddd28de4157a969e0"
     )
 
+    static var downloadBytes: Int64 { model.bytes + vocabulary.bytes }
+
     func download(cellular: Bool, progress: @escaping @Sendable (Double) -> Void) async throws {
         try checkSpace()
         defer { discardStaging() }
@@ -22,7 +24,7 @@ nonisolated struct RussianPunctuationInstaller: RussianPackInstaller {
         let vocab = URL(string: "https://huggingface.co/RUPunct/RUPunct_small/resolve/" +
             "97aa9196b313e931424a5401fa42bc69dd15acd9/vocab.txt")
         guard let model, let vocab else { throw URLError(.badURL) }
-        let first = Double(Self.vocabulary.bytes) / Double(Self.vocabulary.bytes + Self.model.bytes)
+        let first = Double(Self.vocabulary.bytes) / Double(Self.downloadBytes)
         try await ModelDownload.fetch(
             source: vocab, size: Self.vocabulary.bytes, cellular: cellular,
             progress: { progress(first * $0) }, install: makeIndex

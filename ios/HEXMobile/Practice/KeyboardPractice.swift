@@ -2,13 +2,14 @@ import Observation
 import UIKit
 
 enum PracticeLesson: String, CaseIterable {
-    case phonetic, combinations, phrase, swipe, languages, dictation
+    case phonetic, combinations, phrase, swipe, languages, flicks, dictation
 
     var language: KeyboardLanguage {
         switch self {
         case .phonetic: .russianPhonetic
         case .combinations, .phrase, .swipe: .russianTranslit
         case .languages, .dictation: .russian
+        case .flicks: .english
         }
     }
 
@@ -18,14 +19,15 @@ enum PracticeLesson: String, CaseIterable {
         case .combinations: ("shchuka", "щука")
         case .phrase: ("ya lyublyu tebya", "я люблю тебя")
         case .swipe: ("shkola", "школа")
-        case .languages, .dictation: nil
+        case .languages, .flicks, .dictation: nil
         }
     }
 }
 
 /// A document that lives only for this lesson. No proxy, journal, shared dictionary or pasteboard.
 @MainActor
-private final class PracticeField: KeyboardTextTarget {
+private final class PracticeField: KeyboardFlickTarget {
+    var onFlick: ((KeyboardKey, String) -> Void)?
     var before = ""
     var after = ""
     var documentContextBeforeInput: String? { before }
@@ -38,6 +40,10 @@ private final class PracticeField: KeyboardTextTarget {
     var keyboardAppearance: UIKeyboardAppearance? { .dark }
     var smartQuotesType: UITextSmartQuotesType? { .no }
     var smartDashesType: UITextSmartDashesType? { .no }
+
+    func didFlick(_ key: KeyboardKey, symbol: String) {
+        onFlick?(key, symbol)
+    }
 
     func insertText(_ text: String) {
         before.append(text)
@@ -64,6 +70,10 @@ final class KeyboardPractice {
     private let field = PracticeField()
     private let settings: LanguageSettings
     let keyHintsOnLeft: Bool
+    let keyFlicks: Bool
+    private let numberRow: Bool
+    private(set) var voiceOver = false
+    private(set) var flickExample: PracticeFlickExample?
     let wordSuggestionPlacement: WordSuggestionPlacement
     private(set) var lesson: PracticeLesson = .phonetic
     private(set) var layout: KeyboardLetterLayout
@@ -77,6 +87,8 @@ final class KeyboardPractice {
     init(settings: LanguageSettings = LanguageSettings(), keyboard: FullKeyboardSettings = FullKeyboardSettings()) {
         self.settings = settings
         keyHintsOnLeft = keyboard.keyHintsOnLeft
+        keyFlicks = keyboard.keyFlicks
+        numberRow = keyboard.numberRow
         wordSuggestionPlacement = keyboard.wordSuggestionPlacement
         layout = settings.letterLayout(for: .russianPhonetic)
         let corrections = AutocorrectEngine(learnedWords: LearnedWordsStore(defaults: nil))
@@ -84,6 +96,12 @@ final class KeyboardPractice {
         engine = FullKeyboardEngine(target: field, autocorrect: corrections)
         engine.incognito = true
         engine.autoCapitalizes = false
+        engine.flicksHints = keyFlicks
+        field.onFlick = { [weak self] key, symbol in
+            guard let self, let example = flickExample,
+                  key.character == example.letter, symbol == example.symbol else { return }
+            finishLesson()
+        }
         engine.onEdit = { [weak self] in self?.edited() }
         engine.onLanguageSwipe = { [weak self] _ in self?.switchLanguage() }
         start(.phonetic)
@@ -98,22 +116,51 @@ final class KeyboardPractice {
         return slots
     }
 
+    var showsNumberRow: Bool { lesson == .flicks && numberRow }
+    var showsKeys: Bool { lesson != .dictation && (lesson != .flicks || (keyFlicks && !voiceOver)) }
+
     func start(_ next: PracticeLesson) {
-        engine.cancelAllTouches()
+        let keepLanguage = next == .flicks && lesson == .flicks
         lesson = next
+        resetField(in: keepLanguage ? language : next.language)
+    }
+
+    private func resetField(in selection: KeyboardLanguage) {
+        engine.cancelAllTouches()
         matched = false
-        language = next.language
+        language = selection
         field.before = ""
         field.after = ""
         text = ""
         alternatives = []
         engine.language = language
-        engine.switchesLanguage = next == .languages
-        engine.letterLayout = next == .phonetic ? layout : nil
+        engine.switchesLanguage = lesson == .languages
+        engine.letterLayout = lesson == .phonetic ? layout : nil
+        engine.showsNumberRow = showsNumberRow
         engine.configureForField()
-        swipeModel = next == .swipe ? FullKeyboardSettings(defaults: nil).swipeModel(for: language) : nil
+        flickExample = lesson == .flicks ? PracticeFlickExample(layout: engine.layout, language: language) : nil
+        swipeModel = lesson == .swipe ? FullKeyboardSettings(defaults: nil).swipeModel(for: language) : nil
         // The two phonetic maps share a size and space label, so UIKit may reuse the old drawing.
         engine.onChange?()
+    }
+
+    func selectFlickLanguage(_ selection: KeyboardLanguage) {
+        guard lesson == .flicks, selection != language, selection == .english || selection == .russian else { return }
+        resetField(in: selection)
+    }
+
+    func setVoiceOver(_ enabled: Bool) {
+        guard enabled != voiceOver else { return }
+        engine.cancelAllTouches()
+        voiceOver = enabled
+        engine.flicksHints = keyFlicks && !enabled
+    }
+
+    func insertFlickExample() {
+        guard let flickExample else { return }
+        engine.cancelAllTouches()
+        engine.typeSecondary(flickExample.symbol, source: "practice")
+        finishLesson()
     }
 
     func selectLayout(_ selection: KeyboardLetterLayout) {

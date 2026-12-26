@@ -1572,6 +1572,12 @@ choices, checked with synthetic touches and not yet with thumbs on an iPhone. Th
 names the keyboard's language when nothing else does (Gboard's "English"). The docked iPad keeps
 Apple's key flicks instead.
 
+The [Try ZvuKey lesson](onboarding-and-setup.md#try-zvukey) uses the same key
+plane in a temporary field. Only a committed flick reports the chosen key and
+symbol to that field. A hold can insert the same symbol without completing the
+gesture. Drags that start on the practice keys stay with the keyboard so the
+sheet can still be dismissed from outside the keys.
+
 ## Web search fields (full keyboard)
 
 A `.webSearch` field (Safari's address bar, and any search field that asks for it) has

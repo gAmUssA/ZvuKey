@@ -94,7 +94,8 @@ withdraws permission to apply a pending English proposal.
 
 ## Optional punctuation pack
 
-Tap **Download · 30 MB** and choose Wi-Fi only or allow mobile data.
+Tap **Download 30 MB** here or in **Dictation → Russian and English**.
+Choose Wi-Fi only or allow mobile data.
 Leave 80 MB free while installing. The app downloads two pinned files
 directly from Hugging Face. It installs about 31 MB in the shared App Group,
 excluded from backup. **Remove** deletes the pack, leaving the built-in

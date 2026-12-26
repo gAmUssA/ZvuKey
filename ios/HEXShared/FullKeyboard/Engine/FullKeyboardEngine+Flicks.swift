@@ -1,5 +1,11 @@
 import CoreGraphics
 
+/// An opt-in target can distinguish a flick from a hold that inserts the same symbol.
+@MainActor
+protocol KeyboardFlickTarget: KeyboardTextTarget {
+    func didFlick(_ key: KeyboardKey, symbol: String)
+}
+
 /// Key flicks (`KeyboardFlicks`): a key pulled down types the character over its letter on a
 /// docked iPad, and its corner hint (`KeyboardHints`) on an iPhone.
 @MainActor
@@ -10,12 +16,12 @@ extension FullKeyboardEngine {
     func moveFlick(_ touch: inout ActiveTouch, id: Int, to point: CGPoint) -> Bool {
         guard KeyboardFlicks.isEnabled, layout.metrics.pad?.isDocked == true, !touch.committed,
               touch.key.flick != nil, activeAccentMenu == nil else { return false }
-        let dy = point.y - touch.startPoint.y
-        let dx = abs(point.x - touch.startPoint.x)
+        let vertical = point.y - touch.startPoint.y
+        let horizontal = abs(point.x - touch.startPoint.x)
         if touch.flick == nil {
-            guard dy > 4, dy > dx else { return false }
+            guard vertical > 4, vertical > horizontal else { return false }
         }
-        let progress = KeyboardFlicks.progress(pull: dy)
+        let progress = KeyboardFlicks.progress(pull: vertical)
         guard progress != touch.flick else {
             touches[id] = touch
             return true
@@ -68,8 +74,11 @@ extension FullKeyboardEngine {
     func commitFlick(_ touch: ActiveTouch) -> Bool {
         guard let progress = touch.flick, progress >= KeyboardFlicks.commitProgress,
               let character = touch.key.flick ?? touch.hintKey?.hint else { return false }
-        typingLog?.ui("flick", [TypingLogField("key", .string(touch.key.label)), TypingLogField("chosen", .string(character))])
+        typingLog?.ui("flick", [
+            TypingLogField("key", .string(touch.key.label)), TypingLogField("chosen", .string(character))
+        ])
         typeSecondary(character, source: "flick")
+        (target as? KeyboardFlickTarget)?.didFlick(touch.key, symbol: character)
         return true
     }
 

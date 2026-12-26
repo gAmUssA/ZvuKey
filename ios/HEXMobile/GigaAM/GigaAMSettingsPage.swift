@@ -44,6 +44,15 @@ private struct GigaAMSettingsPage: View {
         dictation.speechModelActivity(verifyingCopy: downloads.preparingKeyboard)
     }
 
+    private var groups: [ModelDownloadGroup] {
+        var entries: [(ModelDownloadGroup.Item, ModelDownloadStatus)] = GigaAMModel.allCases.map {
+            (.speech($0), downloads.status(for: $0))
+        }
+        entries.append((.grammar, RussianDownloads.grammar.status))
+        entries.append((.punctuation, RussianDownloads.punctuation.status))
+        return ModelDownloadGroup.sections(entries)
+    }
+
     private var usesStandardModels: Bool { !dictation.englishOnly && dictation.selectedGigaAM == nil }
 
     var body: some View {
@@ -80,20 +89,31 @@ private struct GigaAMSettingsPage: View {
                 .disabled(!activity.allowsSelection)
                 .accessibilityAddTraits(usesStandardModels ? .isSelected : [])
             }
-            ForEach(GigaAMModel.allCases, id: \.self) { model in
-                modelCard(model)
-            }
             if let message = downloads.errorMessage ?? dictation.gigaAMNotice {
                 Text(message)
                     .font(.subheadline)
                     .foregroundStyle(HexTheme.textBase)
                     .padding(.horizontal, 12)
             }
-            SettingsSectionHeader(title: "From the keyboard")
-            if #available(iOS 26.0, *), downloads.canShareDev,
-               downloads.installed.contains(.developer) || downloads.keyboardDevEnabled {
-                keyboardDev
+            ForEach(groups) { group in
+                SettingsSectionHeader(title: group.title)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(group.items, id: \.self) { item in
+                    switch item {
+                    case let .speech(model):
+                        modelCard(model)
+                        if model == .developer, #available(iOS 26.0, *), downloads.canShareDev,
+                           downloads.installed.contains(.developer) || downloads.keyboardDevEnabled {
+                            keyboardDev
+                        }
+                    case .grammar:
+                        reviewPack(RussianDownloads.grammar)
+                    case .punctuation:
+                        reviewPack(RussianDownloads.punctuation)
+                    }
+                }
             }
+            SettingsSectionHeader(title: "From the keyboard")
             if downloads.keyboardDevEnabled, dictation.selectedGigaAM == .developer {
                 note("""
                     If memory is low or the keyboard can’t record, open ZvuKey when prompted. \
@@ -105,7 +125,7 @@ private struct GigaAMSettingsPage: View {
                     Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation.
                     """)
             }
-            note("Downloads come from Hugging Face. Select Standard speech models before removing the active model.")
+            note("GigaAM downloads come from Hugging Face. Switch models before removing the selected one.")
         }
         .onAppear {
             if SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
@@ -135,6 +155,24 @@ private struct GigaAMSettingsPage: View {
             Button("Cancel", role: .cancel) {}
         } message: { model in
             Text(model.name)
+        }
+    }
+
+    private func reviewPack<Installer: RussianPackInstaller>(_ pack: RussianPackDownload<Installer>) -> some View {
+        SettingsCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(pack.kind.name).font(.headline)
+                Text(pack.kind == .grammar
+                    ? "Quick Fix checks agreement and word endings with Proofbird."
+                    : "Dictation review finds more missing punctuation with RUPunct.")
+                    .font(.subheadline)
+                    .foregroundStyle(HexTheme.textMuted)
+                RussianPackControls(downloads: pack)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -174,6 +212,7 @@ private struct GigaAMSettingsPage: View {
 
     private func modelCard(_ model: GigaAMModel) -> some View {
         let selected = !dictation.englishOnly && dictation.selectedGigaAM == model
+            && downloads.installed.contains(model)
         let size = KeyboardParakeetDownload.format(model.artifact.bytes)
         return SettingsCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -191,10 +230,12 @@ private struct GigaAMSettingsPage: View {
                     .foregroundStyle(HexTheme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 if downloads.downloading == model {
-                    ProgressView(value: downloads.progress)
-                        .accessibilityLabel(Text(model.name))
+                    ModelTransferProgress(
+                        name: model.name, status: downloads.status(for: model), cancel: downloads.cancel
+                    )
+                } else {
+                    controls(for: model, selected: selected, size: size)
                 }
-                controls(for: model, selected: selected, size: size)
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
@@ -208,6 +249,7 @@ private struct GigaAMSettingsPage: View {
             Text("Use").foregroundStyle(HexTheme.textContrast).lineLimit(1).fixedSize().frame(minWidth: 44)
         }
         .accessibilityLabel(Text("Use \(model.name)"))
+        .accessibilityIdentifier(model.rawValue + ".use")
         .buttonStyle(.borderedProminent)
         .tint(HexTheme.bgContrast)
         .controlSize(.large)
@@ -219,17 +261,7 @@ private struct GigaAMSettingsPage: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 14))
         return layout {
-            if downloads.downloading == model {
-                if downloads.progress == 1 {
-                    Text("Verifying GigaAM")
-                } else {
-                    Text(downloads.progress, format: .percent.precision(.fractionLength(0)))
-                }
-                if !stacked { Spacer() }
-                Button { downloads.cancel() } label: {
-                    Text("Cancel").frame(minHeight: 44).contentShape(Rectangle())
-                }
-            } else if downloads.installed.contains(model) {
+            if downloads.installed.contains(model) {
                 Text(size).foregroundStyle(HexTheme.textMuted)
                 if !stacked { Spacer() }
                 if selected {
@@ -245,18 +277,15 @@ private struct GigaAMSettingsPage: View {
                     useButton(model)
                 }
             } else {
-                Button {
+                ModelDownloadButton(name: model.name, size: size, retry: downloads.status(for: model) == .failed) {
                     requesting = model
-                } label: {
-                    Label("Download \(size)", systemImage: "arrow.down.circle")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
                 }
-                .accessibilityLabel(Text("Download \(model.name), \(size)"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier(model.rawValue + ".download")
                 .disabled(downloads.downloading != nil)
             }
         }
         .frame(minHeight: 44)
-        .disabled(!activity.allowsSelection && downloads.downloading != model)
+        .disabled(!activity.allowsSelection)
     }
 }

@@ -8,6 +8,7 @@ private extension PracticeLesson {
         case .phrase: "Write a phrase"
         case .swipe: "Swipe a word"
         case .languages: "Switch languages"
+        case .flicks: "Pull down for symbols"
         case .dictation: "Dictation (optional)"
         }
     }
@@ -19,6 +20,7 @@ private extension PracticeLesson {
         case .phrase: "Stay on Транслит. Use ya for я and lyu for лю. Include both spaces."
         case .swipe: "Start on s and slide through h, k, o, l and a without lifting your finger."
         case .languages: "Slide left or right across the space bar to switch to English. A long press moves the cursor."
+        case .flicks: "Tap for the letter. Flick for the corner symbol."
         case .dictation: "Try a short sentence with ZvuKey’s on-device speech recognition."
         }
     }
@@ -28,6 +30,7 @@ struct TryZvuKey: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var practice = KeyboardPractice()
     @State private var showActivation = false
     let monitor: KeyboardSetupMonitor
@@ -40,7 +43,7 @@ struct TryZvuKey: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                let across = compact && geometry.size.width >= 600 && lesson != .dictation
+                let across = compact && geometry.size.width >= 600 && practice.showsKeys
                 let short = geometry.size.height < 640
                 let layout = across ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                 layout {
@@ -56,7 +59,7 @@ struct TryZvuKey: View {
                     .frame(width: across ? geometry.size.width * 0.4 : nil)
                     .id(lesson)
                     .scrollBounceBehavior(.basedOnSize)
-                    if lesson != .dictation {
+                    if practice.showsKeys {
                         practiceKeyboard
                     }
                 }
@@ -89,6 +92,7 @@ struct TryZvuKey: View {
                     }
             }
         }
+        .onChange(of: voiceOver, initial: true) { _, enabled in practice.setVoiceOver(enabled) }
         .tint(HexTheme.agentBlue)
         .preferredColorScheme(.dark)
     }
@@ -173,7 +177,9 @@ struct TryZvuKey: View {
                 .font(.title2.weight(.medium))
                 .foregroundStyle(HexTheme.agentBlue)
         }
-        if lesson == .swipe && practice.swipeModel == nil {
+        if lesson == .flicks {
+            PracticeFlickView(practice: practice, instruction: lesson.instruction)
+        } else if lesson == .swipe && practice.swipeModel == nil {
             Text("The Russian swipe dictionary is missing. Skip this lesson and report the problem from Home.")
         } else {
             Text(lesson.instruction)
@@ -208,7 +214,7 @@ struct TryZvuKey: View {
     private var practiceKeyboard: some View {
         let orientation: KeyboardOrientation = compact ? .landscape : .portrait
         return PracticeKeyboardView(practice: practice, orientation: orientation)
-            .frame(height: KeyboardLayout.height(for: orientation))
+            .frame(height: KeyboardLayout.height(for: orientation, numberRow: practice.showsNumberRow))
             .overlay(alignment: .top) {
                 HStack {
                     if practice.matched {
