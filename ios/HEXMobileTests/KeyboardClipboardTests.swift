@@ -357,6 +357,28 @@ final class KeyboardClipboardTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
+    func testChangesInOneProcessSurviveTheOthers() throws {
+        let settings = ClipboardHistorySettings(defaults: defaults)
+        let url = makeTempStoreURL()
+        let app = ClipboardHistoryStore(fileURL: url, settings: settings, writesSynchronously: true)
+        let keyboard = ClipboardHistoryStore(fileURL: url, settings: settings, writesSynchronously: true)
+        keyboard.addClip("private")
+        app.reload()
+
+        app.deleteAllClips()
+        keyboard.addDictation("hello")
+        XCTAssertEqual(keyboard.reload().map(\.text), ["hello"], "a cleared clip must not come back")
+
+        app.addClip("from the app")
+        keyboard.addClip("from the keyboard")
+        XCTAssertEqual(Set(app.reload().map(\.text)), ["hello", "from the app", "from the keyboard"])
+
+        // A file that can't be read isn't a cleared history.
+        try Data("not json".utf8).write(to: url)
+        keyboard.addClip("later")
+        XCTAssertEqual(Set(app.reload().map(\.text)), ["hello", "from the app", "from the keyboard", "later"])
+    }
+
     func testClipboardHistoryDedupBumpsTimestampAndPreservesPin() throws {
         let settings = ClipboardHistorySettings(defaults: defaults)
         let store = ClipboardHistoryStore(fileURL: makeTempStoreURL(), settings: settings, writesSynchronously: true)

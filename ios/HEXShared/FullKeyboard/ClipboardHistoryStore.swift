@@ -137,6 +137,7 @@ nonisolated private enum ClipboardFileIO {
 }
 
 /// Local-only JSON store in the shared App Group (`Library/Application Support/ClipboardHistory/clips.json`).
+/// Hex and the keyboard each hold one, so every change starts from the file, not from memory.
 @MainActor
 final class ClipboardHistoryStore {
     static let maxRecentClips = 40
@@ -158,7 +159,6 @@ final class ClipboardHistoryStore {
     let settings: ClipboardHistorySettings
     private let writesSynchronously: Bool
     private(set) var entries: [ClipboardEntry] = []
-    private var loaded = false
 
     init(
         fileURL: URL? = ClipboardHistoryStore.defaultFileURL,
@@ -179,11 +179,12 @@ final class ClipboardHistoryStore {
             if !writesSynchronously {
                 ClipboardFileIO.queue.sync {}
             }
-            diskEntries = ClipboardFileIO.read(from: fileURL) ?? []
+            // No file means the history was cleared. One that can't be read keeps what's in memory.
+            diskEntries = ClipboardFileIO.read(from: fileURL)
+                ?? (FileManager.default.fileExists(atPath: fileURL.path) ? entries : [])
         } else {
             diskEntries = entries
         }
-        loaded = true
         let normalized = Self.normalize(diskEntries, retention: settings.retention, now: now)
         entries = normalized
         if normalized != diskEntries, fileURL != nil {
@@ -194,7 +195,6 @@ final class ClipboardHistoryStore {
 
     /// Seeds in-memory state for snapshot fixtures without writing to disk.
     func loadPreviewEntries(_ preview: [ClipboardEntry]) {
-        loaded = true
         entries = preview
     }
 
@@ -223,7 +223,7 @@ final class ClipboardHistoryStore {
         let candidate = trimOuter ? rawText.trimmingCharacters(in: .whitespacesAndNewlines) : rawText
         guard !candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let text = ClipboardCleaner.truncate(candidate)
-        ensureLoaded(now: now)
+        reload(now: now)
 
         var updated = entries
         let result: ClipboardEntry
@@ -250,7 +250,7 @@ final class ClipboardHistoryStore {
     }
 
     func setPinned(_ pinned: Bool, id: UUID, now: Date = Date()) {
-        ensureLoaded(now: now)
+        reload(now: now)
         guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
         guard entries[index].pinned != pinned else { return }
         entries[index].pinned = pinned
@@ -259,7 +259,7 @@ final class ClipboardHistoryStore {
     }
 
     func togglePin(id: UUID, now: Date = Date()) {
-        ensureLoaded(now: now)
+        reload(now: now)
         guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
         entries[index].pinned.toggle()
         entries = Self.normalize(entries, retention: settings.retention, now: now)
@@ -267,7 +267,7 @@ final class ClipboardHistoryStore {
     }
 
     func delete(id: UUID, now: Date = Date()) {
-        ensureLoaded(now: now)
+        reload(now: now)
         let before = entries.count
         entries.removeAll { $0.id == id }
         guard entries.count != before else { return }
@@ -276,7 +276,7 @@ final class ClipboardHistoryStore {
 
     /// Removes all unpinned `.clip` items; pinned clips and dictations stay intact.
     func clearUnpinnedClips(now: Date = Date()) {
-        ensureLoaded(now: now)
+        reload(now: now)
         let before = entries.count
         entries.removeAll { $0.kind == .clip && !$0.pinned }
         guard entries.count != before else { return }
@@ -285,7 +285,7 @@ final class ClipboardHistoryStore {
 
     /// Removes all unpinned `.dictation` items; pinned dictations and clips stay intact.
     func clearUnpinnedDictations(now: Date = Date()) {
-        ensureLoaded(now: now)
+        reload(now: now)
         let before = entries.count
         entries.removeAll { $0.kind == .dictation && !$0.pinned }
         guard entries.count != before else { return }
@@ -295,28 +295,19 @@ final class ClipboardHistoryStore {
     /// Removes every `.clip` entry (pinned and unpinned) while keeping `.dictation` entries intact.
     /// Called when the user turns Settings › Keyboard › Clipboard history OFF or chooses Clear all clips.
     func deleteAllClips() {
-        if let fileURL, !loaded {
-            if !writesSynchronously { ClipboardFileIO.queue.sync {} }
-            entries = ClipboardFileIO.read(from: fileURL) ?? []
-            loaded = true
-        }
+        reload()
         entries.removeAll { $0.kind == .clip }
         persist()
     }
 
     /// Removes every entry (clips and dictations) and deletes `clips.json`.
     func deleteAll() {
-        loaded = true
         entries = []
         persist()
     }
 
     func prune(now: Date = Date()) {
-        ensureLoaded(now: now)
-        let normalized = Self.normalize(entries, retention: settings.retention, now: now)
-        guard normalized != entries else { return }
-        entries = normalized
-        persist()
+        reload(now: now)
     }
 
     func counts(now: Date = Date()) -> ClipboardHistoryCounts {
@@ -402,12 +393,6 @@ final class ClipboardHistoryStore {
 
     static func waitForWrites() {
         ClipboardFileIO.queue.sync {}
-    }
-
-    private func ensureLoaded(now: Date) {
-        if !loaded {
-            reload(now: now)
-        }
     }
 
     private func persist() {
