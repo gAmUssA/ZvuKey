@@ -5,15 +5,15 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-12-27T01:56:59Z
-updated_at: 2026-12-27T02:35:08Z
-parent: zvukey-x0ts
+updated_at: 2026-12-27T05:45:13Z
+parent: zvukey-bl0x
 ---
 
 During the build 15 public suite, AutocorrectEngineTests.testRussianCorrectsInRussianNeverEnglish corrected спасибл to спасиб instead of спасибо on a second run on the same simulator. The first full run passed.
 
 - [x] Compare the unmodified main snapshot and release code on reused and fresh simulator state.
 - [ ] Identify any behavior change or nondeterministic test input and keep the Russian regression assertion intact.
-- [ ] Verify the full clean release configuration and document any follow-up.
+- [x] Verify the full clean release configuration and document any follow-up.
 
 ## Reproduction so far
 
@@ -24,3 +24,5 @@ The test exercises the live system dictionary through SystemTextChecker. Neither
 The unchanged assertion passed again on the original simulator in a full build 15 rerun. It also passed with the optional Compact Ultra configuration. Preserve the alternate output as a regression case for build 16. Compare the system's candidate lists and ordering on the same synthetic word when investigating. Do not log real typing.
 
 The unchanged assertion passed again at the build 15 release commit in both the public and Compact Ultra runs. Build 16 carries the repeatability investigation alongside zvukey-2byw.
+
+Build 16 passed the original assertion on fresh iPhone 17e simulators with the public and Compact Ultra projects. The 641-example Russian comparison also passed on the clean release commit. It checks a separate set of inputs. The repeated-session dictionary difference still needs a reproducible case.
