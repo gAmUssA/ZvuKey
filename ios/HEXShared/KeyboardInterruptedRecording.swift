@@ -18,6 +18,7 @@ nonisolated struct KeyboardInterruptedRecording: Codable, Equatable, Sendable {
     let at: TimeInterval
     /// Only Dev jobs carry this. Older records still decode with the standard route.
     var devLanguage: String?
+    var englishOnce: Bool?
 
     /// How long a later keyboard still transcribes a recording an earlier one left; after
     /// that it is deleted unheard.

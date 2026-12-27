@@ -19,6 +19,7 @@ struct EnglishReviewReplayTests {
     private struct Score: Equatable {
         var clips = 0
         var empty = 0
+        var audibleEmpty = 0
         var original = 0
         var offers = 0
         var accepted = 0
@@ -75,6 +76,9 @@ struct EnglishReviewReplayTests {
             let raw: String
             do {
                 raw = try await decode(root.appending(path: String(format: "review-%03d.wav", index)))
+            } catch GigaAMError.audibleEmpty {
+                scores[prompt.group, default: Score()].audibleEmpty += 1
+                raw = ""
             } catch GigaAMError.noSpeech {
                 raw = ""
             }

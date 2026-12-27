@@ -174,6 +174,50 @@ struct DictationPresetTests {
             #expect(settings.dictationLanguage == nil)
         }
     }
+}
+
+extension DictationPresetTests {
+    @Test func englishOnceRespectsMemoryAndLeavesOtherPlansAlone() throws {
+        try withSettings { settings, defaults in
+            settings.chooseDictationLanguage("ru-RU")
+            settings.gigaAMModel = .developer
+            settings.markKeyboardNeedsHex(unavailable: true)
+            let keyboard = KeyboardSelfDictation(defaults: defaults)
+            #expect(keyboard.handoffReason(osMajorVersion: 26) == .gigaAM)
+            #expect(keyboard.handoffReason(osMajorVersion: 26, englishOnce: true) == nil)
+            #expect(keyboard.handoffReason(osMajorVersion: 18, englishOnce: true) == .openedHex)
+            #expect(keyboard.handoffReason(osMajorVersion: 26, hasMemoryToStart: false, englishOnce: true) == .memory)
+            let parakeet = KeyboardParakeetSettings(defaults: defaults)
+            parakeet.isEnabled = true
+            TwoLanguageDictationSettings(defaults: defaults).isEnabled = true
+            MultilingualParakeetSettings(defaults: defaults).isEnabled = true
+            let limit = KeyboardParakeetBudget.requiredLimit
+            defaults.set(limit, forKey: KeyboardParakeetSettings.keyboardLimitKey)
+            func plan(_ installed: Bool) -> KeyboardParakeetPlan {
+                KeyboardParakeetPlan.current(
+                    defaults: defaults, preferred: ["ru-RU"], physicalMemory: 6 << 30,
+                    v2Downloaded: installed, ultraDownloaded: true, englishOnce: true
+                )
+            }
+            #expect(plan(true) == .readyV2(language: "en-US"))
+            #expect(plan(false) == .off)
+            defaults.set(limit - 1, forKey: KeyboardParakeetSettings.keyboardLimitKey)
+            #expect(plan(true) == .tooSmall)
+            #expect(!settings.englishOnly)
+            #expect(settings.gigaAMChoice() == GigaAMChoice(model: .developer, language: "ru-RU"))
+            #expect(keyboard.handoffReason(osMajorVersion: 26) == .gigaAM)
+        }
+    }
+
+    @Test func installedEnglishCannotFallThroughToRussian() {
+        let russian = Locale(identifier: "ru-RU")
+        let british = Locale(identifier: "en-GB")
+        let american = Locale(identifier: "en-US")
+        #expect(EnglishOnce.installed(speech: [russian], dictation: [russian]) == nil)
+        #expect(EnglishOnce.installed(speech: [british, american], dictation: [])?.locale == american)
+        let fallback = EnglishOnce.installed(speech: [russian], dictation: [british])
+        #expect(fallback == SpeechLanguage(locale: british, module: .dictation))
+    }
 
     @Test func englishOnlyCannotFallBackToUltraOrAMixedLanguageEngine() throws {
         try withSettings { settings, defaults in

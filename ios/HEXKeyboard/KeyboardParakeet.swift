@@ -84,8 +84,7 @@ final class KeyboardParakeet {
         CompactUltraModel.included && CompactUltraSettings().isEnabled && choice()?.compactEncoder != nil
     }
 
-    static func choice() -> Choice? {
-        let plan = KeyboardParakeetPlan.current()
+    static func choice(plan: KeyboardParakeetPlan = .current()) -> Choice? {
         if let language = plan.compactUltraLanguage, let encoder = CompactUltraSettings().encoder(for: plan) {
             return Choice(multilingual: true, language: language, compactEncoder: encoder)
         }
@@ -275,13 +274,26 @@ final class KeyboardParakeet {
     /// (with the reason in the probe log): the experiment off, the model not loaded yet, another
     /// transcription running, a recording longer than `KeyboardParakeetBudget.longestAudio` or
     /// without the room it needs, nothing heard, or an error.
-    func transcribe(_ url: URL, audioSeconds: Double) async -> Transcript? {
-        guard let choice = Self.choice(), !compactBusy else { return nil }
-        guard choice.compactEncoder != nil else {
-            return await decode(url, audioSeconds: audioSeconds, choice: choice)
+    func transcribe(_ url: URL, audioSeconds: Double, englishOnce: Bool = false,
+                    feedback: KeyboardDictationFeedback?) async -> Transcript? {
+        let plan = KeyboardParakeetPlan.current(englishOnce: englishOnce)
+        guard let choice = Self.choice(plan: plan) else {
+            if let reason = plan.fallback { feedback?.fallback = reason }
+            return nil
         }
-        guard !isTranscribing, !KeyboardLocalDictation.microphoneInUse else { return nil }
+        guard !compactBusy else {
+            feedback?.fallback = .busy
+            return nil
+        }
+        guard choice.compactEncoder != nil else {
+            return await decode(url, audioSeconds: audioSeconds, choice: choice, feedback: feedback)
+        }
+        guard !isTranscribing, !KeyboardLocalDictation.microphoneInUse else {
+            feedback?.fallback = .busy
+            return nil
+        }
         guard CompactUltraBudget.accepts(audioSeconds) else {
+            feedback?.fallback = .duration
             if loaded?.compact == true {
                 release(reason: "outside compact duration")
                 await cleanupTask?.value
@@ -298,7 +310,7 @@ final class KeyboardParakeet {
             return nil
         }
         KeyboardProbeLog.shared.write("compact Ultra before decode \(Self.memory())")
-        let result = await decode(url, audioSeconds: audioSeconds, choice: choice)
+        let result = await decode(url, audioSeconds: audioSeconds, choice: choice, feedback: feedback)
         if result == nil || Task.isCancelled || !CompactUltraBudget.canRetain(Self.memory().available) {
             release(reason: "compact turn complete")
             await cleanupTask?.value
@@ -341,20 +353,26 @@ final class KeyboardParakeet {
         release(reason: "compact capture pressure")
     }
 
-    private func decode(_ url: URL, audioSeconds: Double, choice: Choice) async -> Transcript? {
+    private func decode(_ url: URL, audioSeconds: Double, choice: Choice,
+                        feedback: KeyboardDictationFeedback?) async -> Transcript? {
         let before = Self.memory()
-        func fallback(_ reason: String) -> Transcript? {
+        func fallback(_ code: LocalDictationReport.Fallback, _ reason: String) -> Transcript? {
+            feedback?.fallback = code
             KeyboardProbeLog.shared.write("parakeet: dictation engine=apple (\(reason)) audio=\(String(format: "%.1f", audioSeconds)) s \(before)")
             return nil
         }
         let compact = choice.compactEncoder != nil
         guard let loaded, loaded.multilingual == choice.multilingual, loaded.compact == compact else {
-            return fallback(loadTask != nil ? "\(choice.label) still loading" : "\(choice.label) not loaded")
+            let settings = KeyboardParakeetSettings()
+            let memory = settings.keyboardStateIsMultilingual == choice.multilingual
+                && settings.unavailableReason == .shortOfMemory
+            let code: LocalDictationReport.Fallback = loadTask != nil ? .loading : (memory ? .memory : .unavailable)
+            return fallback(code, loadTask != nil ? "\(choice.label) still loading" : "\(choice.label) not loaded")
         }
-        guard !isTranscribing else { return fallback("another transcription running") }
+        guard !isTranscribing else { return fallback(.busy, "another transcription running") }
         // Recordings past the keyboard's 90 s Parakeet cap hand over to Apple's speech recognition.
         guard audioSeconds <= KeyboardParakeetBudget.longestAudio else {
-            return fallback("longer than \(Int(KeyboardParakeetBudget.longestAudio)) s")
+            return fallback(.duration, "longer than \(Int(KeyboardParakeetBudget.longestAudio)) s")
         }
         let fits = compact
             ? before.available >= KeyboardParakeetBudget.transcribeHeadroom(audioSeconds: audioSeconds)
@@ -362,7 +380,7 @@ final class KeyboardParakeet {
                 footprint: before.footprint, available: before.available, audioSeconds: audioSeconds
             )
         guard fits else {
-            return fallback("short of memory for \(String(format: "%.0f", audioSeconds)) s of audio")
+            return fallback(.memory, "short of memory for \(String(format: "%.0f", audioSeconds)) s of audio")
         }
         isTranscribing = true
         let runs = KeyboardParakeetKillGuard.loads(multilingual: choice.multilingual, compact: loaded.compact)
@@ -389,7 +407,7 @@ final class KeyboardParakeet {
             let seconds = Date().timeIntervalSince(started)
             let peak = sampler.stop()
             let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return fallback("\(choice.label) heard nothing") }
+            guard !text.isEmpty else { return fallback(.empty, "\(choice.label) heard nothing") }
             KeyboardProbeLog.shared.write(String(
                 format: "parakeet: dictation engine=%@ limit=%.0f MB footprint before=%.1f MB peak=%.1f MB load=%.1f s (%@, %.0f s ago) transcribe=%.2f s audio=%.1f s neural=%.0f MB",
                 choice.label, Self.mb(before.footprint + before.available), Self.mb(before.footprint), Self.mb(peak),
@@ -403,7 +421,7 @@ final class KeyboardParakeet {
             )
         } catch {
             _ = sampler.stop()
-            return fallback("\(choice.label) failed: \(error)")
+            return fallback(.failed, "\(choice.label) failed: \(error)")
         }
     }
 
@@ -548,12 +566,17 @@ nonisolated final class FootprintPeak: @unchecked Sendable {
 /// An explicitly requested remote result takes precedence. A captured Dev job
 /// never silently switches to another local model.
 @available(iOS 26.0, *)
+@MainActor
 enum KeyboardTranscription {
     static func transcribe(
         _ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
-        keyboardHints: Bool = false, devLanguage: String? = nil
+        keyboardHints: Bool = false, devLanguage: String? = nil, englishOnce: Bool = false,
+        feedback: KeyboardDictationFeedback? = nil
     ) async throws -> KeyboardParakeet.Transcript {
         try Task.checkCancellation()
+        if englishOnce {
+            return try await englishRecording(url, hints: hints, seconds: audioSeconds, feedback: feedback)
+        }
         if let astra {
             let settings = LanguageSettings()
             let locale = settings.effectiveDictationLanguage ?? settings.wantedDictationLanguage() ?? "en-US"
@@ -562,6 +585,7 @@ enum KeyboardTranscription {
             return .init(text: astra, language: language, recognizer: nil)
         }
         if let devLanguage {
+            feedback?.attempted = .gigaAMDev
             guard LanguageSettings().keyboardDevEnabled, let files = GigaAMFiles.keyboard else {
                 throw GigaAMError.load
             }
@@ -572,16 +596,21 @@ enum KeyboardTranscription {
             return .init(text: text, language: language, recognizer: .gigaAMDev)
         }
         if CohereNanoSettings().isEnabled,
-           let cohere = await KeyboardCohereNano.shared.transcribe(url, audioSeconds: audioSeconds) {
+           let cohere = await KeyboardCohereNano.shared.transcribe(
+               url, audioSeconds: audioSeconds, feedback: feedback
+           ) {
             noteLanguage(cohere.language)
             return cohere
         }
-        if let parakeet = await KeyboardParakeet.shared.transcribe(url, audioSeconds: audioSeconds) {
+        if let parakeet = await KeyboardParakeet.shared.transcribe(
+            url, audioSeconds: audioSeconds, feedback: feedback
+        ) {
             noteLanguage(parakeet.language)
             return parakeet
         }
         try Task.checkCancellation()
         let started = Date()
+        feedback?.attempted = .appleSpeech
         let (text, language) = try await KeyboardSpeech.transcribe(url, hints: hints, keyboardHints: keyboardHints)
         if KeyboardParakeetSettings().isEnabled {
             KeyboardProbeLog.shared.write(String(
@@ -590,6 +619,20 @@ enum KeyboardTranscription {
             ))
         }
         noteLanguage(language)
+        return .init(text: text, language: language, recognizer: .appleSpeech)
+    }
+
+    private static func englishRecording(
+        _ url: URL, hints: [String], seconds: Double, feedback: KeyboardDictationFeedback?
+    ) async throws -> KeyboardParakeet.Transcript {
+        if let english = await KeyboardParakeet.shared.transcribe(
+            url, audioSeconds: seconds, englishOnce: true, feedback: feedback
+        ) {
+            return english
+        }
+        try Task.checkCancellation()
+        feedback?.attempted = .appleSpeech
+        let (text, language) = try await EnglishOnce.transcribe(url, hints: hints)
         return .init(text: text, language: language, recognizer: .appleSpeech)
     }
 

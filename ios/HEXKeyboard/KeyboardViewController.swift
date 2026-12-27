@@ -80,7 +80,13 @@ final class KeyboardViewController: UIInputViewController {
     private var autoStartPending = false
     private var autoStarting = false
     private var appearance = UUID()
-    private var astraWarmJob: (id: String, route: AstraKeyboardRoute)?
+    private struct WarmJob {
+        let id: String
+        let route: AstraKeyboardRoute
+        let englishOnce: Bool
+    }
+    private var astraWarmJob: WarmJob?
+    private var warmFeedback: KeyboardDictationFeedback?
     private var lastStreamCheck: TimeInterval = 0
     private var astraField: AstraField {
         AstraField(appearance: appearance, document: currentDocument, visible: isShown && !isRetired,
@@ -279,6 +285,7 @@ final class KeyboardViewController: UIInputViewController {
         quickFix.dismiss()
         bridge.recordKeyboardHidden(at: Date().timeIntervalSince1970)
         astraWarmJob = nil
+        warmFeedback = nil
         switchGuess.keyboardHid(in: currentDocument, at: Date().timeIntervalSince1970)
         KeyboardNeuralLM.shared.clearPrefetch()
         autoStartPending = false
@@ -388,6 +395,8 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        viewModel.dismissEnglishRetry()
+        warmFeedback?.check(astraField)
         quickFix.refresh()
         if let route = astraWarmJob?.route, route.permitted || route.context.keyboardHints == true {
             route.validate(astraField)
@@ -406,6 +415,7 @@ final class KeyboardViewController: UIInputViewController {
     /// the cursor commits, as its text is already in the field.
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
+        viewModel.dismissEnglishRetry()
         quickFix.refresh()
         fullKeyboard?.engine.commitCompositionIfHostMoved()
         // The host following the space bar's cursor (`SpaceCursor`), if it says so here first.
@@ -577,6 +587,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func observeDictationEdits(fromKeys: Bool) {
+        if fromKeys { viewModel.dismissEnglishRetry() }
         guard dictationEdits.isTracking || logDictationEdits.isTracking else { return }
         let context = editContext
         if logDictationEdits.isTracking { logDictationEdits.observe(context, fromKeys: fromKeys) }
@@ -678,6 +689,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func retireSupersededKeyboard() {
+        warmFeedback = nil
+        viewModel.dismissEnglishRetry()
         astraWarmJob = nil
         autoStartPending = false
         if dictationEdits.isTracking { dictationEdits.finish(nil) }
@@ -727,11 +740,12 @@ final class KeyboardViewController: UIInputViewController {
         logDictationEdits.onResult = { [weak self] result in
             self?.typingLog?.dictationOutcome(result)
         }
-        localDictation.corrections = {
-            let language = LanguageLearning.dictationCode(LanguageSettings().effectiveDictationLanguage)
+        localDictation.corrections = { override in
+            let language = LanguageLearning.dictationCode(override ?? LanguageSettings().effectiveDictationLanguage)
             return TypingJournal.sharedIfEnabled()?.dictationCorrections(language: language) ?? []
         }
         localDictation.astraField = { [weak self] in self?.astraField }
+        localDictation.onEnglishRetry = { [weak self] in self?.offerEnglishRetry() }
         localDictation.currentDocument = { [weak self] in self?.currentDocument }
         localDictation.liveText = viewModel.liveText
         localDictation.onPhaseChange = { [weak self] in
@@ -756,6 +770,7 @@ final class KeyboardViewController: UIInputViewController {
         liveTyping.didSettleSend = { [weak self] sent in self?.liveWordsSent(sent) }
         viewModel.onPasteDictation = { [weak self] in self?.pasteOfferedDictation() }
         viewModel.onDictateTap = { [weak self] in self?.startWarmDictation() }
+        viewModel.onEnglishOnce = { [weak self] in self?.startEnglishOnce() }
         viewModel.onHexKeyPress = { [weak self] at in self?.hexKeyPressed(at: at) }
         viewModel.onKeyFeedback = { [weak self] in
             UIDevice.current.playInputClick()
@@ -1068,6 +1083,8 @@ final class KeyboardViewController: UIInputViewController {
         syncLocalDictationAvailability(access: effectiveFullAccess)
 
         guard effectiveFullAccess else {
+            warmFeedback = nil
+            localDictation.checkAstraField()
             localDictation.endWarmDucking()
             viewModel.applyBridgeState(
                 hasFullAccess: false,
@@ -1094,7 +1111,7 @@ final class KeyboardViewController: UIInputViewController {
         localDictation.syncWarmDucking(snapshot: appSnapshot,
             eligible: isShown && !isRetired && viewModel.pendingCommand?.kind != .stop
                 && viewModel.pendingCommand?.kind != .cancel, now: now)
-        if let job = astraWarmJob, now - lastStreamCheck >= 0.2, appSnapshot.jobID == job.id,
+        if let job = astraWarmJob, !job.englishOnce, now - lastStreamCheck >= 0.2, appSnapshot.jobID == job.id,
            appSnapshot.state == .recording, AstraDictation().streamsAudio {
             lastStreamCheck = now
             if job.route.permitted && job.route.validate(astraField) { bridge.confirmStream(jobID: job.id, at: now) }
@@ -1127,6 +1144,15 @@ final class KeyboardViewController: UIInputViewController {
             clearPending: insertedResult,
             animated: animated
         )
+        if let feedback = warmFeedback, let finish = appSnapshot.localFinish, finish.jobID == feedback.id {
+            warmFeedback = nil
+            if finish.fresh(at: now), feedback.finish(
+                in: astraField, source: .warm, outcome: finish.outcome, recognizer: finish.recognizer,
+                retryEnglish: finish.retryEnglish
+            ) {
+                offerEnglishRetry()
+            }
+        }
 
         if viewModel.stagePhase == .starting || viewModel.stagePhase == .recording || viewModel.stagePhase == .transcribing {
             quickFix.dismiss()
@@ -1427,16 +1453,7 @@ final class KeyboardViewController: UIInputViewController {
         localDictationAvailable = available
         viewModel.onLocalDictateTap = available ? { [weak self] in
             guard let self else { return }
-            // Where the keyboard's memory is tight, the typing model makes room for dictation.
-            KeyboardNeuralLM.shared.yieldForDictation()
-            if KeyboardParakeet.usesCompactUltra {
-                fullKeyboard?.handleMemoryWarning() // Drop rebuildable typing caches before capture.
-            }
-            self.localDictation.start(
-                in: self.view,
-                microphone: self.bridge.microphone,
-                pressedAt: self.takeHexKeyPress(), automatic: self.autoStarting
-            )
+            self.startLocalDictation(englishOnce: false)
         } : nil
         viewModel.localDictationChanged(available: available, was: wasAvailable, reason: reason)
     }
@@ -1514,7 +1531,51 @@ final class KeyboardViewController: UIInputViewController {
         return at
     }
 
-    private func startWarmDictation() {
+    private func offerEnglishRetry() {
+        let field = astraField
+        guard field.permitsLocalFeedback else { return }
+        let expires = ContinuousClock.now + KeyboardViewModel.dictationBlockDuration
+        viewModel.offerEnglishRetry { [weak self] in
+            ContinuousClock.now < expires && self?.astraField == field
+        }
+    }
+
+    private func startEnglishOnce() {
+        guard isShown, fieldReady, !isRetired, dictationAccess(now: Date().timeIntervalSince1970),
+              !localDictation.isActive else { return }
+        syncFromBridge(animated: false)
+        guard viewModel.offersEnglishOnce else { return }
+        if viewModel.route == .warm {
+            startWarmDictation(englishOnce: true)
+            return
+        }
+        guard KeyboardLocalDictation.isSupported else { return }
+        let reason = KeyboardSelfDictation().handoffReason(
+            hasMemoryToStart: localDictation.hasMemoryToStart, englishOnce: true
+        )
+        if let reason {
+            if let block = KeyboardDictationBlock.resolve(route: .opensHex(reason), language: EnglishOnce.language) {
+                viewModel.showDictationBlock(block)
+            }
+            return
+        }
+        startLocalDictation(englishOnce: true)
+    }
+
+    private func startLocalDictation(englishOnce: Bool) {
+        warmFeedback = nil
+        viewModel.dismissEnglishRetry()
+        KeyboardNeuralLM.shared.yieldForDictation()
+        if KeyboardParakeet.usesCompactUltra {
+            fullKeyboard?.handleMemoryWarning() // Drop rebuildable typing caches before capture.
+        }
+        localDictation.start(
+            in: view, microphone: bridge.microphone, pressedAt: takeHexKeyPress(),
+            automatic: autoStarting, englishOnce: englishOnce
+        )
+    }
+
+    private func startWarmDictation(englishOnce: Bool = false) {
         let now = Date().timeIntervalSince1970
         guard viewModel.hasFullAccess, viewModel.currentSnapshot.isAvailable(at: now) else { return }
         let jobID = UUID().uuidString
@@ -1524,10 +1585,13 @@ final class KeyboardViewController: UIInputViewController {
             now: now,
             animated: true
         )
-        let route = AstraKeyboardRoute(field: astraField, warm: true, automatic: autoStarting)
-        astraWarmJob = (jobID, route)
+        let field = astraField
+        let route = AstraKeyboardRoute(field: field, warm: true, automatic: autoStarting)
+        astraWarmJob = WarmJob(id: jobID, route: route, englishOnce: englishOnce)
+        warmFeedback = KeyboardDictationFeedback(id: jobID, field: field, remote: !englishOnce && route.permitted)
         bridge.send(.start, jobID: jobID, style: viewModel.style,
-                    allowsAstra: route.permitted, astraContext: route.context, sentAt: now)
+                    allowsAstra: !englishOnce && route.permitted, astraContext: englishOnce ? nil : route.context,
+                    englishOnce: englishOnce ? true : nil, sentAt: now)
     }
 
     private func stopWarmDictation() {
@@ -1539,14 +1603,19 @@ final class KeyboardViewController: UIInputViewController {
             now: now,
             animated: true
         )
-        let route = astraWarmJob?.id == jobID ? astraWarmJob?.route : nil
+        let job = astraWarmJob?.id == jobID ? astraWarmJob : nil
         astraWarmJob = nil
-        let allowed = route?.validate(astraField) ?? AstraDictation().stopHandoff(job: jobID, field: astraField, now: now)
+        let field = astraField
+        let feedback = warmFeedback?.id == jobID && warmFeedback?.stop(in: field) == true
+        let allowed = job?.englishOnce != true && (job?.route.validate(field)
+            ?? AstraDictation().stopHandoff(job: jobID, field: field, now: now))
         bridge.send(.stop, jobID: jobID, style: viewModel.style, allowsAstra: allowed,
-                    astraContext: route?.context, sentAt: now)
+                    astraContext: job?.englishOnce == true ? nil : job?.route.context,
+                    wantsLocalFeedback: feedback ? true : nil, sentAt: now)
     }
 
     private func cancelWarmDictation() {
+        warmFeedback = nil
         astraWarmJob = nil
         localDictation.endWarmDucking()
         let now = Date().timeIntervalSince1970

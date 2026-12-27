@@ -48,6 +48,8 @@ nonisolated struct KeyboardCommand: Codable, Equatable, Sendable {
     let sentAt: TimeInterval
     let allowsAstra: Bool?
     let astraContext: AstraContext?
+    let englishOnce: Bool?
+    let wantsLocalFeedback: Bool?
 
     init(
         id: String = UUID().uuidString,
@@ -56,6 +58,8 @@ nonisolated struct KeyboardCommand: Codable, Equatable, Sendable {
         style: DictationStyle = .polished,
         allowsAstra: Bool? = nil,
         astraContext: AstraContext? = nil,
+        englishOnce: Bool? = nil,
+        wantsLocalFeedback: Bool? = nil,
         sentAt: TimeInterval = Date().timeIntervalSince1970
     ) {
         self.id = id
@@ -65,6 +69,8 @@ nonisolated struct KeyboardCommand: Codable, Equatable, Sendable {
         self.sentAt = sentAt
         self.allowsAstra = allowsAstra
         self.astraContext = astraContext
+        self.englishOnce = kind == .start && englishOnce == true ? true : nil
+        self.wantsLocalFeedback = kind == .stop && wantsLocalFeedback == true ? true : nil
     }
 }
 
@@ -206,6 +212,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     let message: String?
     /// Active capture and completed result can coexist on a warm snapshot.
     var activeAstraStatus: AstraStatus?
+    var localFinish: WarmDictationFinish?
     let resultAstraStatus: AstraStatus?
     let resultRelayName: String?
     private let recognizerID: String?
@@ -231,7 +238,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case state, heartbeat, expiresAt, recordingStartedAt, audioLevel, loudnessDB, jobID
         case resultID, resultExpiresAt, transcript, message, heard, stages, translationFailure, messageAt
-        case activeAstraStatus, resultAstraStatus, resultRelayName, russianReview
+        case activeAstraStatus, resultAstraStatus, resultRelayName, russianReview, localFinish
         case recognizerID = "resultRecognizer"
         case appDucking = "appDucksOtherAudio"
     }
@@ -253,6 +260,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         translationFailure: TranslationFailure? = nil,
         messageAt: TimeInterval? = nil,
         activeAstraStatus: AstraStatus? = nil,
+        localFinish: WarmDictationFinish? = nil,
         resultAstraStatus: AstraStatus? = nil,
         resultRecognizer: DictationRecognizer? = nil,
         resultRelayName: String? = nil,
@@ -275,6 +283,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         self.translationFailure = translationFailure
         self.messageAt = messageAt
         self.activeAstraStatus = activeAstraStatus
+        self.localFinish = localFinish
         self.resultAstraStatus = resultAstraStatus
         self.recognizerID = resultRecognizer?.rawValue
         self.resultRelayName = resultRelayName
@@ -590,6 +599,8 @@ struct KeyboardBridge {
         style: DictationStyle? = nil,
         allowsAstra: Bool? = nil,
         astraContext: AstraContext? = nil,
+        englishOnce: Bool? = nil,
+        wantsLocalFeedback: Bool? = nil,
         sentAt: TimeInterval = Date().timeIntervalSince1970
     ) {
         let command = KeyboardCommand(
@@ -598,6 +609,8 @@ struct KeyboardBridge {
             style: style ?? self.style,
             allowsAstra: allowsAstra,
             astraContext: astraContext,
+            englishOnce: englishOnce,
+            wantsLocalFeedback: wantsLocalFeedback,
             sentAt: sentAt
         )
         guard let data = try? encoder.encode(command) else { return }

@@ -295,6 +295,36 @@ final class TranslationPasteSwitchTests: XCTestCase {
         XCTAssertEqual(labels(in: menu).suffix(2), ["Language, Automatic", "Open ZvuKey"][...], "after the language row without translation")
     }
 
+    func testEnglishOnceStartsDirectlyFromWaveformAndLeavesEnglishOnlyAlone() throws {
+        let model = KeyboardViewModel()
+        model.configureFixture(snapshot: .init(state: .ready, heartbeat: 10, expiresAt: 30), now: 10)
+        let menu = HexStyleMenuView(frame: CGRect(x: 0, y: 0, width: 320, height: 215))
+        var starts = 0
+        model.englishOnly = false
+        model.onEnglishOnce = { starts += 1 }
+        menu.onEnglishOnce = { model.startEnglishOnce() }
+        menu.englishOnly = false
+        menu.offersEnglishOnce = model.offersEnglishOnce
+        menu.layoutIfNeeded()
+        let title = String(localized: "English once")
+        let action = try XCTUnwrap(controls(in: menu).first { $0.accessibilityLabel == title })
+        XCTAssertGreaterThanOrEqual(action.bounds.height, 36)
+        XCTAssertTrue(menu.bounds.contains(action.convert(action.bounds, to: menu)))
+        let language = try XCTUnwrap(controls(in: menu).first {
+            $0.accessibilityLabel?.hasPrefix(String(localized: "Language") + ",") == true
+        })
+        XCTAssertTrue(menu.bounds.contains(language.convert(language.bounds, to: menu)))
+        action.sendActions(for: .touchUpInside)
+        XCTAssertEqual(starts, 1)
+        XCTAssertEqual(model.englishOnly, false)
+        model.hasFullAccess = false
+        XCTAssertFalse(model.offersEnglishOnce)
+        action.sendActions(for: .touchUpInside)
+        XCTAssertEqual(starts, 1)
+        menu.show(page: .languages)
+        XCTAssertFalse(labels(in: menu).contains(title))
+    }
+
     func testTheSwitchIsSettingsSwitch() {
         let settings = DictationTranslationSettings(defaults: defaults)
         XCTAssertFalse(settings.isEnabled, "off by default")

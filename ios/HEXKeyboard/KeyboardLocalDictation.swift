@@ -17,9 +17,11 @@ final class KeyboardLocalDictation {
         let id: String
         let document: UUID?
         var devLanguage: String?
+        let englishOnce: Bool
         var preferences: DictationPipeline.Preferences
         var interrupted = false
         var route: AstraKeyboardRoute?
+        var feedback: KeyboardDictationFeedback?
         var attempt: AstraAttempt?
         var stoppedWithAstra = false
         var stream: AstraStream?
@@ -29,7 +31,8 @@ final class KeyboardLocalDictation {
         /// Where the recording stopped when the keyboard closed during it.
         var stoppedAfter: TimeInterval?
 
-        init(id: String, document: UUID?, preferences: DictationPipeline.Preferences) {
+        init(id: String, document: UUID?, preferences: DictationPipeline.Preferences, englishOnce: Bool) {
+            self.englishOnce = englishOnce
             self.id = id
             self.document = document
             self.preferences = preferences
@@ -242,10 +245,12 @@ final class KeyboardLocalDictation {
         }
     }
     /// Learn how I type's dictation fixes, read when a dictation starts; empty while off.
-    var corrections: () -> [DictationCorrection] = { [] }
+    var corrections: (String?) -> [DictationCorrection] = { _ in [] }
     var astraField: () -> AstraField? = { nil }
+    var onEnglishRetry: (() -> Void)?
 
     func checkAstraField() {
+        session.job?.feedback?.check(astraField())
         guard let job = session.job, let route = job.route,
               route.permitted || route.context.keyboardHints == true else { return }
         let wasPermitted = route.permitted
@@ -536,9 +541,9 @@ final class KeyboardLocalDictation {
     /// records, and `releaseAudioSession` asks them to resume afterwards.
     /// `pressedAt` is the Hex key's touch-down (wall clock), where the start's timeline begins.
     func start(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval? = nil,
-               automatic: Bool = false) {
+               automatic: Bool = false, englishOnce: Bool = false) {
         guard !isActive else { return }
-        begin(in: host, microphone: microphone, pressedAt: pressedAt, automatic: automatic)
+        begin(in: host, microphone: microphone, pressedAt: pressedAt, automatic: automatic, englishOnce: englishOnce)
     }
 
     /// This process keeps the permission it read when it started, so a keyboard opened before
@@ -549,7 +554,8 @@ final class KeyboardLocalDictation {
     }
 
     /// Opens the microphone for a new job.
-    private func begin(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval?, automatic: Bool) {
+    private func begin(in host: UIView, microphone: MicrophoneChoice, pressedAt: TimeInterval?,
+                       automatic: Bool, englishOnce: Bool) {
         let log = KeyboardProbeLog.shared
         guard !KeyboardParakeet.shared.compactBusy else { return }
         if KeyboardParakeet.usesCompactUltra {
@@ -571,11 +577,11 @@ final class KeyboardLocalDictation {
         let requestedTime = requestedAt.timeIntervalSince1970
         let preferences = DictationPipeline.Preferences.current(
             style: KeyboardBridge().style,
-            corrections: corrections()
+            corrections: corrections(englishOnce ? EnglishOnce.language : nil)
         )
-        let job = Job(id: jobID, document: currentDocument(), preferences: preferences)
+        let job = Job(id: jobID, document: currentDocument(), preferences: preferences, englishOnce: englishOnce)
         let settings = LanguageSettings()
-        if let choice = settings.gigaAMChoice() {
+        if !englishOnce, let choice = settings.gigaAMChoice() {
             guard choice.model == .developer, settings.keyboardDevEnabled, KeyboardGigaAM.shared.canStart() else {
                 devCheck = nil
                 fail(String(localized: "Open ZvuKey to dictate with GigaAM"))
@@ -583,13 +589,15 @@ final class KeyboardLocalDictation {
             }
             job.devLanguage = choice.language
         }
-        if let field = astraField() {
+        let field = astraField()
+        if !englishOnce, let field {
             let route = AstraKeyboardRoute(field: field, warm: false, automatic: automatic)
             let lab = AstraDictation()
             job.route = route
             job.attempt = AstraAttempt(lab: lab, context: route.context)
             job.astraStatus = lab.recordingStatus(eligible: route.permitted, block: route.context.block)
         }
+        job.feedback = KeyboardDictationFeedback(id: jobID, field: field, remote: job.route?.permitted == true)
         let timeline = CaptureTimeline(
             pressedAt: min(pressedAt ?? requestedTime, requestedTime),
             requestedAt: requestedTime
@@ -741,8 +749,9 @@ final class KeyboardLocalDictation {
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
                     // Dev produces one result after Stop. Running a second live
                     // recognizer can insert competing text and exhaust the budget.
-                    let live = state.job.devLanguage == nil && !KeyboardParakeet.usesCompactUltra
-                        ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
+                    let liveAllowed = !state.job.englishOnce && state.job.devLanguage == nil
+                        && !KeyboardParakeet.usesCompactUltra
+                    let live = liveAllowed ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
                     state.resources = .awaitingFirstAudio(
                         sink: AudioSink(pcmFile: pcmFile, live: live),
                         timeline: timeline
@@ -884,7 +893,7 @@ final class KeyboardLocalDictation {
     /// (a send) or on into this one, so the cut is where the field first read empty.
     func holdForSend() {
         guard case .active(var state) = session,
-              state.job.devLanguage == nil,
+              !state.job.englishOnce, state.job.devLanguage == nil,
               case .streaming(var sink, let startedAt) = state.resources,
               sink.sendHeld == nil else { return }
         sink.sendHeld = []
@@ -1027,7 +1036,10 @@ final class KeyboardLocalDictation {
             return
         }
         Self.transcribingJobs.insert(record.jobID)
-        let preferences = DictationPipeline.Preferences.current(style: KeyboardBridge().style, corrections: corrections())
+        let englishOnce = record.englishOnce == true
+        let preferences = DictationPipeline.Preferences.current(
+            style: KeyboardBridge().style, corrections: corrections(englishOnce ? EnglishOnce.language : nil)
+        )
         KeyboardProbeLog.shared.write("transcribing a recording an earlier keyboard left: \(String(format: "%.1f", record.seconds)) s")
         Task {
             defer {
@@ -1037,10 +1049,10 @@ final class KeyboardLocalDictation {
             do {
                 let result = try await KeyboardTranscription.transcribe(
                     record.url, hints: preferences.recognitionHints, audioSeconds: record.seconds,
-                    devLanguage: record.devLanguage
+                    devLanguage: record.devLanguage, englishOnce: englishOnce
                 )
                 let steps = await DictationPipeline(preferences: preferences, language: result.language.identifier)
-                    .run(result.text, translationSource: result.language.locale.language)
+                    .run(result.text, translationSource: result.language.locale.language, asSpoken: englishOnce)
                 guard !steps.formatted.isEmpty else { return }
                 Self.hold(
                     resultID: UUID().uuidString,
@@ -1112,7 +1124,7 @@ final class KeyboardLocalDictation {
             seconds: recording.seconds,
             cutShort: job.stoppedAfter != nil,
             at: Date().timeIntervalSince1970,
-            devLanguage: job.devLanguage
+            devLanguage: job.devLanguage, englishOnce: job.englishOnce ? true : nil
         ).save()
     }
 
@@ -1181,6 +1193,7 @@ final class KeyboardLocalDictation {
             setSession(.idle)
             return
         }
+        job.feedback?.stop(in: astraField())
         let transcribingStartedAt = Date().timeIntervalSince1970
         setSession(.transcribing(job: job, startedAt: transcribingStartedAt, task: nil))
         let url = file.url
@@ -1209,14 +1222,16 @@ final class KeyboardLocalDictation {
                 let result = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
                     keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true,
-                    devLanguage: job.devLanguage
+                    devLanguage: job.devLanguage, englishOnce: job.englishOnce, feedback: job.feedback
                 )
                 // A recording left for the next keyboard stays until its text is held.
                 if !job.interrupted { try? FileManager.default.removeItem(at: url) }
                 let locale = result.language.identifier
                 // The app's steps (but Apple Intelligence's cleanup), snapshotted at capture start.
                 let pipeline = DictationPipeline(preferences: preferences, language: locale)
-                let steps = await pipeline.run(result.text, translationSource: result.language.locale.language)
+                let steps = await pipeline.run(
+                    result.text, translationSource: result.language.locale.language, asSpoken: job.englishOnce
+                )
                 let translated = steps.translated
                 let text = steps.formatted
                 KeyboardProbeLog.shared.write("transcribed in \(String(format: "%.2f", Date().timeIntervalSince(started))) s: \(text.count) chars \(KeyboardProbeLog.memory())")
@@ -1244,6 +1259,10 @@ final class KeyboardLocalDictation {
                         self.setSession(.idle)
                     }
                     return
+                }
+                if self.session.job === job, remote == nil {
+                    job.feedback?.finish(in: self.astraField(), source: .keyboard, outcome: .recognized,
+                                         recognizer: result.recognizer)
                 }
                 // Record typing logs keeps every step; nothing is kept while it is off.
                 let stages: DictationStages? = TypingLogSettings().isEnabled
@@ -1285,8 +1304,14 @@ final class KeyboardLocalDictation {
                 }
                 guard let self, !Task.isCancelled,
                       case .transcribing(let currentJob, _, _) = self.session, currentJob.id == jobID else { return }
+                let retry = !job.interrupted && !(error is CancellationError) && job.feedback?.finish(
+                    in: self.astraField(), source: .keyboard, outcome: .result(error),
+                    recognizer: job.feedback?.attempted,
+                    retryEnglish: job.devLanguage != nil && error as? GigaAMError == .audibleEmpty
+                ) == true
                 if EmptyCapture.endsQuietly(error) {
                     self.endQuietly("no speech")
+                    if retry { self.onEnglishRetry?() }
                 } else if job.devLanguage != nil, let failure = error as? GigaAMError,
                           let message = failure.keyboardHint {
                     self.devCheck = nil

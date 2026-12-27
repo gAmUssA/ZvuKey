@@ -204,6 +204,16 @@ actor OnDeviceSpeechTranscriber: LocalTranscribing {
         progressHandler(ModelPreparationProgress(fractionCompleted: 1, detail: String(localized: "Ready")))
     }
 
+    /// A background keyboard request cannot ask for permission or change Automatic.
+    func prepareEnglishOnce() throws {
+        guard access.status() == .authorized else { throw TranscriberError.notAllowed }
+        guard SpeechLanguagePicker.isEnglish(language),
+              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)),
+              recognizer.supportsOnDeviceRecognition else { throw EnglishOnce.Failure.missing }
+        recognizer.queue = OperationQueue()
+        self.recognizer = recognizer
+    }
+
     func transcribe(_ audioURL: URL) async throws -> String {
         try await transcribe(audioURL, vocabulary: [])
     }

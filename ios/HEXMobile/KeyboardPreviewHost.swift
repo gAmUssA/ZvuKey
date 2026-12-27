@@ -146,23 +146,31 @@ struct KeyboardSnapshotStage: View {
                 style: .polished
             )
 
+        case "keyboard-retry":
+            viewModel.configureFixture(snapshot: .init(state: .ready, heartbeat: now, expiresAt: now + 60), now: now)
+            viewModel.offerEnglishRetry { true }
+
         case "keyboard-language", "keyboard-language-remove", "keyboard-more-languages":
-            viewModel.configureFixture(
-                snapshot: KeyboardSnapshot(
-                    state: .ready,
-                    heartbeat: now - 0.1,
-                    expiresAt: now + 14 * 60
-                ),
-                now: now,
-                style: .polished,
-                activeTray: scene == "keyboard-more-languages" ? .moreLanguages : .language
-            )
-            if scene == "keyboard-language-remove" {
-                viewModel.removingLanguage = viewModel.languageChoices[0]
-            }
+            configureLanguageTray(at: now)
 
         default:
             break
+        }
+    }
+
+    private func configureLanguageTray(at now: TimeInterval) {
+        viewModel.configureFixture(
+            snapshot: KeyboardSnapshot(
+                state: .ready,
+                heartbeat: now - 0.1,
+                expiresAt: now + 14 * 60
+            ),
+            now: now,
+            style: .polished,
+            activeTray: scene == "keyboard-more-languages" ? .moreLanguages : .language
+        )
+        if scene == "keyboard-language-remove" {
+            viewModel.removingLanguage = viewModel.languageChoices[0]
         }
     }
 }
@@ -198,6 +206,13 @@ enum DictationLanguageFixture {
         }
         model.dictationLanguage = explicit
         model.englishOnly = false
+        model.onEnglishOnce = { [weak model] in
+            let now = Date().timeIntervalSince1970
+            model?.configureFixture(snapshot: KeyboardSnapshot(
+                state: .recording, heartbeat: now, expiresAt: now + 60, recordingStartedAt: now,
+                audioLevel: 0.6, loudnessDB: -31, jobID: "english-fixture"
+            ), now: now)
+        }
         model.automaticLanguage = "en-US"
         model.moreLanguages = DictationLanguageSwitch.more(
             choices: model.languageChoices,
@@ -425,6 +440,7 @@ private struct PlainKeyboardHostTextField: UIViewRepresentable {
     var returnKeyType: UIReturnKeyType = .send
     var textContentType: UITextContentType?
 
+    @MainActor
     final class Coordinator: NSObject {
         var parent: PlainKeyboardHostTextField
         init(parent: PlainKeyboardHostTextField) { self.parent = parent }

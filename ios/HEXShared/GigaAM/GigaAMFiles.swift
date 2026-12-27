@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum GigaAMError: HexDescribedError, NoSpeechError {
-    case download, integrity, insufficientMemory, load, decode, noSpeech
+    case download, integrity, insufficientMemory, load, decode, noSpeech, audibleEmpty
 
     var errorDescription: String? {
         switch self {
@@ -12,18 +12,18 @@ nonisolated enum GigaAMError: HexDescribedError, NoSpeechError {
             String(localized: "Not enough memory for GigaAM. Close other apps or try the smaller model.")
         case .load: String(localized: "Couldn’t load GigaAM on this iPhone.")
         case .decode: String(localized: "GigaAM couldn’t finish that recording. Try a shorter phrase.")
-        case .noSpeech: String(localized: "No speech heard.")
+        case .noSpeech, .audibleEmpty: String(localized: "No speech heard.")
         }
     }
 
-    var meansNoSpeech: Bool { self == .noSpeech }
+    var meansNoSpeech: Bool { self == .noSpeech || self == .audibleEmpty }
 
     /// The shared copy can fail independently of the app's download.
     var keyboardHint: String? {
         switch self {
         case .insufficientMemory: String(localized: "Not enough memory to dictate here")
         case .integrity, .load: String(localized: "Open ZvuKey to dictate with GigaAM")
-        case .download, .decode, .noSpeech: nil
+        case .download, .decode, .noSpeech, .audibleEmpty: nil
         }
     }
 }

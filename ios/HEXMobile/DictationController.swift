@@ -50,6 +50,7 @@ final class DictationController {
 
     var transcriber: any LocalTranscribing
     let transcriberFactory: () async -> any LocalTranscribing
+    let englishOnceFactory: () -> any LocalTranscribing
     /// Settings › Dictation › Model: Multilingual: its download, beside the engine Hex
     /// dictates with until it's ready.
     @ObservationIgnored let multilingualDownload: ParakeetUltraDownload
@@ -94,6 +95,7 @@ final class DictationController {
     private var fixturePhase: Phase?
     private var keyboardResult: KeyboardResult?
     private var keyboardMessage: TimedMessage?
+    private var keyboardFinish: WarmDictationFinish?
     var pendingHandoff: PendingKeyboardHandoff?
     @ObservationIgnored var pendingWarmStart: UUID?
     @ObservationIgnored private var keepaliveBackoff = KeepaliveBackoff()
@@ -216,6 +218,7 @@ final class DictationController {
         astra: AstraDictation = AstraDictation(),
         transcriber: (any LocalTranscribing)? = nil,
         transcriberFactory: (() async -> any LocalTranscribing)? = nil,
+        englishOnceFactory: @escaping () -> any LocalTranscribing = { EnglishRecordingTranscriber() },
         fileManager: FileManager = .default,
         now: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
         autoPrepareOnInit: Bool = true,
@@ -251,6 +254,7 @@ final class DictationController {
         self.keyboardBridge = resolvedBridge
         self.astra = astra
         self.transcriber = initialTranscriber
+        self.englishOnceFactory = englishOnceFactory
         self.transcriberFactory = transcriberFactory ?? {
             await Self.defaultTranscriber(settings: languageSettings, models: models)
         }
@@ -701,6 +705,7 @@ final class DictationController {
         styleOverride: DictationStyle? = nil,
         allowsAstra: Bool = false,
         astraContext: AstraContext? = nil,
+        englishOnce: Bool = false,
         copyToPasteboard: Bool = false
     ) {
         guard !capture.isRecording else { return }
@@ -715,6 +720,7 @@ final class DictationController {
         // overwrite our new capture's phase, job state, or temporary WAV file.
         jobGeneration &+= 1
         let captureGeneration = jobGeneration
+        keyboardFinish = nil
         pendingWarmStart = nil
         if audio.isActivating { audio.stopKeepalive() }
         transcriptionTask?.cancel()
@@ -727,9 +733,15 @@ final class DictationController {
         if keyboardJobID == nil {
             context.keyboardHints = KeyboardSpeechHints(defaults: astra.defaults).active ? true : nil
         }
+        if englishOnce {
+            context = AstraContext(source: .warm, block: .onDevice)
+        }
         let startedWithAstra = allowsAstra && context.block == nil && astra.maySend && context.permit == astra.providerPermit
-        let language = transcriptionLanguageID
-        let activeEngine = transcriber.engine
+        let language = englishOnce ? EnglishOnce.language : transcriptionLanguageID
+        let englishTranscriber: (any LocalTranscribing)? = englishOnce
+            ? (isModelReady && transcriber.engine == .parakeetV2 ? transcriber : englishOnceFactory())
+            : nil
+        let activeEngine = englishTranscriber?.engine ?? transcriber.engine
         let preferences = DictationPipeline.Preferences.current(
             style: effectiveStyle,
             vocabulary: customVocabularySettings,
@@ -823,7 +835,8 @@ final class DictationController {
                     engine: activeEngine,
                     sharesHeard: sharesHeard,
                     copyToPasteboard: copyToPasteboard,
-                    language: language
+                    language: language,
+                    englishTranscriber: englishTranscriber
                 )
                 if warmSession.isSuspendedOnInterruption {
                     setWarmSession(warmSession.clearingInterruption())
@@ -864,7 +877,17 @@ final class DictationController {
         }
     }
 
-    func finishRecording(allowsAstra: Bool = false, astraBlock: AstraStatus? = nil, keyboardHints: Bool = false) {
+    private func finishFeedback(for session: ActiveCaptureSession, requested: Bool, error: Error? = nil) {
+        guard requested, let id = session.keyboardJobID, session.attempt == nil,
+              !KeyboardIncognito.isOn(in: keyboardBridge.defaults) else { return }
+        keyboardFinish = WarmDictationFinish(
+            jobID: id, at: now(), recognizer: session.engine.recognizer, error: error,
+            requested: requested, diagnostics: LocalDictationReports(defaults: keyboardBridge.defaults).enabled
+        )
+    }
+
+    func finishRecording(allowsAstra: Bool = false, astraBlock: AstraStatus? = nil, keyboardHints: Bool = false,
+                         wantsLocalFeedback: Bool = false) {
         guard case .recording(let session) = capture else { return }
 
         if session.astraContext.source == .handoff { astra.clearHandoff() }
@@ -902,7 +925,7 @@ final class DictationController {
         restoreAudioAfterCapture()
         publishKeyboardSnapshot()
 
-        let activeTranscriber = transcriber
+        let activeTranscriber = session.englishTranscriber ?? transcriber
         let astra = self.astra
         // A keyboard's dictation finishes with Hex in the background, and in One shot nothing
         // keeps Hex running once the microphone closes: iOS would suspend it mid-transcription
@@ -955,6 +978,7 @@ final class DictationController {
                 let cleanupTerms = session.preferences.recognitionHints
                 let stages = await pipeline.run(
                     rawText,
+                    asSpoken: session.englishTranscriber != nil,
                     cleanupOverride: session.preferences.cleanupTagger ? { spelled in
                         await self.cleanupTagger.clean(
                             spelled,
@@ -972,6 +996,7 @@ final class DictationController {
                 }
                 let formatted = stages.formatted
                 self.recordingDuration = 0
+                self.finishFeedback(for: session, requested: wantsLocalFeedback)
                 self.transcript = formatted
                 self.transcriptSource = DictationSource(
                     status: self.astraStatus, recognizer: remote == nil ? activeTranscriber.engine.recognizer : nil,
@@ -1038,6 +1063,7 @@ final class DictationController {
                 self.recordingDuration = 0
                 self.liveActivity.endImmediately()
                 session.attempt?.finish(completed: false)
+                self.finishFeedback(for: session, requested: wantsLocalFeedback, error: error)
                 // Nothing was said: end quietly, as a capture too short to hold a word does.
                 if EmptyCapture.endsQuietly(error) {
                     self.setKeyboardMessage(nil)
@@ -1225,6 +1251,7 @@ final class DictationController {
                 keyboardJobID: command.jobID,
                 styleOverride: command.style,
                 allowsAstra: command.allowsAstra == true, astraContext: command.astraContext,
+                englishOnce: command.englishOnce == true,
                 copyToPasteboard: false
             )
         case .stop:
@@ -1234,7 +1261,8 @@ final class DictationController {
             }
             guard capture.isRecording, capture.keyboardJobID == command.jobID else { return }
             finishRecording(allowsAstra: command.allowsAstra == true, astraBlock: command.astraContext?.block,
-                            keyboardHints: command.astraContext?.keyboardHints == true)
+                            keyboardHints: command.astraContext?.keyboardHints == true,
+                            wantsLocalFeedback: command.wantsLocalFeedback == true)
         case .cancel:
             if case .opening(_, let jobID) = capture, jobID == command.jobID {
                 cancelCurrentJob()
@@ -1253,6 +1281,7 @@ final class DictationController {
             keyboardResult = nil
         }
 
+        if keyboardFinish?.fresh(at: currentTime) == false { keyboardFinish = nil }
         let state: KeyboardDictationState
         switch capture {
         case .recording(let session):
@@ -1319,6 +1348,7 @@ final class DictationController {
                 translationFailure: keyboardResult?.translationFailure,
                 messageAt: displayedMessage?.at,
                 activeAstraStatus: astraStatus,
+                localFinish: keyboardFinish,
                 resultAstraStatus: keyboardResult?.source.status,
                 resultRecognizer: keyboardResult?.source.recognizer,
                 resultRelayName: keyboardResult?.source.relayName,

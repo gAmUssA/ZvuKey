@@ -7,6 +7,63 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## English once
+
+To dictate one English message while keeping Russian as your usual language,
+give the keyboard Full Access. In an ordinary text field, slide from the
+waveform to **English once** and lift your finger. On the compact bar, tap
+the language and choose **English once**. Say “Please send me the meeting
+notes by Friday” and stop the recording. Tap the waveform normally for your
+next message. Your saved language, model, translation and typing layout stay
+the same, even if you cancel.
+
+The shortcut uses an available local Parakeet V2 or installed Apple English
+speech recognition. On iOS 26 and later the keyboard can record on its own.
+On earlier systems, start a mic session in ZvuKey first. The shortcut skips
+translation, live preview, remote services and new model downloads. If you
+see **Set up English dictation in ZvuKey first**, prepare English under
+[English only](#english-only) and switch it back off.
+
+### When Dev hears sound but returns no words
+
+If GigaAM Dev detects sustained, varying sound but produces no text for a
+short recording, the keyboard can show **Try again in English** for eight
+seconds. Tap it and speak again. It starts a fresh recording. The retry
+doesn't keep or replay your audio. Tap × to dismiss. Changing fields or
+editing the text also dismisses the offer.
+
+Volume changes can come from background noise or speech in any language.
+This prompt makes no guess about what you said. Silence, short taps,
+cancellations and partial results from longer recordings don't trigger it.
+The [English spelling suggestion](russian-dictation-review.md) for an
+existing transcript is a separate feature.
+
+## Keyboard diagnostics
+
+Open **ZvuKey → Dictation → Keyboard diagnostics** and turn on **Keep the
+latest report** before starting a recording. It's off by default. Dictate
+a sample in Notes and return here to check the result. A report can show
+
+- Where recognition ran, in the keyboard or a ZvuKey mic session.
+- Whether it returned words, returned nothing or failed. Where known, it
+  includes the recognizer and the reason another model took over.
+- Milliseconds from tapping Stop until the keyboard gets the result. This
+  includes processing and any wait for the app to reply.
+- The keyboard's remaining memory allowance at Stop, in MiB, when available.
+  This differs from the phone's total RAM and free storage.
+
+Both diagnostics and the retry require the same eligible field with Full
+Access. They skip protected fields, Incognito, fields without an identifier
+and remote requests. The retry works with diagnostics off.
+
+Only the latest eligible result is available. The keyboard writes the
+versioned report to the shared App Group. It expires after 24 hours and is
+discarded on the next read. **Clear report** removes it and leaves reporting
+on. Turning reporting off clears it too. Both actions invalidate any recording
+already in progress. **Share report** opens the share sheet with the displayed
+measurements. It excludes audio, transcripts, field identifiers, timestamps,
+device identifiers and the internal consent token.
+
 ## English only
 
 When a whole English sentence comes out partly in Cyrillic, try

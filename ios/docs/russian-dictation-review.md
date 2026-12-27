@@ -239,6 +239,14 @@ how often a suggestion matched a reference.
 
 ## Replay English speech
 
+For build 15, the keyboard Dev decoder returned no words for 7 of 36 short
+requests and 48 of 144 varied English examples read by Milena. The activity
+check identified all 55 as audible. The app's Dev decoder produced the same
+counts. None of the 84 Russian or 12 English controls returned an empty result.
+These synthetic cases exercise the [retry prompt](dictation.md#when-dev-hears-sound-but-returns-no-words).
+They don't measure recognition accuracy with real speakers or how often
+background noise will trigger an offer.
+
 From `ios/`, prepare the [two local GigaAM files](build-and-test.md#check-gigaam-with-synthetic-speech)
 and set `SIM_UDID` to a disposable simulator. The Mac needs the Milena
 and Samantha voices. The following command synthesizes WAV files without

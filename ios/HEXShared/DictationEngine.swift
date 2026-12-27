@@ -1,7 +1,7 @@
 import Foundation
 
 /// Stable result IDs for the App Group. A missing or newer ID leaves the transcript usable.
-nonisolated enum DictationRecognizer: String, CaseIterable, Sendable {
+nonisolated enum DictationRecognizer: String, CaseIterable, Codable, Sendable {
     case appleSpeech
     case parakeetV2
     case parakeetUltra

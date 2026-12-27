@@ -239,9 +239,16 @@ transcribed the recording. A crossed-out cloud can appear beside
 the local recognizer if the relay was unavailable. The result keeps
 the original provider name even if you change providers before pasting.
 
-For a full English sentence, slide from the waveform to **Language** and tap
-[**English only**](dictation.md#english-only). In the compact bar, tap
-the language. Use the same control to return to your previous model.
+For a single English recording, slide from the waveform to
+[**English once**](dictation.md#english-once). The next tap uses your
+usual model and language. If Dev hears sound but returns no words, tap
+**Try again in English** to record again or × to dismiss. In the compact
+bar, tap the language for **English once**.
+
+To keep using English until you switch back, slide to **Language** and tap
+[**English only**](dictation.md#english-only). To see how a recent local
+recording was processed, enable
+[Keyboard diagnostics](dictation.md#keyboard-diagnostics) before recording.
 
 In **Settings › Labs › Dictation › Provider**, choose an engine, then enable
 [Remote dictation or Astra dictation](dictation.md#astra-dictation) for

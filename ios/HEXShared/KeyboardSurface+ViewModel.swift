@@ -71,9 +71,12 @@ nonisolated enum KeyboardDictationBlock: Equatable, Sendable {
     case setUp
     /// Report only what the page can observe. Missing APIs cannot establish why they are absent.
     case webCapture
+    case retryEnglish
 
     var line: String {
         switch self {
+        case .retryEnglish:
+            String(localized: "No words recognized")
         case .gigaAM:
             String(localized: "Open ZvuKey to dictate with GigaAM")
         case .speechModel(let language):
@@ -92,7 +95,12 @@ nonisolated enum KeyboardDictationBlock: Equatable, Sendable {
     /// Whether the line offers Open Hex: where Hex can do what it says.
     var opensHex: Bool {
         if case .languageUnavailable = self { return false }
-        return true
+        return self != .retryEnglish
+    }
+
+    var actionTitle: String {
+        if self == .retryEnglish { return String(localized: "Try again in English") }
+        return opensHex ? String(localized: "Open ZvuKey") : ""
     }
 
     /// What a dictation tap on `route` says instead of dictating, or nil where it dictates (or
@@ -240,6 +248,7 @@ final class KeyboardViewModel: ObservableObject {
     /// `dictationBlockDuration` or until its ✕, its Open Hex, or a route that dictates here.
     @Published private(set) var dictationBlock: KeyboardDictationBlock?
     private var dictationBlockWork: Task<Void, Never>?
+    private var retryIsCurrent: (() -> Bool)?
     static let dictationBlockDuration: Duration = .seconds(8)
 
     /// The line a dictation tap shows on this route instead of dictating (from iOS 26).
@@ -265,33 +274,53 @@ final class KeyboardViewModel: ObservableObject {
         }
     }
 
+    func offerEnglishRetry(isCurrent: @escaping () -> Bool) {
+        guard offersEnglishOnce, isCurrent() else { return }
+        showDictationBlock(.retryEnglish)
+        retryIsCurrent = isCurrent
+    }
+
+    func dismissEnglishRetry() {
+        if dictationBlock == .retryEnglish { dismissDictationBlock() }
+    }
+
+    func performDictationAction() {
+        guard dictationBlock == .retryEnglish else { return openHexForDictationBlock() }
+        let allowed = retryIsCurrent?() == true
+        dismissDictationBlock()
+        if allowed { startEnglishOnce() }
+    }
+
     func showDictationBlock(_ block: KeyboardDictationBlock) {
         dictationBlockWork?.cancel()
+        retryIsCurrent = nil
         dictationBlock = block
-        UIAccessibility.post(notification: .announcement, argument: block.line)
+        let announcement = block == .retryEnglish ? block.line + ". " + block.actionTitle : block.line
+        UIAccessibility.post(notification: .announcement, argument: announcement)
         dictationBlockWork = Task { [weak self] in
             try? await Task.sleep(for: Self.dictationBlockDuration)
             guard !Task.isCancelled else { return }
-            self?.dictationBlock = nil
+            self?.dismissDictationBlock()
         }
     }
 
     func dismissDictationBlock() {
         dictationBlockWork?.cancel()
         dictationBlockWork = nil
+        retryIsCurrent = nil
         if dictationBlock != nil { dictationBlock = nil }
     }
 
     /// In-keyboard dictation came or went: dictating here again puts the line away, and losing
     /// the speech model at a dictation (the second time in a row) says so as a tap would.
     func localDictationChanged(available: Bool, was: Bool?, reason: KeyboardSelfDictation.Reason?) {
-        if available { return dismissDictationBlock() }
+        if available && dictationBlock != .retryEnglish { return dismissDictationBlock() }
         if was == true, reason == .speechModel, let block = routeDictationBlock { showDictationBlock(block) }
     }
 
     /// The line's Open Hex: the one way a dictation the keyboard can't take goes to Hex.
     func openHexForDictationBlock() {
-        guard dictationBlock?.opensHex != false else { return }
+        guard dictationBlock?.opensHex == true else { return }
         dismissDictationBlock()
         onOpenURL?(coldStartURL)
     }
@@ -378,6 +407,21 @@ final class KeyboardViewModel: ObservableObject {
     /// A language picked in the keyboard's switch; nil is Automatic.
     var onLanguageSelected: ((String?) -> Void)?
     var onEnglishOnlyChanged: ((Bool) -> Void)?
+    var onEnglishOnce: (() -> Void)?
+
+    var offersEnglishOnce: Bool {
+        guard hasFullAccess, onEnglishOnce != nil, stagePhase == .idle || stagePhase == .failed else { return false }
+        if route == .warm { return true }
+        guard #available(iOS 26.0, *) else { return false }
+        return opensHexReason != .memory && opensHexReason != .webCapture
+    }
+
+    func startEnglishOnce() {
+        guard offersEnglishOnce else { return }
+        dismissDictationBlock()
+        onEnglishOnce?()
+    }
+
     /// A language taken off the keyboard's switch (a long press on it, then Remove).
     var onLanguageRemoved: ((String) -> Void)?
     /// Translate to <language> switched on (true) or off where you dictate.
@@ -416,7 +460,7 @@ final class KeyboardViewModel: ObservableObject {
     }
 
     var showsLanguageSwitch: Bool {
-        hasFullAccess && (englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty)
+        hasFullAccess && (offersEnglishOnce || englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty)
     }
 
     /// The translation's target and source, when Translate what I say is on and you dictate in
@@ -538,6 +582,9 @@ final class KeyboardViewModel: ObservableObject {
             now: now,
             animated: animated
         )
+        if dictationBlock == .retryEnglish, !offersEnglishOnce || retryIsCurrent?() != true {
+            dismissEnglishRetry()
+        }
     }
 
     /// Convenience for deterministic preview/snapshot fixtures (`KeyboardPreviewHost`).
@@ -575,6 +622,7 @@ final class KeyboardViewModel: ObservableObject {
         let trimmedMsg = snap.message?.trimmingCharacters(in: .whitespacesAndNewlines)
         let nextMessage = (trimmedMsg?.isEmpty == false) ? trimmedMsg : nil
 
+        if !newFullAccess || (nextStage != .idle && nextStage != .failed) { dismissEnglishRetry() }
         let changed = hasFullAccess != newFullAccess
             || isWarmAvailable != nextWarm
             || showsActiveMicrophone != nextMicrophoneActive

@@ -320,6 +320,8 @@ struct DictationSettingsPage: View {
                 .frame(minHeight: 50)
             }
 
+            SettingsCard { LocalDictationDiagnosticsRow() }
+
             SettingsSectionHeader(title: "Models and downloads")
 
             SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }

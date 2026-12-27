@@ -35,7 +35,7 @@ nonisolated enum GigaAMRecording {
             try Task.checkCancellation()
             let phrase = try recognize(samples)
             guard !phrase.isEmpty else {
-                throw segments.count == 1 ? GigaAMError.noSpeech : GigaAMError.decode
+                throw segments.count == 1 ? GigaAMSegments.emptyResult(in: samples) : GigaAMError.decode
             }
             phrases.append(phrase)
         }

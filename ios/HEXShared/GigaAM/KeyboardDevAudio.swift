@@ -35,7 +35,9 @@ nonisolated enum KeyboardDevAudio {
             guard vDSP.maximumMagnitude(segment) > 0.0001 else { continue }
             let phrase = try recognize(segment)
             guard !phrase.isEmpty else {
-                throw start == input.length && phrases.isEmpty ? GigaAMError.noSpeech : GigaAMError.decode
+                guard start == input.length, phrases.isEmpty else { throw GigaAMError.decode }
+                guard input.length <= window else { throw GigaAMError.noSpeech }
+                throw GigaAMSegments.emptyResult(in: segment)
             }
             phrases.append(phrase)
         }

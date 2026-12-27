@@ -3,6 +3,26 @@ import XCTest
 
 @MainActor
 final class KeyboardBridgeTests: XCTestCase {
+    func testEnglishOnceCompatibilityAndStopCannotCarryOverrides() throws {
+        let original = KeyboardCommand(kind: .start, jobID: "old")
+        let data = try JSONEncoder().encode(original)
+        let encoded = try XCTUnwrap(String(data: data, encoding: .utf8))
+        XCTAssertFalse(encoded.contains("englishOnce"))
+        XCTAssertNil(try JSONDecoder().decode(KeyboardCommand.self, from: data).englishOnce)
+        let english = KeyboardCommand(kind: .start, jobID: "one", englishOnce: true)
+        XCTAssertEqual(try JSONDecoder().decode(KeyboardCommand.self, from: JSONEncoder().encode(english)), english)
+        XCTAssertNil(KeyboardCommand(kind: .stop, jobID: "one", englishOnce: true).englishOnce)
+        XCTAssertNil(KeyboardCommand(kind: .cancel, jobID: "one", englishOnce: true).englishOnce)
+        var left = KeyboardInterruptedRecording(
+            jobID: "one", fileName: "fixture.wav", document: nil, seconds: 2, cutShort: true, at: 10
+        )
+        let oldRecord = try JSONEncoder().encode(left)
+        XCTAssertNil(try JSONDecoder().decode(KeyboardInterruptedRecording.self, from: oldRecord).englishOnce)
+        left.englishOnce = true
+        let resumed = try JSONDecoder().decode(KeyboardInterruptedRecording.self, from: JSONEncoder().encode(left))
+        XCTAssertEqual(resumed.englishOnce, true)
+    }
+
     func testKeyboardLaunchMatchesTheBuiltAppAndAppGroup() throws {
         let installed = try XCTUnwrap(Bundle.main.bundleIdentifier)
         XCTAssertEqual(KeyboardSetupMonitor.keyboardBundleID, installed + ".keyboard")

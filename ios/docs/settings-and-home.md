@@ -50,6 +50,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   model and where it runs under **Dictation**.
   **Style and language** has Style, Dictation language,
   [English only](dictation.md#english-only) and Translate what I say.
+  [Keyboard diagnostics](dictation.md#keyboard-diagnostics) lets you keep,
+  clear or share a report about the latest local keyboard recording. You
+  can leave it off and still use [English once](dictation.md#english-once).
   **Models and downloads**, after Microphone, has
   [Russian and English](dictation.md#russian-and-english-on-device) and Speech
   model in keyboard. Compact Ultra is last, under **Experiments**. The Russian and English page (`settings-dictation-gigaam`,

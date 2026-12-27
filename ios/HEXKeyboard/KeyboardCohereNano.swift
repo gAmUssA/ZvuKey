@@ -206,28 +206,30 @@ final class KeyboardCohereNano {
         }
     }
 
-    func transcribe(_ url: URL, audioSeconds: Double) async -> KeyboardParakeet.Transcript? {
+    func transcribe(_ url: URL, audioSeconds: Double,
+                    feedback: KeyboardDictationFeedback?) async -> KeyboardParakeet.Transcript? {
         guard let choice = Self.choice() else { return nil }
         let before = KeyboardParakeet.memory()
-        func fallback(_ reason: String) -> KeyboardParakeet.Transcript? {
+        func fallback(_ code: LocalDictationReport.Fallback, _ reason: String) -> KeyboardParakeet.Transcript? {
+            feedback?.fallback = code
             KeyboardProbeLog.shared.write(
                 "cohere-nano: dictation fallback (\(reason)) audio=\(String(format: "%.1f", audioSeconds)) s \(before)"
             )
             return nil
         }
         guard let loaded, loaded.directory == choice.installed.directory else {
-            return fallback(loadTask != nil ? "still loading" : "not loaded")
+            return fallback(loadTask != nil ? .loading : .unavailable, loadTask != nil ? "still loading" : "not loaded")
         }
-        guard !isTranscribing else { return fallback("another transcription running") }
+        guard !isTranscribing else { return fallback(.busy, "another transcription running") }
         guard audioSeconds <= Self.longestAudio else {
-            return fallback("longer than \(Int(Self.longestAudio)) s")
+            return fallback(.duration, "longer than \(Int(Self.longestAudio)) s")
         }
         guard KeyboardParakeetBudget.allowsTranscription(
             footprint: before.footprint,
             available: before.available,
             audioSeconds: audioSeconds
         ) else {
-            return fallback("short of memory for \(String(format: "%.0f", audioSeconds)) s of audio")
+            return fallback(.memory, "short of memory for \(String(format: "%.0f", audioSeconds)) s of audio")
         }
 
         isTranscribing = true
@@ -250,7 +252,7 @@ final class KeyboardCohereNano {
             let seconds = Date().timeIntervalSince(started)
             let peak = sampler.stop()
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return fallback("heard nothing") }
+            guard !trimmed.isEmpty else { return fallback(.empty, "heard nothing") }
             let after = KeyboardParakeet.memory()
             KeyboardProbeLog.shared.write(String(
                 format: "cohere-nano: dictation engine=%@ limit=%.0f MB footprint before=%.1f MB peak=%.1f MB available=%.1f MB load=%.1f s (%@, %.0f s ago) transcribe=%.2f s audio=%.1f s neural=%.0f MB",
@@ -273,7 +275,7 @@ final class KeyboardCohereNano {
             )
         } catch {
             _ = sampler.stop()
-            return fallback("failed: \(error)")
+            return fallback(.failed, "failed: \(error)")
         }
     }
 

@@ -80,11 +80,12 @@ nonisolated struct KeyboardSelfDictation {
         now: Date = Date(),
         hasMemoryToStart: Bool = true,
         includeRecentHandoff: Bool = true,
+        englishOnce: Bool = false,
         devReady: @autoclosure () -> Bool = false,
         devHeadroom: @autoclosure () -> Int = KeyboardDevBudget.available()
     ) -> Reason? {
         let languages = LanguageSettings(defaults: defaults)
-        if let choice = languages.gigaAMChoice() {
+        if !englishOnce, let choice = languages.gigaAMChoice() {
             guard choice.model == .developer, languages.keyboardDevEnabled,
                   osMajorVersion >= Self.firstVersion, devReady() else { return .gigaAM }
             if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
@@ -94,13 +95,13 @@ nonisolated struct KeyboardSelfDictation {
             return nil
         }
         guard osMajorVersion >= Self.firstVersion else { return .openedHex }
-        if includeRecentHandoff,
+        if !englishOnce, includeRecentHandoff,
            let handed = handedToHex,
            now.timeIntervalSince(handed.at) < Self.recentWindow {
             return handed.reason
         }
         if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
-        if languages.keyboardNeedsHex(now: now) {
+        if !englishOnce, languages.keyboardNeedsHex(now: now) {
             return languages.keyboardLanguageUnavailable ? .languageUnavailable : .speechModel
         }
         if !hasMemoryToStart || Self.simulatesShortMemory(defaults) {

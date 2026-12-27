@@ -192,6 +192,54 @@ final class KeyboardGigaAMTests: XCTestCase {
             XCTAssertEqual($0 as? GigaAMError, .noSpeech)
         }
     }
+}
+
+extension KeyboardGigaAMTests {
+    func testLongEmptyRecordingDoesNotOfferAShortRetry() throws {
+        let phrase = [Int16](repeating: 800, count: GigaAMSegments.sampleRate / 4)
+        let silence = [Int16](repeating: 0, count: GigaAMSegments.window)
+        let url = try recording(silence + phrase)
+        defer { try? FileManager.default.removeItem(at: url) }
+        for decode in [KeyboardDevAudio.transcribe, GigaAMRecording.transcribe] {
+            var calls = 0
+            XCTAssertThrowsError(try decode(url) { _ in
+                calls += 1
+                return ""
+            }) { XCTAssertEqual($0 as? GigaAMError, .noSpeech) }
+            XCTAssertEqual(calls, 1)
+        }
+    }
+
+    func testOnlySustainedAudibleEmptyDecodesCanOfferANewRecording() throws {
+        let rate = GigaAMSegments.sampleRate
+        let silence = [Int16](repeating: 0, count: rate)
+        let syllable = [Int16](repeating: 800, count: rate / 5)
+        let activity = syllable + silence
+        let tap = [Int16](repeating: 900, count: rate / 25)
+        let hum = [Int16](repeating: 780, count: rate)
+        let noise = [Int16](repeating: 12, count: rate)
+        for (pcm, expected) in [
+            (activity, GigaAMError.audibleEmpty), (tap + silence, .noSpeech), (syllable, .noSpeech),
+            (hum, .noSpeech), (noise + silence, .noSpeech), (tap + silence + tap, .noSpeech)
+        ] {
+            let url = try recording(pcm)
+            defer { try? FileManager.default.removeItem(at: url) }
+            XCTAssertThrowsError(try KeyboardDevAudio.transcribe(url) { _ in "" }) {
+                XCTAssertEqual($0 as? GigaAMError, expected)
+                XCTAssertTrue(EmptyCapture.endsQuietly($0))
+            }
+            XCTAssertThrowsError(try GigaAMRecording.transcribe(url) { _ in "" }) {
+                XCTAssertEqual($0 as? GigaAMError, expected)
+            }
+        }
+        let url = try recording(activity)
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(try KeyboardDevAudio.transcribe(url) { _ in "да" }, "да")
+        XCTAssertThrowsError(try KeyboardDevAudio.transcribe(url) { _ in throw CancellationError() }) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+        XCTAssertEqual(GigaAMSegments.emptyResult(in: [Float](repeating: .nan, count: rate)[...]), .decode)
+    }
 
     private func recording(_ speech: [Int16]) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".wav")

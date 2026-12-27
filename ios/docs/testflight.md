@@ -78,7 +78,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12, 13 and 14 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 15 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -250,6 +250,51 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### Upgrade from build 14 to build 15
+
+Install build 15 over 14 without deleting ZvuKey. Confirm that the keyboard,
+dictation model, language and installed downloads are unchanged. The
+[Compact Ultra trial](compact-ultra.md) remains optional. No additional
+download is required for this update. Check that **What's new** appears once
+and **Keep the latest report** is off.
+
+1. With Full Access and installed English speech, try
+   [English once](dictation.md#english-once) in Notes. Test with and without
+   an active mic session on iOS 26 or later. On earlier systems use a mic
+   session. Try both keyboard sizes. Dictate in Russian before and after,
+   then repeat with Cancel. Check the model and language after each attempt.
+   With no installed English engine, check the setup message.
+2. If you already have Dev, try an English sentence in a regular field.
+   An audible empty result can offer a new recording. If it does, try ×,
+   changing fields and waiting eight seconds. Try silence and cancellation
+   separately. A nonempty transcript should never offer this retry.
+3. Turn on [Keyboard diagnostics](dictation.md#keyboard-diagnostics).
+   Check the model, timing and available memory on an older phone. Compare
+   direct keyboard recognition with a mic session. Inspect the sharing
+   preview, cancel, clear the report and turn reporting off. Confirm
+   Incognito and relay requests leave no new report.
+4. Check that holding Delete stops when you cancel the touch. With live
+   dictation, check the first words for omissions or repeats.
+   Cancel an optional model download and try again after removal.
+
+### What to Test in build 15
+
+English
+
+> - With Full Access on, open Notes. Slide from the waveform to English once. Say “Please send me the meeting notes by Friday” and tap Done. Tap the waveform normally and speak Russian. Did it return to your usual language and model? On the compact bar, tap the language to find English once.
+> - If GigaAM Dev hears sound but returns no words, tap “Try again in English” and repeat the sentence. You can also dismiss the offer. The offer should stay hidden after silence or Cancel.
+> - Optional, especially on older iPhones. In ZvuKey → Dictation → Keyboard diagnostics, turn on Keep the latest report before dictating. Check the model, response time and memory. You can share the report or clear it. It contains no audio or message text.
+>
+> Please include your iPhone model, iOS version and whether a mic session was active. Use sample sentences and keep private messages out of screenshots.
+
+Russian
+
+> - Включите полный доступ и откройте «Заметки». Проведите пальцем от кнопки с волной до «Один раз на английском». Скажите «Please send me the meeting notes by Friday» и нажмите «Готово». Теперь нажмите на волну как обычно и скажите фразу по-русски. Вернулись ли прежний язык и модель? На компактной панели нажмите на название языка, чтобы найти эту команду.
+> - Если в записи есть звук, но GigaAM Dev не распознала слова, нажмите «Повторить на английском» и произнесите фразу заново. Подсказку можно закрыть. При тишине и после отмены она появляться не должна.
+> - По желанию, особенно на старых iPhone. В ZvuKey откройте «Диктовка» → «Диагностика клавиатуры» и включите «Сохранять последний отчёт». Продиктуйте фразу, затем проверьте модель, время ответа и доступную память. Отчёт можно отправить или удалить. В нём нет аудио и текста сообщений.
+>
+> Укажите модель iPhone, версию iOS и был ли активен сеанс микрофона. Используйте тестовые фразы. Не присылайте скриншоты личной переписки.
 
 ### Upgrade from build 13 to build 14
 
