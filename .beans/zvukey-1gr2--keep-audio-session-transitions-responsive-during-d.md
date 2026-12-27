@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-20T15:18:09Z
-updated_at: 2026-12-27T02:11:07Z
-parent: zvukey-x0ts
+updated_at: 2026-12-27T05:45:12Z
+parent: zvukey-bl0x
 ---
 
 The iOS 27 simulator reports a responsiveness warning in AudioSessionSetupTests.testRecordingLeavesTheHardwareAtItsOwnSampleRate. Earlier phonetic and Russian swipe runs show the same warning. AudioBackend.configureRequestedSession calls setActive synchronously. The test passes and does not measure latency on hardware.
