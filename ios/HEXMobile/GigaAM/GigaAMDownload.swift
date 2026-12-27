@@ -35,6 +35,7 @@ final class GigaAMDownloads {
     private let settings: LanguageSettings
     @ObservationIgnored private var task: Task<Void, Never>?
     private(set) var installed = Set<GigaAMModel>()
+    private(set) var fileRevision = 0
     private(set) var downloading: GigaAMModel?
     private(set) var progress = 0.0
     private(set) var failedDownload: GigaAMModel?
@@ -58,6 +59,7 @@ final class GigaAMDownloads {
     func refresh() {
         installed = Set(GigaAMModel.allCases.filter(files.contains))
         keyboardDevEnabled = settings.keyboardDevEnabled && keyboard?.contains(.developer) == true
+        fileRevision &+= 1
     }
 
     #if DEBUG
@@ -131,11 +133,11 @@ final class GigaAMDownloads {
 
     func remove(_ model: GigaAMModel) {
         guard !preparingKeyboard else { return }
+        defer { refresh() }
         failedDownload = nil
         do {
             if model == .developer { try disableKeyboardDev() }
             try files.remove(model)
-            refresh()
             errorMessage = nil
         } catch {
             errorMessage = String(localized: "Couldn’t remove GigaAM. Try again.")

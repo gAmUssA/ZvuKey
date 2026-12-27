@@ -251,6 +251,46 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
+### Upgrade from build 15 to build 16
+
+Install build 16 over build 15. Keep the existing keyboard, model selection,
+Russian packs and [Compact Ultra trial](compact-ultra.md) settings. Open the
+app normally and check that **What's new** appears once. This update
+requires no model download.
+
+1. Open **Dictation → Russian and English** or **Change model → Download
+   or remove models**. Check the collapsed total below the active model.
+   Tap **Model files**. With no files on this page, expect **No downloads**.
+2. Compare the breakdown with the installed rows. Dev plus both Russian
+   packs totals about 446 MB. On iOS 26 or later with a shared container,
+   enabling the keyboard copy brings that example to about 701 MB. Turn
+   the switch off and confirm the app still has Dev. Restore the original
+   setting. These are file sizes. The copies can share space on disk.
+3. If testing a new download, cancel it before verification and check that
+   the total excludes it. Let it finish on a second try and check the new
+   total. Switch apps and return. Expand the card again after relaunching.
+4. Check the labels in English and Russian, including with Larger Text
+   and VoiceOver. Each entry should read its name and size together.
+   Check the keyboard in Notes and confirm your usual dictation still works.
+
+### What to Test in build 16
+
+English
+
+> - Open ZvuKey → Dictation → Russian and English. Tap Model files. Do the names and sizes match the models and packs you installed? This update requires no new downloads.
+> - If you use GigaAM Dev in the keyboard, turn that switch off. The keyboard copy should disappear from the list. Dev should still work in the app. Turn the switch back on to restore the copy.
+> - If you download or remove a pack, check that the total updates. Try larger text or VoiceOver. The numbers show file sizes. Copies can share space on disk.
+>
+> If something looks wrong, tell us your iPhone model, iOS version and which item changed. Please keep private messages out of screenshots.
+
+Russian
+
+> - Откройте ZvuKey → «Диктовка» → «Русский и английский». Нажмите «Файлы моделей». Совпадает ли список с тем, что вы установили? Для обновления ничего скачивать не нужно.
+> - Если вы используете GigaAM Dev в клавиатуре, выключите эту настройку. Из списка должна исчезнуть только копия для клавиатуры. Проверьте, что в приложении по-прежнему можно диктовать с помощью Dev. Включите настройку снова, чтобы вернуть копию.
+> - Если вы загрузите или удалите пакет, проверьте, изменился ли общий размер. Попробуйте крупный шрифт или VoiceOver. На экране указаны размеры файлов. Копии могут занимать меньше места за счёт общих данных.
+>
+> Если заметите ошибку, укажите модель iPhone, версию iOS и с каким пунктом возникла проблема. Не присылайте скриншоты личной переписки.
+
 ### Upgrade from build 14 to build 15
 
 Install build 15 over 14 without deleting ZvuKey. Confirm that the keyboard,

@@ -59,7 +59,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
   for each state its status card explains; `settings-dictation-speech-<state>` shows
   the same states on Dictation) groups both speech models and the optional
-  Russian grammar and punctuation packs by installation status. Selecting a GigaAM model preserves the
+  Russian grammar and punctuation packs by installation status. Expand
+  **Model files** below the current model to see the file sizes, including
+  the keyboard copy of Dev. Selecting a GigaAM model preserves the
   in-keyboard model and Live words preferences for the standard engines.
   Under **Formatting**, [Dictation review](russian-dictation-review.md)
   (`settings-dictation-review`) offers **Review after dictation** for Russian

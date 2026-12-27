@@ -36,6 +36,7 @@ struct GigaAMSettingsRow: View {
 private struct GigaAMSettingsPage: View {
     let dictation: DictationController
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var downloads = GigaAMDownloads.shared
     @State private var removing: GigaAMModel?
     @State private var requesting: GigaAMModel?
@@ -58,6 +59,7 @@ private struct GigaAMSettingsPage: View {
     var body: some View {
         SettingsPageScaffold(title: "Russian and English") {
             SpeechModelStatusCard(activity: activity) { dictation.prepareModel() }
+            ModelFilesCard(downloads: downloads)
             note("""
                 GigaAM recognizes both languages in the same sentence. Download a model, then choose Use. \
                 Other languages keep their usual models.
@@ -127,8 +129,8 @@ private struct GigaAMSettingsPage: View {
             }
             note("GigaAM downloads come from Hugging Face. Switch models before removing the selected one.")
         }
-        .onAppear {
-            if SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active, SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
         }
         .onChange(of: downloads.errorMessage ?? dictation.gigaAMNotice) { _, message in
             if let message { AccessibilityNotification.Announcement(message).post() }
@@ -154,7 +156,11 @@ private struct GigaAMSettingsPage: View {
             Button("Remove", role: .destructive) { downloads.remove(model) }
             Button("Cancel", role: .cancel) {}
         } message: { model in
-            Text(model.name)
+            if model == .developer, downloads.canShareDev {
+                Text("Removing GigaAM Dev also removes any keyboard copy.")
+            } else {
+                Text(model.name)
+            }
         }
     }
 
@@ -198,7 +204,7 @@ private struct GigaAMSettingsPage: View {
         }
         note("""
             Select GigaAM Dev and enable Full Access to dictate without leaving your text field. \
-            Text appears after Stop. The keyboard copy uses up to 255 MB. Turn this off to remove it.
+            Text appears after Stop. Turn this off to remove the 255 MB keyboard copy and keep the app model.
             """)
     }
 
@@ -209,8 +215,10 @@ private struct GigaAMSettingsPage: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
     }
+}
 
-    private func modelCard(_ model: GigaAMModel) -> some View {
+private extension GigaAMSettingsPage {
+    func modelCard(_ model: GigaAMModel) -> some View {
         let selected = !dictation.englishOnly && dictation.selectedGigaAM == model
             && downloads.installed.contains(model)
         let size = KeyboardParakeetDownload.format(model.artifact.bytes)
@@ -244,7 +252,7 @@ private struct GigaAMSettingsPage: View {
         }
     }
 
-    private func useButton(_ model: GigaAMModel) -> some View {
+    func useButton(_ model: GigaAMModel) -> some View {
         Button { dictation.selectGigaAM(model) } label: {
             Text("Use").foregroundStyle(HexTheme.textContrast).lineLimit(1).fixedSize().frame(minWidth: 44)
         }
@@ -255,14 +263,17 @@ private struct GigaAMSettingsPage: View {
         .controlSize(.large)
     }
 
-    private func controls(for model: GigaAMModel, selected: Bool, size: String) -> some View {
+    func controls(for model: GigaAMModel, selected: Bool, size: String) -> some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 14))
         return layout {
             if downloads.installed.contains(model) {
-                Text(size).foregroundStyle(HexTheme.textMuted)
+                Text(size)
+                    .foregroundStyle(HexTheme.textMuted)
+                    .accessibilityLabel("Size")
+                    .accessibilityValue(Text(size))
                 if !stacked { Spacer() }
                 if selected {
                     Text("Selected").foregroundStyle(HexTheme.success)

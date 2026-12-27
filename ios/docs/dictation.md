@@ -106,6 +106,18 @@ and [Russian punctuation](russian-dictation-review.md) for Dictation review.
 Each pack shows its download and installed sizes. Installing a pack keeps your
 review settings intact. An incomplete pack needs removal before you retry.
 
+Tap **Model files** below the current model to see the installed file sizes.
+The total includes the two GigaAM models, the keyboard copy of Dev and both
+Russian packs when present. It excludes other models, temporary downloads
+and install receipts. Copies can share disk space, so removing one file may
+free less space than its size suggests. If only some files can be checked,
+the card shows a subtotal or **Unavailable**.
+
+The app reads file information while this page is open. It refreshes the
+total when you return to the app and after downloads, copies or removals.
+To remove only the keyboard copy, turn off **GigaAM Dev in keyboard
+(experimental)**. Removing Dev from the app removes both copies.
+
 The card at the top of the page names the model in use or getting ready, with
 its current step and a progress bar once the engine reports a share. You can
 choose another installed model while one loads: ZvuKey cancels the first load
