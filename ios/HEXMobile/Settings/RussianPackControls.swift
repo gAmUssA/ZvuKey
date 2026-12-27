@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RussianPackControls<Installer: RussianPackInstaller>: View {
     let downloads: RussianPackDownload<Installer>
+    @Environment(\.scenePhase) private var scenePhase
     @State private var confirmDownload = false
     @State private var confirmRemoval = false
 
@@ -23,7 +24,9 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
                     .accessibilityIdentifier(prefix + ".error")
             }
         }
-        .onAppear { downloads.refresh() }
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { downloads.refresh() }
+        }
         .confirmationDialog(downloadTitle, isPresented: $confirmDownload, titleVisibility: .visible) {
             Button("Wi-Fi only") { downloads.start(cellular: false) }
             Button("Allow mobile data") { downloads.start(cellular: true) }

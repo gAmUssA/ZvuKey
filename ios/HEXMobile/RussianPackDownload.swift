@@ -21,6 +21,7 @@ final class RussianPackDownload<Installer: RussianPackInstaller> {
     private(set) var message: String?
     private(set) var installed = false
     private(set) var hasFiles = false
+    private(set) var fileRevision = 0
     var available: Bool { pack != nil }
 
     init(pack: Installer.Pack?) {
@@ -32,6 +33,7 @@ final class RussianPackDownload<Installer: RussianPackInstaller> {
         guard let pack else { return }
         installed = pack.installedID != nil
         hasFiles = FileManager.default.fileExists(atPath: pack.directory.path)
+        fileRevision &+= 1
     }
 
     func start(cellular: Bool) {

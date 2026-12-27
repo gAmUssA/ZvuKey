@@ -1,6 +1,262 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Model files" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型文件"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы моделей"
+          }
+        }
+      }
+    },
+    "No downloads" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未下载"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет загрузок"
+          }
+        }
+      }
+    },
+    "Checking sizes…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查大小…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем размеры…"
+          }
+        }
+      }
+    },
+    "Subtotal %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小计 %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтено %@"
+          }
+        }
+      }
+    },
+    "Size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер"
+          }
+        }
+      }
+    },
+    "Sizes update when transfers finish." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载或复制完成后会更新大小。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размеры обновятся после загрузки или копирования."
+          }
+        }
+      }
+    },
+    "Incomplete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件不完整"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установка не завершена"
+          }
+        }
+      }
+    },
+    "Some files couldn’t be checked. Reopen this page to try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分文件无法检查。请重新打开此页面以重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить часть файлов. Откройте эту страницу ещё раз."
+          }
+        }
+      }
+    },
+    "Only files for models and packs on this page are included. Copies may share space on disk." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅统计本页的模型和语言包。副本可能共用磁盘空间。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтены только модели и пакеты с этой страницы. Копии могут занимать меньше места, если у них есть общие данные."
+          }
+        }
+      }
+    },
+    "Download a speech model or a Russian language pack below to see its size here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载下方的语音模型或俄语语言包后，即可在这里查看文件大小。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузите модель речи или пакет русского языка ниже. Здесь появится размер файлов."
+          }
+        }
+      }
+    },
+    "GigaAM Dev · app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev · App"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev · приложение"
+          }
+        }
+      }
+    },
+    "Dev · keyboard copy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dev · 键盘副本"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dev · копия для клавиатуры"
+          }
+        }
+      }
+    },
+    "Removing GigaAM Dev also removes any keyboard copy." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 GigaAM Dev 时也会移除键盘副本（如有）。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вместе с GigaAM Dev удалится и копия для клавиатуры, если она есть."
+          }
+        }
+      }
+    },
+    "In Dictation → Russian and English, tap Model files to see the size of each speech model and Russian language pack." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“听写”→“俄语和英语”中，轻点“模型文件”，即可查看各个语音模型和俄语语言包的大小。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Диктовка» → «Русский и английский» и нажмите «Файлы моделей». Вы увидите размер каждой модели речи и пакета русского языка."
+          }
+        }
+      }
+    },
+    "One model, two copies" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个模型，两份文件"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна модель, две копии"
+          }
+        }
+      }
+    },
+    "If you use GigaAM Dev in the keyboard, you’ll see a separate copy. Turn off the keyboard switch to remove just that copy." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你在键盘中使用 GigaAM Dev，则会看到单独的键盘副本。关闭“在键盘中使用 GigaAM Dev”即可仅移除该副本。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы используете GigaAM Dev в клавиатуре, в списке будет отдельная копия. Чтобы удалить только её, выключите «GigaAM Dev в клавиатуре»."
+          }
+        }
+      }
+    },
     "English once" : {
       "localizations" : {
         "ru" : {
@@ -1690,7 +1946,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите этот вариант, затем откройте «Диктовка» → «Модель» → Parakeet Ultra."
+            "value" : "После выбора откройте «Диктовка» → «Модель» → Parakeet Ultra."
           }
         }
       }
@@ -2991,18 +3247,18 @@
         }
       }
     },
-    "Select GigaAM Dev and enable Full Access to dictate without leaving your text field. Text appears after Stop. The keyboard copy uses up to 255 MB. Turn this off to remove it." : {
+    "Select GigaAM Dev and enable Full Access to dictate without leaving your text field. Text appears after Stop. Turn this off to remove the 255 MB keyboard copy and keep the app model." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择 GigaAM Dev 并允许完全访问，即可留在输入框中听写。停止录音后会显示文字。键盘副本最多占用 255 MB，关闭此选项即可将其移除。"
+            "value" : "选择 GigaAM Dev 并允许完全访问，即可留在输入框中听写。停止录音后会显示文字。关闭此选项仅移除 255 MB 的键盘副本，App 内的模型会保留。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите GigaAM Dev и разрешите полный доступ, чтобы диктовать прямо в поле ввода. Текст появится после остановки записи. Копия модели для клавиатуры занимает до 255 МБ. Выключите эту настройку, чтобы удалить копию."
+            "value" : "Выберите GigaAM Dev и разрешите полный доступ, чтобы диктовать прямо в поле ввода. Текст появится после остановки записи. Выключите эту настройку, чтобы удалить копию для клавиатуры (255 МБ). В приложении модель останется."
           }
         }
       }
@@ -3530,7 +3786,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GigaAM распознаёт русскую и английскую речь в одной фразе. Загрузите модель и нажмите «Выбрать». Для других языков останутся прежние модели."
+            "value" : "Модели GigaAM понимают оба языка сразу. Загрузите модель и нажмите «Выбрать». На другие языки это не влияет."
           }
         }
       }
@@ -3668,7 +3924,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Компактная модель для русской речи с английскими терминами из программирования."
+            "value" : "Модель для русской речи с английскими ИТ-терминами."
           }
         }
       }
