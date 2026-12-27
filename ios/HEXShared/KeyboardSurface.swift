@@ -636,6 +636,12 @@ struct KeyboardSurfaceView: View {
             // bar's width with Open Hex and ✕ for its few seconds.
             if let note = barNote {
                 noteActions(note, palette: p)
+            } else if model.usingEnglishOnce, let language = model.languageLabel {
+                Text(verbatim: language)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .foregroundStyle(p.textMuted)
+                    .accessibilityLabel("English once")
             } else if model.showsLanguageSwitch || model.showsTranslationSwitch {
                 languageTrigger(palette: p)
             }

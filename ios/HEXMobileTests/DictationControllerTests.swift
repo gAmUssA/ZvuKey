@@ -272,6 +272,7 @@ final class DictationControllerTests: XCTestCase {
             controller.processPendingKeyboardCommandForTesting()
             try await waitUntil { controller.isRecording }
             guard case .recording(let session) = controller.capture else { return XCTFail("no capture") }
+            XCTAssertEqual(bridge.snapshot().activeEnglishOnce, once ? true : nil)
             if once {
                 XCTAssertEqual(session.language, "en-US")
                 XCTAssertEqual(session.engine, .appleSpeech)
@@ -298,6 +299,7 @@ final class DictationControllerTests: XCTestCase {
     }
 
     private func assertRecordingResult(_ snapshot: KeyboardSnapshot, after action: String) {
+        XCTAssertNil(snapshot.activeEnglishOnce)
         switch action {
         case "english":
             XCTAssertEqual(snapshot.resultRecognizer, .appleSpeech)

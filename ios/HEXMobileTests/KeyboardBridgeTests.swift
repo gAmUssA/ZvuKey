@@ -3,6 +3,30 @@ import XCTest
 
 @MainActor
 final class KeyboardBridgeTests: XCTestCase {
+    func testEnglishIndicatorIsOptionalAndExpiresWithItsJob() throws {
+        let legacy = KeyboardSnapshot(state: .recording, heartbeat: 50, expiresAt: 70, jobID: "old")
+        let data = try JSONEncoder().encode(legacy)
+        XCTAssertFalse(try XCTUnwrap(String(data: data, encoding: .utf8)).contains("activeEnglishOnce"))
+        XCTAssertNil(try JSONDecoder().decode(KeyboardSnapshot.self, from: data).activeEnglishOnce)
+        let prior = try XCTUnwrap(WarmDictationFinish(
+            jobID: "old", at: 49, recognizer: .gigaAMDev, error: GigaAMError.audibleEmpty,
+            requested: true, diagnostics: false
+        ))
+        let active = KeyboardSnapshot(
+            state: .recording, heartbeat: 50, expiresAt: 70, jobID: "one",
+            message: "Old message", messageAt: 1, activeEnglishOnce: true, localFinish: prior
+        )
+        let decoded = try JSONDecoder().decode(KeyboardSnapshot.self, from: JSONEncoder().encode(active))
+        XCTAssertEqual(decoded.activeEnglishOnce, true)
+        let fresh = decoded.droppingStaleMessage(at: 51)
+        XCTAssertNil(fresh.message)
+        XCTAssertEqual(fresh.activeEnglishOnce, true)
+        XCTAssertEqual(fresh.localFinish, prior)
+        XCTAssertNil(fresh.droppingOrphanedJob(at: 1000).activeEnglishOnce)
+        XCTAssertNil(KeyboardSnapshot(state: .ready, heartbeat: 51, expiresAt: 70, activeEnglishOnce: true)
+            .activeEnglishOnce)
+    }
+
     func testEnglishOnceCompatibilityAndStopCannotCarryOverrides() throws {
         let original = KeyboardCommand(kind: .start, jobID: "old")
         let data = try JSONEncoder().encode(original)

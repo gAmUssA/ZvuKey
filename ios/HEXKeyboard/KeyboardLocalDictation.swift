@@ -327,7 +327,10 @@ final class KeyboardLocalDictation {
             job.stream?.cancel()
             job.astraStatus = .tooLong
         }
-        if phase.isActive { snap?.activeAstraStatus = session.job?.astraStatus }
+        if phase.isActive {
+            snap?.activeAstraStatus = session.job?.astraStatus
+            snap?.activeEnglishOnce = session.job?.englishOnce == true ? true : nil
+        }
         return snap
     }
 

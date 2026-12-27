@@ -96,6 +96,7 @@ final class DictationController {
     private var keyboardResult: KeyboardResult?
     private var keyboardMessage: TimedMessage?
     private var keyboardFinish: WarmDictationFinish?
+    private var englishOnceJobID: String?
     var pendingHandoff: PendingKeyboardHandoff?
     @ObservationIgnored var pendingWarmStart: UUID?
     @ObservationIgnored private var keepaliveBackoff = KeepaliveBackoff()
@@ -721,6 +722,7 @@ final class DictationController {
         jobGeneration &+= 1
         let captureGeneration = jobGeneration
         keyboardFinish = nil
+        englishOnceJobID = englishOnce ? keyboardJobID : nil
         pendingWarmStart = nil
         if audio.isActivating { audio.stopKeepalive() }
         transcriptionTask?.cancel()
@@ -1348,6 +1350,7 @@ final class DictationController {
                 translationFailure: keyboardResult?.translationFailure,
                 messageAt: displayedMessage?.at,
                 activeAstraStatus: astraStatus,
+                activeEnglishOnce: jobID != nil && jobID == englishOnceJobID,
                 localFinish: keyboardFinish,
                 resultAstraStatus: keyboardResult?.source.status,
                 resultRecognizer: keyboardResult?.source.recognizer,
