@@ -241,7 +241,9 @@ the original provider name even if you change providers before pasting.
 
 For a single English recording, slide from the waveform to
 [**English once**](dictation.md#english-once). The next tap uses your
-usual model and language. If Dev hears sound but returns no words, tap
+usual model and language. The compact bar shows **English** while this
+request runs. The translation badge returns afterward if you had it on.
+If Dev hears sound but returns no words, tap
 **Try again in English** to record again or × to dismiss. In the compact
 bar, tap the language for **English once**.
 

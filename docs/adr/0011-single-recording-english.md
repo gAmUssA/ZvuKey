@@ -22,6 +22,9 @@ the warm app command. An absent request uses the saved settings. Use a ready
 English Parakeet V2 or installed on-device Apple English. Do not change the
 language, prepare new model weights, translate, stream, or upload that capture.
 An interrupted capture retains its own request under the existing expiry rule.
+The app and keyboard identify the active one-time request in an optional
+snapshot flag. Use that flag for the language and translation indicators
+only. Old snapshots without the flag continue to display the saved choice.
 
 Offer a new recording after an audible empty Dev result in the same eligible
 field. Never retain the recording for a retry. Energy is a heuristic for

@@ -210,7 +210,7 @@ enum DictationLanguageFixture {
             let now = Date().timeIntervalSince1970
             model?.configureFixture(snapshot: KeyboardSnapshot(
                 state: .recording, heartbeat: now, expiresAt: now + 60, recordingStartedAt: now,
-                audioLevel: 0.6, loudnessDB: -31, jobID: "english-fixture"
+                audioLevel: 0.6, loudnessDB: -31, jobID: "english-fixture", activeEnglishOnce: true
             ), now: now)
         }
         model.automaticLanguage = "en-US"

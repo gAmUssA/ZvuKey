@@ -212,6 +212,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     let message: String?
     /// Active capture and completed result can coexist on a warm snapshot.
     var activeAstraStatus: AstraStatus?
+    var activeEnglishOnce: Bool?
     var localFinish: WarmDictationFinish?
     let resultAstraStatus: AstraStatus?
     let resultRelayName: String?
@@ -238,7 +239,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case state, heartbeat, expiresAt, recordingStartedAt, audioLevel, loudnessDB, jobID
         case resultID, resultExpiresAt, transcript, message, heard, stages, translationFailure, messageAt
-        case activeAstraStatus, resultAstraStatus, resultRelayName, russianReview, localFinish
+        case activeAstraStatus, activeEnglishOnce, resultAstraStatus, resultRelayName, russianReview, localFinish
         case recognizerID = "resultRecognizer"
         case appDucking = "appDucksOtherAudio"
     }
@@ -260,6 +261,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         translationFailure: TranslationFailure? = nil,
         messageAt: TimeInterval? = nil,
         activeAstraStatus: AstraStatus? = nil,
+        activeEnglishOnce: Bool = false,
         localFinish: WarmDictationFinish? = nil,
         resultAstraStatus: AstraStatus? = nil,
         resultRecognizer: DictationRecognizer? = nil,
@@ -283,6 +285,7 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
         self.translationFailure = translationFailure
         self.messageAt = messageAt
         self.activeAstraStatus = activeAstraStatus
+        self.activeEnglishOnce = activeEnglishOnce && jobID != nil ? true : nil
         self.localFinish = localFinish
         self.resultAstraStatus = resultAstraStatus
         self.recognizerID = resultRecognizer?.rawValue
@@ -400,6 +403,8 @@ nonisolated struct KeyboardSnapshot: Codable, Equatable, Sendable {
             stages: stages,
             translationFailure: translationFailure,
             activeAstraStatus: activeAstraStatus,
+            activeEnglishOnce: activeEnglishOnce == true,
+            localFinish: localFinish,
             resultAstraStatus: resultAstraStatus,
             resultRecognizer: resultRecognizer,
             resultRelayName: resultRelayName,

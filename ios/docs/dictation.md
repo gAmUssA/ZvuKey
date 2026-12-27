@@ -14,8 +14,9 @@ give the keyboard Full Access. In an ordinary text field, slide from the
 waveform to **English once** and lift your finger. On the compact bar, tap
 the language and choose **English once**. Say “Please send me the meeting
 notes by Friday” and stop the recording. Tap the waveform normally for your
-next message. Your saved language, model, translation and typing layout stay
-the same, even if you cancel.
+next message. During the recording the compact bar says **English** and
+the keyboard hides the translation badge. Your saved language, model,
+translation and typing layout stay the same, even if you cancel.
 
 The shortcut uses an available local Parakeet V2 or installed Apple English
 speech recognition. On iOS 26 and later the keyboard can record on its own.

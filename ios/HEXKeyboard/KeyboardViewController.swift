@@ -1581,7 +1581,7 @@ final class KeyboardViewController: UIInputViewController {
         let jobID = UUID().uuidString
         warmStartTimeline = WarmStartTimeline(jobID: jobID, pressedAt: takeHexKeyPress() ?? now, sentAt: now)
         viewModel.setPendingCommand(
-            KeyboardViewModel.PendingCommand(kind: .start, jobID: jobID, sentAt: now),
+            KeyboardViewModel.PendingCommand(kind: .start, jobID: jobID, sentAt: now, englishOnce: englishOnce),
             now: now,
             animated: true
         )

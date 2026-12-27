@@ -266,3 +266,78 @@ final class LocalDictationReportTests: XCTestCase {
         XCTAssertNil(reports.latest())
     }
 }
+
+extension LocalDictationReportTests {
+    func testEnglishOnceTemporarilyHidesTheSavedLanguageAndTranslation() {
+        let model = KeyboardViewModel()
+        model.dictationLanguage = "ru-RU"
+        model.translationTarget = "ja"
+        model.configureFixture(snapshot: .init(state: .ready, heartbeat: 10, expiresAt: 30), now: 10)
+        let saved = model.languageSummary
+        XCTAssertEqual(model.translatingTo, "ja")
+        XCTAssertNotNil(model.pasteChoice)
+        model.setPendingCommand(.init(kind: .start, jobID: "one", sentAt: 10, englishOnce: true),
+                                now: 10, animated: false)
+        XCTAssertTrue(model.usingEnglishOnce)
+        XCTAssertEqual(model.languageSummary, "English")
+        for state in [KeyboardDictationState.starting, .recording, .transcribing] {
+            model.configureFixture(snapshot: .init(
+                state: state, heartbeat: 11, expiresAt: 30, jobID: "one", activeEnglishOnce: true
+            ), now: 11)
+            XCTAssertTrue(model.usingEnglishOnce)
+            XCTAssertEqual(model.languageSummary, "English")
+            XCTAssertNil(model.translatingTo)
+            XCTAssertNil(model.pasteChoice)
+            XCTAssertEqual(model.dictationLanguage, "ru-RU")
+            XCTAssertEqual(model.translationTarget, "ja")
+        }
+        model.configureFixture(snapshot: .init(state: .ready, heartbeat: 12, expiresAt: 30), now: 12)
+        XCTAssertFalse(model.usingEnglishOnce)
+        XCTAssertEqual(model.languageSummary, saved)
+        XCTAssertEqual(model.translatingTo, "ja")
+        XCTAssertNotNil(model.pasteChoice)
+    }
+
+    func testEnglishIndicatorExpiresIfTheAppNeverAcknowledgesStart() {
+        let model = KeyboardViewModel()
+        model.dictationLanguage = "ru-RU"
+        let ready = KeyboardSnapshot(state: .ready, heartbeat: 10, expiresAt: 30)
+        model.configureFixture(snapshot: ready, now: 10)
+        let saved = model.languageLabel
+        model.setPendingCommand(.init(kind: .start, jobID: "one", sentAt: 10, englishOnce: true),
+                                now: 10, animated: false)
+        XCTAssertTrue(model.usingEnglishOnce)
+        model.applyBridgeState(hasFullAccess: true, snapshot: ready, isModelInstalled: true, style: .polished,
+                               now: 10 + KeyboardViewModel.commandAckTimeout + 0.1, animated: false)
+        XCTAssertNil(model.pendingCommand)
+        XCTAssertFalse(model.usingEnglishOnce)
+        XCTAssertEqual(model.languageLabel, saved)
+    }
+
+    func testEnglishIndicatorClearsOnCancelFailureReplacementOrLostAccess() {
+        let model = KeyboardViewModel()
+        model.dictationLanguage = "ru-RU"
+        let saved = model.languageLabel
+        let english = KeyboardSnapshot(
+            state: .recording, heartbeat: 11, expiresAt: 30, jobID: "one", activeEnglishOnce: true
+        )
+        model.configureFixture(snapshot: english, now: 11)
+        XCTAssertTrue(model.usingEnglishOnce)
+        model.setPendingCommand(.init(kind: .cancel, jobID: "one", sentAt: 12), now: 12, animated: false)
+        XCTAssertFalse(model.usingEnglishOnce)
+        for next in [
+            KeyboardSnapshot(state: .failed, heartbeat: 12, expiresAt: 30, message: "Failure", messageAt: 12),
+            KeyboardSnapshot(state: .recording, heartbeat: 12, expiresAt: 30, jobID: "two"),
+            english.droppingOrphanedJob(at: 1000)
+        ] {
+            model.configureFixture(snapshot: english, now: 11)
+            XCTAssertTrue(model.usingEnglishOnce)
+            model.configureFixture(snapshot: next, now: 12)
+            XCTAssertFalse(model.usingEnglishOnce)
+            XCTAssertEqual(model.languageLabel, saved)
+        }
+        model.configureFixture(snapshot: english, now: 11)
+        model.configureFixture(snapshot: english, now: 12, hasFullAccess: false)
+        XCTAssertFalse(model.usingEnglishOnce)
+    }
+}

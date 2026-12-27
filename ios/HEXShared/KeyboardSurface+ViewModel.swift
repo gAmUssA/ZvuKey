@@ -173,6 +173,7 @@ final class KeyboardViewModel: ObservableObject {
         let kind: KeyboardCommandKind
         let jobID: String
         let sentAt: TimeInterval
+        var englishOnce = false
     }
 
     static let commandAckTimeout: TimeInterval = 1.6
@@ -191,6 +192,7 @@ final class KeyboardViewModel: ObservableObject {
     /// The mic can turn off while a transcription still accepts commands.
     @Published private(set) var showsActiveMicrophone = false
     @Published private(set) var stagePhase: StagePhase = .idle
+    @Published private(set) var usingEnglishOnce = false
     @Published private(set) var statusMessage: String?
     /// Why Dictate opens Hex when in-keyboard dictation can't take it, fed by `KeyboardViewController`.
     var opensHexReason: KeyboardSelfDictation.Reason?
@@ -455,6 +457,7 @@ final class KeyboardViewModel: ObservableObject {
 
     /// Its own short name ("Norsk", "English"), for the switch and the space bar.
     var languageLabel: String? {
+        if usingEnglishOnce { return DictationLanguageSwitch.nativeName(for: EnglishOnce.language) }
         if englishOnly == true { return String(localized: "English only") }
         return effectiveLanguage.map { DictationLanguageSwitch.nativeName(for: $0) }
     }
@@ -466,7 +469,7 @@ final class KeyboardViewModel: ObservableObject {
     /// The translation's target and source, when Translate what I say is on and you dictate in
     /// another language than its target.
     var pasteChoice: TranslationPasteChoice? {
-        guard hasFullAccess, let translationTarget else { return nil }
+        guard hasFullAccess, !usingEnglishOnce, let translationTarget else { return nil }
         return TranslationPasteChoice(target: translationTarget, source: effectiveLanguage)
     }
 
@@ -475,10 +478,9 @@ final class KeyboardViewModel: ObservableObject {
         hasFullAccess && translationLanguage != nil
     }
 
-    /// Dictations paste translated: Translate what I say is on. The Hex key wears the target's
-    /// badge ("EN") the whole time.
+    /// A one-time English request always pastes as spoken, even with a saved target.
     var isTranslating: Bool {
-        hasFullAccess && translationTarget != nil
+        hasFullAccess && !usingEnglishOnce && translationTarget != nil
     }
 
     /// The target while `isTranslating`, for the badge beside the Hex key ("EN").
@@ -608,6 +610,19 @@ final class KeyboardViewModel: ObservableObject {
         )
     }
 
+    private func syncEnglishOnce(_ stage: StagePhase, snapshot: KeyboardSnapshot) {
+        let active: Bool
+        switch stage {
+        case .idle, .failed:
+            active = false
+        case .starting where pendingCommand?.kind == .start:
+            active = pendingCommand?.englishOnce == true
+        case .starting, .recording, .transcribing:
+            active = snapshot.jobID != nil && snapshot.activeEnglishOnce == true
+        }
+        if usingEnglishOnce != active { usingEnglishOnce = active }
+    }
+
     private func reconcileVisualState(
         hasFullAccess newFullAccess: Bool,
         snapshot snap: KeyboardSnapshot,
@@ -618,6 +633,7 @@ final class KeyboardViewModel: ObservableObject {
     ) {
         let nextWarm = newFullAccess && snap.isAvailable(at: now)
         let nextStage = computeStagePhase(snapshot: snap, now: now, hasFullAccess: newFullAccess)
+        syncEnglishOnce(nextStage, snapshot: snap)
         let nextMicrophoneActive = nextStage == .recording || (nextWarm && snap.expiresAt > now)
         let trimmedMsg = snap.message?.trimmingCharacters(in: .whitespacesAndNewlines)
         let nextMessage = (trimmedMsg?.isEmpty == false) ? trimmedMsg : nil
