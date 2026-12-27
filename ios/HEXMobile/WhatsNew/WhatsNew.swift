@@ -39,7 +39,8 @@ struct WhatsNewMoment: Equatable {
 /// once it has shown. Home's What's new row opens it any time.
 @MainActor
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = [keypadUpdate] + (CompactUltraModel.included ? [compactTrial] : []) + [
+    static let releases: [WhatsNewRelease] = [englishRecording, keypadUpdate]
+        + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
             WhatsNewItem(
@@ -291,6 +292,30 @@ enum WhatsNew {
 }
 
 private extension WhatsNew {
+    static let englishRecording = WhatsNewRelease(version: "1.0.0", minimumBuild: 15, items: [
+        WhatsNewItem(
+            symbol: "waveform", title: "English once",
+            detail: """
+                Slide from the waveform to English once. Speak in English, then tap Done. \
+                Your next recording uses your usual settings.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "arrow.counterclockwise", title: "Try again in English",
+            detail: """
+                If GigaAM Dev hears sound but returns no words, tap Try again in English \
+                to make a new recording. Tap × to dismiss.
+                """
+        ),
+        WhatsNewItem(
+            symbol: "waveform.path.ecg", title: "Keyboard diagnostics",
+            detail: """
+                Open Dictation → Keyboard diagnostics to check the model, response time and memory \
+                for your next recording. You choose whether to share the report.
+                """
+        )
+    ])
+
     static let keypadUpdate = WhatsNewRelease(version: "1.0.0", minimumBuild: 13, items: [
         WhatsNewItem(
             symbol: "hand.draw",

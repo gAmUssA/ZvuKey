@@ -254,7 +254,7 @@ final class FullKeyboardView: UIView {
         stripView.onOpenNotice = { [weak self] in
             guard let self else { return }
             self.keyFeedback()
-            if self.dictationBlockNotice != nil { return self.model.openHexForDictationBlock() }
+            if self.dictationBlockNotice != nil { return self.model.performDictationAction() }
             if self.showsAllowPasteHint {
                 self.openPasteSettingsFromHint()
                 return
@@ -905,6 +905,7 @@ final class FullKeyboardView: UIView {
     private func applyLanguages(to menu: HexStyleMenuView) {
         menu.dictationLanguage = model.dictationLanguage
         menu.englishOnly = model.showsLanguageSwitch ? model.englishOnly : nil
+        menu.offersEnglishOnce = model.offersEnglishOnce
         menu.automaticLanguage = model.automaticLanguage
         menu.languageChoices = model.showsLanguageSwitch ? model.languageChoices : []
         menu.moreLanguages = model.showsLanguageSwitch ? model.moreLanguages : []
@@ -1039,7 +1040,8 @@ final class FullKeyboardView: UIView {
     /// Hex, and ✕.
     var dictationBlockNotice: KeyboardStripNotice? {
         guard model.hasFullAccess, let block = model.dictationBlock else { return nil }
-        return KeyboardStripNotice(title: block.line, detail: "", button: block.opensHex ? String(localized: "Open ZvuKey") : "", dismissible: true)
+        let message = block == .retryEnglish ? "" : block.line
+        return KeyboardStripNotice(title: message, detail: "", button: block.actionTitle, dismissible: true)
     }
 
     /// The notice's ✕ puts away the notice that shows.
@@ -1342,6 +1344,10 @@ final class FullKeyboardView: UIView {
     }
 
     private func bindLanguageActions(to menu: HexStyleMenuView) {
+        menu.onEnglishOnce = { [weak self] in
+            self?.dismissStyleMenu()
+            self?.model.startEnglishOnce()
+        }
         menu.onEnglishOnlyChanged = { [weak self] enabled in
             self?.model.onEnglishOnlyChanged?(enabled)
             self?.dismissStyleMenu()

@@ -1,6 +1,356 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "English once" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один раз на английском"
+          }
+        }
+      }
+    },
+    "Try again in English" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить на английском"
+          }
+        }
+      }
+    },
+    "Set up English dictation in ZvuKey first." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала настройте диктовку на английском в ZvuKey."
+          }
+        }
+      }
+    },
+    "Starts one recording in English" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начинает одну запись на английском"
+          }
+        }
+      }
+    },
+    "No words recognized" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слова не распознаны"
+          }
+        }
+      }
+    },
+    "Slide from the waveform to English once. Speak in English, then tap Done. Your next recording uses your usual settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведите пальцем от значка звуковой волны к пункту «Один раз на английском». Продиктуйте фразу и нажмите «Готово». Для следующей записи вернутся ваши настройки."
+          }
+        }
+      }
+    },
+    "If GigaAM Dev hears sound but returns no words, tap Try again in English to make a new recording. Tap × to dismiss." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если в записи есть звук, но GigaAM Dev не распознала слова, нажмите «Повторить на английском» и продиктуйте фразу заново. Чтобы закрыть подсказку, нажмите ×."
+          }
+        }
+      }
+    },
+    "Open Dictation → Keyboard diagnostics to check the model, response time and memory for your next recording. You choose whether to share the report." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите «Диктовка» → «Диагностика клавиатуры», чтобы узнать, какая модель сработала, сколько времени это заняло и сколько памяти осталось. Вы сами решаете, отправлять ли отчёт."
+          }
+        }
+      }
+    },
+    "Uses Parakeet V2 when ready or Apple Speech on this iPhone. For a single recording, slide from the waveform to English once." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использует Parakeet V2, если модель готова, или Apple Speech на этом iPhone. Для одной записи проведите пальцем от значка звуковой волны к пункту «Один раз на английском»."
+          }
+        }
+      }
+    },
+    "Keyboard diagnostics" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диагностика клавиатуры"
+          }
+        }
+      }
+    },
+    "Keep the latest report" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранять последний отчёт"
+          }
+        }
+      }
+    },
+    "Available for 24 hours. Turning this off deletes the report." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт доступен 24 часа. Если выключить эту настройку, отчёт удалится."
+          }
+        }
+      }
+    },
+    "Only local dictation from the keyboard is included. ZvuKey skips Incognito, protected fields and relay requests. Reports contain no audio or text from your messages." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для диктовки с клавиатуры на самом iPhone. В режиме инкогнито, в защищённых полях и при диктовке через сервер отчёты не создаются. В отчёте нет ни аудио, ни текста ваших сообщений."
+          }
+        }
+      }
+    },
+    "Latest report" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний отчёт"
+          }
+        }
+      }
+    },
+    "Dictate from the keyboard in a regular text field, then come back here." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продиктуйте фразу с клавиатуры в обычном текстовом поле и вернитесь сюда."
+          }
+        }
+      }
+    },
+    "Share report" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться отчётом"
+          }
+        }
+      }
+    },
+    "Clear report" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить отчёт"
+          }
+        }
+      }
+    },
+    "Recognized" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознана"
+          }
+        }
+      }
+    },
+    "Couldn’t transcribe" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось распознать речь"
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных"
+          }
+        }
+      }
+    },
+    "Result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат"
+          }
+        }
+      }
+    },
+    "Ran in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место обработки"
+          }
+        }
+      }
+    },
+    "Fallback reason" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причина смены модели"
+          }
+        }
+      }
+    },
+    "Stop to result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "От остановки до результата"
+          }
+        }
+      }
+    },
+    "%lld ms" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld мс"
+          }
+        }
+      }
+    },
+    "%lld MiB" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld МиБ"
+          }
+        }
+      }
+    },
+    "Free keyboard memory at stop" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступная память при остановке"
+          }
+        }
+      }
+    },
+    "ZvuKey keyboard diagnostics" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диагностика клавиатуры ZvuKey"
+          }
+        }
+      }
+    },
+    "Low keyboard memory" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуре не хватает памяти"
+          }
+        }
+      }
+    },
+    "Recording too long" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком длинная запись"
+          }
+        }
+      }
+    },
+    "Model still loading" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель ещё загружается"
+          }
+        }
+      }
+    },
+    "Model busy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель занята"
+          }
+        }
+      }
+    },
+    "Model unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель недоступна"
+          }
+        }
+      }
+    },
+    "First model returned no words" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первая модель не распознала слова"
+          }
+        }
+      }
+    },
+    "First model failed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка первой модели"
+          }
+        }
+      }
+    },
     "Free up 2 GB and try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3959,6 +4309,12 @@
     },
     "ZvuKey app" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение ZvuKey"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

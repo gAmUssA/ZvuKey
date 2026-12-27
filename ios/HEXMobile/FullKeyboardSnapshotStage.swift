@@ -384,6 +384,8 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 view.engine.touchEnded(id: 904, at: point)
             }
             switch state {
+            case "retry":
+                model.offerEnglishRetry { true }
             case "gigaam":
                 // Show the first tap with the mic off. No model or microphone is needed.
                 model.opensHexReason = .gigaAM

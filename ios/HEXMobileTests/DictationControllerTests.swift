@@ -246,6 +246,141 @@ final class DictationControllerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
+    func testEnglishOnceIsScopedToOneWarmJobEvenAfterCancelAndFailure() async throws {
+        let bridge = KeyboardBridge(defaults: defaults)
+        let languages = LanguageSettings(defaults: defaults)
+        languages.chooseDictationLanguage("ru-RU")
+        languages.gigaAMModel = .developer
+        let saved = ControlledTranscriber(engine: .gigaAM(.developer))
+        let english = ControlledTranscriber()
+        await saved.setCannedOutput("проверка")
+        let audio = FakeAudioManager()
+        let controller = DictationController(
+            audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+            transcriberFactory: { saved }, englishOnceFactory: { english },
+            autoPrepareOnInit: false, languageSettings: languages, models: models.environment
+        )
+        controller.prepareModel()
+        try await waitUntil { controller.phase == .ready }
+        controller.selectWarmDuration(.fifteenMinutes)
+        defer { controller.selectWarmDuration(.off) }
+        try await waitUntil { bridge.snapshot().isAvailable(at: Date().timeIntervalSince1970) }
+
+        for action in ["cancel", "fail", "english", "ordinary"] {
+            let once = action != "ordinary"
+            bridge.send(.start, jobID: action, allowsAstra: true, englishOnce: once)
+            controller.processPendingKeyboardCommandForTesting()
+            try await waitUntil { controller.isRecording }
+            guard case .recording(let session) = controller.capture else { return XCTFail("no capture") }
+            if once {
+                XCTAssertEqual(session.language, "en-US")
+                XCTAssertEqual(session.engine, .appleSpeech)
+                XCTAssertFalse(session.allowsAstra)
+                XCTAssertNil(session.stream)
+            } else {
+                XCTAssertEqual(session.engine, .gigaAM(.developer))
+            }
+            XCTAssertTrue(controller.transcriber === saved)
+            if action == "fail" { await english.failNext(with: EnglishOnce.Failure.missing) }
+            bridge.send(action == "cancel" ? .cancel : .stop, jobID: action, allowsAstra: true)
+            controller.processPendingKeyboardCommandForTesting()
+            try await waitUntil { bridge.snapshot().jobID == nil }
+            XCTAssertEqual(languages.gigaAMModel, .developer)
+            XCTAssertEqual(languages.dictationLanguage, "ru-RU")
+            XCTAssertFalse(languages.englishOnly)
+            assertRecordingResult(bridge.snapshot(), after: action)
+        }
+        let englishCalls = await english.transcribedURLs
+        let savedCalls = await saved.transcribedURLs
+        XCTAssertEqual(englishCalls.count, 2)
+        XCTAssertEqual(savedCalls.count, 1)
+        for url in englishCalls + savedCalls { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path)) }
+    }
+
+    private func assertRecordingResult(_ snapshot: KeyboardSnapshot, after action: String) {
+        switch action {
+        case "english":
+            XCTAssertEqual(snapshot.resultRecognizer, .appleSpeech)
+            XCTAssertTrue(snapshot.transcript?.lowercased().contains("ship the build") == true)
+        case "ordinary":
+            XCTAssertEqual(snapshot.resultRecognizer, .gigaAMDev)
+            XCTAssertTrue(snapshot.transcript?.lowercased().contains("проверка") == true)
+        case "cancel", "fail":
+            XCTAssertNil(snapshot.transcript)
+        default:
+            XCTFail("Unexpected keyboard action")
+        }
+    }
+
+    func testOnlyAnEligibleEmptyWarmDevRecordingCanOfferRetry() async throws {
+        let bridge = KeyboardBridge(defaults: defaults)
+        let languages = LanguageSettings(defaults: defaults)
+        languages.chooseDictationLanguage("ru-RU")
+        languages.gigaAMModel = .developer
+        let dev = ControlledTranscriber(engine: .gigaAM(.developer))
+        let audio = FakeAudioManager()
+        let controller = DictationController(
+            audio: audio, keyboardBridge: bridge, astra: AstraDictation(defaults: defaults),
+            transcriberFactory: { dev }, autoPrepareOnInit: false,
+            languageSettings: languages, models: models.environment
+        )
+        controller.prepareModel()
+        try await waitUntil { controller.phase == .ready }
+        controller.selectWarmDuration(.fifteenMinutes)
+        defer { controller.selectWarmDuration(.off) }
+        try await waitUntil { bridge.snapshot().isAvailable(at: Date().timeIntervalSince1970) }
+
+        for job in ["audible", "silent", "cancel", "restricted", "ordinary"] {
+            bridge.send(.start, jobID: job)
+            controller.processPendingKeyboardCommandForTesting()
+            try await waitUntil { controller.isRecording }
+            XCTAssertNil(bridge.snapshot().localFinish)
+            if job == "ordinary" {
+                LocalDictationReports(defaults: defaults).enabled = true
+            } else if job != "cancel" {
+                await dev.failNext(with: job == "silent" ? GigaAMError.noSpeech : GigaAMError.audibleEmpty)
+            }
+            bridge.send(job == "cancel" ? .cancel : .stop, jobID: job, wantsLocalFeedback: job != "restricted")
+            controller.processPendingKeyboardCommandForTesting()
+            try await waitUntil { bridge.snapshot().jobID == nil }
+            let snapshot = bridge.snapshot()
+            XCTAssertNil(snapshot.message)
+            if job == "audible" {
+                let finish = try XCTUnwrap(snapshot.localFinish)
+                XCTAssertEqual(finish.jobID, job)
+                XCTAssertTrue(finish.retryEnglish)
+                XCTAssertNil(finish.outcome)
+                XCTAssertNil(snapshot.transcript)
+            } else if job == "ordinary" {
+                let finish = try XCTUnwrap(snapshot.localFinish)
+                XCTAssertFalse(finish.retryEnglish)
+                XCTAssertEqual(finish.recognizer, .gigaAMDev)
+                XCTAssertEqual(finish.outcome, .recognized)
+            } else {
+                XCTAssertNil(snapshot.localFinish)
+            }
+        }
+        for url in await dev.transcribedURLs { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path)) }
+    }
+
+    func testEnglishOnceBorrowsTheReadyV2Engine() async throws {
+        let bridge = KeyboardBridge(defaults: defaults)
+        let english = ControlledTranscriber(engine: .parakeetV2)
+        let controller = DictationController(
+            audio: FakeAudioManager(), keyboardBridge: bridge,
+            transcriberFactory: { english },
+            englishOnceFactory: { XCTFail("V2 is ready"); return ControlledTranscriber() },
+            autoPrepareOnInit: false, models: models.environment
+        )
+        controller.prepareModel()
+        try await waitUntil { controller.phase == .ready }
+        controller.startRecording(keyboardJobID: "english", englishOnce: true)
+        try await waitUntil { controller.isRecording }
+        controller.finishRecording()
+        try await waitUntil { controller.phase == .ready }
+        XCTAssertEqual(bridge.snapshot().resultRecognizer, .parakeetV2)
+    }
+
     func testWarmGigaAMStartsInTheSamePollAsAKeyboardLanguageChange() async throws {
         for model in GigaAMModel.allCases {
             let audio = FakeAudioManager()

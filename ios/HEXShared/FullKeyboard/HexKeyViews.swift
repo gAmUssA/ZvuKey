@@ -661,6 +661,8 @@ final class HexStyleMenuView: UIView {
     var onStyle: ((DictationStyle) -> Void)?
     var onLanguage: ((String?) -> Void)?
     var onEnglishOnlyChanged: ((Bool) -> Void)?
+    var onEnglishOnce: (() -> Void)?
+    var offersEnglishOnce = false { didSet { if offersEnglishOnce != oldValue { rebuild() } } }
     var onRemoveLanguage: ((String) -> Void)?
     /// Translate to <language> switched on (true) or off.
     var onTranslationToggle: ((Bool) -> Void)?
@@ -763,6 +765,13 @@ final class HexStyleMenuView: UIView {
             for option in DictationStyle.allCases {
                 rows.append(makeRow(title: option.label, selected: option == style) { [weak self] in
                     self?.onStyle?(option)
+                })
+            }
+            if offersEnglishOnce {
+                rows.append(makeRow(
+                    title: String(localized: "English once"), selected: false, showsTopDivider: true
+                ) { [weak self] in
+                    self?.onEnglishOnce?()
                 })
             }
             if englishOnly != nil || !languageChoices.isEmpty || !moreLanguages.isEmpty {
@@ -877,7 +886,9 @@ final class HexStyleMenuView: UIView {
         return rows.firstIndex { $0.bounds.contains(convert(point, to: $0)) }
     }
 
-    private var scrolls: Bool { page == .moreLanguages || (page == .languages && englishOnly != nil) }
+    private var scrolls: Bool {
+        page == .moreLanguages || (page == .languages && englishOnly != nil) || (page == .styles && offersEnglishOnce)
+    }
 
     private func makeRow(
         title: String,
@@ -908,9 +919,11 @@ final class HexStyleMenuView: UIView {
         let available = opensDown ? max(80, bounds.height - anchor.maxY - 6 - 4) : max(80, anchor.minY - 6 - 4)
         // Language rows keep their tap height even on a short keyboard.
         let rowH = scrolls ? Self.rowHeight : min(Self.rowHeight, (available - 2 * padding) / CGFloat(max(1, rows.count)))
-        let height = scrolls
-            ? min(available, CGFloat(rows.count) * rowH + 2 * padding)
-            : CGFloat(rows.count) * rowH + 2 * padding
+        // Keep both English once and Language visible above the scrollable translation options.
+        let styles = page == .styles && offersEnglishOnce ? DictationStyle.allCases.count : 0
+        let styleHeight = styles == 0 ? rowH : min(rowH, max(28, (available - 2 * (padding + rowH)) / CGFloat(styles)))
+        let contentHeight = CGFloat(rows.count - styles) * rowH + CGFloat(styles) * styleHeight + 2 * padding
+        let height = scrolls ? min(available, contentHeight) : contentHeight
         // Toward the screen's middle: from the key's right edge leftward on the right, from its
         // left edge rightward on the left.
         let towardRight = anchor.midX < bounds.midX
@@ -920,10 +933,14 @@ final class HexStyleMenuView: UIView {
         if scrolls {
             scroller.frame = panel.bounds
             scroller.layer.cornerRadius = panel.layer.cornerRadius
-            scroller.contentSize = CGSize(width: width, height: CGFloat(rows.count) * rowH + 2 * padding)
+            scroller.showsVerticalScrollIndicator = page == .styles
+            scroller.contentSize = CGSize(width: width, height: contentHeight)
         }
+        var top = padding
         for (i, row) in rows.enumerated() {
-            row.frame = CGRect(x: padding, y: padding + CGFloat(i) * rowH, width: width - 2 * padding, height: rowH)
+            let height = i < styles ? styleHeight : rowH
+            row.frame = CGRect(x: padding, y: top, width: width - 2 * padding, height: height)
+            top += height
         }
     }
 

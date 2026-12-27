@@ -69,7 +69,7 @@ actor KeyboardGigaAM {
             // A silent or undecodable recording is not a model failure.
             switch error {
             case .insufficientMemory, .load, .integrity: state.setAside()
-            case .download, .decode, .noSpeech: break
+            case .download, .decode, .noSpeech, .audibleEmpty: break
             }
             throw error
         }

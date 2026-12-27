@@ -82,14 +82,15 @@ nonisolated enum KeyboardParakeetPlan: Equatable, Sendable {
         preferred: [String] = Locale.preferredLanguages,
         physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory,
         v2Downloaded: Bool = SpeechModelStore.isComplete(SpeechModelStore.parakeetV2),
-        ultraDownloaded: Bool = SpeechModelStore.isComplete(SpeechModelStore.parakeetUltra)
+        ultraDownloaded: Bool = SpeechModelStore.isComplete(SpeechModelStore.parakeetUltra),
+        englishOnce: Bool = false
     ) -> KeyboardParakeetPlan {
         let parakeet = KeyboardParakeetSettings(defaults: defaults)
         let languages = LanguageSettings(defaults: defaults)
         // The temporary shortcut must not offer a download or keep using Ultra while V2 is missing.
-        if languages.englishOnly, !v2Downloaded { return .off }
-        let wanted = languages.wantedDictationLanguage(preferred: preferred)
-        let multilingual = MultilingualParakeetSettings(defaults: defaults).language(
+        if englishOnce || languages.englishOnly, !v2Downloaded { return .off }
+        let wanted = englishOnce ? EnglishOnce.language : languages.wantedDictationLanguage(preferred: preferred)
+        let multilingual = englishOnce ? nil : MultilingualParakeetSettings(defaults: defaults).language(
             set: languages.dictationLanguage,
             keyboard: languages.keyboardDictationLanguage(preferred: preferred),
             preferred: preferred,
@@ -98,7 +99,7 @@ nonisolated enum KeyboardParakeetPlan: Equatable, Sendable {
         return resolve(
             isEnabled: parakeet.isEnabled,
             fitsDevice: KeyboardParakeetSettings.fits(physicalMemory: physicalMemory),
-            twoLanguageEnabled: TwoLanguageDictationSettings(defaults: defaults).isEnabled,
+            twoLanguageEnabled: !englishOnce && TwoLanguageDictationSettings(defaults: defaults).isEnabled,
             multilingualLanguage: multilingual,
             wantedLanguage: wanted,
             keyboardLimit: parakeet.keyboardLimit,
@@ -122,6 +123,14 @@ nonisolated enum KeyboardParakeetPlan: Equatable, Sendable {
             (.parakeetV2, language)
         case .off, .twoLanguage, .multilingual, .notEnglish, .unmeasured, .tooSmall, .awaitingV2Download:
             nil
+        }
+    }
+
+    var fallback: LocalDictationReport.Fallback? {
+        switch self {
+        case .tooSmall, .multilingual(_, _, false): .memory
+        case .awaitingV2Download, .unmeasured(_, false), .multilingual(_, false, true): .unavailable
+        default: nil
         }
     }
 

@@ -243,10 +243,11 @@ nonisolated struct DictationPipeline: Sendable {
     func run(
         _ spoken: String,
         translationSource: Locale.Language? = nil,
+        asSpoken: Bool = false,
         cleanupOverride: ((String) async -> String?)? = nil,
         refine: ((String) async -> String)? = nil
     ) async -> Stages {
-        let translation = DictationTranslationSettings()
+        let translation = asSpoken ? DictationTranslationSettings(defaults: nil) : DictationTranslationSettings()
         let romanizesHindi = hinglish && HinglishSettings.isHindi(language)
         let romanizesGreek = greeklish && GreeklishSettings.isGreek(language)
         // Apple translates Hindi from Devanagari and Greek from Greek letters, not the

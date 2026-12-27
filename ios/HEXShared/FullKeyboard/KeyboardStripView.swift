@@ -1068,7 +1068,9 @@ final class FullAccessHintView: UIView {
         var open = openButton.configuration
         open?.title = notice.button
         openButton.configuration = open
-        openButton.accessibilityHint = nil
+        openButton.accessibilityHint = notice.title.isEmpty ? String(localized: "Starts one recording in English") : nil
+        openButton.titleLabel?.adjustsFontSizeToFitWidth = notice.title.isEmpty
+        openButton.titleLabel?.minimumScaleFactor = 0.78
         // A notice that can't offer anything (no button) keeps only its ✕.
         openButton.isHidden = notice.button.isEmpty
         dismissButton.isHidden = !notice.dismissible
@@ -1096,6 +1098,16 @@ final class FullAccessHintView: UIView {
         )
         let dismiss = dismissButton.isHidden ? 0 : Self.dismissWidth
         dismissButton.frame = CGRect(x: chipLeads ? bounds.width - dismiss : 0, y: 0, width: dismiss, height: bounds.height)
+        // The retry action is the whole message. Leave a gap at its dismiss target.
+        if titleLabel.text?.isEmpty == true, !openButton.isHidden {
+            let available = max(0, bounds.width - dismiss - 8)
+            let width = min(available, buttonWidth)
+            openButton.frame.size.width = width
+            openButton.frame.origin.x = (chipLeads ? 0 : dismiss + 8) + (available - width) / 2
+            titleLabel.frame = .zero
+            pathLabel.frame = .zero
+            return
+        }
         let textX = chipLeads ? openButton.frame.maxX + 10 : dismiss
         let textWidth = chipLeads ? max(0, bounds.width - textX - dismiss) : max(0, openButton.frame.minX - 10 - textX)
         // A notice without a second line (`KeyboardDictationBlock`): its one line on the words' line.

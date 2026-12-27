@@ -672,7 +672,16 @@ struct KeyboardSurfaceView: View {
     /// and ✕, which puts the note away. A tap on the words does nothing.
     private func noteActions(_ note: BarNote, palette p: KeyboardChromePalette) -> some View {
         HStack(spacing: 6) {
-            if note == .translation || model.dictationBlock?.opensHex == true {
+            if note == .dictationBlock && model.dictationBlock == .retryEnglish {
+                Button {
+                    model.onKeyFeedback?()
+                    model.performDictationAction()
+                } label: {
+                    chipLabel("Try again in English", palette: p)
+                }
+                .buttonStyle(TopBarChipButtonStyle())
+                .accessibilityHint("Starts one recording in English")
+            } else if note == .translation || model.dictationBlock?.opensHex == true {
                 openHexChip(note, palette: p)
             }
 
@@ -923,6 +932,18 @@ struct KeyboardSurfaceView: View {
         .accessibilityLabel("Dictation language: \(label)")
     }
 
+    private func englishOnceChip(palette: KeyboardChromePalette) -> some View {
+        Button {
+            model.onKeyFeedback?()
+            model.setActiveTray(.none, reduceMotion: reduceMotion)
+            model.startEnglishOnce()
+        } label: {
+            chipLabel("English once", palette: palette)
+        }
+        .buttonStyle(TopBarChipButtonStyle())
+        .accessibilityHint("Starts one recording in English")
+    }
+
     private func languageTrayBar(palette p: KeyboardChromePalette) -> some View {
         // Apple Speech's languages here, as the Hex key menu names them: the chips and More
         // languages together name a language's region where it has several ("Español (US)").
@@ -937,6 +958,9 @@ struct KeyboardSurfaceView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     if model.showsLanguageSwitch {
+                        if model.offersEnglishOnce {
+                            englishOnceChip(palette: p)
+                        }
                         if let active = model.englishOnly {
                             languageToggle(String(localized: "English only"), active: active, palette: p) {
                                 model.onEnglishOnlyChanged?(!active)

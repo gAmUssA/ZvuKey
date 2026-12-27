@@ -1,0 +1,24 @@
+---
+# zvukey-fdkq
+title: Check inconsistent Russian correction on a repeated simulator run
+status: in-progress
+type: bug
+priority: high
+created_at: 2026-12-27T01:56:59Z
+updated_at: 2026-12-27T02:05:17Z
+parent: zvukey-60c7
+---
+
+During the build 15 public suite, AutocorrectEngineTests.testRussianCorrectsInRussianNeverEnglish corrected спасибл to спасиб instead of спасибо on a second run on the same simulator. The first full run passed.
+
+- [x] Compare the unmodified main snapshot and release code on reused and fresh simulator state.
+- [ ] Identify any behavior change or nondeterministic test input and keep the Russian regression assertion intact.
+- [ ] Verify the full clean release configuration and document any follow-up.
+
+## Reproduction so far
+
+The initial full suite passed, then one repeat failed at the final Russian word. The full suite on a clean iPhone 17e simulator passed, including the original assertion. The same test also passed five times in isolation on the affected simulator. An archive of main at 13c67f93 passed four isolated runs and three runs of the full 105-test AutocorrectEngineTests suite.
+
+The test exercises the live system dictionary through SystemTextChecker. Neither the assertion nor the spelling engine changed in this branch. The intermittent output has not been isolated to a specific input yet.
+
+The unchanged assertion passed again on the original simulator in a full build 15 rerun. It also passed with the optional Compact Ultra configuration. Preserve the alternate output as a regression case for build 16. Compare the system's candidate lists and ordering on the same synthetic word when investigating. Do not log real typing.

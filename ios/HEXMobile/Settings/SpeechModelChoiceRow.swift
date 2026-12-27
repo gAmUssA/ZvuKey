@@ -109,7 +109,8 @@ struct EnglishOnlyRow: View {
                 """)
         }
         return String(localized: """
-            For whole sentences in English. Uses Parakeet V2 when ready or Apple Speech on this iPhone.
+            Uses Parakeet V2 when ready or Apple Speech on this iPhone. For a single recording, \
+            slide from the waveform to English once.
             """)
     }
 
