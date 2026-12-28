@@ -65,6 +65,39 @@ already in progress. **Share report** opens the share sheet with the displayed
 measurements. It excludes audio, transcripts, field identifiers, timestamps,
 device identifiers and the internal consent token.
 
+### Guided dictation test
+
+In **Keyboard diagnostics**, tap **Guided dictation test**. This is a
+short way to check the delay you experience on your iPhone, especially
+when memory is tight. Leave remote dictation off. The test is unavailable
+in Incognito.
+
+1. Enable **Keep the latest report** if you want to run the test. Choose
+   **English** or **Русский** for the sample. This changes only the
+   sentence you read. Make sure your current recognizer supports it.
+2. Tap **Start first attempt**. In a blank note in Notes, use the ZvuKey
+   keyboard with Full Access. Tap the waveform, read the sentence once
+   and tap Stop. Wait for the result before switching back to ZvuKey.
+3. Check that the result is for your attempt. The guide reads only the
+   most recent eligible report finished after you started this step.
+   If it hasn't arrived, tap **Check for a new report**. Retry if you
+   dictated something else or the recognizer returned no words.
+4. Confirm the result to start the second attempt. Read the same sentence
+   at a similar pace with the same mic session and settings. Come back
+   and tap **Compare results**.
+
+The guide shows both reports. It calculates the difference in time after
+Stop only when the recognizer, fallback reason and location match. A
+change in available keyboard memory can help explain a fallback. The test
+doesn't measure peak memory, startup time or word accuracy. Two readings
+cannot establish a reliable speed for a model.
+
+You have ten minutes for both attempts. Switching to Notes keeps the
+comparison open. Going back, canceling, clearing reports or turning them
+off ends the comparison. It also ends if iOS closes ZvuKey to free memory.
+Only the existing latest report can be kept or shared. Turn off reporting
+on the diagnostics page to delete it.
+
 ## English only
 
 When a whole English sentence comes out partly in Cyrillic, try

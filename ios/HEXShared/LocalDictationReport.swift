@@ -60,7 +60,8 @@ struct LocalDictationReports {
         }
     }
 
-    var ticket: UUID? { KeyboardIncognito.isOn(in: defaults) ? nil : consent }
+    var incognito: Bool { KeyboardIncognito.isOn(in: defaults) }
+    var ticket: UUID? { incognito ? nil : consent }
 
     func clear() {
         if enabled { defaults?.set(UUID().uuidString, forKey: Key.consent) }
@@ -73,6 +74,12 @@ struct LocalDictationReports {
 
     func latest(now: Date = Date()) -> LocalDictationReport? {
         entry(now: now)?.report
+    }
+
+    /// Read the finish time and measurements from the same validated entry.
+    func latest(after start: Date, ticket: UUID, now: Date) -> LocalDictationReport? {
+        guard let entry = entry(now: now), entry.consent == ticket, entry.recordedAt > start else { return nil }
+        return entry.report
     }
 
     private func entry(now: Date) -> Entry? {

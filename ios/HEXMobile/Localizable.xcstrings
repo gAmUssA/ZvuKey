@@ -1,6 +1,566 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The sample language doesn’t change your dictation settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例句语言不会更改听写设置。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбор языка примера не меняет настройки диктовки."
+          }
+        }
+      }
+    },
+    "Different models handled these attempts. Repeat with the same model to compare times." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次听写使用了不同的模型。请用同一模型重试以比较耗时。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь распознали разные модели. Чтобы сравнить время, повторите проверку с одной моделью."
+          }
+        }
+      }
+    },
+    "One attempt ran in the keyboard and one in the app. Keep the same mic session to compare times." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次在键盘中识别，另一次在 App 中识别。请保持相同的麦克风会话后再比较耗时。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна попытка прошла в клавиатуре, другая в приложении. Для сравнения не меняйте режим микрофона."
+          }
+        }
+      }
+    },
+    "The fallback changed between attempts. Check the reason in each report before comparing times." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次听写的回退情况不同。请检查报告中的回退原因后再比较耗时。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условия перехода на другую модель изменились. Перед сравнением времени проверьте причины в отчётах."
+          }
+        }
+      }
+    },
+    "Guided dictation test" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写测试"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка диктовки"
+          }
+        }
+      }
+    },
+    "Compare two attempts on this iPhone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 iPhone 上对比两次听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравните две попытки на этом iPhone."
+          }
+        }
+      }
+    },
+    "Start over" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新开始"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново"
+          }
+        }
+      }
+    },
+    "Cancel test" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消测试"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить проверку"
+          }
+        }
+      }
+    },
+    "Compare two attempts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比两次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравните две попытки"
+          }
+        }
+      }
+    },
+    "Test expired" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试已超时"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время проверки истекло"
+          }
+        }
+      }
+    },
+    "First attempt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первая попытка"
+          }
+        }
+      }
+    },
+    "Second attempt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вторая попытка"
+          }
+        }
+      }
+    },
+    "Check the first result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认第一次结果"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте первый результат"
+          }
+        }
+      }
+    },
+    "Check the second result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认第二次结果"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте второй результат"
+          }
+        }
+      }
+    },
+    "Your results" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试结果"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты"
+          }
+        }
+      }
+    },
+    "Turn on reports to measure the wait after Stop. Reports contain no audio or message text. Sharing is up to you." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启报告以测量按下停止后的等待时间。报告不含音频或消息文本。你可以自行决定是否分享。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите отчёты, чтобы измерить время ожидания после нажатия «Стоп». В них нет аудио или текста сообщений. Вы сами решаете, делиться ли отчётом."
+          }
+        }
+      }
+    },
+    "The test is unavailable while Incognito is on. No new reports are saved." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无痕模式下无法测试，也不会保存新报告。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме инкогнито проверка недоступна. Новые отчёты не сохраняются."
+          }
+        }
+      }
+    },
+    "This test only works with local dictation. Turn off remote dictation before starting." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此测试仅支持本机听写。开始前请关闭远程听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка работает только с диктовкой на устройстве. Сначала отключите удалённую диктовку."
+          }
+        }
+      }
+    },
+    "Read the same sentence twice in Notes using the ZvuKey keyboard with Full Access. Keep your speech model and mic session the same." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“备忘录”中使用已开启完全访问的 ZvuKey 键盘，两次朗读同一句话。请保持语音模型和麦克风会话不变。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дважды продиктуйте одну фразу в «Заметках» с клавиатурой ZvuKey. Нужен полный доступ. Не меняйте модель и режим микрофона между попытками."
+          }
+        }
+      }
+    },
+    "Sample language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例句语言"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык примера"
+          }
+        }
+      }
+    },
+    "Finish within 10 minutes. Leaving this page clears the comparison. Keyboard diagnostics still keeps the latest report." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 10 分钟内完成。关闭此页面会清除对比结果。键盘诊断仍会保留最新报告。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На проверку есть 10 минут. Когда вы закроете эту страницу, сравнение исчезнет. В диагностике клавиатуры останется последний отчёт."
+          }
+        }
+      }
+    },
+    "Start first attempt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始第一次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать первую попытку"
+          }
+        }
+      }
+    },
+    "Open a blank note. Tap the ZvuKey waveform and read the sentence once. Tap Stop, wait for the result, then come back here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开空白备忘录。轻点 ZvuKey 的波形按钮，朗读一遍例句。轻点停止，等结果出现后再回到这里。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте пустую заметку. Нажмите на значок звуковой волны в ZvuKey и прочитайте фразу один раз. Нажмите «Стоп», дождитесь результата и вернитесь сюда."
+          }
+        }
+      }
+    },
+    "Check for a new report" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查新报告"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить, есть ли отчёт"
+          }
+        }
+      }
+    },
+    "No new report yet. Check Full Access and use ZvuKey’s waveform in a regular text field. Wait for dictation to finish before switching apps." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有新报告。请检查完全访问权限，在普通文本框中使用 ZvuKey 的波形按钮。听写完成后再切换 App。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нового отчёта пока нет. Проверьте полный доступ и нажмите на значок волны в обычном поле ввода. Дождитесь конца диктовки, прежде чем менять приложение."
+          }
+        }
+      }
+    },
+    "Use this result only if it came from reading the sample. ZvuKey can’t check the words here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认这次结果来自朗读例句。ZvuKey 无法在此核对文稿。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердите результат, только если вы читали фразу из примера. Здесь ZvuKey не проверяет текст."
+          }
+        }
+      }
+    },
+    "Compare results" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比结果"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить результаты"
+          }
+        }
+      }
+    },
+    "Use result and start second attempt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认并开始第二次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить и начать вторую попытку"
+          }
+        }
+      }
+    },
+    "This attempt didn’t return words. Check the microphone and try the same sentence again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此次未识别出文字。请检查麦克风，再读一次同样的例句。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось распознать слова. Проверьте микрофон и ещё раз прочитайте ту же фразу."
+          }
+        }
+      }
+    },
+    "Retry this attempt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试本次听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить попытку"
+          }
+        }
+      }
+    },
+    "These times show the wait after Stop. Speaking time and accuracy aren’t measured." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里只显示按下停止后的等待时间，不测量说话时长和识别准确率。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь показано время ожидания после нажатия «Стоп». Длительность речи и точность распознавания не измеряются."
+          }
+        }
+      }
+    },
+    "Free keyboard memory is the space left for the keyboard at Stop. It can change between attempts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘可用内存是按下停止时键盘还能使用的内存。两次听写时可能不同。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободная память клавиатуры измеряется в момент нажатия «Стоп». При второй попытке её может быть больше или меньше."
+          }
+        }
+      }
+    },
+    "Both results took the same time after Stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次按下停止后的等待时间相同。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обе попытки заняли одинаковое время после нажатия «Стоп»."
+          }
+        }
+      }
+    },
+    "The second result arrived %lld ms sooner." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二次结果快了 %lld 毫秒。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Второй результат появился на %lld мс раньше."
+          }
+        }
+      }
+    },
+    "The second result arrived %lld ms later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二次结果慢了 %lld 毫秒。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Второй результат появился на %lld мс позже."
+          }
+        }
+      }
+    },
     "Numbers" : {
       "localizations" : {
         "zh-Hans" : {
@@ -475,6 +1035,12 @@
     },
     "No words recognized" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未识别出文字"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +1091,12 @@
     },
     "Keyboard diagnostics" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘诊断"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +1107,12 @@
     },
     "Keep the latest report" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留最新报告"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +1123,12 @@
     },
     "Available for 24 hours. Turning this off deletes the report." : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告可查看 24 小时。关闭后会删除报告。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +1139,12 @@
     },
     "Only local dictation from the keyboard is included. ZvuKey skips Incognito, protected fields and relay requests. Reports contain no audio or text from your messages." : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只记录键盘的本机听写，不包括无痕模式、受保护的输入框和中继请求。报告不包含音频或消息文本。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +1155,12 @@
     },
     "Latest report" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新报告"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +1171,12 @@
     },
     "Dictate from the keyboard in a regular text field, then come back here." : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在普通文本框中使用键盘听写，然后返回这里。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -585,6 +1187,12 @@
     },
     "Share report" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享报告"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +1203,12 @@
     },
     "Clear report" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除报告"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +1219,12 @@
     },
     "Recognized" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已识别"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +1235,12 @@
     },
     "Couldn’t transcribe" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法转写"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +1251,12 @@
     },
     "Unavailable" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不可用"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +1267,12 @@
     },
     "Result" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +1283,12 @@
     },
     "Ran in" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别位置"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -655,6 +1299,12 @@
     },
     "Fallback reason" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回退原因"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +1315,12 @@
     },
     "Stop to result" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止后等待时间"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +1331,12 @@
     },
     "%lld ms" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 毫秒"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +1347,12 @@
     },
     "%lld MiB" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MiB"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +1363,12 @@
     },
     "Free keyboard memory at stop" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止时键盘可用内存"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -705,6 +1379,12 @@
     },
     "ZvuKey keyboard diagnostics" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey 键盘诊断"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +1395,12 @@
     },
     "Low keyboard memory" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘内存不足"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +1411,12 @@
     },
     "Recording too long" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音过长"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1427,12 @@
     },
     "Model still loading" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型仍在加载"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +1443,12 @@
     },
     "Model busy" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型忙碌"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +1459,12 @@
     },
     "Model unavailable" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型不可用"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +1475,12 @@
     },
     "First model returned no words" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首个模型未识别出文字"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1491,12 @@
     },
     "First model failed" : {
       "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首个模型识别失败"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",

@@ -366,6 +366,15 @@ for other formats.
 
 ## Phone tests
 
+For a TestFlight check without a Mac, run the
+[guided dictation test](../../docs/dictation.md#guided-dictation-test)
+in a blank note on the phone. Compare the first and second Stop-to-result
+times with the same sample and mic session. Note whether both attempts
+used the same recognizer, where they ran, any fallback and remaining
+keyboard memory at Stop. Repeat separately for another model or language.
+These measurements include any app handoff after Stop. They cannot
+separate model load from recognition or guarantee a cold start.
+
 Use the [replay guide](phone-replay.md) to prepare the development host,
 compile the pinned 110M files and run the same comparisons.
 
