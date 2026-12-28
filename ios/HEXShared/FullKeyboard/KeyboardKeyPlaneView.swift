@@ -106,15 +106,15 @@ final class KeyboardKeyPlaneView: UIView {
             || (engine.startsTwoThumbSelection && (suggestionFrame ?? engine.layout.stripFrame).contains(point))
     }
 
-    /// VoiceOver's keys, built again when the layout is (`makeKeypadElements`).
-    private var keypadElements: (revision: Int, keys: [KeypadAccessibilityKey]?)?
+    /// Keep VoiceOver focus on the same element while Shift or a transliteration hint changes.
+    private var spokenKeys: (revision: Int, keys: [KeyboardAccessibilityKey])?
 
     override var accessibilityElements: [Any]? {
         get {
-            if keypadElements?.revision != engine.layoutRevision {
-                keypadElements = (engine.layoutRevision, makeKeypadElements())
+            if spokenKeys?.revision != engine.layoutRevision {
+                spokenKeys = (engine.layoutRevision, makeKeyboardElements())
             }
-            return keypadElements?.keys
+            return spokenKeys?.keys
         }
         set {}
     }

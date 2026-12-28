@@ -93,6 +93,11 @@ nonisolated struct ShiftStateMachine: Equatable, Sendable {
     mutating func reset() {
         self = ShiftStateMachine()
     }
+
+    mutating func lock() {
+        reset()
+        state = .locked
+    }
 }
 
 nonisolated enum AutoCapitalization {

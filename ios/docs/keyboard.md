@@ -1007,6 +1007,20 @@ Known gaps in these languages:
 - The decoder's parameters are tuned on English and Spanish, so French, Polish and
   German accuracy is unmeasured.
 
+### Typing with VoiceOver
+
+Move through each row from left to right, including across the gap on a
+split keyboard. Activate a key to type. Shift announces its state and
+changes the letter labels. The Return key follows the field, for example
+**Send** or **Search**. On Транслит, focus on **h** after typing **s**
+to hear the new Russian result **ш**. URL and email fields keep Latin keys.
+
+Use VoiceOver’s Actions rotor for alternatives on a key, including **ё** on
+**е**, **ъ** on **ь**, and the visible corner symbols. Choose **Caps Lock**
+on Shift to lock capitals. Activate Shift to release it. Space announces
+the typing language. If you enabled several layouts, its **Next language**
+and **Previous language** actions switch between them without typing a space.
+
 ### Tapping in Russian
 
 On ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ, a final tap one key away from the
@@ -1673,10 +1687,8 @@ secure one (a PIN): it brings its own keyboard there, as it always did. `type="n
 asks for `.numbersAndPunctuation` and keeps the 123 page. The pad is a field kind of its own
 (`KeyboardFieldKind.numberPad`, `.decimalPad`) that takes no words: no suggestions,
 autocorrect, swipe, Learn how I type or Adaptive touch, and typing logs name the field as such.
-VoiceOver reads the pad's keys row by row (`makeKeypadElements`); ZvuKey's other pages have no
-VoiceOver elements yet. Unit tests (`KeyboardLayoutTests`, `FullKeyboardEngineTests`,
-`ShiftStateMachineTests`) and simulator screenshots beside Apple's; no physical iPhone run
-checks it.
+VoiceOver reads the pad's keys row by row. With two pads it finishes the first
+pad before reading the second.
 
 **Keypad in an ordinary field (ZvuKey).** The 123 and #+= pages of a text or web search field
 have a keypad key at the start of the space bar, a letter wide. It opens the pad as a page
@@ -1686,8 +1698,8 @@ and the bottom row is ABC, 0, the region's separator and return. The pad stays u
 and return. ABC goes back to the letters in the same language and arrangement, and another
 field starts on its own first page. The finger that opens or closes the pad can't slide onto a
 digit or letter. Where iOS needs a globe it shares the hyphen's cell. URL and email fields, whose
-bottom row is full, and iPads don't have the key. The letters page is unchanged. VoiceOver can
-read the pad but not reach it from the letters, whose keys it can't read yet.
+bottom row is full, and iPads don't have the key. With VoiceOver, activate
+**Numbers → Keypad** to open the pad and **Letters** to return.
 
 **Keypad on both sides (ZvuKey).** On the Duo unfolded upright with its keyboard split, Settings ›
 Keyboard › Keypad on both sides (off by default, `settings.keyboardKeypadOnBothSides`, App
