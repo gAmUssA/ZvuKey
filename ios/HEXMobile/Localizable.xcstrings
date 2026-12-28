@@ -1,6 +1,118 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Typed Ghbdtn instead of Привет? Tap Quick Fix, then Fix Layout. Choose the Russian layout and review the result before applying." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本想输入 Привет，却打成了 Ghbdtn？轻点“快速校对”，再选“修正布局”。选择俄语布局并预览结果后再应用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набрали Ghbdtn вместо «Привет»? Нажмите «Проверить», затем «Раскладка». Выберите русскую раскладку и проверьте текст перед заменой."
+          }
+        }
+      }
+    },
+    "Try Quick Fix on “письмо была отправлена”. It suggests “письмо было отправлено” even without the Russian pack." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用“快速校对”检查“письмо была отправлена”。即使不安装俄语语法包，也会建议改为“письмо было отправлено”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наберите «письмо была отправлена» и нажмите «Проверить». Даже без пакета грамматики вы увидите вариант «письмо было отправлено»."
+          }
+        }
+      }
+    },
+    "Russian autocorrect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语自动纠错"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автокоррекция на русском"
+          }
+        }
+      }
+    },
+    "Missed the last key in спасибо? Autocorrect can now keep the whole word when you tap a nearby letter." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 спасибо 时最后一个字母按到了旁边的键？自动纠错现在可以补全这个词。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажали соседнюю клавишу в конце слова «спасибо»? Автокоррекция теперь может восстановить слово целиком."
+          }
+        }
+      }
+    },
+    "Type with VoiceOver" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用旁白输入"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набор с VoiceOver"
+          }
+        }
+      }
+    },
+    "Explore letters, numbers and symbols one key at a time. Use the Actions rotor on е for ё and on ь for ъ." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐键浏览字母、数字和符号。使用“操作”转子，可从 е 输入 ё，从 ь 输入 ъ。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переходите от клавиши к клавише на экранах букв, цифр и символов. В действиях клавиш «е» и «ь» доступны «ё» и «ъ»."
+          }
+        }
+      }
+    },
+    "In Dictation → Keyboard diagnostics, compare the wait after Stop for two readings of the same sentence." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“听写”→“键盘诊断”中朗读两次同一句话，对比按下停止后的等待时间。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Диктовка» → «Диагностика клавиатуры». Дважды продиктуйте одну фразу и сравните время ожидания после нажатия «Стоп»."
+          }
+        }
+      }
+    },
     "The sample language doesn’t change your dictation settings." : {
       "localizations" : {
         "zh-Hans" : {
