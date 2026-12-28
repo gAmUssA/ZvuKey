@@ -1,7 +1,7 @@
 # Compact Ultra on an iPhone
 
 [Join ZvuKey on TestFlight](https://testflight.apple.com/join/dpqkwrCE) and
-install **1.0.0 (15)**. Builds 12 through 14 include the same optional
+install **1.0.0 (17)**. Builds 12 through 16 include the same optional
 keyboard dictation trial based on [Oleg Šelajev’s draft #22](https://github.com/gAmUssA/ZvuKey/pull/22).
 It starts disabled. Normal typing and your existing dictation choice are
 available without downloading anything.
@@ -54,9 +54,13 @@ The experiment sends no speech to GitHub.
 
 ## Phone checklist
 
-- Try a short phrase twice. Time from Stop to insertion on the first and
-  second turn separately. No words appear while recording. A cold load can
-  take several seconds. A [different keyboard prototype](https://github.com/gAmUssA/ZvuKey/blob/08a6f420b6b63449320772c90203d78aaba5de95/ios/docs/compact-ultra.md#evidence-and-phone-checks)
+- To compare two attempts in Notes, open the [guided dictation test](dictation.md#guided-dictation-test)
+  in **Dictation → Keyboard diagnostics**. It measures the wait from Stop
+  until the keyboard receives the result. Check that both reports say
+  **Compact Ultra**. If you prefer to leave reports off, time each attempt
+  from Stop to insertion yourself.
+- No words appear while recording. A cold load can take several seconds.
+  A [different keyboard prototype](https://github.com/gAmUssA/ZvuKey/blob/08a6f420b6b63449320772c90203d78aaba5de95/ios/docs/compact-ultra.md#evidence-and-phone-checks)
   took 14.31 seconds for a first result on one 13 Pro Max. ZvuKey has its
   own interface and swipe engine. We need fresh measurements.
 - Speak for about five seconds and then 10–30 seconds. Try “Завтра в пять

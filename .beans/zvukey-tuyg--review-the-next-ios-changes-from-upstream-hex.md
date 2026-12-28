@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-24T07:15:20Z
-updated_at: 2026-12-27T05:45:13Z
-parent: zvukey-bl0x
+updated_at: 2026-12-28T23:07:00Z
+parent: zvukey-7gjd
 ---
 
 Use the repository’s upstream sync skill to review Hex changes since the last recorded revision.

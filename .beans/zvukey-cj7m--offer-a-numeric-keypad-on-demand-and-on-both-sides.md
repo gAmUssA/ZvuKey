@@ -5,8 +5,8 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-25T15:24:36Z
-updated_at: 2026-12-27T05:45:13Z
-parent: zvukey-bl0x
+updated_at: 2026-12-28T23:06:59Z
+parent: zvukey-7gjd
 ---
 
 Build 12 TestFlight triage in zvukey-scbj. A numeric field on an upright unfolded Duo currently gets a right-side keypad. The joined keyboard centers it but also joins letters. The 123 layer in ordinary fields is a different layout.
