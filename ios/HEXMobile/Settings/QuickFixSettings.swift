@@ -63,12 +63,16 @@ struct QuickFixSettings: View {
                 SettingsDivider()
                 example("Дети играет в парк")
                 SettingsDivider()
+                example("письмо была отправлена вчера")
+                SettingsDivider()
+                example("Мы говорили о новый проект.")
+                SettingsDivider()
+                example("Я купил красивая машина.")
+                SettingsDivider()
                 example("Когда закончишь напиши в Slack")
                 if downloads.installed {
                     SettingsDivider()
                     example("мама купил хлеб")
-                    SettingsDivider()
-                    example("Я купил красивая машина.")
                     SettingsDivider()
                     example("я уже проверил новая версия")
                 }

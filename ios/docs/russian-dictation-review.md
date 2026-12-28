@@ -209,8 +209,10 @@ if only casing or punctuation changed.
 | --- | ---: | ---: | ---: |
 | Build 10 built-in checks | 138 | 4 | 0 |
 | Expanded built-in checks | 163 | 3 | 0 |
+| Build 17 built-in checks | 218 | 2 | 0 |
 | Build 10 with Proofbird | 205 | 6 | 0 |
 | Expanded checks with Proofbird | 213 | 5 | 0 |
+| Build 17 with Proofbird | 239 | 3 | 0 |
 | [SAGE 95M INT8](https://huggingface.co/krut42/voice-sage95m-int8/tree/d1081d00b11c11f57fa9853ce914f2d6d4086d50) | 143 | 53 | 135 |
 | [SAGE for dictation](https://huggingface.co/davnozdubv/sage-ru-dictation-onnx/tree/918d6950a22b3678e646ae13c79b10b528587535) | 153 | 64 | 121 |
 
@@ -222,8 +224,9 @@ constraints. Neither SAGE model ships in the app.
 
 As a narrower comparison, 421 prompts had a capitalized Russian sentence,
 lowercase following words, optional internal commas and one final mark.
-On that subset built-in checks went from 85 to 110 matches out of 202
-errors. With Proofbird the count rose from 152 to 160. Both paths
+On that subset built-in checks went from 85 to 110 and then 165 matches
+out of 202 errors. With Proofbird the count rose from 152 to 160 and then
+186. Both paths
 preserved all 219 clean sentences. Dictation SAGE matched 148 and
 changed 8 clean sentences. SAGE 95M matched 137 and changed 4. A few
 extra matches on examples used during development give little evidence
@@ -231,8 +234,8 @@ of a difference on new text. The clean changes are a reason to keep the
 existing Proofbird pack and preview each edit.
 
 For a chat replay, we took the 376 plain sentences ending in a period,
-lowercased each one and removed the period. Build 10 and the expanded
-checks both matched their own sentence results on all 376 pairs, with
+lowercased each one and removed the period. Build 10, the expanded checks
+and build 17 matched their own sentence results on all 376 pairs, with
 and without the pack, including cases with no suggestion.
 This measures consistency across writing styles. The table above measures
 how often a suggestion matched a reference.

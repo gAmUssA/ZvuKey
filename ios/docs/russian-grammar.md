@@ -16,12 +16,16 @@ another app. See [word choices and Undo](keyboard.md#quick-fix).
 | `Я надеюсь что мы успеем.` | `Я надеюсь, что мы успеем.` | Basic rules |
 | `Кто нибудь это видел?` | `Кто-нибудь это видел?` | Basic rules |
 | `Дети играет в парк` | `Дети играют в парке` | Basic rules |
+| `письмо была отправлена вчера` | `письмо было отправлено вчера` | Basic rules |
+| `Мы говорили о новый проект.` | `Мы говорили о новом проекте.` | Basic rules |
+| `Мне нужна твой помощь.` | `Мне нужна твоя помощь.` | Basic rules |
+| `Я взял синяя ручка.` | `Я взял синюю ручку.` | Basic rules |
 | `вчера дети гулял в парк` | `вчера дети гуляли в парке` | Basic rules |
 | `после работа` | `после работы` | Basic rules |
 | `Пришли два ссылка` | `Пришли две ссылки` | Basic rules |
 | `Когда закончишь напиши в Slack` | `Когда закончишь, напиши в Slack` | Basic rules |
 | `мама купил хлеб` | `мама купила хлеб` | Proofbird |
-| `Я купил красивая машина.` | `Я купил красивую машину.` | Pack word forms |
+| `Я купил красивая машина.` | `Я купил красивую машину.` | Basic rules or pack word forms |
 | `я уже проверил новая версия` | `я уже проверил новую версию` | Pack word forms |
 
 For a shorter message, tap [**Rewrite**](keyboard.md#shorten-a-message)
@@ -85,6 +89,14 @@ English can use these punctuation rules. The word-form rules require
 Russian text. [The comparison with SAGE](russian-dictation-review.md#grammar-comparison)
 tracks accepted corrections and changes to already correct text separately.
 
+For short messages, `RussianAgreement` checks a known subject against
+present and past verbs, short adjectives and participles. It skips
+ambiguous cases such as `Его письма не было.` and doesn't infer a speaker's
+gender from `я`. `RussianCaseForms` handles final phrases with known
+prepositions and verbs. A small set of direct objects works even without
+the pack. The installed word forms still take priority for those objects.
+The keyboard never applies a grammar suggestion as you type.
+
 `RussianGrammar` runs one request at a time. It checks for at least 40 MiB
 of headroom before loading and 20 MiB before each inference. It opens a
 memory-mapped CPU session per request and releases it after checking.
@@ -92,7 +104,7 @@ Repeated interrupted loads pause the tagger. A timeout, cancellation,
 a document change or a failed guard discards the pending result.
 
 `RussianMessage` supplies an initial capital and final period when needed,
-only in the copy passed to the pack. The same strict `RussianSentence`
+only in the copy passed to the sentence checks. The same strict `RussianSentence`
 parser and 240-character limit apply to that copy. The keyboard restores
 the writer's style before previewing a suggestion. Apply and Undo still
 compare against the original field.

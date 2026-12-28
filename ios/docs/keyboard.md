@@ -126,6 +126,12 @@ You can also check a fragment such as `после работа` → `после 
 or a request like `Когда закончишь напиши в Slack`. In the request,
 Quick Fix suggests a comma after `закончишь` and keeps the product name.
 
+Try the same checks in a normal chat. Put the cursor at the end of
+`письмо была отправлена вчера`. The preview should show
+`письмо было отправлено вчера`. With `Мы говорили о новый проект.`,
+look for `Мы говорили о новом проекте.` Both work offline without a
+download. You can select just the phrase if the app exposes more text.
+
 To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
 Wi-Fi only, cancel the download or remove the pack later.
@@ -133,9 +139,10 @@ Wi-Fi only, cancel the download or remove the pack later.
 You can start a Russian message in lowercase and leave off the final
 period. **Russian grammar · Proofbird** checks word endings and agreement,
 as in `мама купил хлеб` → `мама купила хлеб`.
-**Russian word forms** can change both the adjective and noun in
-`Я купил красивая машина.` → `Я купил красивую машину.` Try it with
-a time expression too, as in `я уже проверил новая версия`.
+Built-in checks already handle common phrases such as
+`Я купил красивая машина.` → `Я купил красивую машину.`
+**Russian word forms** adds more words and time expressions.
+Try `я уже проверил новая версия` with the pack.
 A check may catch only one of several errors. Review the whole sentence
 before applying.
 

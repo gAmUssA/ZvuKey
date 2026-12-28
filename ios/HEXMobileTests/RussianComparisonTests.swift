@@ -91,9 +91,9 @@ struct RussianComparisonTests {
         print("Quick Fix \(path) chat matches=\(messages - mismatches)/\(messages)")
         #expect(messages == 376)
         #expect(mismatches == 0)
-        #expect(exact >= (pack == nil ? 163 : 213))
-        #expect(sentences >= (pack == nil ? 110 : 160))
-        #expect(other <= (pack == nil ? 3 : 5))
+        #expect(exact >= (pack == nil ? 218 : 239))
+        #expect(sentences >= (pack == nil ? 165 : 186))
+        #expect(other <= (pack == nil ? 2 : 3))
         #expect(changed == 0)
     }
 
