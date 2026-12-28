@@ -1182,6 +1182,9 @@ final class AutocorrectEngine {
         guard token.count >= 3, !token.hasSuffix("'") else { return nil }
         guard !checker.isWordValid(token),
               !checker.isWordValid(token.replacingOccurrences(of: "'", with: SmartPunctuation.apostrophe)) else { return nil }
+        if let word = russianFinalTap(lower), mayOffer(word, replacing: token) {
+            return withoutAddedCapitals(cased(word, typed: token), typed: token)
+        }
 
         var bestGuess: String?
         var bestScore = Double.greatestFiniteMagnitude

@@ -1007,6 +1007,17 @@ Known gaps in these languages:
 - The decoder's parameters are tuned on English and Spanish, so French, Polish and
   German accuracy is unmeasured.
 
+### Tapping in Russian
+
+On ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ, a final tap one key away from the
+intended letter can shorten a word if the iPhone suggests a shorter
+spelling first. The strip and Space now prefer the full spelling for
+`спасибо`, `хорошо`, `пожалуйста`, `сегодня`, `завтра` and `сейчас`.
+For example, try `спасибл` on ЙЦУКЕН. The iPhone dictionary must accept
+the full spelling and reject the typed one. Valid words, words you kept,
+and blocked suggestions keep their usual protections. This check uses
+the current key positions and runs without a grammar or swipe model.
+
 ### Swiping in Russian
 
 Turn on **Keyboard → Swipe typing**. Touch the first letter, slide through the
