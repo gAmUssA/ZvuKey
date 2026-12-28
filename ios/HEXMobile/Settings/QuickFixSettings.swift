@@ -73,8 +73,23 @@ struct QuickFixSettings: View {
                     example("я уже проверил новая версия")
                 }
             }
+            SettingsSectionHeader(title: "Try Fix Layout")
+            SettingsNote("""
+                Tap Quick Fix, then Fix Layout. Choose the version you meant to type. Only Apply changes your text.
+                """)
+            SettingsCard {
+                example("Ghbdtn")
+                SettingsDivider()
+                example("руддщ")
+                SettingsDivider()
+                example("Privet")
+                SettingsDivider()
+                example("Priwet")
+            }
             SettingsSectionHeader(title: "Try Rewrite")
-            SettingsNote("After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.")
+            SettingsNote("""
+                After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.
+                """)
             SettingsCard {
                 example("В данный момент я проверяю GitHub.")
                 SettingsDivider()

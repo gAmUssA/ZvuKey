@@ -10,6 +10,7 @@ final class QuickFixSession: ObservableObject {
         case unavailable(QuickFixEdit.Unavailable)
         case suggested(QuickFixChecker.Result)
         case result(QuickFixChecker.Result)
+        case layout(QuickFixChecker.Result?, QuickFixLayout.Choice)
         // Keep the manual check for Back. The second value is nil while the rewrite runs.
         case rewrite(QuickFixChecker.Result, QuickFixRewrite.Result?)
         case applied
@@ -17,7 +18,7 @@ final class QuickFixSession: ObservableObject {
         var showsPanel: Bool {
             switch self {
             case .idle, .suggested, .applied: false
-            case .checking, .unavailable, .result, .rewrite: true
+            case .checking, .unavailable, .result, .rewrite, .layout: true
             }
         }
 
@@ -26,10 +27,16 @@ final class QuickFixSession: ObservableObject {
             return false
         }
 
+        var isLayout: Bool {
+            if case .layout = self { return true }
+            return false
+        }
+
         var correction: String? {
             switch self {
             case let .result(result): result.correction
             case let .rewrite(_, result): result?.text
+            case let .layout(_, choice): choice.text
             default: nil
             }
         }
@@ -45,6 +52,7 @@ final class QuickFixSession: ObservableObject {
         }
     }
     private(set) var edit: QuickFixEdit?
+    private(set) var layoutChoices: [QuickFixLayout.Choice] = []
     private let target: KeyboardTextTarget
     private let checker: QuickFixChecker
     private let incognito: () -> Bool
@@ -95,18 +103,44 @@ final class QuickFixSession: ObservableObject {
     }
 
     private var reviewAllowed: Bool {
-        if phase.isRewrite { return rewriteAllowed }
+        if phase.isRewrite || phase.isLayout { return manualToolsAllowed }
         guard let reviewOptions else { return true }
         guard let mode = reviewMode(), engine?.needsLiteralText != true else { return false }
         return mode.allows(reviewOptions)
     }
+}
 
-    private var rewriteAllowed: Bool {
+extension QuickFixSession {
+    private var manualToolsAllowed: Bool {
         !incognito() && engine?.incognito != true && engine?.needsLiteralText != true
     }
 
+    var canFixLayout: Bool {
+        switch phase {
+        case .checking, .result: reviewOptions == nil && !layoutChoices.isEmpty && manualToolsAllowed
+        default: false
+        }
+    }
+
+    func fixLayout() {
+        guard canFixLayout, let first = layoutChoices.first else { return }
+        guard edit?.matches(target) == true else { return dismiss() }
+        let prior: QuickFixChecker.Result?
+        if case let .result(result) = phase { prior = result } else { prior = nil }
+        task?.cancel()
+        task = nil
+        transition(to: .layout(prior, first))
+    }
+
+    func selectLayout(_ layout: QuickFixLayout) {
+        guard case let .layout(prior, _) = phase,
+              let choice = layoutChoices.first(where: { $0.layout == layout }) else { return }
+        guard manualToolsAllowed, edit?.matches(target) == true else { return dismiss() }
+        transition(to: .layout(prior, choice))
+    }
+
     var canRewrite: Bool {
-        guard case .result = phase, reviewOptions == nil, let edit, rewriteAllowed else { return false }
+        guard case .result = phase, reviewOptions == nil, let edit, manualToolsAllowed else { return false }
         return QuickFixRewrite.canOffer(edit.text)
     }
 
@@ -124,7 +158,7 @@ final class QuickFixSession: ObservableObject {
 
     private func validateRewrite() -> Bool {
         guard phase.isRewrite else { return false }
-        guard rewriteAllowed, edit?.matches(target) == true else {
+        guard manualToolsAllowed, edit?.matches(target) == true else {
             dismiss()
             return false
         }
@@ -132,6 +166,11 @@ final class QuickFixSession: ObservableObject {
     }
 
     func backToCheck() {
+        if case let .layout(prior, _) = phase {
+            guard manualToolsAllowed, let edit, edit.matches(target) else { return dismiss() }
+            if let prior { transition(to: .result(prior)) } else { check(edit) }
+            return
+        }
         guard case let .rewrite(original, _) = phase, validateRewrite() else { return }
         task?.cancel()
         task = nil
@@ -176,15 +215,29 @@ final class QuickFixSession: ObservableObject {
         do {
             let captured = try QuickFixEdit(capturing: target)
             edit = captured
-            transition(to: .checking)
-            task = Task { [weak self, checker, text = captured.text] in
-                let result = await checker.check(text)
-                guard !Task.isCancelled, let self else { return }
-                guard self.edit?.matches(self.target) == true else { return self.dismiss() }
-                self.transition(to: .result(result))
+            if manualToolsAllowed {
+                layoutChoices = QuickFixLayout.choices(for: captured.text)
+                if let engine, engine.layout.language == .russianPhonetic {
+                    let preferred: QuickFixLayout = engine.layout.letters == .yaverty ? .verty : .sherty
+                    if let index = layoutChoices.firstIndex(where: { $0.layout == preferred }) {
+                        layoutChoices.insert(layoutChoices.remove(at: index), at: 0)
+                    }
+                }
             }
+            check(captured)
         } catch {
             transition(to: .unavailable(error))
+        }
+    }
+
+    private func check(_ captured: QuickFixEdit) {
+        transition(to: .checking)
+        task = Task { [weak self, checker, text = captured.text] in
+            guard !Task.isCancelled else { return }
+            let result = await checker.check(text)
+            guard !Task.isCancelled, let self else { return }
+            guard self.edit?.matches(self.target) == true else { return self.dismiss() }
+            self.transition(to: .result(result))
         }
     }
 
@@ -212,6 +265,7 @@ final class QuickFixSession: ObservableObject {
         writing = false
         if wrote && !undo {
             applied = correction
+            layoutChoices = []
             reviewOptions = nil
             expire()
             transition(to: .applied)
@@ -233,6 +287,7 @@ final class QuickFixSession: ObservableObject {
         task?.cancel()
         task = nil
         edit = nil
+        layoutChoices = []
         applied = nil
         pendingReview = nil
         reviewOptions = nil

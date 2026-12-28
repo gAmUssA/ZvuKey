@@ -76,6 +76,7 @@ extension QuickFixTests {
         session.refresh()
         _ = try await review(session)
         XCTAssertTrue(session.canRewrite)
+        XCTAssertTrue(session.canFixLayout)
         session.dismiss()
         let offered = expectation(description: "Punctuation offer")
         session.onChange = { [weak session] in
@@ -91,6 +92,8 @@ extension QuickFixTests {
         session.tap()
         XCTAssertFalse(session.canRewrite)
         let dictation = session.phase
+        XCTAssertFalse(session.canFixLayout)
+        session.fixLayout()
         session.rewrite()
         XCTAssertEqual(session.phase, dictation)
         XCTAssertEqual(field.writes, 1)

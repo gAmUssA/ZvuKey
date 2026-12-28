@@ -54,6 +54,27 @@ the keyboard uses the defaults above.
 Try `She go to work.` → `She goes to work.` or
 `Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
 
+### Fix a keyboard layout
+
+If you typed `Ghbdtn` on QWERTY, tap **Quick Fix → Fix Layout** and
+choose **QWERTY → ЙЦУКЕН** for `Привет`. In Russian, use
+**Проверить → Раскладка**. In a narrow strip, look for the two opposite
+arrows. Scroll to compare all available previews. Tap **Apply** to
+replace the text or **Back** to keep reviewing it. **Undo** works as above.
+Your active keyboard stays the same.
+
+Under **Keyboard → Quick Fix → Try Fix Layout**, also try `руддщ` → `hello`,
+`Privet` → `Привет` (ЯШЕРТЫ) and `Priwet` → `Привет` (ЯВЕРТЫ). The
+active phonetic map comes first. These are the same key positions in
+each row, so two keys like `sh` stay two letters. Use Транслит for
+sound combinations.
+
+Fix Layout runs locally from the original selection or sentence. It
+keeps case, spaces, punctuation and emoji. Select a single alphabet.
+Only layouts with a matching key for every letter appear. For example,
+neither `ё` nor `ъ` has a QWERTY letter key. The control stays hidden
+for protected fields, Incognito, literal text and dictation reviews.
+
 ### Shorten a message
 
 1. Select one plain sentence of at least three words and up to 240 characters,

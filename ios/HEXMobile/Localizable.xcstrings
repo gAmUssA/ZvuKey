@@ -1,6 +1,102 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "On iPhone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На iPhone"
+          }
+        }
+      }
+    },
+    "Scroll for more" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滚动查看更多"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листайте вниз"
+          }
+        }
+      }
+    },
+    "Fix Layout" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка"
+          }
+        }
+      }
+    },
+    "Try Fix Layout" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用修正布局"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте сменить раскладку"
+          }
+        }
+      }
+    },
+    "Shows the same keys on English and Russian layouts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示在英语和俄语布局下按相同按键的结果。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, что получилось бы на тех же клавишах в другой раскладке."
+          }
+        }
+      }
+    },
+    "Tap Quick Fix, then Fix Layout. Choose the version you meant to type. Only Apply changes your text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点「快速校对」，然后轻点「修正布局」。选择你想输入的内容。只有轻点「应用」后，文本才会更改。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Проверить», затем «Раскладка». Выберите нужный вариант. Текст изменится, только когда вы нажмёте «Применить»."
+          }
+        }
+      }
+    },
     "Model files" : {
       "localizations" : {
         "zh-Hans" : {
