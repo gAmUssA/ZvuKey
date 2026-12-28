@@ -62,8 +62,9 @@ actor RussianGrammar {
 
     func check(_ sentence: RussianSentence, spelling: RussianSpelling?) -> QuickFixChecker.Result {
         typealias Result = QuickFixChecker.Result
+        let object = RussianCaseForms.directObject(sentence)
         guard let pack, let id = pack.installedID else {
-            return Result(correction: nil, source: .basic, note: .noPack)
+            return Result(correction: object, source: .basic, note: object == nil ? .noPack : nil)
         }
         let state = ParakeetLoadGuard(model: "quickFixRussian", build: Self.build + "/" + id.uuidString)
         if generation != id {
@@ -78,6 +79,7 @@ actor RussianGrammar {
             if let corrected = policy.directObject(sentence) {
                 return Result(correction: corrected, source: .russianForms)
             }
+            if let object { return Result(correction: object, source: .basic) }
             let typo = spelling.flatMap { policy.spelling(sentence, using: $0) }
             if let typo { return Result(correction: typo, source: .russianSpelling) }
             #if ZVUKEY_KEYBOARD || DEBUG

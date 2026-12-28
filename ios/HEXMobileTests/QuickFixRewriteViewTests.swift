@@ -73,6 +73,37 @@ final class QuickFixRewriteViewTests: XCTestCase {
         XCTAssertEqual(field.writes, 0)
     }
 
+    func testLayoutChoicesFitBesideGrammarAndRewrite() async throws {
+        let field = QuickFixTests.Editor("Дети играет в парк")
+        let checker = QuickFixChecker(russian: RussianGrammar(pack: nil)) { _, _ in nil }
+        let session = QuickFixSession(target: field, checker: checker, incognito: { false })
+        await present(session)
+        XCTAssertTrue(session.canRewrite)
+        XCTAssertTrue(session.canFixLayout)
+        XCTAssertEqual(session.phase.correction, "Дети играют в парке")
+        let before = try await render(session, stage: "tools")
+        session.fixLayout()
+        XCTAssertTrue(session.phase.isLayout)
+        XCTAssertFalse(session.canRewrite)
+        let choices = try await render(session, stage: "layout")
+        for (check, preview) in zip(before, choices) { XCTAssertNotEqual(check, preview) }
+        session.backToCheck()
+        XCTAssertEqual(session.phase.correction, "Дети играют в парке")
+        session.dismiss()
+        XCTAssertEqual(field.writes, 0)
+        field.before = "Ghbdtn"
+        await present(session)
+        XCTAssertTrue(session.canFixLayout)
+        _ = try await render(session, stage: "word")
+        session.fixLayout()
+        XCTAssertEqual(session.phase.correction, "Привет")
+        _ = try await render(session, stage: "repair")
+        session.apply()
+        XCTAssertEqual(field.before, "Привет")
+        session.tap()
+        XCTAssertEqual(field.before, "Ghbdtn")
+    }
+
     private func render(_ session: QuickFixSession, stage: String) async throws -> [Data] {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)

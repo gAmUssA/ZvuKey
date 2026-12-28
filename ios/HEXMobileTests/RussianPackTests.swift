@@ -133,7 +133,9 @@ struct RussianPackTests {
         #expect(await checker.check("Дети играет в парке.").correction == "Дети играют в парке.")
         #expect(await checker.check("малако").correction == "молоко")
     }
+}
 
+extension RussianPackTests {
     @Test(.enabled(if: local != nil)) func sentenceChecksUseTheRealPack() async throws {
         let pack = RussianGrammarPack(directory: directory)
         let installer = RussianGrammarInstaller(pack: pack)
@@ -151,6 +153,11 @@ struct RussianPackTests {
             ("я купил красивая машина?", "я купил красивую машину?", .russianForms),
             ("я куплю малако", "я куплю молоко", .russianSpelling),
             ("Дети играет в парк", "Дети играют в парке", .basic),
+            ("письмо была отправлена вчера", "письмо было отправлено вчера", .basic),
+            ("Мы говорили о новый проект.", "Мы говорили о новом проекте.", .basic),
+            ("Мы передали документы наш друг.", "Мы передали документы нашему другу.", .basic),
+            ("Вчера кошка убежал домой!", "Вчера кошка убежала домой!", .basic),
+            ("Отчёт была готова.", "Отчёт был готов.", .basic),
             ("Я купил красивая машина.", "Я купил красивую машину.", .russianForms),
             ("Она прочитала интересная книга.", "Она прочитала интересную книгу.", .russianForms),
             ("Он вернулся из школа.", "Он вернулся из школы.", .russianGrammar),
@@ -169,6 +176,10 @@ struct RussianPackTests {
             "мы идём гулять в парк", "я в пути", "сегодня я дома!", "Привет, я в парке",
             "Я вчера ходить в магазин.", "Это мой новый дом.", "Анна не придёт сегодня.",
             "Доктор сказала правду.", "Не хочу.", "Дети играют в Zoom.", "Было −15 градусов.",
+            "Письмо отправила сестра.", "Его письма не было.", "Дверь было видно издалека.",
+            "Брат вернулся поздно.", "Она любит свою работу.", "Я горжусь своей дочерью.",
+            "Вчера было холодно.", "Сегодня мама дома.", "Мы поехали с другом.",
+            "Она уже вернулась домой.", "Мы передали документы нашему другу.",
             "Она живёт в Москве.", "Мы встретимся в 10:30.", "Они уже дома! 😊"
         ] {
             let result = await checker.check(protected)
@@ -187,6 +198,8 @@ struct RussianPackTests {
         #expect(skipped.note == .limited)
         #expect(await low.check("мама купил хлеб").note == .limited)
         #expect(await low.check("Дети играет в парк").correction == "Дети играют в парке")
+        #expect(await low.check("письмо была отправлена").correction == "письмо было отправлено")
+        #expect(await low.check("Я взял синяя ручка.").correction == "Я взял синюю ручку.")
         #expect(await low.check("малако").correction == "молоко")
         #expect(await low.check("Она пришел домой.").correction == "Она пришла домой.")
         #expect(throws: RussianGrammarPack.Failure.memory) {

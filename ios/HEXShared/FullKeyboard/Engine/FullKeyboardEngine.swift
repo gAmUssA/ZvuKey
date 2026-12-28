@@ -1077,7 +1077,7 @@ final class FullKeyboardEngine {
     // MARK: - Typing
 
     /// `down`: where a tap's finger went down, for Adaptive touch (nil for a slide from shift).
-    private func commitCharacter(_ key: KeyboardKey, at point: CGPoint, down: CGPoint? = nil) {
+    func commitCharacter(_ key: KeyboardKey, at point: CGPoint, down: CGPoint? = nil) {
         guard let character = key.character else { return }
         if typeComposedCharacter(character) { return }
         // The Dvorak punctuation keys' symbols follow a shift you pressed, or caps lock, not
@@ -1281,7 +1281,7 @@ final class FullKeyboardEngine {
         return taps.count == tokenTaps.count && !taps.isEmpty ? taps : nil
     }
 
-    private func commitAccentSelection(_ chosen: String) {
+    func commitAccentSelection(_ chosen: String) {
         spaceBeforeNextWord(chosen)
         if layerState.layer == .letters {
             shift.didType()

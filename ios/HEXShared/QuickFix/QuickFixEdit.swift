@@ -91,7 +91,20 @@ struct QuickFixEdit {
         tokenizer.string = window
         let ranges = tokenizer.tokens(for: window.startIndex..<window.endIndex)
         guard let start = ranges.last?.lowerBound else { throw .selectText }
-        return String(window[start...])
+        let span = String(window[start...])
+        // The tokenizer can join a lowercase Russian chat draft to a preceding sentence.
+        // Allow a full word before the period, never initials, short forms or a literal.
+        guard span.contains(". "), !QuickFixChecker.containsLiteral(span), QuickFixChecker.language(of: span) == "ru",
+              let last = span.lastIndex(where: \.isLetter), let dot = span[..<last].lastIndex(of: ".") else {
+            return span
+        }
+        let word = span[..<dot].reversed().prefix(while: \.isLetter).reversed()
+        let tail = span[span.index(after: dot)...]
+        let draft = tail.drop(while: { $0 == " " })
+        guard word.count >= 4, word.last?.isLowercase == true,
+              !["напр", "проф", "прим", "акад"].contains(String(word).lowercased()),
+              tail.first == " ", draft.first?.isLowercase == true else { return span }
+        return String(draft)
     }
 
     func belongs(to target: KeyboardTextTarget) -> Bool {

@@ -217,9 +217,14 @@ extension FullKeyboardEngineTests {
     func testVoiceOverReadsEachPadInOrderAndItsKeysType() throws {
         useWideDuo(bothSides: true)
         let plane = KeyboardKeyPlaneView(engine: engine)
-        XCTAssertNil(plane.accessibilityElements)
-        openKeypad()
-        let keys = try XCTUnwrap(plane.accessibilityElements as? [KeypadAccessibilityKey])
+        let letters = try XCTUnwrap(plane.accessibilityElements as? [UIAccessibilityElement])
+        let numbers = try XCTUnwrap(letters.first { $0.accessibilityLabel == "Numbers" })
+        XCTAssertTrue(numbers.accessibilityActivate())
+        XCTAssertEqual(engine.layout.layer, .numbers)
+        let digits = try XCTUnwrap(plane.accessibilityElements as? [UIAccessibilityElement])
+        XCTAssertTrue(try XCTUnwrap(digits.first { $0.accessibilityLabel == "Keypad" }).accessibilityActivate())
+        XCTAssertFalse(numbers.accessibilityActivate())
+        let keys = try XCTUnwrap(plane.accessibilityElements as? [KeyboardAccessibilityKey])
         let labels = keys.compactMap(\.accessibilityLabel)
         let half = labels.count / 2
         XCTAssertEqual(Array(labels.prefix(half)), Array(labels.suffix(half)))
@@ -230,7 +235,10 @@ extension FullKeyboardEngineTests {
         XCTAssertTrue(keys[3].accessibilityActivate())
         XCTAssertEqual(target.text, "1")
         XCTAssertTrue(try XCTUnwrap(keys.first { $0.accessibilityLabel == "Letters" }).accessibilityActivate())
-        XCTAssertNil(plane.accessibilityElements)
+        let returned = try XCTUnwrap(plane.accessibilityElements as? [UIAccessibilityElement])
+        XCTAssertFalse(keys[0].accessibilityActivate())
+        XCTAssertTrue(try XCTUnwrap(returned.first { $0.accessibilityLabel == "q" }).accessibilityActivate())
+        XCTAssertEqual(target.text, "1q")
         XCTAssertEqual(engine.layout.layer, .letters)
     }
 }

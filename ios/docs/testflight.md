@@ -251,6 +251,56 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
+### Upgrade from build 16 to build 17
+
+Install over build 16. Open the app normally. Check that **What's new** appears
+once and that keyboard layouts, placement, Incognito, report consent, speech
+models and installed packs are unchanged. These five changes need no download.
+
+1. In Notes, select `Ghbdtn`. In [Fix Layout](keyboard.md#fix-a-keyboard-layout),
+   preview `Привет` on ЙЦУКЕН. Go back, apply it and undo it. Try
+   `руддщ` in reverse. For phonetic layouts, try `Privet` on ЯШЕРТЫ and
+   `Priwet` on ЯВЕРТЫ. Check the compact bar too. A changed selection,
+   password field, mixed alphabet or Incognito must prevent the layout edit.
+2. With autocorrection on, tap `спасибл` and Space on ЙЦУКЕН. Look for
+   `спасибо`. Repeat after switching apps. Try undoing it and check that a
+   rejected change stays rejected. Check the same keys with autocorrection off.
+3. Try [Russian Quick Fix](russian-grammar.md) in a chat and in the practice
+   field, with and without Proofbird. Check that `Всё хорошо. письмо была
+   отправлена вчера` changes only the last sentence after Apply. Check
+   `Его письма не было.` and `Дверь открыл сосед.` for unwanted changes.
+4. With [VoiceOver](keyboard.md#typing-with-voiceover), explore English and Russian,
+   joined and split. Type on each side, try the actions on е, ь, Shift and
+   Space, then switch to numbers, symbols and the keypad. In Транслит,
+   type s and listen to h. Check that each activation inserts text only once.
+5. On an older phone, run the [guided test](dictation.md#guided-dictation-test)
+   in Notes. Try one sample twice, then repeat in the other language with
+   a supported model. Record the actual model and any fallback. Check that a
+   canceled attempt cannot count twice and a failed result can be retried.
+   Check that turning reports off removes the latest entry.
+
+### What to Test in build 17
+
+English
+
+> - Wrong keyboard? Type Ghbdtn, tap Quick Fix, then Fix Layout. Choose ЙЦУКЕН to preview Привет. Try Apply and Undo.
+> - On the Russian keyboard, type спасибл and press Space. With autocorrect on, look for спасибо.
+> - Try Quick Fix on письмо была отправлена вчера. Look for письмо было отправлено вчера. Try it in a chat without downloading a pack.
+> - With VoiceOver, type on both sides of the split keyboard. Try the actions on е and ь for ё and ъ.
+> - On an older iPhone, open Dictation → Keyboard diagnostics → Guided dictation test. If you opt in, read the same sample twice in Notes. Check the model, memory and time after Stop.
+>
+> Please include your iPhone model, iOS version and layout in feedback. Use only sample text in screenshots.
+
+Russian
+
+> - Забыли сменить раскладку? Наберите Ghbdtn, нажмите «Проверить», затем «Раскладка». Выберите ЙЦУКЕН. Должно появиться «Привет». Примените и отмените замену.
+> - С включённой автокоррекцией наберите «спасибл» на ЙЦУКЕН и нажмите пробел. Получилось «спасибо»?
+> - В чате наберите «письмо была отправлена вчера» и нажмите «Проверить». Ожидаем «письмо было отправлено вчера». Пакет скачивать не нужно.
+> - С VoiceOver попробуйте обе половины разделённой клавиатуры. Найдите «ё» и «ъ» в действиях клавиш «е» и «ь».
+> - На старом iPhone откройте «Диктовка» → «Диагностика клавиатуры» → «Проверка диктовки». По желанию включите отчёты и дважды продиктуйте одну фразу в «Заметках». Сравните модель, доступную память и время ожидания после нажатия «Стоп».
+>
+> В отзыве укажите модель iPhone, версию iOS и раскладку. Для скриншотов используйте только тестовые фразы.
+
 ### Upgrade from build 15 to build 16
 
 Install build 16 over build 15. Keep the existing keyboard, model selection,

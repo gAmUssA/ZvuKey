@@ -54,6 +54,27 @@ the keyboard uses the defaults above.
 Try `She go to work.` → `She goes to work.` or
 `Я незнаю как это сделать.` → `Я не знаю, как это сделать.`
 
+### Fix a keyboard layout
+
+If you typed `Ghbdtn` on QWERTY, tap **Quick Fix → Fix Layout** and
+choose **QWERTY → ЙЦУКЕН** for `Привет`. In Russian, use
+**Проверить → Раскладка**. In a narrow strip, look for the two opposite
+arrows. Scroll to compare all available previews. Tap **Apply** to
+replace the text or **Back** to keep reviewing it. **Undo** works as above.
+Your active keyboard stays the same.
+
+Under **Keyboard → Quick Fix → Try Fix Layout**, also try `руддщ` → `hello`,
+`Privet` → `Привет` (ЯШЕРТЫ) and `Priwet` → `Привет` (ЯВЕРТЫ). The
+active phonetic map comes first. These are the same key positions in
+each row, so two keys like `sh` stay two letters. Use Транслит for
+sound combinations.
+
+Fix Layout runs locally from the original selection or sentence. It
+keeps case, spaces, punctuation and emoji. Select a single alphabet.
+Only layouts with a matching key for every letter appear. For example,
+neither `ё` nor `ъ` has a QWERTY letter key. The control stays hidden
+for protected fields, Incognito, literal text and dictation reviews.
+
 ### Shorten a message
 
 1. Select one plain sentence of at least three words and up to 240 characters,
@@ -105,6 +126,12 @@ You can also check a fragment such as `после работа` → `после 
 or a request like `Когда закончишь напиши в Slack`. In the request,
 Quick Fix suggests a comma after `закончишь` and keeps the product name.
 
+Try the same checks in a normal chat. Put the cursor at the end of
+`письмо была отправлена вчера`. The preview should show
+`письмо было отправлено вчера`. With `Мы говорили о новый проект.`,
+look for `Мы говорили о новом проекте.` Both work offline without a
+download. You can select just the phrase if the app exposes more text.
+
 To check more sentences, download the
 [Russian grammar pack](russian-grammar.md) on this screen. You can choose
 Wi-Fi only, cancel the download or remove the pack later.
@@ -112,9 +139,10 @@ Wi-Fi only, cancel the download or remove the pack later.
 You can start a Russian message in lowercase and leave off the final
 period. **Russian grammar · Proofbird** checks word endings and agreement,
 as in `мама купил хлеб` → `мама купила хлеб`.
-**Russian word forms** can change both the adjective and noun in
-`Я купил красивая машина.` → `Я купил красивую машину.` Try it with
-a time expression too, as in `я уже проверил новая версия`.
+Built-in checks already handle common phrases such as
+`Я купил красивая машина.` → `Я купил красивую машину.`
+**Russian word forms** adds more words and time expressions.
+Try `я уже проверил новая версия` with the pack.
 A check may catch only one of several errors. Review the whole sentence
 before applying.
 
@@ -986,6 +1014,31 @@ Known gaps in these languages:
 - The decoder's parameters are tuned on English and Spanish, so French, Polish and
   German accuracy is unmeasured.
 
+### Typing with VoiceOver
+
+Move through each row from left to right, including across the gap on a
+split keyboard. Activate a key to type. Shift announces its state and
+changes the letter labels. The Return key follows the field, for example
+**Send** or **Search**. On Транслит, focus on **h** after typing **s**
+to hear the new Russian result **ш**. URL and email fields keep Latin keys.
+
+Use VoiceOver’s Actions rotor for alternatives on a key, including **ё** on
+**е**, **ъ** on **ь**, and the visible corner symbols. Choose **Caps Lock**
+on Shift to lock capitals. Activate Shift to release it. Space announces
+the typing language. If you enabled several layouts, its **Next language**
+and **Previous language** actions switch between them without typing a space.
+
+### Tapping in Russian
+
+On ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ, a final tap one key away from the
+intended letter can shorten a word if the iPhone suggests a shorter
+spelling first. The strip and Space now prefer the full spelling for
+`спасибо`, `хорошо`, `пожалуйста`, `сегодня`, `завтра` and `сейчас`.
+For example, try `спасибл` on ЙЦУКЕН. The iPhone dictionary must accept
+the full spelling and reject the typed one. Valid words, words you kept,
+and blocked suggestions keep their usual protections. This check uses
+the current key positions and runs without a grammar or swipe model.
+
 ### Swiping in Russian
 
 Turn on **Keyboard → Swipe typing**. Touch the first letter, slide through the
@@ -1641,10 +1694,8 @@ secure one (a PIN): it brings its own keyboard there, as it always did. `type="n
 asks for `.numbersAndPunctuation` and keeps the 123 page. The pad is a field kind of its own
 (`KeyboardFieldKind.numberPad`, `.decimalPad`) that takes no words: no suggestions,
 autocorrect, swipe, Learn how I type or Adaptive touch, and typing logs name the field as such.
-VoiceOver reads the pad's keys row by row (`makeKeypadElements`); ZvuKey's other pages have no
-VoiceOver elements yet. Unit tests (`KeyboardLayoutTests`, `FullKeyboardEngineTests`,
-`ShiftStateMachineTests`) and simulator screenshots beside Apple's; no physical iPhone run
-checks it.
+VoiceOver reads the pad's keys row by row. With two pads it finishes the first
+pad before reading the second.
 
 **Keypad in an ordinary field (ZvuKey).** The 123 and #+= pages of a text or web search field
 have a keypad key at the start of the space bar, a letter wide. It opens the pad as a page
@@ -1654,8 +1705,8 @@ and the bottom row is ABC, 0, the region's separator and return. The pad stays u
 and return. ABC goes back to the letters in the same language and arrangement, and another
 field starts on its own first page. The finger that opens or closes the pad can't slide onto a
 digit or letter. Where iOS needs a globe it shares the hyphen's cell. URL and email fields, whose
-bottom row is full, and iPads don't have the key. The letters page is unchanged. VoiceOver can
-read the pad but not reach it from the letters, whose keys it can't read yet.
+bottom row is full, and iPads don't have the key. With VoiceOver, activate
+**Numbers → Keypad** to open the pad and **Letters** to return.
 
 **Keypad on both sides (ZvuKey).** On the Duo unfolded upright with its keyboard split, Settings ›
 Keyboard › Keypad on both sides (off by default, `settings.keyboardKeypadOnBothSides`, App

@@ -9,8 +9,17 @@ struct QuickFixPanel: View {
         session.phase.correction
     }
 
+    private var title: LocalizedStringKey {
+        if session.phase.isLayout { return "Fix Layout" }
+        return session.phase.isRewrite ? "Rewrite" : "Quick Fix"
+    }
+
+    private var canGoBack: Bool { session.phase.isRewrite || session.phase.isLayout }
+
     private var subtitle: LocalizedStringKey {
         switch session.phase {
+        case .layout where compact && session.layoutChoices.count > 1:
+            return "Scroll for more"
         case .rewrite(_, .suggestion(_, .model)):
             return "On-device model"
         case .rewrite(_, .suggestion(_, .rules)):
@@ -44,11 +53,11 @@ struct QuickFixPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .id(session.phase.isRewrite)
+            .id(canGoBack)
         }
         .background(Color(uiColor: .secondarySystemBackground))
         .accessibilityAction(.escape) {
-            if session.phase.isRewrite { session.backToCheck() } else { session.dismiss() }
+            if canGoBack { session.backToCheck() } else { session.dismiss() }
         }
     }
 
@@ -64,11 +73,12 @@ struct QuickFixPanel: View {
             .accessibilityLabel("Dismiss")
             .accessibilityIdentifier("quickFix.dismiss")
             VStack(alignment: .leading, spacing: 1) {
-                Text(session.phase.isRewrite ? "Rewrite" : "Quick Fix").font(.headline)
+                Text(title).font(.headline)
                 ViewThatFits(in: .horizontal) {
                     Text(subtitle).fixedSize()
                     if case let .result(result) = session.phase, result.source == .basic, result.note == nil {
-                        Text("Basic check")
+                        Text("Basic check").fixedSize()
+                        Text("On iPhone")
                     } else {
                         Text(subtitle)
                     }
@@ -80,7 +90,11 @@ struct QuickFixPanel: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            if session.canRewrite || session.phase.isRewrite {
+            if session.canFixLayout {
+                FixLayoutButton(action: session.fixLayout)
+                    .padding(.trailing, correction == nil && !session.canRewrite ? 12 : 4)
+            }
+            if session.canRewrite || canGoBack {
                 QuickFixRewriteButton(session: session)
                     .padding(.trailing, correction == nil ? 12 : 4)
             }
@@ -115,6 +129,12 @@ struct QuickFixPanel: View {
                 ProgressView()
                 Text("Checking grammar…")
             }
+            if let edit = session.edit { original(edit) }
+        case let .layout(_, selected):
+            QuickFixLayoutChoices(
+                choices: session.layoutChoices, selected: selected.layout,
+                compact: compact, choose: session.selectLayout
+            )
             if let edit = session.edit { original(edit) }
         case let .rewrite(_, response):
             if let edit = session.edit {
@@ -185,7 +205,9 @@ struct QuickFixPanel: View {
 
     @ViewBuilder private func original(_ edit: QuickFixEdit) -> some View {
         let title = originalTitle(edit)
-        let text = correction.map { Self.highlight(edit.text, comparedTo: $0, removed: true) }
+        let text = session.phase.isLayout ? nil : correction.map {
+            Self.highlight(edit.text, comparedTo: $0, removed: true)
+        }
         if compact, case .result(let result) = session.phase, result.choices.count > 1 {
             HStack {
                 Text(title).font(.caption).foregroundStyle(.secondary)
@@ -212,7 +234,9 @@ struct QuickFixPanel: View {
         }
         .accessibilityElement(children: .combine)
     }
+}
 
+extension QuickFixPanel {
     /// Show an inserted comma without crossing out the word beside it. If only
     /// spacing changed, compare intact words so «Привет !» still shows an edit.
     static func highlight(

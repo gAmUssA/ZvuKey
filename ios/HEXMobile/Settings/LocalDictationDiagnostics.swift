@@ -32,22 +32,26 @@ struct LocalDictationDiagnosticsPage: View {
     var body: some View {
         SettingsPageScaffold(title: "Keyboard diagnostics") {
             SettingsCard {
-                SettingsToggleRow(
-                    title: String(localized: "Keep the latest report"),
-                    detail: String(localized: "Available for 24 hours. Turning this off deletes the report."),
-                    isOn: Binding(get: { enabled }, set: {
-                        reports.enabled = $0
-                        refresh()
-                    }),
-                    allowsLabelTap: true
-                )
-                .accessibilityIdentifier("diagnostics.enabled")
+                LocalReportToggle(reports: reports, enabled: enabled, refresh: refresh)
             }
             SettingsNote("""
                 Only local dictation from the keyboard is included. ZvuKey skips Incognito, protected fields \
                 and relay requests. Reports contain no audio or text from your messages.
                 """)
                 .padding(.horizontal, 16)
+            SettingsCard {
+                NavigationLink {
+                    GuidedDictationPage(reports: reports)
+                } label: {
+                    SettingsLinkLabel(
+                        title: String(localized: "Guided dictation test"),
+                        detail: String(localized: "Compare two attempts on this iPhone."),
+                        icon: "stopwatch"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("diagnostics.guide")
+            }
             if enabled {
                 SettingsSectionHeader(title: "Latest report")
                 if let report {
@@ -61,6 +65,7 @@ struct LocalDictationDiagnosticsPage: View {
                 }
             }
         }
+        .onAppear { refresh() }
         .task(id: scenePhase) {
             guard scenePhase == .active else {
                 report = nil
@@ -86,14 +91,8 @@ struct LocalDictationDiagnosticsPage: View {
     @ViewBuilder
     private func reportCard(_ report: LocalDictationReport) -> some View {
         SettingsCard {
-            ForEach(report.rows, id: \.title) { row in
-                LabeledContent(row.title, value: row.value)
-                    .foregroundStyle(HexTheme.textBase, HexTheme.textMuted)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 44)
-                SettingsDivider()
-            }
+            LocalReportRows(report: report)
+            SettingsDivider()
             ShareLink(item: report.shareText) {
                 Label("Share report", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -108,6 +107,55 @@ struct LocalDictationDiagnosticsPage: View {
                 .frame(maxWidth: .infinity, minHeight: 48)
         }
         .accessibilityIdentifier("diagnostics.clear")
+    }
+}
+
+struct LocalReportToggle: View {
+    let reports: LocalDictationReports
+    let enabled: Bool
+    let refresh: () -> Void
+
+    var body: some View {
+        SettingsToggleRow(
+            title: String(localized: "Keep the latest report"),
+            detail: String(localized: "Available for 24 hours. Turning this off deletes the report."),
+            isOn: Binding(get: { enabled }, set: {
+                reports.enabled = $0
+                refresh()
+            }),
+            allowsLabelTap: true
+        )
+        .accessibilityIdentifier("diagnostics.enabled")
+    }
+}
+
+struct LocalReportRows: View {
+    let report: LocalDictationReport
+
+    var body: some View {
+        let rows = report.rows
+        ForEach(rows, id: \.title) { row in
+            if row.title != rows.first?.title { SettingsDivider() }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    Text(row.title).fixedSize()
+                    Spacer(minLength: 0)
+                    Text(row.value).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(row.title).font(.subheadline).foregroundStyle(HexTheme.textMuted)
+                    Text(row.value)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(HexTheme.textBase)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(row.title)
+            .accessibilityValue(row.value)
+        }
     }
 }
 

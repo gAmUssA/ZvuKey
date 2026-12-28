@@ -63,18 +63,37 @@ struct QuickFixSettings: View {
                 SettingsDivider()
                 example("Дети играет в парк")
                 SettingsDivider()
+                example("письмо была отправлена вчера")
+                SettingsDivider()
+                example("Мы говорили о новый проект.")
+                SettingsDivider()
+                example("Я купил красивая машина.")
+                SettingsDivider()
                 example("Когда закончишь напиши в Slack")
                 if downloads.installed {
                     SettingsDivider()
                     example("мама купил хлеб")
                     SettingsDivider()
-                    example("Я купил красивая машина.")
-                    SettingsDivider()
                     example("я уже проверил новая версия")
                 }
             }
+            SettingsSectionHeader(title: "Try Fix Layout")
+            SettingsNote("""
+                Tap Quick Fix, then Fix Layout. Choose the version you meant to type. Only Apply changes your text.
+                """)
+            SettingsCard {
+                example("Ghbdtn")
+                SettingsDivider()
+                example("руддщ")
+                SettingsDivider()
+                example("Privet")
+                SettingsDivider()
+                example("Priwet")
+            }
             SettingsSectionHeader(title: "Try Rewrite")
-            SettingsNote("After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.")
+            SettingsNote("""
+                After Quick Fix, tap Rewrite to shorten the original. Compare both versions before tapping Apply.
+                """)
             SettingsCard {
                 example("В данный момент я проверяю GitHub.")
                 SettingsDivider()

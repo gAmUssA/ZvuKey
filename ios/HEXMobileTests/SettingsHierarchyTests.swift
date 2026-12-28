@@ -293,6 +293,23 @@ final class SettingsHierarchyTests: XCTestCase {
     }
 
     @MainActor
+    func testBuildSeventeenShowsFiveChangesOnceAfterTheModelFilesUpdate() throws {
+        let previous = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 16))
+        let current = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 17))
+        XCTAssertEqual(previous.id, "1.0.0+16")
+        XCTAssertEqual(current.id, "1.0.0+17")
+        XCTAssertEqual(current.items.map { String(localized: $0.title) }, [
+            String(localized: "Fix Layout"), String(localized: "More Russian grammar checks"),
+            String(localized: "Russian autocorrect"), String(localized: "Type with VoiceOver"),
+            String(localized: "Guided dictation test")
+        ])
+        WhatsNew.markSeen(previous, defaults: defaults)
+        XCTAssertEqual(WhatsNew.decideAtLaunch(current, defaults: defaults, firstRun: false), current)
+        WhatsNew.markSeen(current, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(current, defaults: defaults, firstRun: false))
+    }
+
+    @MainActor
     func testEveryWhatsNewItemHasAUniqueSymbolAndCopy() {
         for release in WhatsNew.releases {
             XCTAssertFalse(release.items.isEmpty)
