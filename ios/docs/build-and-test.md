@@ -183,6 +183,33 @@ timings. Don't save audio, screenshots of chats or personal text.
 The [compact model comparison](../benchmark/dictation/phone-replay.md)
 requires a development test host. It adds no model to TestFlight.
 
+## Build and check TinyASR Lite
+
+XcodeGen runs [tinyasr-runtime.py](../scripts/tinyasr-runtime.py). On first
+generation it retrieves the selected upstream source from GitHub and
+SHA-256-pinned Rust compiler and standard library components from
+`static.rust-lang.org`. It extracts them in an isolated directory and
+builds static libraries for arm64 devices and the host simulator architecture.
+No system Rust installation or model download is needed. Build inputs,
+receipts, headers and libraries live under `ios/build/tinyasr-runtime/`.
+Regenerate after any change to the pins, adapter or C header. A damaged
+source cache or archive stops generation and needs to be removed first.
+
+From `ios/`, run the following integrity checks without downloading a model.
+The last three commands use a local Rust installation supporting edition 2024.
+
+```sh
+uv run --no-project --no-python-downloads --python '>=3.12' python -I scripts/test_tinyasr_runtime.py
+cd TinyASR
+cargo fmt --check
+cargo clippy --locked --offline --all-targets --all-features -- -D warnings
+cargo test --locked --offline --test panels
+```
+
+Then run the [synthetic speech tests](../benchmark/dictation/README.md#tinyasr-lite)
+with the pinned English, Russian and Ukrainian pack. For the physical
+keyboard, see [setup and device checks](dictation.md#tinyasr-lite).
+
 ## Check GigaAM with synthetic speech
 
 Xcode resolves the [app package](../TranscribeCpp/Package.swift) to the

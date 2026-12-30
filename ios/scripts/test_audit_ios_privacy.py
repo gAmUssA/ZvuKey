@@ -17,6 +17,7 @@ class PrivacyGateTests(unittest.TestCase):
     def test_model_downloads_are_never_in_the_bundle(self):
         for in_extension in (True, False):
             for name in (
+                "en-ru-uk.tzf", "model.TZF.GZ", "silero_vad.onnx.gz", "model.zkpanels.partial",
                 "model.gguf", "model.GGUF", "model.gguf.partial", "model.ORT", "model.onnx", "model.ort.partial",
                 "ZvuKey-Russian-v1.zip", "pieces.dat", "verbs.dat", "morphology.dat", "edits.json", "ort.nupkg",
                 "vectors", "vectors.partial", "labels.onnx", "rupunct_small_int8.onnx",
@@ -26,7 +27,7 @@ class PrivacyGateTests(unittest.TestCase):
             audit.audit_model_resource(pathlib.Path("ru-swipe.hextm"), in_extension=in_extension)
 
     def test_dynamic_speech_decoder_is_host_only(self):
-        for name in ("CTranscribe.framework", "GigaAMNotices.txt", "ONNXRuntimeNotices.txt"):
+        for name in ("CTranscribe.framework", "GigaAMNotices.txt", "ONNXRuntimeNotices.txt", "TinyASRNotices.txt"):
             path = pathlib.Path(name)
             audit.audit_model_resource(path, in_extension=False)
             with self.subTest(name=name), self.assertRaises(AssertionError):

@@ -72,13 +72,32 @@ def generate(destination: Path, alternate: bool = False) -> None:
     print(f"Prepared {len(cases)} synthetic clips in {destination}")
 
 
+def generate_tinyasr(destination: Path) -> None:
+    phrases = (
+        ("ru", "Milena", "Привет, как у тебя дела?"),
+        ("en", "Samantha", "Can you check the build before the meeting?"),
+        ("uk", "Lesya", "Привіт, як у тебе справи?"),
+    )
+    destination.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as temporary:
+        for code, voice, phrase in phrases:
+            pcm = render(Path(temporary), phrase, voice, 155)
+            (destination / f"{code}.pcm").write_bytes(pcm)
+    print(f"Prepared three synthetic TinyASR clips in {destination}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tinyasr", action="store_true", help="Write three raw mono 16 kHz PCM16 samples")
+    mode.add_argument(
         "--alternate",
         action="store_true",
         help="Use Daniel and paired language switches",
     )
     options = parser.parse_args()
-    generate(options.destination, options.alternate)
+    if options.tinyasr:
+        generate_tinyasr(options.destination)
+    else:
+        generate(options.destination, options.alternate)

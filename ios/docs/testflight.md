@@ -35,8 +35,10 @@ For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
 Run from the repository root, then stay in `ios/` for the rest of this guide.
 Use a clean checkout with no personal settings for the simplest rehearsal.
 The simulator and archive need network access on the first run for the pinned
-Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech)
-and [ONNX Runtime](russian-grammar.md#building-the-app). The optional
+Swift dependencies, [CPU-only keyboard decoder](build-and-test.md#check-gigaam-with-synthetic-speech),
+[ONNX Runtime](russian-grammar.md#building-the-app) and the
+[TinyASR runtime](build-and-test.md#build-and-check-tinyasr-lite).
+The optional
 [Russian grammar pack](russian-grammar.md#verification) has a separate
 GitHub release. For [dictation review](russian-dictation-review.md#verification),
 check the two pinned RUPunct files as well. Run the live installer tests
@@ -250,6 +252,34 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### Upgrade from build 17 to build 18
+
+Planned checks for [TinyASR Lite](dictation.md#tinyasr-lite). Keep the
+same bundle IDs. Install over build 17 and verify that typing, model
+choices and diagnostics consent survive. No Lite files should appear
+until you request a download. Run the [synthetic tests](../benchmark/dictation/README.md#tinyasr-lite)
+before distribution. Check cancel, removal, reinstallation and the Off
+state after a fresh download. Try a phone with little available memory.
+Check that switching fields while talking never inserts text elsewhere.
+
+### What to Test in build 18
+
+English
+
+> - On iOS 26 or later, open ZvuKey → Dictation → TinyASR Lite (Experimental). Download the 35 MB pack and choose Russian, English or Ukrainian. End the mic session in ZvuKey.
+> - In Notes, tap the waveform and say a short sentence. Tap the checkmark to insert it. On the full keyboard, slide from the waveform and tap Language to try a different language.
+> - Try again offline. Check names, punctuation and pauses. For mixed Russian and English, keep using GigaAM. Choose Off to restore your usual keyboard model.
+> - In Ukrainian, repeat «Привіт, як у тебе справи?» with pauses. Check whether «Привіт» changes to «Привід».
+> - On older iPhones, try Dictation → Keyboard diagnostics → Guided dictation test. Please report your iPhone model, iOS version, recognizer and time after Stop. Leave out recordings and personal messages.
+
+Русский
+
+> - В iOS 26 и новее откройте ZvuKey → Диктовка → TinyASR Lite (эксперимент). Скачайте пакет (35 МБ) и выберите русский, английский или украинский язык. Завершите сеанс микрофона в ZvuKey.
+> - В «Заметках» нажмите на значок звуковой волны и произнесите короткую фразу. Нажмите галочку для вставки. На полной клавиатуре проведите пальцем от значка волны и нажмите «Язык», чтобы сменить язык диктовки.
+> - Повторите без интернета. Проверьте имена, пунктуацию и паузы. Для фраз на русском и английском одновременно лучше оставить GigaAM. Пункт «Выкл.» вернёт обычную модель клавиатуры.
+> - На украинском несколько раз произнесите «Привіт, як у тебе справи?» с паузами. Проверьте, не заменяет ли клавиатура «Привіт» на «Привід».
+> - На старом iPhone попробуйте тест в разделе «Диктовка» → «Диагностика клавиатуры». Сообщите модель iPhone, версию iOS, название модели распознавания и время после остановки. Не отправляйте записи и личные сообщения.
 
 ### Upgrade from build 16 to build 17
 

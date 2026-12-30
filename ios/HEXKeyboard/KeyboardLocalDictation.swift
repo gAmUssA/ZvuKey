@@ -17,6 +17,7 @@ final class KeyboardLocalDictation {
         let id: String
         let document: UUID?
         var devLanguage: String?
+        var tiny: TinyASRRequest?
         let englishOnce: Bool
         var preferences: DictationPipeline.Preferences
         var interrupted = false
@@ -176,7 +177,10 @@ final class KeyboardLocalDictation {
             Self.releaseGeneration &+= 1
             Self.warmDucking.end()
         }
-        if session.job !== next.job { session.job?.stream?.cancel() }
+        if session.job !== next.job {
+            session.job?.stream?.cancel()
+            session.job?.tiny?.stream?.cancel()
+        }
         session = next
         if next.isHoldingAudioSession {
             Self.activeAudioHolders.insert(ownerID)
@@ -249,7 +253,17 @@ final class KeyboardLocalDictation {
     var astraField: () -> AstraField? = { nil }
     var onEnglishRetry: (() -> Void)?
 
+    private func verifyTinyField() -> Bool {
+        guard let request = session.job?.tiny else { return true }
+        guard request.matches(field: astraField(), language: TinyASRSettings().preferred) else {
+            cancel()
+            return false
+        }
+        return true
+    }
+
     func checkAstraField() {
+        guard verifyTinyField() else { return }
         session.job?.feedback?.check(astraField())
         guard let job = session.job, let route = job.route,
               route.permitted || route.context.keyboardHints == true else { return }
@@ -302,6 +316,20 @@ final class KeyboardLocalDictation {
     // The availability poll runs during typing. Probe the file at most once a
     // second while opted in, then recheck on the actual capture request.
     private var devCheck: (at: TimeInterval, ready: Bool)?
+    private var tinyCheck: (at: TimeInterval, ready: Bool)?
+    private static let noteTinyLaunch: Void = TinyASRSettings().loadGuard.noteLaunch()
+
+    var tinyLanguage: TinyASRLanguage? {
+        if let current = session.job?.tiny { return current.language }
+        let settings = TinyASRSettings()
+        guard settings.language != nil else { return nil }
+        _ = Self.noteTinyLaunch
+        let now = Date.timeIntervalSinceReferenceDate
+        if let tinyCheck, now - tinyCheck.at < 1 { return settings.active(hasFiles: tinyCheck.ready) }
+        let ready = TinyASRPack.shared?.hasFiles == true
+        tinyCheck = (now, ready)
+        return settings.active(hasFiles: ready)
+    }
 
     var hasDevCopy: Bool {
         let now = Date.timeIntervalSinceReferenceDate
@@ -317,6 +345,7 @@ final class KeyboardLocalDictation {
     private func isCapturing(_ jobID: String) -> Bool { phase.isCapturing(jobID) }
 
     func snapshot(now: TimeInterval) -> KeyboardSnapshot? {
+        guard verifyTinyField() else { return nil }
         if case .failed(_, let until) = session, until <= now {
             setSession(.idle)
             return nil
@@ -332,6 +361,11 @@ final class KeyboardLocalDictation {
             snap?.activeEnglishOnce = session.job?.englishOnce == true ? true : nil
         }
         return snap
+    }
+
+    func tinyLanguage(for resultID: String) -> TinyASRLanguage? {
+        guard case .finished(let job, let result) = session, result.id == resultID else { return nil }
+        return job.tiny?.language
     }
 
     func markDelivered(resultID: String) {
@@ -352,7 +386,8 @@ final class KeyboardLocalDictation {
         if Self.pendingOtherAudioResume { releaseAudioSession() }
         guard !KeyboardParakeet.shared.compactBusy else { return }
         // Keep the capability recheck after an earlier WebKit failure.
-        if KeyboardParakeet.usesCompactUltra, !KeyboardCaptureAvailability().isUnavailable { return }
+        if KeyboardParakeet.usesCompactUltra, tinyLanguage == nil,
+           !KeyboardCaptureAvailability().isUnavailable { return }
         guard Self.isSupported, capture == nil, !isActive, Self.ownership.canAcquire(by: ownerID) else { return }
         let headroom = os_proc_available_memory()
         let needed = Self.sharedCapture == nil ? Self.startHeadroomNeeded : Self.restartHeadroomNeeded
@@ -446,6 +481,7 @@ final class KeyboardLocalDictation {
     }
 
     func handleMemoryWarning() {
+        session.job?.tiny?.stream?.memoryWarning()
         switch session {
         case .active(let state):
             state.resources.sendMemoryWarning()
@@ -561,7 +597,8 @@ final class KeyboardLocalDictation {
                        automatic: Bool, englishOnce: Bool) {
         let log = KeyboardProbeLog.shared
         guard !KeyboardParakeet.shared.compactBusy else { return }
-        if KeyboardParakeet.usesCompactUltra {
+        let tiny = englishOnce ? nil : tinyLanguage
+        if tiny == nil, KeyboardParakeet.usesCompactUltra {
             guard !Self.microphoneInUse else { return }
             guard hasMemoryToStart else {
                 KeyboardParakeet.shared.releaseForOtherModel()
@@ -580,11 +617,25 @@ final class KeyboardLocalDictation {
         let requestedTime = requestedAt.timeIntervalSince1970
         let preferences = DictationPipeline.Preferences.current(
             style: KeyboardBridge().style,
-            corrections: corrections(englishOnce ? EnglishOnce.language : nil)
+            corrections: corrections(englishOnce ? EnglishOnce.language : tiny?.locale)
         )
         let job = Job(id: jobID, document: currentDocument(), preferences: preferences, englishOnce: englishOnce)
         let settings = LanguageSettings()
-        if !englishOnce, let choice = settings.gigaAMChoice() {
+        let field = astraField()
+        if let tiny {
+            guard let request = TinyASRRequest(language: tiny, pack: .shared, field: field) else {
+                fail(String(localized: "Choose a regular text field to dictate with TinyASR Lite."))
+                return
+            }
+            guard request.pack.hasFiles else {
+                tinyCheck = nil
+                fail(String(localized: "Check TinyASR Lite in ZvuKey → Dictation. You may need to download it again."))
+                return
+            }
+            KeyboardParakeet.shared.releaseForOtherModel()
+            KeyboardCohereNano.shared.releaseIfUnused()
+            job.tiny = request
+        } else if !englishOnce, let choice = settings.gigaAMChoice() {
             guard choice.model == .developer, settings.keyboardDevEnabled, KeyboardGigaAM.shared.canStart() else {
                 devCheck = nil
                 fail(String(localized: "Open ZvuKey to dictate with GigaAM"))
@@ -592,8 +643,7 @@ final class KeyboardLocalDictation {
             }
             job.devLanguage = choice.language
         }
-        let field = astraField()
-        if !englishOnce, let field {
+        if !englishOnce, tiny == nil, let field {
             let route = AstraKeyboardRoute(field: field, warm: false, automatic: automatic)
             let lab = AstraDictation()
             job.route = route
@@ -748,11 +798,15 @@ final class KeyboardLocalDictation {
                 }
                 do {
                     let url = FileManager.default.temporaryDirectory.appendingPathComponent("keyboard-\(jobID).wav")
-                    let pcmFile = try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
+                    let pcmFile: KeyboardPCMFile
+                    if let request = state.job.tiny {
+                        pcmFile = try request.openRecording(at: url, sampleRate: sampleRate)
+                    } else {
+                        pcmFile = try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
+                    }
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
-                    // Dev produces one result after Stop. Running a second live
-                    // recognizer can insert competing text and exhaust the budget.
-                    let liveAllowed = !state.job.englishOnce && state.job.devLanguage == nil
+                    // A second recognizer can insert competing text and exhaust the budget.
+                    let liveAllowed = !state.job.englishOnce && state.job.devLanguage == nil && state.job.tiny == nil
                         && !KeyboardParakeet.usesCompactUltra
                     let live = liveAllowed ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
                     state.resources = .awaitingFirstAudio(
@@ -896,7 +950,7 @@ final class KeyboardLocalDictation {
     /// (a send) or on into this one, so the cut is where the field first read empty.
     func holdForSend() {
         guard case .active(var state) = session,
-              !state.job.englishOnce, state.job.devLanguage == nil,
+              !state.job.englishOnce, state.job.devLanguage == nil, state.job.tiny == nil,
               case .streaming(var sink, let startedAt) = state.resources,
               sink.sendHeld == nil else { return }
         sink.sendHeld = []
@@ -963,6 +1017,11 @@ final class KeyboardLocalDictation {
     func keyboardWillHide() {
         endWarmDucking()
         keyboardHiding = true
+        if session.job?.tiny != nil {
+            cancel()
+            parkCapture()
+            return
+        }
         switch session {
         case .active(let state):
             if state.resources.isStreaming {
@@ -1072,10 +1131,8 @@ final class KeyboardLocalDictation {
     }
 
     #if targetEnvironment(simulator)
-    /// Simulator only, which has no microphone and no interruptions (`ios/docs/dictation.md`):
-    /// `capture-debug.js` left in the App Group runs once in the capture page, to stand in a
-    /// recording for the microphone or interrupt the capture by hand, and each recording is
-    /// kept there as `capture-debug.wav` to hear what the keyboard got.
+    /// Simulator only. The App Group's capture-debug.js can inject synthetic PCM or an interruption.
+    /// TinyASR skips the diagnostic WAV copy so the same cleanup checks run as on a phone.
     private func runSimulatorScript() {
         guard let capture, let group = Self.simulatorFolder else { return }
         let url = group.appendingPathComponent("capture-debug.js")
@@ -1148,6 +1205,7 @@ final class KeyboardLocalDictation {
     }
 
     private func finishRecording(jobID: String) {
+        guard verifyTinyField() else { return }
         releaseSend(sent: false)
         guard case .active(let state) = session, state.job.id == jobID else { return }
         guard case .streaming(var sink, let startedAt) = state.resources else {
@@ -1157,7 +1215,7 @@ final class KeyboardLocalDictation {
         sink.stopLive()
         endCaptureOwnership()
         releaseAudioSession()
-        let compact = KeyboardParakeet.usesCompactUltra
+        let compact = state.job.tiny == nil && KeyboardParakeet.usesCompactUltra
         if compact { retireCompactCapture() }
         let job = state.job
         job.stream?.freeze()
@@ -1174,10 +1232,10 @@ final class KeyboardLocalDictation {
             )
             return
         }
-        let seconds = compact ? Double(frames) / file.outputSampleRate : wallSeconds
+        let seconds = compact || job.tiny != nil ? Double(frames) / file.outputSampleRate : wallSeconds
         KeyboardProbeLog.shared.write("stopped after \(String(format: "%.1f", seconds)) s, frames=\(frames) \(KeyboardProbeLog.memory())")
         #if targetEnvironment(simulator)
-        Self.keepForSimulator(file.url)
+        if job.tiny == nil { Self.keepForSimulator(file.url) }
         #endif
         guard !EmptyCapture.isTooShort(frames: frames, sampleRate: file.outputSampleRate) else {
             try? FileManager.default.removeItem(at: file.url)
@@ -1205,6 +1263,12 @@ final class KeyboardLocalDictation {
             job.stoppedAfter = seconds
             Self.leaveRecording(of: job)
         }
+        beginTranscription(job, url: url, seconds: seconds, frames: frames)
+    }
+
+    @available(iOS 26.0, *)
+    private func beginTranscription(_ job: Job, url: URL, seconds: Double, frames: Int64) {
+        let jobID = job.id
         let preferences = job.preferences
         let hints = preferences.recognitionHints
         Self.transcribingJobs.insert(job.id)
@@ -1212,7 +1276,7 @@ final class KeyboardLocalDictation {
             defer { Self.transcribingJobs.remove(job.id) }
             let started = Date()
             do {
-                let remote = try await AstraDictation().transcript(
+                let remote = job.tiny == nil ? try await AstraDictation().transcript(
                     file: url, seconds: seconds, verbatim: preferences.style == .verbatim,
                     stream: job.stream, attempt: job.attempt, block: { job.route?.context.block },
                     status: { if job.astraStatus != nil { job.astraStatus = $0 } },
@@ -1221,83 +1285,27 @@ final class KeyboardLocalDictation {
                               self.session.job === job else { return false }
                         return job.route?.validate(self.astraField()) == true
                     }
-                )
+                ) : nil
                 let result = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
+                    tiny: job.tiny, frames: frames,
                     keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true,
                     devLanguage: job.devLanguage, englishOnce: job.englishOnce, feedback: job.feedback
                 )
                 // A recording left for the next keyboard stays until its text is held.
                 if !job.interrupted { try? FileManager.default.removeItem(at: url) }
+                try Task.checkCancellation()
                 let locale = result.language.identifier
                 // The app's steps (but Apple Intelligence's cleanup), snapshotted at capture start.
                 let pipeline = DictationPipeline(preferences: preferences, language: locale)
                 let steps = await pipeline.run(
                     result.text, translationSource: result.language.locale.language, asSpoken: job.englishOnce
                 )
-                let translated = steps.translated
-                let text = steps.formatted
-                KeyboardProbeLog.shared.write("transcribed in \(String(format: "%.2f", Date().timeIntervalSince(started))) s: \(text.count) chars \(KeyboardProbeLog.memory())")
-                if let failure = steps.translationFailure {
-                    KeyboardProbeLog.shared.write("pasted as spoken: \(failure.source)->\(failure.target) \(failure.reason.rawValue) \(failure.detail ?? "")")
-                }
-                guard !Task.isCancelled else { return }
-                // A translation's words can't be compared with what was heard, so it isn't learned from.
-                let resultID = UUID().uuidString
-                let learnable = translated == nil ? steps.heard : nil
-                let source = DictationSource(
-                    status: job.astraStatus, recognizer: result.recognizer, relayName: job.attempt?.provider.engineName
+                let output = Recognition(
+                    result: result, steps: steps, local: remote == nil,
+                    seconds: seconds, elapsed: Date().timeIntervalSince(started)
                 )
-                guard let self, !job.interrupted else {
-                    // The keyboard hid before it finished, or is gone: the next one delivers it.
-                    if !text.isEmpty {
-                        Self.hold(
-                            resultID: resultID, text: text, heard: learnable, document: job.document,
-                            source: source, stoppedAfter: job.stoppedAfter
-                        )
-                    }
-                    try? FileManager.default.removeItem(at: url)
-                    KeyboardInterruptedRecording.clear(jobID: job.id)
-                    if let self, self.session.job === job {
-                        self.setSession(.idle)
-                    }
-                    return
-                }
-                if self.session.job === job, remote == nil {
-                    job.feedback?.finish(in: self.astraField(), source: .keyboard, outcome: .recognized,
-                                         recognizer: result.recognizer)
-                }
-                // Record typing logs keeps every step; nothing is kept while it is off.
-                let stages: DictationStages? = TypingLogSettings().isEnabled
-                    ? DictationStages(
-                        engine: result.logName ?? job.attempt?.provider.engineName ?? "Astra",
-                        locale: locale,
-                        style: preferences.style.rawValue,
-                        recordedMS: Int((seconds * 1000).rounded()),
-                        transcribeMS: Int((Date().timeIntervalSince(started) * 1000).rounded()),
-                        raw: result.text,
-                        fixed: steps.fixed,
-                        spelled: preferences.vocabulary.isEmpty ? nil : steps.spelled,
-                        tagged: preferences.cleanupTagger && preferences.style != .verbatim ? steps.tagged : nil,
-                        translated: translated,
-                        formatted: steps.formatted
-                    )
-                    : nil
-                if job.route?.permitted == true { job.attempt?.finish(completed: !text.isEmpty) }
-                self.setSession(.finished(
-                    job: job,
-                    result: KeyboardResult(
-                        id: resultID,
-                        transcript: text,
-                        heard: learnable,
-                        stages: stages,
-                        translationFailure: steps.translationFailure,
-                        source: source,
-                        russianReview: preferences.reviewOptions(
-                            for: steps, language: locale, local: remote == nil && job.attempt == nil
-                        )
-                    )
-                ))
+                Self.deliver(output, to: self, job: job, url: url)
             } catch {
                 if !job.interrupted, job.route?.permitted == true { job.attempt?.finish(completed: false) }
                 // Given up on with the keyboard gone, its recording waits for the next keyboard.
@@ -1307,28 +1315,127 @@ final class KeyboardLocalDictation {
                 }
                 guard let self, !Task.isCancelled,
                       case .transcribing(let currentJob, _, _) = self.session, currentJob.id == jobID else { return }
-                let retry = !job.interrupted && !(error is CancellationError) && job.feedback?.finish(
-                    in: self.astraField(), source: .keyboard, outcome: .result(error),
-                    recognizer: job.feedback?.attempted,
-                    retryEnglish: job.devLanguage != nil && error as? GigaAMError == .audibleEmpty
-                ) == true
-                if EmptyCapture.endsQuietly(error) {
-                    self.endQuietly("no speech")
-                    if retry { self.onEnglishRetry?() }
-                } else if job.devLanguage != nil, let failure = error as? GigaAMError,
-                          let message = failure.keyboardHint {
-                    self.devCheck = nil
-                    self.fail(message, detail: "Dev transcription failed: \(failure)")
-                } else {
-                    self.fail(
-                        UserFacingError.message(for: error, context: .transcription),
-                        detail: "Transcription failed: \(Self.describe(error))"
-                    )
-                }
+                self.reportTranscriptionFailure(error, job: job)
             }
         }
         if case .transcribing(let currentJob, let startedAt, _) = session, currentJob === job {
             setSession(.transcribing(job: job, startedAt: startedAt, task: task))
+        }
+    }
+
+    @MainActor
+    private struct Recognition {
+        let result: KeyboardParakeet.Transcript
+        let steps: DictationPipeline.Stages
+        let local: Bool
+        let seconds: Double
+        let elapsed: TimeInterval
+
+        func noteTiming() {
+            let duration = String(format: "%.2f", elapsed)
+            let size = steps.formatted.count
+            let memory = KeyboardProbeLog.memory()
+            KeyboardProbeLog.shared.write("transcribed in \(duration) s: \(size) chars \(memory)")
+            if let failure = steps.translationFailure {
+                let pair = "\(failure.source)->\(failure.target)"
+                let reason = failure.reason.rawValue
+                KeyboardProbeLog.shared.write("pasted as spoken: \(pair) \(reason) \(failure.detail ?? "")")
+            }
+        }
+
+        func logStages(for job: Job) -> DictationStages? {
+            guard TypingLogSettings().isEnabled else { return nil }
+            let preferences = job.preferences
+            return DictationStages(
+                engine: result.logName ?? job.attempt?.provider.engineName ?? "Astra",
+                locale: result.language.identifier,
+                style: preferences.style.rawValue,
+                recordedMS: Int((seconds * 1000).rounded()),
+                transcribeMS: Int((elapsed * 1000).rounded()),
+                raw: result.text,
+                fixed: steps.fixed,
+                spelled: preferences.vocabulary.isEmpty ? nil : steps.spelled,
+                tagged: preferences.cleanupTagger && preferences.style != .verbatim ? steps.tagged : nil,
+                translated: steps.translated,
+                formatted: steps.formatted
+            )
+        }
+    }
+
+    private static func deliver(_ output: Recognition, to keyboard: KeyboardLocalDictation?, job: Job, url: URL) {
+        let result = output.result
+        let locale = result.language.identifier
+        let steps = output.steps
+        let preferences = job.preferences
+        let translated = steps.translated
+        let text = steps.formatted
+        output.noteTiming()
+        guard !Task.isCancelled else { return }
+        if job.tiny != nil {
+            guard let keyboard, !job.interrupted, keyboard.session.job === job,
+                  keyboard.verifyTinyField() else { return }
+        }
+        // A translation's words can't be compared with what was heard, so it isn't learned from.
+        let resultID = UUID().uuidString
+        let learnable = translated == nil ? steps.heard : nil
+        let source = DictationSource(
+            status: job.astraStatus, recognizer: result.recognizer, relayName: job.attempt?.provider.engineName
+        )
+        guard let keyboard, !job.interrupted else {
+            // The keyboard hid before it finished, or is gone: the next one delivers it.
+            if !text.isEmpty {
+                Self.hold(
+                    resultID: resultID, text: text, heard: learnable, document: job.document,
+                    source: source, stoppedAfter: job.stoppedAfter
+                )
+            }
+            try? FileManager.default.removeItem(at: url)
+            KeyboardInterruptedRecording.clear(jobID: job.id)
+            if let keyboard, keyboard.session.job === job {
+                keyboard.setSession(.idle)
+            }
+            return
+        }
+        if keyboard.session.job === job, output.local {
+            job.feedback?.finish(in: keyboard.astraField(), source: .keyboard, outcome: .recognized,
+                                 recognizer: result.recognizer)
+        }
+        if job.route?.permitted == true { job.attempt?.finish(completed: !text.isEmpty) }
+        keyboard.setSession(.finished(
+            job: job,
+            result: KeyboardResult(
+                id: resultID,
+                transcript: text,
+                heard: learnable,
+                stages: output.logStages(for: job),
+                translationFailure: steps.translationFailure,
+                source: source,
+                russianReview: preferences.reviewOptions(
+                    for: steps, language: locale, local: output.local && job.attempt == nil
+                )
+            )
+        ))
+    }
+
+    private func reportTranscriptionFailure(_ error: Error, job: Job) {
+        let retry = !job.interrupted && !(error is CancellationError) && job.feedback?.finish(
+            in: astraField(), source: .keyboard, outcome: .result(error),
+            recognizer: job.feedback?.attempted,
+            retryEnglish: job.devLanguage != nil && error as? GigaAMError == .audibleEmpty
+        ) == true
+        guard verifyTinyField() else { return }
+        if EmptyCapture.endsQuietly(error) {
+            endQuietly("no speech")
+            if retry { onEnglishRetry?() }
+        } else if job.devLanguage != nil, let failure = error as? GigaAMError,
+                  let message = failure.keyboardHint {
+            devCheck = nil
+            fail(message, detail: "Dev transcription failed: \(failure)")
+        } else {
+            fail(
+                UserFacingError.message(for: error, context: .transcription),
+                detail: "Transcription failed: \(Self.describe(error))"
+            )
         }
     }
 

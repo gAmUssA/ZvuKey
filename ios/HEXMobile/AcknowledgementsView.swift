@@ -9,6 +9,9 @@ struct AcknowledgementsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     NavigationLink("ONNX Runtime") { RuntimeNotices() }
+                    NavigationLink("TinyASR Lite") {
+                        RuntimeNotices(resource: "TinyASRNotices", fallback: "https://github.com/dkaraush/tinyasr")
+                    }
                     ForEach(Self.shown, id: \.title) { entry in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(entry.title)

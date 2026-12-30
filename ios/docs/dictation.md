@@ -7,6 +7,56 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## TinyASR Lite
+
+**TinyASR Lite (Experimental)** runs in the keyboard on iOS 26 or later.
+It is off by default. Use it for a short message in one language. For
+Russian and English in the same sentence, try [GigaAM](#russian-and-english-on-device).
+
+1. Allow Full Access for the keyboard and microphone access for ZvuKey.
+   Turn off **English only** and any remote dictation provider.
+2. Open **ZvuKey → Dictation → TinyASR Lite (Experimental)**. Choose Wi-Fi
+   or mobile data. The app downloads 35.3 MB from Hugging Face. Allow room
+   for about 77 MB of model files after setup. Downloading leaves Lite off.
+3. Choose **Русский**, **English** or **Українська**. End any active mic
+   session in ZvuKey so the next recording runs in the keyboard.
+4. In Notes, tap the waveform, speak, then tap the checkmark. The meter
+   moves while you speak. Text appears once at the end. On the full
+   keyboard, slide from the waveform and tap **Language** to switch.
+   Holding still starts push-to-talk. On the compact bar, tap the
+   language above the waveform. Scroll the row for other shortcuts.
+
+The app and active mic sessions keep their own recognizer. Changing the
+typing layout leaves Lite's language alone. **English only** and remote
+dictation pause Lite. [English once](#english-once) uses its own route
+for one recording. To restore your usual keyboard model, choose **Off**
+on the Lite page or choose another model under **Change model**. **Remove
+TinyASR Lite** also deletes the downloaded files and their local cache.
+
+### What to expect
+
+- The experimental path needs a regular text field with a document ID.
+  Cancelling, dismissing the keyboard or switching fields discards the
+  turn. Finish before leaving the field. No live partials are inserted.
+- Low memory, an unavailable microphone or an unavailable capture page
+  can prevent the keyboard from starting. During recognition, the keyboard
+  can try an installed Apple Speech model for the same language if Lite
+  fails or the recording exceeds 90 seconds. It never sends a Lite
+  recording to a server. No matching recognizer means no result.
+- If Lite is paused after an interrupted load, choose a language again
+  to retry. If the app reports damaged files, remove the pack and download
+  it again. Leave the app open while it verifies the files.
+- Watch for names, unexpected capitals after pauses and language switches.
+  For example, a synthetic «Привет, как у тебя дела?» sometimes produced
+  «Привет, Как у тебя дела?» after a long silence.
+- On a phone, use the [guided test](#guided-dictation-test) to compare two
+  attempts with the same phrase and model. Note the iPhone, iOS version,
+  recognizer, fallback, free memory and time after Stop. Try Airplane Mode
+  after setup. Simulator measurements do not establish phone performance.
+
+See the [runtime decision](../../docs/adr/0012-tinyasr-keyboard.md) and
+[synthetic replay](../benchmark/dictation/README.md#tinyasr-lite).
+
 ## English once
 
 To dictate one English message while keeping Russian as your usual language,
@@ -73,7 +123,7 @@ when memory is tight. Leave remote dictation off. The test is unavailable
 in Incognito.
 
 1. Enable **Keep the latest report** if you want to run the test. Choose
-   **English** or **Русский** for the sample. This changes only the
+   **English**, **Русский** or **Українська** for the sample. This changes only the
    sentence you read. Make sure your current recognizer supports it.
 2. Tap **Start first attempt**. In a blank note in Notes, use the ZvuKey
    keyboard with Full Access. Tap the waveform, read the sentence once

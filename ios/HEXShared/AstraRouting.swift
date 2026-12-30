@@ -31,6 +31,7 @@ struct AstraField: Equatable {
     let work: AstraWork
     let permit: UUID?
     let allowsKeyboardHints: Bool
+    let permitsLocalRecognition: Bool
     let permitsLocalFeedback: Bool
 
     init(appearance: UUID, document: UUID?, visible: Bool, fullAccess: Bool,
@@ -46,8 +47,8 @@ struct AstraField: Equatable {
         let eligible = connected && AstraDictation.permitsField(fullAccess: fullAccess, secure: secure,
                                                                 content: content, keyboard: keyboard)
         allowsKeyboardHints = eligible && content != .telephoneNumber && KeyboardSpeechHints(defaults: lab.defaults).active
-        permitsLocalFeedback = eligible && document != nil && content != .telephoneNumber
-            && !KeyboardIncognito.isOn(in: lab.defaults)
+        permitsLocalRecognition = eligible && document != nil && content != .telephoneNumber
+        permitsLocalFeedback = permitsLocalRecognition && !KeyboardIncognito.isOn(in: lab.defaults)
         if !lab.isEnabled || !fullAccess {
             block = .onDevice
         } else if !lab.maySend {

@@ -89,6 +89,12 @@ ZvuKey uses an available Parakeet V2 or Apple Speech on the iPhone.
 Look beside **Undo** for the model name. Turn the switch off to resume
 your saved language and model.
 
+For short messages in one language on iOS 26 or later, try
+[**TinyASR Lite (Experimental)**](ios/docs/dictation.md#tinyasr-lite).
+In **Dictation**, download the optional 35 MB pack, pick Russian, English
+or Ukrainian, and end the app’s mic session. The keyboard processes
+speech locally and inserts the words when you tap the checkmark.
+
 For mixed Russian and English, go to **ZvuKey → Dictation → Russian and English**.
 Download **GigaAM Multilingual v2** (about 828 MB) or the smaller **GigaAM Dev**
 (about 255 MB), then tap **Use**. Both run offline once installed. Keep
@@ -111,7 +117,7 @@ The optional relay supports several providers. Configure it only if you want rem
 
 | Option | Setup |
 | --- | --- |
-| iPhone only | Leave remote dictation off. Apple Speech, Parakeet and optional GigaAM work locally. |
+| iPhone only | Leave remote dictation off. Apple Speech, Parakeet, GigaAM and TinyASR Lite work locally. |
 | Your own speech server | [Try whisper.cpp on CPU](ios/relay/README.md#try-whispercpp-on-cpu) or [run Speaches](ios/relay/providers.md#local-speech-server). |
 | OpenAI, Groq or another compatible endpoint | [Configure the transcription API](ios/relay/providers.md#hosted-transcription) with your own server-side key. |
 | Astra | [Use a private Responses proxy](ios/relay/providers.md#astra-through-cliproxyapi). |

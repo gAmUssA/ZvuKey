@@ -951,37 +951,14 @@ struct KeyboardSurfaceView: View {
     }
 
     private func languageTrayBar(palette p: KeyboardChromePalette) -> some View {
-        // Apple Speech's languages here, as the Hex key menu names them: the chips and More
-        // languages together name a language's region where it has several ("Español (US)").
-        let names = DictationLanguageSwitch.nativeNames(
-            for: model.languageChoices,
-            supported: model.languageChoices + model.moreLanguages
-        )
         // The close's 44 pt tap area ends on the screen's edge, so the spacing before
         // its pair keeps the scroll view's end at the same place either way.
-        let hasTranslationChip = model.showsTranslationSwitch
-        return HStack(spacing: hasTranslationChip ? 4 : -4) {
+        let pinnedTranslation = model.showsTranslationSwitch && !model.usesTinyASR
+        return HStack(spacing: pinnedTranslation ? 4 : -4) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     if model.showsLanguageSwitch {
-                        if model.offersEnglishOnce {
-                            englishOnceChip(palette: p)
-                        }
-                        if let active = model.englishOnly {
-                            languageToggle(String(localized: "English only"), active: active, palette: p) {
-                                model.onEnglishOnlyChanged?(!active)
-                            }
-                        }
-                        languageChip(id: nil, label: String(localized: "Auto"), palette: p)
-                        ForEach(model.languageChoices, id: \.self) { id in
-                            languageChip(id: id, label: names[id] ?? id, palette: p)
-                            if model.removingLanguage == id {
-                                removeChip(id: id, label: names[id] ?? id, palette: p)
-                            }
-                        }
-                        if !model.moreLanguages.isEmpty {
-                            moreChip(palette: p)
-                        }
+                        languageChips(palette: p)
                     }
                 }
                 .padding(.leading, 2)
@@ -994,7 +971,7 @@ struct KeyboardSurfaceView: View {
             // keeps the chip where it was and the chip wins its own pixels; without
             // it, the overlap is the scroll view's trailing fade.
             HStack(spacing: -4) {
-                if hasTranslationChip, let target = model.translationLanguage {
+                if pinnedTranslation, let target = model.translationLanguage {
                     translationChip(target: target, palette: p)
                         .zIndex(1)
                 }
@@ -1003,6 +980,45 @@ struct KeyboardSurfaceView: View {
         }
         .padding(.leading, TopBarMetrics.sideInset)
         .frame(height: TopBarMetrics.height)
+    }
+
+    @ViewBuilder
+    private func languageChips(palette colors: KeyboardChromePalette) -> some View {
+        if model.usesTinyASR {
+            // Keep all three choices visible before the shortcuts on a narrow bar.
+            ForEach(TinyASRLanguage.allCases, id: \.self) { language in
+                languageChip(id: language.locale, label: language.name, palette: colors)
+            }
+            if model.offersEnglishOnce { englishOnceChip(palette: colors) }
+            if model.showsTranslationSwitch, let target = model.translationLanguage {
+                translationChip(target: target, palette: colors)
+            }
+        } else {
+            // Apple Speech's languages here, as the Hex key menu names them: the chips and More
+            // languages together name a language's region where it has several ("Español (US)").
+            let names = DictationLanguageSwitch.nativeNames(
+                for: model.languageChoices,
+                supported: model.languageChoices + model.moreLanguages
+            )
+            if model.offersEnglishOnce {
+                englishOnceChip(palette: colors)
+            }
+            if let active = model.englishOnly {
+                languageToggle(String(localized: "English only"), active: active, palette: colors) {
+                    model.onEnglishOnlyChanged?(!active)
+                }
+            }
+            languageChip(id: nil, label: String(localized: "Auto"), palette: colors)
+            ForEach(model.languageChoices, id: \.self) { id in
+                languageChip(id: id, label: names[id] ?? id, palette: colors)
+                if model.removingLanguage == id {
+                    removeChip(id: id, label: names[id] ?? id, palette: colors)
+                }
+            }
+            if !model.moreLanguages.isEmpty {
+                moreChip(palette: colors)
+            }
+        }
     }
 
     /// Translate to <language>: lit while dictations paste translated; a tap turns
@@ -1064,16 +1080,16 @@ struct KeyboardSurfaceView: View {
         .buttonStyle(TopBarChipButtonStyle())
         .simultaneousGesture(
             LongPressGesture(minimumDuration: Self.removeHoldDuration).onEnded { _ in
-                guard let id, model.removingLanguage != id else { return }
+                guard let id, !model.usesTinyASR, model.removingLanguage != id else { return }
                 model.onSelectionStep?()
                 removeTookPress = true
                 setRemovingLanguage(id)
             },
-            including: id == nil ? .subviews : .all
+            including: id == nil || model.usesTinyASR ? .subviews : .all
         )
         .accessibilityLabel(id == nil ? "Automatic language" : label)
         .accessibilityActions {
-            if let id {
+            if let id, !model.usesTinyASR {
                 Button("Remove") { model.onLanguageRemoved?(id) }
             }
         }

@@ -1,0 +1,4 @@
+module CTinyASR {
+    header "ZvuKey.h"
+    export *
+}

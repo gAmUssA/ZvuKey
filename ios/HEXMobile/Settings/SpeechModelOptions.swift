@@ -28,6 +28,8 @@ struct SpeechModelOptions: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
+        SettingsDivider()
+        TinyASRRow(dictation: dictation, identifier: "dictation-model-tinyasr")
         option(nil, title: String(localized: "Standard speech models"))
         ForEach(GigaAMModel.allCases.filter(downloads.installed.contains), id: \.self) { model in
             option(model, title: model.name)
@@ -45,11 +47,12 @@ struct SpeechModelOptions: View {
 
     @ViewBuilder
     private func option(_ model: GigaAMModel?, title: String) -> some View {
-        let selected = !dictation.englishOnly && dictation.selectedGigaAM == model
+        let selected = routes.tinyASR == nil && !dictation.englishOnly && dictation.selectedGigaAM == model
         let detail = routes.detail(for: model, canShareDev: downloads.canShareDev)
         SettingsDivider()
         Button {
             guard allowsSelection else { return }
+            TinyASRDownload.shared.select(nil)
             dictation.selectGigaAM(model)
             close()
         } label: {

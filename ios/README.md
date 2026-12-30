@@ -39,6 +39,10 @@ For a full sentence in English, try
 Turn it off to return to the saved model and language. The name beside
 **Undo** identifies the local recognizer that delivered the text.
 
+[TinyASR Lite](docs/dictation.md#tinyasr-lite) is an optional 35 MB
+keyboard pack for iOS 26+. Select Russian, English or Ukrainian and end
+any active mic session to try it. Tap the checkmark to insert the text.
+
 Open **Dictation → Russian and English** for
 [GigaAM Multilingual v2 and GigaAM Dev](docs/dictation.md#russian-and-english-on-device).
 The containing app loads the selected model locally and returns completed

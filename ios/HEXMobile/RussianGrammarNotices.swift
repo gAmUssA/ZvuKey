@@ -55,15 +55,18 @@ extension AcknowledgementsView {
 
 /// Lay out the runtime's long list of third-party licences only when the reader opens it.
 struct RuntimeNotices: UIViewRepresentable {
+    var resource = "ONNXRuntimeNotices"
+    var fallback = "https://github.com/microsoft/onnxruntime/tree/v1.30.0"
+
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.isEditable = false
         view.adjustsFontForContentSizeCategory = true
         view.font = .preferredFont(forTextStyle: .body)
         view.textContainerInset = .init(top: 12, left: 16, bottom: 12, right: 16)
-        view.text = Bundle.main.url(forResource: "ONNXRuntimeNotices", withExtension: "txt")
+        view.text = Bundle.main.url(forResource: resource, withExtension: "txt")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-            ?? "https://github.com/microsoft/onnxruntime/tree/v1.30.0"
+            ?? fallback
         return view
     }
 

@@ -61,11 +61,14 @@ final class GuidedDictationTests: XCTestCase {
         typealias Sample = GuidedDictation.Sample
         XCTAssertEqual(Sample(locale: Locale(identifier: "ru_US")).rawValue, "Встретимся у станции в шесть.")
         XCTAssertEqual(Sample(locale: Locale(identifier: "en_RU")).rawValue, "Meet me at the station at six.")
+        XCTAssertEqual(Sample(locale: Locale(identifier: "uk_UA")).rawValue, "Зустрінемося біля станції о шостій.")
+        XCTAssertEqual(Sample(locale: Locale(identifier: "en_UA")), .english)
         XCTAssertEqual(Sample(locale: Locale(identifier: "zh-Hans")), .english)
         XCTAssertEqual(guide.step, .needsConsent)
         guide.start(now: start)
         XCTAssertNil(guide.deadline)
         XCTAssertNil(defaults.persistentDomain(forName: suite)?.first)
+        TinyASRSettings(defaults: defaults).language = .ukrainian
         reports.enabled = true
         let before = defaults.persistentDomain(forName: suite) as NSDictionary?
         guide.refresh(now: start)

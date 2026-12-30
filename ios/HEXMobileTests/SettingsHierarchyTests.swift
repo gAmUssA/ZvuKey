@@ -310,6 +310,21 @@ final class SettingsHierarchyTests: XCTestCase {
     }
 
     @MainActor
+    func testBuildEighteenIntroducesTinyASROnceAfterBuildSeventeen() throws {
+        let previous = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 17))
+        let current = try XCTUnwrap(WhatsNew.release(forAppVersion: "1.0.0", build: 18))
+        XCTAssertEqual(previous.id, "1.0.0+17")
+        XCTAssertEqual(current.id, "1.0.0+18")
+        XCTAssertEqual(current.items.map { String(localized: $0.title) }, [
+            String(localized: "TinyASR Lite (Experimental)"), String(localized: "Switch dictation languages")
+        ])
+        WhatsNew.markSeen(previous, defaults: defaults)
+        XCTAssertEqual(WhatsNew.decideAtLaunch(current, defaults: defaults, firstRun: false), current)
+        WhatsNew.markSeen(current, defaults: defaults)
+        XCTAssertNil(WhatsNew.decideAtLaunch(current, defaults: defaults, firstRun: false))
+    }
+
+    @MainActor
     func testEveryWhatsNewItemHasAUniqueSymbolAndCopy() {
         for release in WhatsNew.releases {
             XCTAssertFalse(release.items.isEmpty)

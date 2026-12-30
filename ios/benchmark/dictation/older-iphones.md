@@ -178,8 +178,10 @@ long recordings.
 With English selected, TinyASR matched 92 of 180 English sentences read
 by the Russian voice and returned no words for 12. Adding TinyLID
 (3.9 MB) for language detection selected Russian 177 times and left
-only 19 exact sentences. Keep explicit language control. Review the
-GPL terms before considering distribution.
+only 19 exact sentences. Keep explicit language control. This early Mac study used the GPL-era
+revision. The [keyboard experiment](../../docs/dictation.md#tinyasr-lite)
+pins later model and runtime revisions that declare Apache 2.0. Its
+file-backed streaming results are [recorded separately](../../../.beans/zvukey-cdfp--evaluate-telegram-tinyasr-in-the-ios-keyboard.md).
 
 ## Longer recordings
 

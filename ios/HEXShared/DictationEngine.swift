@@ -9,6 +9,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Codable, Sendable {
     case cohereNano
     case gigaAM
     case gigaAMDev
+    case tinyASRLite
 
     var name: String {
         switch self {
@@ -19,6 +20,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Codable, Sendable {
         case .cohereNano: "Cohere Nano"
         case .gigaAM: GigaAMModel.multilingual.name
         case .gigaAMDev: GigaAMModel.developer.name
+        case .tinyASRLite: "TinyASR Lite"
         }
     }
 }

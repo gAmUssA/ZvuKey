@@ -1,0 +1,82 @@
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -4,0 +5 @@
++mod zvukey;
+--- a/src/kernels.rs
++++ b/src/kernels.rs
+@@ -1545,2 +1545,2 @@
+-    w: Vec<u8>,   // ceil(n / 8) panels of k * 8 (int8) or k * 4 (int4) bytes
+-    s: Vec<f32>, // ceil(n / 8) panels x k / group groups x 8 scales
++    w: zvukey_panels::Panel<u8>,   // ceil(n / 8) panels of k * 8 (int8) or k * 4 (int4) bytes
++    s: zvukey_panels::Panel<f32>, // ceil(n / 8) panels x k / group groups x 8 scales
+@@ -1582,0 +1583,6 @@
++    pub(crate) fn store(mut self, panels: &mut zvukey_panels::Panels) -> Result<Self, &'static str> {
++        self.w = panels.store(self.w)?;
++        self.s = panels.store(self.s)?;
++        Ok(self)
++    }
++
+@@ -1616 +1622 @@
+-        Quant { n, k, group, int4, lay, w, s }
++        Quant { n, k, group, int4, lay, w: w.into(), s: s.into() }
+@@ -3966,0 +3973,5 @@
++    pub(crate) fn store(mut self, panels: &mut zvukey_panels::Panels) -> Result<Self, &'static str> {
++        self.wide = self.wide.map(|q| q.store(panels)).transpose()?;
++        Ok(self)
++    }
++
+@@ -4256 +4267 @@
+-        let qk = Quant { n: tk, k: dh, group, int4: false, lay, w, s };
++        let qk = Quant { n: tk, k: dh, group, int4: false, lay, w: w.into(), s: s.into() };
+@@ -4258 +4269 @@
+-        crate::pool::give(qk.s);
++        if let Some(scales) = qk.s.into_owned() { crate::pool::give(scales) }
+@@ -4330 +4341 @@
+-        let vm = Quant { n: dh, k: k_pad, group: G, int4: false, lay, w, s };
++        let vm = Quant { n: dh, k: k_pad, group: G, int4: false, lay, w: w.into(), s: s.into() };
+@@ -4342 +4353 @@
+-        crate::pool::give(vm.s);
++        if let Some(scales) = vm.s.into_owned() { crate::pool::give(scales) }
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -67,0 +68 @@
++    pub(crate) panels: zvukey_panels::Panels,
+@@ -351 +352 @@
+-        Ok(Tensors { cfg, text, t, src: r.into_source(), pieces })
++        Ok(Tensors { panels: Default::default(), cfg, text, t, src: r.into_source(), pieces })
+@@ -429 +430 @@
+-                Weight::Int(Quant::new(cout, kk, kk, q.bits == 4, |j, p| q.code(j, perm(p)), |j, _| q.scale(j, 0)))
++                Weight::Int(Quant::new(cout, kk, kk, q.bits == 4, |j, p| q.code(j, perm(p)), |j, _| q.scale(j, 0)).store(&mut self.panels)?)
+@@ -456 +457 @@
+-                Weight::Int(Quant::new(rows, kk, q.group, q.bits == 4, |j, p| q.code(j, p), |j, c| q.scale(j, c * q.group)))
++                Weight::Int(Quant::new(rows, kk, q.group, q.bits == 4, |j, p| q.code(j, p), |j, c| q.scale(j, c * q.group)).store(&mut self.panels)?)
+@@ -1483,0 +1485,7 @@
++    }
++
++    pub(crate) fn from_panels(path: &std::path::Path, panels: zvukey_panels::Panels) -> R<Model> {
++        let file = std::fs::File::open(path).map_err(|_| "cannot open model")?;
++        let mut w = Tensors::parse_file(file)?;
++        w.panels = panels;
++        Self::from_tensors(w)
+@@ -1600 +1608 @@
+-            Data::Int(q) if q.per_row(ok) => Weight::I8(QuantF::new(d0, ok, |j, p| q.code(j, perm(p)), |j| q.scale(j, 0))),
++            Data::Int(q) if q.per_row(ok) => Weight::I8(QuantF::new(d0, ok, |j, p| q.code(j, perm(p)), |j| q.scale(j, 0)).store(&mut w.panels)?),
+@@ -1730 +1738 @@
+-                    Ok(q) => Weight::I8(QuantF::new(ids.len(), jdim, |j, p| q.code(ids[j] as usize, p), |j| q.scale(ids[j] as usize, 0))),
++                    Ok(q) => Weight::I8(QuantF::new(ids.len(), jdim, |j, p| q.code(ids[j] as usize, p), |j| q.scale(ids[j] as usize, 0)).store(&mut w.panels)?),
+@@ -1740 +1748 @@
+-                (Linear { w: lw, b: Some(b) }, ids)
++                Ok((Linear { w: lw, b: Some(b) }, ids))
+@@ -1742 +1750 @@
+-            .collect::<Vec<_>>();
++            .collect::<R<Vec<_>>>()?;
+@@ -1767,0 +1776 @@
++        w.panels.finish()?;
+--- a/src/zapformer.rs
++++ b/src/zapformer.rs
+@@ -239 +239 @@
+-            Data::Int(q) if q.per_row(ok) => Weight::I8(QuantF::new(d0, ok, |j, p| q.code(j, perm(p)), |j| q.scale(j, 0))),
++            Data::Int(q) if q.per_row(ok) => Weight::I8(QuantF::new(d0, ok, |j, p| q.code(j, perm(p)), |j| q.scale(j, 0)).store(&mut w.panels)?),
+@@ -775 +775 @@
+-                    let proj_w = Weight::Int(Quant::new(dim, full_dim, q.group, q.bits == 4, |j, p| q.code(j, p), |j, c| q.scale(j, c * q.group)));
++                    let proj_w = Weight::Int(Quant::new(dim, full_dim, q.group, q.bits == 4, |j, p| q.code(j, p), |j, c| q.scale(j, c * q.group)).store(&mut w.panels)?);

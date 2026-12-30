@@ -686,7 +686,10 @@ struct KeyboardBridge {
         osMajorVersion: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
         now: Date = Date()
     ) -> Bool {
-        KeyboardSelfDictation(defaults: defaults).dictatesItself(osMajorVersion: osMajorVersion, now: now)
+        KeyboardSelfDictation(defaults: defaults).handoffReason(
+            osMajorVersion: osMajorVersion, now: now,
+            tinyReady: TinyASRSettings(defaults: defaults).active(hasFiles: TinyASRPack.shared?.hasFiles == true) != nil
+        ) == nil
     }
 
     /// Once, on iOS 26 or later: a stored 15 minutes, which tapping the default to warm the mic

@@ -64,7 +64,7 @@ def audit_resource(path):
 
 def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
     name = path.name.lower().removesuffix(".partial")
-    assert not name.endswith((".gguf", ".onnx", ".ort", ".nupkg")), (
+    assert not name.endswith((".gguf", ".onnx", ".ort", ".nupkg", ".tzf", ".tzf.gz", ".onnx.gz", ".zkpanels")), (
         "Optional model files in bundle"
     )
     assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), (
@@ -83,6 +83,7 @@ def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
             "CTranscribe.framework",
             "GigaAMNotices.txt",
             "ONNXRuntimeNotices.txt",
+            "TinyASRNotices.txt",
         )
         assert path.name not in host_resources, "App-only model resources in extension"
 
@@ -270,6 +271,7 @@ def main():
         for x in extensions
     ), "Public keyboard missing"
     assert (app / "GigaAMNotices.txt").is_file(), "Speech decoder notices missing"
+    assert (app / "TinyASRNotices.txt").is_file(), "TinyASR runtime notices missing"
     assert (app / "ONNXRuntimeNotices.txt").is_file(), "Grammar runtime notices missing"
     for bundle in [app] + extensions:
         plist = plistlib.loads((bundle / "Info.plist").read_bytes())

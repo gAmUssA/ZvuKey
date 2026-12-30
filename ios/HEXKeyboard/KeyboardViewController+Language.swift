@@ -11,9 +11,10 @@ extension KeyboardViewController {
 
     /// The dictation language's dictionary, for lowercasing a dictation that continues a
     /// sentence; nil (case kept) when the iPhone has no dictionary for it.
-    func dictationWordCheck() -> ((String) -> Bool)? {
+    func dictationWordCheck(locale: String?) -> ((String) -> Bool)? {
         let settings = LanguageSettings()
-        let language = (settings.englishOnly ? settings.dictationLanguage : settings.resolvedDictationLanguage)
+        let language = locale
+            ?? (settings.englishOnly ? settings.dictationLanguage : settings.resolvedDictationLanguage)
             ?? settings.effectiveDictationLanguage
             ?? Locale.preferredLanguages.first
             ?? "en-US"
@@ -32,10 +33,10 @@ extension KeyboardViewController {
     func syncLanguageState() {
         guard KeyboardLocalDictation.isSupported else { return }
         let settings = LanguageSettings()
-        let explicit = settings.dictationLanguage
+        let tiny = activeTinyLanguage
+        let explicit = tiny?.locale ?? settings.dictationLanguage
         let englishOnly = settings.englishOnly
-        let automatic = settings.gigaAMChoice()?.language ?? settings.keyboardDictationLanguage()
-            ?? settings.automaticDictationLanguage
+        let automatic = tiny == nil ? automaticDictationLanguage(settings) : nil
         let recent = settings.recentDictationLanguages
         let removed = settings.removedDictationLanguages
         let supported = settings.dictationMenuLanguages
@@ -46,20 +47,37 @@ extension KeyboardViewController {
         let hinglish = HinglishSettings().isEnabled
         let greeklish = GreeklishSettings().isEnabled
         let signature = [
-            explicit ?? "", automatic ?? "", recent.joined(separator: ","), removed.joined(separator: ","),
+            tiny?.rawValue ?? "", explicit ?? "", automatic ?? "",
+            recent.joined(separator: ","), removed.joined(separator: ","),
             "\(supported.count)", settings.gigaAMModel?.rawValue ?? "", "\(englishOnly)",
             target ?? "", "\(hinglish)", "\(greeklish)",
             translationLanguage ?? "", "\(translationLanguages?.count ?? -1)",
         ].joined(separator: "|")
         guard signature != languageSignature else { return }
         languageSignature = signature
-        let choices = settings.keyboardLanguageChoices(hinglish: hinglish, greeklish: greeklish)
-        let more = DictationLanguageSwitch.more(choices: choices, preferred: Locale.preferredLanguages, supported: supported)
+        let choices = tiny == nil
+            ? settings.keyboardLanguageChoices(hinglish: hinglish, greeklish: greeklish)
+            : TinyASRLanguage.allCases.map(\.locale)
+        let more = tiny == nil
+            ? DictationLanguageSwitch.more(choices: choices, preferred: Locale.preferredLanguages, supported: supported)
+            : []
+        if viewModel.usesTinyASR != (tiny != nil) {
+            viewModel.removingLanguage = nil
+            viewModel.usesTinyASR = tiny != nil
+        }
         if viewModel.dictationLanguage != explicit { viewModel.dictationLanguage = explicit }
-        viewModel.englishOnly = englishOnly
+        viewModel.englishOnly = tiny == nil ? englishOnly : nil
         if viewModel.automaticLanguage != automatic { viewModel.automaticLanguage = automatic }
         if viewModel.languageChoices != choices { viewModel.languageChoices = choices }
         if viewModel.moreLanguages != more { viewModel.moreLanguages = more }
+        syncTranslation(target: target, language: translationLanguage, choices: choices)
+    }
+
+    private func automaticDictationLanguage(_ settings: LanguageSettings) -> String? {
+        settings.gigaAMChoice()?.language ?? settings.keyboardDictationLanguage() ?? settings.automaticDictationLanguage
+    }
+
+    private func syncTranslation(target: String?, language translationLanguage: String?, choices: [String]) {
         if viewModel.translationTarget != target { viewModel.translationTarget = target }
         if viewModel.translationLanguage != translationLanguage { viewModel.translationLanguage = translationLanguage }
         let targets = translationLanguage.map {
@@ -67,7 +85,7 @@ extension KeyboardViewController {
                 current: $0,
                 dictation: choices,
                 preferred: Locale.preferredLanguages,
-                supported: translationLanguages
+                supported: Self.translationLanguages
             )
         } ?? []
         if viewModel.translationTargetChoices != targets { viewModel.translationTargetChoices = targets }
