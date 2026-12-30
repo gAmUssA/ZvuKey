@@ -99,7 +99,7 @@ struct TinyASRPage: View {
                         Text(verbatim: message)
                             .foregroundStyle(HexTheme.textMuted)
                     }
-                    if download.hasFiles && download.progress == nil {
+                    if download.hasFiles, download.progress == nil {
                         removeButton
                     }
                 }
@@ -110,9 +110,9 @@ struct TinyASRPage: View {
             }
             SettingsSectionHeader(title: "How to test")
             note("""
-                Allow Full Access and microphone access. \
-                End the mic session, then dictate in Notes and tap the checkmark.
-                """)
+            Allow Full Access and microphone access. \
+            End the mic session, then dictate in Notes and tap the checkmark.
+            """)
             note("Text appears when you finish. Turn on Keyboard diagnostics to see which model ran.")
             note("On the full keyboard, slide your finger from the waveform, then tap Language.")
             note("Try short phrases first. Names and mixed languages can be less accurate.")

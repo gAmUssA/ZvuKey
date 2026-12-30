@@ -111,7 +111,7 @@ nonisolated struct TinyASRPack: Sendable {
     func file(_ item: File) -> URL { directory.appending(path: item.rawValue) }
     var panels: URL { file(.recognizer).deletingPathExtension().appendingPathExtension("zkpanels") }
 
-    // The same model has different packed bytes on dot-product and paired-vector CPUs.
+    /// The same model has different packed bytes on dot-product and paired-vector CPUs.
     static func panelPin(layout: UInt32 = zk_tiny_layout()) -> ModelFilePin? {
         switch layout {
         case 1:
@@ -126,7 +126,7 @@ nonisolated struct TinyASRPack: Sendable {
 
     var exists: Bool { FileManager.default.fileExists(atPath: directory.path) }
 
-    // Only the size probe is suitable for a route preview. Workers authenticate before use.
+    /// Only the size probe is suitable for a route preview. Workers authenticate before use.
     var hasFiles: Bool {
         guard let info = try? directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
               info.isDirectory == true, info.isSymbolicLink == false,
@@ -143,7 +143,7 @@ nonisolated struct TinyASRPack: Sendable {
 }
 
 /// A recording owns its model. All native calls and teardown stay on its worker.
-nonisolated final class TinyASRModel {
+final nonisolated class TinyASRModel {
     let handle: OpaquePointer
 
     init(pack: TinyASRPack) throws {
@@ -153,7 +153,7 @@ nonisolated final class TinyASRModel {
         let detector = pack.file(.voiceDetector).path
         guard tinyasr_version() == 10, let loaded = zk_tiny_load(model, detector) else { throw TinyASRError.load }
         handle = loaded
-        let languages = (0..<tinyasr_lang_count(loaded)).compactMap { index in
+        let languages = (0 ..< tinyasr_lang_count(loaded)).compactMap { index in
             tinyasr_lang(loaded, index).flatMap { String(validatingCString: $0) }
         }
         guard tinyasr_chunk_ms(loaded) == 320,

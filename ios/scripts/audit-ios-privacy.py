@@ -64,9 +64,9 @@ def audit_resource(path):
 
 def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
     name = path.name.lower().removesuffix(".partial")
-    assert not name.endswith((".gguf", ".onnx", ".ort", ".nupkg", ".tzf", ".tzf.gz", ".onnx.gz", ".zkpanels")), (
-        "Optional model files in bundle"
-    )
+    assert not name.endswith(
+        (".gguf", ".onnx", ".ort", ".nupkg", ".tzf", ".tzf.gz", ".onnx.gz", ".zkpanels")
+    ), "Optional model files in bundle"
     assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), (
         "Optional grammar download in bundle"
     )

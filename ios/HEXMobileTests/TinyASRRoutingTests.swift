@@ -99,11 +99,14 @@ struct TinyASRRoutingTests {
                 keyboard: keyboard, lab: AstraDictation(defaults: store, relay: nil)
             )
         }
-        for blocked in [nil, field(connected: false), field(visible: false), field(fullAccess: false),
-                        field(secure: true), field(content: .password), field(content: .oneTimeCode),
-                        field(content: .newPassword), field(content: .username), field(content: .creditCardNumber),
-                        field(content: .emailAddress), field(keyboard: .emailAddress), field(content: .URL),
-                        field(content: .telephoneNumber), field(keyboard: .URL), field(keyboard: .numberPad)] {
+        let blockedFields: [AstraField?] = [
+            nil, field(connected: false), field(visible: false), field(fullAccess: false),
+            field(secure: true), field(content: .password), field(content: .oneTimeCode),
+            field(content: .newPassword), field(content: .username), field(content: .creditCardNumber),
+            field(content: .emailAddress), field(keyboard: .emailAddress), field(content: .URL),
+            field(content: .telephoneNumber), field(keyboard: .URL), field(keyboard: .numberPad)
+        ]
+        for blocked in blockedFields {
             #expect(TinyASRRequest(language: .english, pack: pack, field: blocked) == nil)
         }
         #expect(TinyASRRequest(language: .english, pack: nil, field: field()) == nil)
@@ -129,9 +132,9 @@ struct TinyASRRoutingTests {
         )
         let pack = TinyASRPack(root: file.deletingLastPathComponent())
         let request = try #require(TinyASRRequest(language: .english, pack: pack, field: field))
-        let writer = try request.openRecording(at: file, sampleRate: 48_000)
+        let writer = try request.openRecording(at: file, sampleRate: 48000)
         let decoder = try #require(request.stream)
-        #expect(throws: TinyASRError.busy) { try request.openRecording(at: file, sampleRate: 16_000) }
+        #expect(throws: TinyASRError.busy) { try request.openRecording(at: file, sampleRate: 16000) }
         #expect(request.stream === decoder)
         decoder.cancel()
         let frames = try writer.finish()

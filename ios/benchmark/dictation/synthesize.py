@@ -90,7 +90,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--tinyasr", action="store_true", help="Write three raw mono 16 kHz PCM16 samples")
+    mode.add_argument(
+        "--tinyasr",
+        action="store_true",
+        help="Write three raw mono 16 kHz PCM16 samples",
+    )
     mode.add_argument(
         "--alternate",
         action="store_true",

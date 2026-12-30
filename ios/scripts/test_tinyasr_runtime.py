@@ -6,7 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location("tinyasr_runtime", Path(__file__).with_name("tinyasr-runtime.py"))
+spec = importlib.util.spec_from_file_location(
+    "tinyasr_runtime", Path(__file__).with_name("tinyasr-runtime.py")
+)
 if spec is None or spec.loader is None:
     raise ImportError("Cannot locate the TinyASR builder")
 runtime = importlib.util.module_from_spec(spec)
@@ -18,7 +20,9 @@ class TinyASRBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "Cargo.toml"
-            manifest.write_text(f'[package]\nversion="{runtime.ASR["version"]}"\n[dependencies]\n')
+            manifest.write_text(
+                f'[package]\nversion="{runtime.ASR["version"]}"\n[dependencies]\n'
+            )
             source = root / "lib.rs"
             source.write_text("fn sample() {}")
             names = ("lib.rs", "Cargo.toml")
@@ -35,12 +39,19 @@ class TinyASRBuildTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "checksum"):
                     runtime.verify_source(root)
             manifest.write_text('[package]\nversion="0.1.0"\n[dependencies]\nnew="1"\n')
-            with patch.dict(runtime.ASR, sha256=runtime.fingerprint(root, ("Cargo.toml",))):
-                with self.assertRaisesRegex(ValueError, "dependencies"):
-                    runtime.verify_source(root)
+            with (
+                patch.dict(
+                    runtime.ASR, sha256=runtime.fingerprint(root, ("Cargo.toml",))
+                ),
+                self.assertRaisesRegex(ValueError, "dependencies"),
+            ):
+                runtime.verify_source(root)
 
     def test_damaged_compiler_rejected_before_extraction(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(runtime, "CACHE", Path(directory)):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(runtime, "CACHE", Path(directory)),
+        ):
             target = "aarch64-apple-darwin"
             archive = runtime.CACHE / f"rustc-{runtime.RUST['version']}-{target}.tar.xz"
             archive.write_bytes(b"incomplete")

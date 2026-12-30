@@ -36,7 +36,7 @@ struct TinyASRInstallTests {
         #expect(defaults.object(forKey: TinyASRSettings.key) == nil)
     }
 
-    @Test func artifactContracts() throws {
+    @Test func artifactContracts() {
         #expect(TinyASRInstaller.downloadBytes == 35_337_796)
         for item in TinyASRPack.File.allCases {
             #expect(item.download.scheme == "https")
@@ -92,7 +92,7 @@ struct TinyASRInstallTests {
     @MainActor func realLocalPackPublishVerifyDamageAndRemove() async throws {
         let directory = root
         defer { try? FileManager.default.removeItem(at: directory) }
-        let source = URL(filePath: try #require(Self.environment["ZVUKEY_TINYASR_FIXTURES"]))
+        let source = try URL(filePath: #require(Self.environment["ZVUKEY_TINYASR_FIXTURES"]))
         let pack = TinyASRPack(root: directory)
         let installer = TinyASRInstaller(pack: pack)
         try await installer.install { item, destination, previous in

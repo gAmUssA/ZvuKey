@@ -66,9 +66,9 @@ private struct GigaAMSettingsPage: View {
                 """)
             if TinyASRDownload.shared.activeLanguage != nil {
                 note("""
-                    This changes the app and active mic sessions. \
-                    Turn off TinyASR Lite to use this choice in the keyboard.
-                    """)
+                This changes the app and active mic sessions. \
+                Turn off TinyASR Lite to use this choice in the keyboard.
+                """)
             }
             if AstraDictation().isEnabled {
                 note("Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone.")

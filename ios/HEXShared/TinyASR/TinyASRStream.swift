@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// Frame counts coalesce while inference is busy. The existing PCM file retains every sample.
-nonisolated final class TinyASRStream: Sendable {
+final nonisolated class TinyASRStream: Sendable {
     private struct Source: Sendable {
         let recording: URL
         let pack: TinyASRPack
@@ -74,7 +74,7 @@ nonisolated final class TinyASRStream: Sendable {
         }
         for await update in updates {
             try Task.checkCancellation()
-            guard update.frames > 0, update.frames <= Int64(KeyboardParakeetBudget.longestAudio * 16_000)
+            guard update.frames > 0, update.frames <= Int64(KeyboardParakeetBudget.longestAudio * 16000)
             else { throw TinyASRError.duration }
             if reader == nil {
                 guard update.final || update.frames >= TinyASRSession.chunkFrames else { continue }

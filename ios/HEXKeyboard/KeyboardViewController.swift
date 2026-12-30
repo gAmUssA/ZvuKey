@@ -740,7 +740,7 @@ final class KeyboardViewController: UIInputViewController {
         viewModel.inputViewController = self
         dictationEdits.onResult = { [weak self] result in
             guard let self else { return }
-            let language = LanguageLearning.dictationCode(self.trackedDictationLocale)
+            let language = LanguageLearning.dictationCode(trackedDictationLocale)
             TypingJournal.sharedIfEnabled()?.recordDictation(result, language: language)
         }
         logDictationEdits.onResult = { [weak self] result in
@@ -819,12 +819,12 @@ final class KeyboardViewController: UIInputViewController {
         }
         viewModel.onLanguageSelected = { [weak self] language in
             guard let self else { return }
-            if self.viewModel.usesTinyASR {
-                guard self.activeTinyLanguage != nil, !self.localDictation.isActive else { return }
+            if viewModel.usesTinyASR {
+                guard activeTinyLanguage != nil, !localDictation.isActive else { return }
                 TinyASRSettings().switchLanguage(to: language)
-                self.syncLanguageState()
+                syncLanguageState()
             } else {
-                self.chooseSpeech { $0.chooseDictationLanguage(language) }
+                chooseSpeech { $0.chooseDictationLanguage(language) }
             }
         }
         viewModel.onEnglishOnlyChanged = { [weak self] enabled in

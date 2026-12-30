@@ -364,7 +364,7 @@ final class KeyboardLocalDictation {
     }
 
     func tinyLanguage(for resultID: String) -> TinyASRLanguage? {
-        guard case .finished(let job, let result) = session, result.id == resultID else { return nil }
+        guard case let .finished(job, result) = session, result.id == resultID else { return nil }
         return job.tiny?.language
     }
 
@@ -798,11 +798,10 @@ final class KeyboardLocalDictation {
                 }
                 do {
                     let url = FileManager.default.temporaryDirectory.appendingPathComponent("keyboard-\(jobID).wav")
-                    let pcmFile: KeyboardPCMFile
-                    if let request = state.job.tiny {
-                        pcmFile = try request.openRecording(at: url, sampleRate: sampleRate)
+                    let pcmFile: KeyboardPCMFile = if let request = state.job.tiny {
+                        try request.openRecording(at: url, sampleRate: sampleRate)
                     } else {
-                        pcmFile = try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
+                        try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
                     }
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
                     // A second recognizer can insert competing text and exhaust the budget.
@@ -1131,8 +1130,8 @@ final class KeyboardLocalDictation {
     }
 
     #if targetEnvironment(simulator)
-    /// Simulator only. The App Group's capture-debug.js can inject synthetic PCM or an interruption.
-    /// TinyASR skips the diagnostic WAV copy so the same cleanup checks run as on a phone.
+        /// Simulator only. The App Group's capture-debug.js can inject synthetic PCM or an interruption.
+        /// TinyASR skips the diagnostic WAV copy so the same cleanup checks run as on a phone.
     private func runSimulatorScript() {
         guard let capture, let group = Self.simulatorFolder else { return }
         let url = group.appendingPathComponent("capture-debug.js")
@@ -1235,7 +1234,7 @@ final class KeyboardLocalDictation {
         let seconds = compact || job.tiny != nil ? Double(frames) / file.outputSampleRate : wallSeconds
         KeyboardProbeLog.shared.write("stopped after \(String(format: "%.1f", seconds)) s, frames=\(frames) \(KeyboardProbeLog.memory())")
         #if targetEnvironment(simulator)
-        if job.tiny == nil { Self.keepForSimulator(file.url) }
+            if job.tiny == nil { Self.keepForSimulator(file.url) }
         #endif
         guard !EmptyCapture.isTooShort(frames: frames, sampleRate: file.outputSampleRate) else {
             try? FileManager.default.removeItem(at: file.url)
@@ -1315,7 +1314,7 @@ final class KeyboardLocalDictation {
                 }
                 guard let self, !Task.isCancelled,
                       case .transcribing(let currentJob, _, _) = self.session, currentJob.id == jobID else { return }
-                self.reportTranscriptionFailure(error, job: job)
+                reportTranscriptionFailure(error, job: job)
             }
         }
         if case .transcribing(let currentJob, let startedAt, _) = session, currentJob === job {

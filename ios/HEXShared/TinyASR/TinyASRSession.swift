@@ -47,8 +47,8 @@ nonisolated struct TinyASRWords {
 }
 
 /// The session borrows the model. It is freed first, on the same worker that calls push and finish.
-nonisolated final class TinyASRSession {
-    static let chunkFrames = 5_120
+final nonisolated class TinyASRSession {
+    static let chunkFrames = 5120
     private let model: TinyASRModel
     private let session: OpaquePointer
     private var words = TinyASRWords()
@@ -67,11 +67,11 @@ nonisolated final class TinyASRSession {
     deinit { tinyasr_session_free(session) }
 
     func push(_ data: Data, frames: Int) throws {
-        guard (1...Self.chunkFrames).contains(frames), data.count == frames * 2 else { throw TinyASRError.decode }
+        guard (1 ... Self.chunkFrames).contains(frames), data.count == frames * 2 else { throw TinyASRError.decode }
         data.withUnsafeBytes { bytes in
-            for index in 0..<frames {
+            for index in 0 ..< frames {
                 let sample = bytes.loadUnaligned(fromByteOffset: 2 * index, as: Int16.self)
-                pcm[index] = Float(Int16(littleEndian: sample)) / 32_768
+                pcm[index] = Float(Int16(littleEndian: sample)) / 32768
             }
         }
         try consume(tinyasr_session_push(session, pcm, frames))
