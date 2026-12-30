@@ -756,6 +756,21 @@ final class TranslationPasteSwitchTests: XCTestCase {
         XCTAssertEqual(dictates, 0, "mounting and layout never arm or start dictation")
     }
 
+    func testCompactStartupAndTraysKeepTheSameHeight() {
+        let model = KeyboardViewModel()
+        let start = KeyboardSnapshot(state: .starting, heartbeat: 100, expiresAt: 160, jobID: "mic")
+        model.configureFixture(snapshot: start, now: 100)
+        for tray in [KeyboardViewModel.PickerTray.none, .style, .language, .moreLanguages] {
+            model.activeTray = tray
+            let host = UIHostingController(rootView: KeyboardSurfaceView(model: model, defersDotScopeUntilActive: true))
+            for width: CGFloat in [320, 402] {
+                let bounds = CGSize(width: width, height: UIView.layoutFittingCompressedSize.height)
+                let size = host.sizeThatFits(in: bounds)
+                XCTAssertEqual(size.height, 146, accuracy: 0.5, "\(tray) on \(width)")
+            }
+        }
+    }
+
     private func visibleControls(in view: UIView) -> [UIButton] {
         view.subviews.filter { !$0.isHidden && $0.alpha > 0 }.flatMap { ($0 as? UIButton).map { [$0] } ?? [] + visibleControls(in: $0) }
     }

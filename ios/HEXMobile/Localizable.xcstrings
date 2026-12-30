@@ -5787,8 +5787,84 @@
         }
       }
     },
+    "Finish short recordings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткие записи"
+          }
+        }
+      }
+    },
+    "When the keyboard starts the microphone, tap Done or the checkmark as soon as you finish speaking. You can tap while the meter is still starting." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При диктовке через микрофон клавиатуры нажмите «Готово» или галочку, как только закончите говорить. Можно не ждать движения индикатора."
+          }
+        }
+      }
+    },
+    "Turn on Delete slider in Labs → Typing. On the full keyboard, slide left from Delete to preview words. Lift to delete or slide back to cancel." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Эксперименты» → «Ввод текста» включите «Удаление ползунком». На полной клавиатуре проведите влево от клавиши удаления. Отпустите палец, чтобы удалить выбранные слова, или вернитесь к клавише для отмены."
+          }
+        }
+      }
+    },
+    "Delete slider" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление ползунком"
+          }
+        }
+      }
+    },
+    "Slide left from Delete to preview words. Lift to delete or slide back to cancel." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведите влево от клавиши удаления, чтобы выбрать слова. Отпустите палец, чтобы удалить их, или вернитесь к клавише, чтобы отменить."
+          }
+        }
+      }
+    },
+    "Release to cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпустите, чтобы отменить"
+          }
+        }
+      }
+    },
+    "Delete previous word" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить предыдущее слово"
+          }
+        }
+      }
+    },
     "Slide onto Delete" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход на клавишу удаления"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5799,6 +5875,12 @@
     },
     "Missed Delete? Slide from a neighboring letter onto the Delete key. Hold there to repeat." : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Промахнулись? Проведите пальцем с соседней буквы на клавишу удаления. Удерживайте её для повтора."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7554,6 +7636,12 @@
     },
     "Cancel dictation" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить диктовку"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10017,6 +10105,12 @@
     },
     "Starting microphone" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск микрофона"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10027,6 +10121,12 @@
     },
     "Starting…" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10230,6 +10330,12 @@
     },
     "Transcribing" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавание речи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10240,6 +10346,12 @@
     },
     "Transcribing…" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавание…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

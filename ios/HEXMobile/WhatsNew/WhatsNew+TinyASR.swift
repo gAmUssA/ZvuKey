@@ -15,6 +15,20 @@ extension WhatsNew {
             End the mic session in ZvuKey. On the full keyboard, slide from the waveform and tap Language. \
             Tap the waveform to dictate, then tap the checkmark to insert the text.
             """
+        ),
+        WhatsNewItem(
+            symbol: "checkmark.circle", title: "Finish short recordings",
+            detail: """
+            When the keyboard starts the microphone, tap Done or the checkmark as soon as you finish speaking. \
+            You can tap while the meter is still starting.
+            """
+        ),
+        WhatsNewItem(
+            symbol: "delete.left", title: "Delete slider",
+            detail: """
+            Turn on Delete slider in Labs → Typing. On the full keyboard, slide left from Delete to preview words. \
+            Lift to delete or slide back to cancel.
+            """
         )
     ])
 }

@@ -448,6 +448,18 @@ struct ExperimentsSettingsPage: View {
             SettingsDivider()
 
             SettingsToggleRow(
+                title: String(localized: "Delete slider"),
+                detail: String(
+                    localized: "Slide left from Delete to preview words. Lift to delete or slide back to cancel."
+                ),
+                isOn: keyboardBinding(\.deleteSlider),
+                allowsLabelTap: true
+            )
+            .accessibilityIdentifier("labs.deleteSlider")
+
+            SettingsDivider()
+
+            SettingsToggleRow(
                 title: String(localized: "Emoji shortcodes"),
                 detail: String(localized: "Type a colon and a name, like :pizza, to pick an emoji"),
                 isOn: keyboardBinding(\.emojiShortcodes)

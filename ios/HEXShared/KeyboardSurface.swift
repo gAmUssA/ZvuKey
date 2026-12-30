@@ -171,6 +171,28 @@ private extension View {
     func topBarHitTarget(alignment: Alignment = .center) -> some View {
         modifier(TopBarHitTarget(alignment: alignment))
     }
+
+    /// Inactive trays can expose their timers and permission warning even at zero opacity.
+    @ViewBuilder
+    func trayItem(_ shown: Bool, reduceMotion: Bool, offsetY: CGFloat = 3.5) -> some View {
+        if shown {
+            transition(.modifier(
+                active: HexTrayReveal(shown: false, reduceMotion: reduceMotion, offsetY: offsetY),
+                identity: HexTrayReveal(shown: true, reduceMotion: reduceMotion, offsetY: offsetY)
+            ))
+        }
+    }
+
+    /// A transparent full-width Dictate button can still hide Done from accessibility hit testing.
+    @ViewBuilder
+    func stageControl(_ shown: Bool, reduceMotion: Bool, scale: CGFloat = 0.90, anchor: UnitPoint) -> some View {
+        if shown {
+            transition(.modifier(
+                active: HexControlReveal(shown: false, reduceMotion: reduceMotion, scale: scale, anchor: anchor),
+                identity: HexControlReveal(shown: true, reduceMotion: reduceMotion, scale: scale, anchor: anchor)
+            ))
+        }
+    }
 }
 
 private struct TopBarTriggerButtonStyle: ButtonStyle {
@@ -540,10 +562,6 @@ struct KeyboardSurfaceView: View {
         )
     }
 
-    private var isStageActive: Bool {
-        model.stagePhase == .starting || model.stagePhase == .recording || model.stagePhase == .transcribing
-    }
-
     var body: some View {
         let showsMore = model.activeTray == .moreLanguages
         // The top row spans the bar, its controls reaching the screen's edges;
@@ -551,16 +569,15 @@ struct KeyboardSurfaceView: View {
         VStack(spacing: 2) {
             topBar
             ZStack {
-                VStack(spacing: 8) {
-                    primaryStage
-                    utilityRow
-                }
-                .opacity(showsMore ? 0 : 1)
-                .allowsHitTesting(!showsMore)
-                .accessibilityHidden(showsMore)
                 if showsMore {
                     moreLanguagesGrid(palette: palette)
                         .transition(.opacity)
+                } else {
+                    VStack(spacing: 8) {
+                        primaryStage
+                        utilityRow
+                    }
+                    .transition(.opacity)
                 }
             }
             .padding(.horizontal, TopBarMetrics.sideInset)
@@ -575,44 +592,48 @@ struct KeyboardSurfaceView: View {
         .preferredColorScheme(isHostedExtension ? nil : .dark)
     }
 
-    // MARK: - Top Bar (40 pt around 26 pt visuals, permanently mounted ZStack)
+    // MARK: - Top Bar (40 pt around 26 pt visuals)
 
     private var topBar: some View {
         let p = palette
         return ZStack {
             defaultTopBar(palette: p)
-                .hexTrayReveal(model.activeTray == .none, reduceMotion: reduceMotion, offsetY: -3)
+                .trayItem(model.activeTray == .none, reduceMotion: reduceMotion, offsetY: -3)
 
             styleTrayBar(palette: p)
-                .hexTrayReveal(model.activeTray == .style, reduceMotion: reduceMotion, offsetY: 3.5)
+                .trayItem(model.activeTray == .style, reduceMotion: reduceMotion)
 
             languageTrayBar(palette: p)
-                .hexTrayReveal(model.activeTray == .language, reduceMotion: reduceMotion, offsetY: 3.5)
+                .trayItem(model.activeTray == .language, reduceMotion: reduceMotion)
 
             moreLanguagesBar(palette: p)
-                .hexTrayReveal(model.activeTray == .moreLanguages, reduceMotion: reduceMotion, offsetY: 3.5)
+                .trayItem(model.activeTray == .moreLanguages, reduceMotion: reduceMotion)
         }
         .frame(height: TopBarMetrics.height)
     }
 
     private func defaultTopBar(palette p: KeyboardChromePalette) -> some View {
         HStack(spacing: 8) {
-            Button {
-                model.onKeyFeedback?()
-                // As Dictate, which shows only while nothing records.
-                if model.route != .warm || !isStageActive { handleIdleStageTap() }
-            } label: {
-                ZvuKeyMark(size: 18, color: p.textBase, isActive: model.showsActiveMicrophone)
-                    .frame(width: TopBarMetrics.hexMarkWidth, height: 26, alignment: .leading)
-                    .padding(.leading, TopBarMetrics.sideInset)
-                    .frame(minWidth: TopBarMetrics.hitWidth, minHeight: TopBarMetrics.height, alignment: .leading)
-                    .padding(.top, TopBarMetrics.hexMarkTopHitOutset)
-                    .contentShape(Rectangle())
-                    .padding(.top, -TopBarMetrics.hexMarkTopHitOutset)
+            let mark = ZvuKeyMark(size: 18, color: p.textBase, isActive: model.showsActiveMicrophone)
+                .frame(width: TopBarMetrics.hexMarkWidth, height: 26, alignment: .leading)
+                .padding(.leading, TopBarMetrics.sideInset)
+                .frame(minWidth: TopBarMetrics.hitWidth, minHeight: TopBarMetrics.height, alignment: .leading)
+                .padding(.top, TopBarMetrics.hexMarkTopHitOutset)
+                .contentShape(Rectangle())
+                .padding(.top, -TopBarMetrics.hexMarkTopHitOutset)
+            if model.showsIdleTrigger {
+                Button {
+                    model.onKeyFeedback?()
+                    handleIdleStageTap()
+                } label: {
+                    mark
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(hexMarkLabel)
+                .accessibilityValue(ZvuKeyMark.sessionValue(isActive: model.showsActiveMicrophone))
+            } else {
+                mark
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(hexMarkLabel)
-            .accessibilityValue(ZvuKeyMark.sessionValue(isActive: model.showsActiveMicrophone))
 
             // The mark's tap area reaches past its pill into this group's slot: the
             // outdent keeps the badge and the status where they were.
@@ -646,9 +667,8 @@ struct KeyboardSurfaceView: View {
                 languageTrigger(palette: p)
             }
 
-            if barNote == nil {
+            if barNote == nil, model.hasFullAccess {
                 styleTrigger(palette: p)
-                    .hexTrayReveal(model.hasFullAccess, reduceMotion: reduceMotion, offsetY: 0)
             }
         }
         .frame(height: TopBarMetrics.height)
@@ -743,7 +763,7 @@ struct KeyboardSurfaceView: View {
     /// A dictation that didn't go in by itself, as the full keyboard's strip offers it: the
     /// bar is the only keyboard on an iPad, and without this a late one was out of reach.
     private var showsPasteDictation: Bool {
-        model.hasFullAccess && model.offeredDictation != nil && !isStageActive && barNote == nil
+        model.hasFullAccess && model.offeredDictation != nil && model.showsIdleTrigger && barNote == nil
     }
 
     private func pasteDictationChip(palette p: KeyboardChromePalette) -> some View {
@@ -813,13 +833,13 @@ struct KeyboardSurfaceView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Full Access is off. \(KeyboardSetupCopy.fullAccessNeeded)")
-            .hexTrayReveal(slot == .noAccess, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(slot == .noAccess, reduceMotion: reduceMotion, offsetY: 2)
 
             Text("Starting…")
                 .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(p.textMuted)
                 .lineLimit(1)
-                .hexTrayReveal(slot == .starting, reduceMotion: reduceMotion, offsetY: 2)
+                .trayItem(slot == .starting, reduceMotion: reduceMotion, offsetY: 2)
 
             HStack(spacing: 6) {
                 HexStatusDot(color: HexTheme.danger, size: 6.5)
@@ -828,7 +848,7 @@ struct KeyboardSurfaceView: View {
                     AstraBadge(status: status, tint: p.textBase)
                 }
             }
-            .hexTrayReveal(slot == .recording, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(slot == .recording, reduceMotion: reduceMotion, offsetY: 2)
 
             if case .route(let source) = slot { AstraBadge(source: source, tint: p.textBase) }
             Group {
@@ -846,20 +866,20 @@ struct KeyboardSurfaceView: View {
                     }
                 }
             }
-            .hexTrayReveal(messageSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(messageSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
 
             HStack(spacing: 5) {
                 HexStatusDot(color: HexTheme.warmMic, size: 6)
                 KeyboardWarmRemainingText(clock: model.clock, color: p.textMuted)
             }
-            .hexTrayReveal(slot == .warm, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(slot == .warm, reduceMotion: reduceMotion, offsetY: 2)
 
             Group {
                 if let noteSlot {
                     translationNote(noteSlot, palette: p)
                 }
             }
-            .hexTrayReveal(noteSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(noteSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
 
             // Why a dictation tap can't dictate here; Open Hex and ✕ sit at the bar's end.
             Group {
@@ -871,7 +891,7 @@ struct KeyboardSurfaceView: View {
                         .minimumScaleFactor(0.8)
                 }
             }
-            .hexTrayReveal(blockSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
+            .trayItem(blockSlot != nil, reduceMotion: reduceMotion, offsetY: 2)
         }
     }
 
@@ -1207,7 +1227,7 @@ struct KeyboardSurfaceView: View {
         .accessibilityLabel("Close")
     }
 
-    // MARK: - Unified 44 pt Recessed Stage Well (all controls permanently mounted)
+    // MARK: - Unified 44 pt Recessed Stage Well
 
     private var idleTriggerSpec: (icon: String, title: String, width: CGFloat, isDictate: Bool) {
         switch model.route {
@@ -1219,10 +1239,10 @@ struct KeyboardSurfaceView: View {
 
     private var primaryStage: some View {
         let p = palette
-        let showStarting = model.stagePhase == .starting
-        let showRecordingControls = model.stagePhase == .recording
-        let showCancelControl = showStarting || showRecordingControls
-        let showIdleTrigger = model.stagePhase == .idle || model.stagePhase == .failed
+        let starting = model.stagePhase == .starting
+        let showDone = model.showsDone
+        let showCancelControl = starting || showDone
+        let showIdleTrigger = model.showsIdleTrigger
         let spec = idleTriggerSpec
 
         let leadInset: Float = showCancelControl
@@ -1239,7 +1259,7 @@ struct KeyboardSurfaceView: View {
         return ZStack {
             HexRecessedWell(isDark: p.isDark)
 
-            if isStageActive {
+            if !showIdleTrigger {
                 RecordingWaveform(phase: model.dotScopePhase, isDark: p.isDark) { [weak model] in
                     model?.liveLoudnessDB ?? -62
                 }
@@ -1266,7 +1286,6 @@ struct KeyboardSurfaceView: View {
                 .allowsHitTesting(false)
             }
 
-            // Recording peer controls (`✕`, starting spinner, and `Done`), always mounted so enter/exit springs stay continuous.
             HStack(spacing: 8) {
                 Button {
                     model.onKeyFeedback?()
@@ -1282,13 +1301,7 @@ struct KeyboardSurfaceView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Cancel dictation")
-                .hexControlReveal(
-                    showCancelControl,
-                    reduceMotion: reduceMotion,
-                    scale: 0.90,
-                    blur: 2.5,
-                    anchor: .leading
-                )
+                .stageControl(showCancelControl, reduceMotion: reduceMotion, anchor: .leading)
 
                 Spacer(minLength: 0)
 
@@ -1298,18 +1311,12 @@ struct KeyboardSurfaceView: View {
                         .tint(p.textMuted)
                         .frame(width: Self.doneWidth, height: Self.controlHeight)
                         .background(p.controlSubtleFill, in: Capsule())
-                        .accessibilityLabel("Starting microphone")
-                        .hexControlReveal(
-                            showStarting,
-                            reduceMotion: reduceMotion,
-                            scale: 0.90,
-                            blur: 2.5,
-                            anchor: .trailing
-                        )
+                        .accessibilityRepresentation { Text("Starting microphone") }
+                        .stageControl(starting && !showDone, reduceMotion: reduceMotion, anchor: .trailing)
 
                     Button {
                         model.onKeyFeedback?()
-                        model.onStopTap?()
+                        model.finishFromDoneButton()
                     } label: {
                         Text("Done")
                             .font(.system(size: 15, weight: .semibold))
@@ -1320,18 +1327,13 @@ struct KeyboardSurfaceView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .hexControlReveal(
-                        showRecordingControls,
-                        reduceMotion: reduceMotion,
-                        scale: 0.90,
-                        blur: 2.5,
-                        anchor: .trailing
-                    )
+                    .accessibilityIdentifier("dictation.done")
+                    .accessibilityValue(starting ? Text("Starting microphone") : Text(""))
+                    .stageControl(showDone, reduceMotion: reduceMotion, anchor: .trailing)
                 }
             }
             .padding(.horizontal, Self.wellInset)
 
-            // Single permanently mounted idle trigger (never swapped across 3 Button branches).
             Button {
                 guard !holdTookPress else { return }
                 model.onKeyFeedback?()
@@ -1359,13 +1361,7 @@ struct KeyboardSurfaceView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(spec.title)
             .accessibilityHint(model.canPushToTalk ? "Hold to talk, release to finish" : "")
-            .hexControlReveal(
-                showIdleTrigger,
-                reduceMotion: reduceMotion,
-                scale: 0.92,
-                blur: 2.5,
-                anchor: .trailing
-            )
+            .stageControl(showIdleTrigger, reduceMotion: reduceMotion, scale: 0.92, anchor: .trailing)
         }
         .frame(height: Self.wellHeight)
         .clipShape(Capsule())

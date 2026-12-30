@@ -316,7 +316,8 @@ final class SettingsHierarchyTests: XCTestCase {
         XCTAssertEqual(previous.id, "1.0.0+17")
         XCTAssertEqual(current.id, "1.0.0+18")
         XCTAssertEqual(current.items.map { String(localized: $0.title) }, [
-            String(localized: "TinyASR Lite (Experimental)"), String(localized: "Switch dictation languages")
+            String(localized: "TinyASR Lite (Experimental)"), String(localized: "Switch dictation languages"),
+            String(localized: "Finish short recordings"), String(localized: "Delete slider")
         ])
         WhatsNew.markSeen(previous, defaults: defaults)
         XCTAssertEqual(WhatsNew.decideAtLaunch(current, defaults: defaults, firstRun: false), current)

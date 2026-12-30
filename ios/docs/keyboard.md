@@ -197,6 +197,12 @@ off. White bars on a red square mean the mic is active. The compact
 dictation bar uses the same symbols. VoiceOver announces the session
 state. The moving meter appears during recording.
 
+When the keyboard handles capture, tap the checkmark or **Done** as soon
+as it appears. ZvuKey can wait up to 750 ms for the first audio buffer.
+The dots stay still until audio arrives. If the app handles capture,
+the spinner stays until recording starts. **Cancel** works during either
+startup and discards the recording.
+
 With [TinyASR Lite](dictation.md#tinyasr-lite) enabled and the app's
 mic session off, slide from the waveform and choose **Language**.
 The menu offers Russian, English and Ukrainian. Select the language
@@ -2034,12 +2040,40 @@ are slips, before a slash they may be `usr` and `tmp`. The word after a slash is
 before: not at all. Delete after such a fix takes the slash and offers the word back, as
 after a mark.
 
+## Delete slider
+
+On the full keyboard, turn on **Settings › Labs › Typing › Delete slider**.
+Start on Delete and slide left before the key starts repeating. Each key
+width selects another word with its trailing punctuation and spaces.
+The crossed-out text above the keys shows what lifting your finger will
+remove. A dot marks a space and ↵ marks a line break. Slide right to
+keep some words, or return to Delete and lift to cancel. For example,
+drag two steps in “Раз два три”, move one step back and lift to leave
+“Раз два ”. On a split keyboard the ruler stays on the Delete side.
+
+Tapping Delete takes effect on release while the slider is available.
+Holding still starts normal repeat. VoiceOver users can choose **Delete
+previous word** from Delete’s actions. A regular activation still deletes
+as before.
+
+The switch starts off. With it on, the preview lives only for the gesture.
+The keyboard checks the field identity, cursor context and selection before
+deleting. Interruption or lost context cancels the preview. If the host
+changes during deletion, the keyboard stops without inserting any text.
+The slider skips Incognito, protected fields, number pads and fields that
+do not report a stable identity and text before the cursor. It keeps up to
+4 KiB on each side of the cursor and selects at most 80 characters in
+whole words. In those fields where the slider is unavailable, tapping and
+holding Delete still work.
+
 ## Slide onto Delete
 
 Turn on **Settings › Labs › Typing › Slide onto Delete** to rescue a
 near miss on the full keyboard. If your thumb lands on a neighboring
 letter, slide into the visible Delete key. ZvuKey cancels the letter and
-presses Delete once. Rest there to repeat or slide left to delete words.
+presses Delete once. Rest there to repeat. With **Delete slider** off,
+you can also continue left to delete words. With it on, start directly
+on Delete to see the preview.
 The usual [autocorrect undo](#delete-after-an-autocorrection-full-keyboard)
 still applies. The Lab starts off.
 

@@ -308,6 +308,8 @@ private struct FullKeyboardFixture: UIViewRepresentable {
         let now: TimeInterval = 10_000
         let warm = KeyboardSnapshot(state: .ready, heartbeat: now - 0.1, expiresAt: now + 14 * 60)
         switch state {
+        case "local-starting", "warm-starting":
+            model.configureStartupFixture(local: state == "local-starting", now: now)
         case "recording", "live-words":
             model.configureFixture(
                 snapshot: KeyboardSnapshot(
@@ -347,6 +349,7 @@ private struct FullKeyboardFixture: UIViewRepresentable {
         }
 
         DictationLanguageFixture.apply(to: model)
+        if state == "delete-slider" { context.coordinator.target.documentIdentifier = UUID() }
         let view = FullKeyboardView(model: model, target: context.coordinator.target)
         if state.hasPrefix("emoji") {
             view.emojiOverride = true
@@ -384,6 +387,12 @@ private struct FullKeyboardFixture: UIViewRepresentable {
                 view.engine.touchEnded(id: 904, at: point)
             }
             switch state {
+            case "delete-slider":
+                view.plane.deleteSliderEnabled = true
+                let down = center(of: .delete, in: view)
+                let drag = CGPoint(x: down.x - 2.2 * view.engine.layout.letterWidth, y: down.y)
+                view.plane.began(id: 908, sample: .init(point: down, timestamp: 1))
+                view.plane.moved(id: 908, sample: .init(point: drag, timestamp: 1.2))
             case "retry":
                 model.offerEnglishRetry { true }
             case "gigaam":

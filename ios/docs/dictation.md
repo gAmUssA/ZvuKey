@@ -339,10 +339,18 @@ keyboard on, with Parakeet on the Neural Engine in the keyboard's own process
 and its page load as the keyboard shows (unless memory is already short), without
 the microphone, so no orange dot shows until you dictate; the full keyboard's
 dictation key prepares only the page on touch-down. Capture starts when the tap or
-hold commits; sliding to the style menu never opens the microphone. Until the first
-real PCM audio buffer arrives, the keyboard shows a calm starting state
-(dim resting dots and a spinner in Done's spot, with ✕ active to cancel) and
-switches to active recording only once audio is flowing. iOS ends a keyboard that passes
+hold commits. Sliding to the style menu never opens the microphone.
+
+When the keyboard records, you can tap **Done** immediately on the full
+keyboard or compact bar. The dots stay still and Done has the VoiceOver
+value “Starting microphone” until the first audio arrives. On the compact
+bar, the waveform becomes a status icon during dictation. The recording
+clock appears once audio starts. An early tap waits up to 750 ms
+for that audio. If there is too little speech, try again and speak a little
+longer. **✕** cancels. For a recording handled by the app, Done appears
+once recording starts. A spinner still indicates transcription.
+
+iOS ends a keyboard that passes
 its device-specific memory limit, so while less is left
 than starting needs (`os_proc_available_memory`: 32 MB for the first
 dictation, 24 MB once the capture web view is loaded) Dictate and the dictation key
@@ -1033,9 +1041,16 @@ turning the switch off does, with the switch left on; never by itself, not while
 dictates with that model, and not for Multilingual, which ZvuKey dictates with too. Dictating in another
 language than English, Hinglish included, it says "Only for English dictation." even once
 downloaded: Apple's speech recognition takes that dictation whatever the keyboard last wrote
-(build 147 said "Ready in the keyboard", which reads as Parakeet taking Hinglish). Each dictation logs
-its engine, the keyboard's limit, footprint before and at peak, load and transcription
-time to `keyboard-capture-probe.log`. Measured in ZvuKey's keyboard on an iPhone 17 Pro
+(build 147 said "Ready in the keyboard", which reads as Parakeet taking Hinglish).
+
+In Debug builds, `keyboard-capture-probe.log` includes the engine and timing.
+Memory samples at startup, first audio and stop include the footprint, peak,
+headroom, internal memory and compressed memory. A value of −1 means the
+process counters were unavailable. Compare successive runs on the same
+iPhone with the same model. These debug samples stay out of TestFlight
+builds and the optional report.
+
+Measured in ZvuKey's keyboard on an iPhone 17 Pro
 (iOS 27.2, FluidAudio 0.15.5, keyboard limit 177 MB; re-measure on a physical iPhone on
 FluidAudio 0.18.5) with the app force-quit: V2's first load 15.4 s, the
 keyboard recording at 56 MB and peaking at 72 MB while V2 transcribed 9.4 s of audio in

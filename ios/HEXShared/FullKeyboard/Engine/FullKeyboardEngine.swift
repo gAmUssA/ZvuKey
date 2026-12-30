@@ -656,7 +656,7 @@ final class FullKeyboardEngine {
         }
     }
 
-    func touchBegan(id: Int, at point: CGPoint, recordsTap: Bool = true) {
+    func touchBegan(id: Int, at point: CGPoint, recordsTap: Bool = true, deferDelete: Bool = false) {
         liftedSpaceCursor = nil
         // A key while a selection's actions show only dismisses them: it types nothing, and
         // neither does a third finger while both thumbs are still down.
@@ -707,7 +707,7 @@ final class FullKeyboardEngine {
             }
             logState("shift_key")
         case .delete:
-            deleteBackward()
+            if !deferDelete { deleteBackward() }
         case .layerSwitch(let next):
             commitComposition()
             touch.returnLayer = layerState.layer

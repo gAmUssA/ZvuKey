@@ -52,6 +52,20 @@ final class DeleteRetargetTests: XCTestCase {
         XCTAssertEqual(field.text, "two three ml")
     }
 
+    func testDeleteSliderKeepsRetargetedPressAndRepeatImmediate() {
+        field.documentIdentifier = UUID()
+        plane.slideToDelete = true
+        plane.deleteSliderEnabled = true
+        plane.began(id: 1, sample: sample(.character("m"), dx: 5))
+        plane.moved(id: 1, sample: sample(.delete))
+        XCTAssertEqual(field.text, "two three")
+        XCTAssertNil(plane.deleteSlider)
+        XCTAssertNil(plane.deleteSwipe)
+        plane.repeatDelete(heldFor: FullKeyboardEngine.repeatDelay + 0.01)
+        plane.ended(id: 1, sample: sample(.delete))
+        XCTAssertEqual(field.text, "two thre")
+    }
+
     func testMoveFromMPressesOnceThenUsesStandardHoldAndCancel() throws {
         try enableSwipe()
         plane.slideToDelete = true

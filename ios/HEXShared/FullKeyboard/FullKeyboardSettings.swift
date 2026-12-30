@@ -171,6 +171,7 @@ struct FullKeyboardSettings {
         static let smartContextAutocorrect = "experiments.smartContextAutocorrect"
         static let pullDownToUndoAutocorrect = "experiments.pullDownToUndoAutocorrect"
         static let slideToDelete = "experiments.slideToDelete"
+        static let deleteSlider = "experiments.deleteSlider"
     }
 
     private let defaults: UserDefaults?
@@ -570,6 +571,11 @@ struct FullKeyboardSettings {
     var slideToDelete: Bool {
         get { defaults?.bool(forKey: Key.slideToDelete) ?? false }
         nonmutating set { defaults?.set(newValue, forKey: Key.slideToDelete) }
+    }
+
+    var deleteSlider: Bool {
+        get { defaults?.bool(forKey: Key.deleteSlider) ?? false }
+        nonmutating set { defaults?.set(newValue, forKey: Key.deleteSlider) }
     }
 
     /// Settings › Keyboard › Auto-start: when the dictation bar starts dictating by itself.

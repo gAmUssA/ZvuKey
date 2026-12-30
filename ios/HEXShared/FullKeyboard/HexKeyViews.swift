@@ -319,6 +319,7 @@ final class HexKeyRecordingPanel: UIView {
         cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
         doneButton.symbol = "checkmark"
         doneButton.isPrimary = true
+        doneButton.accessibilityIdentifier = "dictation.done"
         doneButton.accessibilityLabel = String(localized: "Done")
         doneButton.addTarget(self, action: #selector(done), for: .touchUpInside)
 
@@ -337,7 +338,12 @@ final class HexKeyRecordingPanel: UIView {
         scope.phase = .hidden
     }
 
-    func update(phase: DotScopePhase, style: DictationStyle = .polished, status: AstraStatus? = nil) {
+    func update(
+        phase: DotScopePhase,
+        allowsEarlyStop: Bool = false,
+        style: DictationStyle = .polished,
+        status: AstraStatus? = nil
+    ) {
         scope.reduceMotion = !StripMotion.animatesSuggestions || MotionDebug.reduceMotion
         if styleLabel.text != style.label {
             styleLabel.text = style.label
@@ -348,21 +354,14 @@ final class HexKeyRecordingPanel: UIView {
             routeButton.isHidden = status == nil
             setNeedsLayout()
         }
-        guard phase != currentPhase else { return }
+        let spinner = phase == .processing || (phase == .starting && !allowsEarlyStop)
+        guard phase != currentPhase || showsSpinner != spinner else { return }
         let wasShowingSpinner = showsSpinner
         let firstUpdate = currentPhase == nil
         currentPhase = phase
-        showsSpinner = phase == .starting || phase == .processing
+        showsSpinner = spinner
         scope.phase = phase
-        // The scope, then two round buttons, ✕ and ✓; while starting (waiting for the first
-        // audio buffer) and while transcribing, ✓'s spot shows the spinner so there's one place
-        // to look and no checkmark before the mic is live, while ✕ still cancels.
-        doneButton.isEnabled = !showsSpinner
-        doneButton.accessibilityLabel = switch phase {
-        case .starting: String(localized: "Starting microphone")
-        case .processing: String(localized: "Transcribing")
-        default: String(localized: "Done")
-        }
+        doneButton.configureAsDone(phase: phase, showsSpinner: showsSpinner)
         if firstUpdate {
             doneButton.symbol = showsSpinner ? nil : "checkmark"
             if showsSpinner {
@@ -582,6 +581,17 @@ final class PanelKeyButton: UIControl {
 
     override var isEnabled: Bool { didSet { setNeedsDisplay() } }
     @objc private func redraw() { setNeedsDisplay() }
+
+    fileprivate func configureAsDone(phase: DotScopePhase, showsSpinner: Bool) {
+        isEnabled = !showsSpinner
+        accessibilityTraits = showsSpinner ? [.staticText, .notEnabled] : .button
+        accessibilityLabel = switch phase {
+        case .starting where showsSpinner: String(localized: "Starting microphone")
+        case .processing: String(localized: "Transcribing")
+        default: String(localized: "Done")
+        }
+        accessibilityValue = phase == .starting && !showsSpinner ? String(localized: "Starting microphone") : nil
+    }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.inset(by: UIEdgeInsets(top: -hitOutsets.top, left: -hitOutsets.left, bottom: -hitOutsets.bottom, right: -hitOutsets.right)).contains(point)

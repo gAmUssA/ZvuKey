@@ -132,8 +132,9 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 - **Labs › Keys** has Comma and period keys and Key colors.
 - **Labs › Typing** has Learn where I tap, Two-thumb selection, Steadier
   key haptics, Pull down to undo autocorrect, [Slide onto Delete](keyboard.md#slide-onto-delete),
-  Emoji shortcodes and Don't suggest words. Slide onto Delete and Keyboard
-  words in dictation are independent and both start off.
+  [Delete slider](keyboard.md#delete-slider), Emoji shortcodes and Don't
+  suggest words. The two Delete switches start off. Slide onto Delete
+  catches a missed key. Delete slider previews a swipe that starts on it.
 - **Send feedback** appears in builds with a report key.
 
 Simulator scenes: `--snap-state settings-home` (ready), `settings-whats-new` (Home with What's new open), `setup` (keyboard

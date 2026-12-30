@@ -153,7 +153,7 @@ final class KeyboardAccessibilityKey: UIAccessibilityElement {
 
 extension KeyboardAccessibilityKey {
     enum Alternative: Equatable {
-        case nextLanguage, previousLanguage, capsLock
+        case nextLanguage, previousLanguage, capsLock, deleteWord
         case accent(String), secondary(String)
 
         var name: String {
@@ -161,6 +161,7 @@ extension KeyboardAccessibilityKey {
             case .nextLanguage: String(localized: "Next language")
             case .previousLanguage: String(localized: "Previous language")
             case .capsLock: String(localized: "Caps Lock")
+            case .deleteWord: String(localized: "Delete previous word")
             case let .accent(text), let .secondary(text): text
             }
         }
@@ -172,6 +173,9 @@ extension KeyboardAccessibilityKey {
             return [.nextLanguage, .previousLanguage]
         }
         if key.kind == .shift, engine.shift.state != .locked { return [.capsLock] }
+        if key.kind == .delete, current?.deleteSliderEnabled == true {
+            return DeleteSlider.allowed(in: engine) && engine.target.hasText ? [.deleteWord] : []
+        }
         guard let character = key.character, !engine.needsLiteralText else { return [] }
         let layout = engine.layout
         var actions: [Alternative] = []
@@ -199,6 +203,12 @@ extension KeyboardAccessibilityKey {
             engine.onLanguageSwipe?(action == .nextLanguage ? 1 : -1)
         case .capsLock:
             engine.shift.lock()
+        case .deleteWord:
+            guard let slider = DeleteSlider(engine: engine, touchID: -1, startX: key.frame.midX) else { return false }
+            let oneWord = key.frame.midX - 1.1 * slider.step
+            slider.move(to: oneWord)
+            guard slider.words == 1 else { return false }
+            slider.finish(in: engine, at: oneWord)
         case let .accent(text):
             engine.commitAccentSelection(text)
         case let .secondary(text):

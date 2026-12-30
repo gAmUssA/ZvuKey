@@ -52,6 +52,7 @@ extension AcknowledgementsView {
     /// and Parakeet Ultra for Settings › Dictation › Model: Multilingual), and what Labs › Smart
     /// context autocorrect's typing model was trained on; keep in step with ios/README.md.
     static let entries: [Entry] = [
+        keyboardNotice,
         russianNotice,
         punctuationNotice,
         Entry(
