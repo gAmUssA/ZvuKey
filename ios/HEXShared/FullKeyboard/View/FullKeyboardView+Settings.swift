@@ -127,6 +127,7 @@ extension FullKeyboardView {
             engine.quickAccentsEnabled = kbSettings.quickAccents
             stripView.pullUndoEnabled = kbSettings.pullDownToUndoAutocorrect
             plane.slideToDelete = kbSettings.slideToDelete
+            plane.deleteSliderEnabled = kbSettings.deleteSlider
             syncEmojiShortcodes()
             let selectionEnabled = kbSettings.twoThumbSelection
             engine.trackpadSelectionState.enabled = selectionEnabled
@@ -139,6 +140,7 @@ extension FullKeyboardView {
                 sessionSuggestionBlocks.removeAll()
             }
             engine.incognito = kbSettings.incognito
+            plane.validateDeleteSlider()
             switchesForPasswords = kbSettings.switchForPasswords
             plane.showsIncognito = kbSettings.incognito
             if !selectionEnabled, engine.isSelectionActive {

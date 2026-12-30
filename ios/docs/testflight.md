@@ -268,22 +268,33 @@ before distribution. Check cancel, removal, reinstallation and the Off
 state after a fresh download. Try a phone with little available memory.
 Check that switching fields while talking never inserts text elsewhere.
 
+On both keyboard sizes try Done during local startup, then Cancel on a
+second attempt. The app-assisted path should wait for recording. Verify
+the [Delete slider](keyboard.md#delete-slider) starts off, including on an
+upgrade. Test release, reversal and switching fields in Notes, then repeat
+with Russian phonetic keys, transliteration and a split landscape layout.
+Check that Incognito, email and code fields show no preview.
+
 ### What to Test in build 18
 
 English
 
 > - On iOS 26 or later, open ZvuKey → Dictation → TinyASR Lite (Experimental). Download the 35 MB pack and choose Russian, English or Ukrainian. End the mic session in ZvuKey.
 > - In Notes, tap the waveform and say a short sentence. Tap the checkmark to insert it. On the full keyboard, slide from the waveform and tap Language to try a different language.
+> - For a short phrase, tap Done or the checkmark as soon as you finish speaking. Try Cancel during startup too.
 > - Try again offline. Check names, punctuation and pauses. For mixed Russian and English, keep using GigaAM. Choose Off to restore your usual keyboard model.
 > - In Ukrainian, repeat «Привіт, як у тебе справи?» with pauses. Check whether «Привіт» changes to «Привід».
+> - In Labs → Typing, enable Delete slider. Type “one two three” in Notes. Slide left from Delete until “two three” is crossed out. Slide back to cancel, then try again and lift to delete.
 > - On older iPhones, try Dictation → Keyboard diagnostics → Guided dictation test. Please report your iPhone model, iOS version, recognizer and time after Stop. Leave out recordings and personal messages.
 
 Русский
 
 > - В iOS 26 и новее откройте ZvuKey → Диктовка → TinyASR Lite (эксперимент). Скачайте пакет (35 МБ) и выберите русский, английский или украинский язык. Завершите сеанс микрофона в ZvuKey.
 > - В «Заметках» нажмите на значок звуковой волны и произнесите короткую фразу. Нажмите галочку для вставки. На полной клавиатуре проведите пальцем от значка волны и нажмите «Язык», чтобы сменить язык диктовки.
+> - Произнесите короткую фразу и сразу нажмите «Готово» или галочку. Затем попробуйте отменить диктовку во время запуска микрофона.
 > - Повторите без интернета. Проверьте имена, пунктуацию и паузы. Для фраз на русском и английском одновременно лучше оставить GigaAM. Пункт «Выкл.» вернёт обычную модель клавиатуры.
 > - На украинском несколько раз произнесите «Привіт, як у тебе справи?» с паузами. Проверьте, не заменяет ли клавиатура «Привіт» на «Привід».
+> - В разделе «Эксперименты» → «Ввод текста» включите «Удаление ползунком». В «Заметках» наберите «раз два три». Ведите палец от клавиши удаления влево, пока слова «два три» не станут зачёркнутыми. Вернитесь к клавише для отмены. Повторите жест и отпустите палец, чтобы удалить слова.
 > - На старом iPhone попробуйте тест в разделе «Диктовка» → «Диагностика клавиатуры». Сообщите модель iPhone, версию iOS, название модели распознавания и время после остановки. Не отправляйте записи и личные сообщения.
 
 ### Upgrade from build 16 to build 17

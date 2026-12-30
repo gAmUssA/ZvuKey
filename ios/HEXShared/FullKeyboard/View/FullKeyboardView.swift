@@ -34,6 +34,7 @@ final class FullKeyboardView: UIView {
     var onReturnKey: (() -> Void)?
 
     let stripView = KeyboardStripView()
+    weak var deletePreview: UILabel?
     weak var quickFix: QuickFixSession?
     /// The strip's two-thumb selection: the range, then its actions (Settings › Labs).
     let selectionStrip = TrackpadSelectionStripView()
@@ -314,6 +315,7 @@ final class FullKeyboardView: UIView {
         }
 
         plane.onKeyDown = { [weak self] _ in self?.keyFeedback() }
+        plane.onDeletePreview = { [weak self] text in self?.showDeletePreview(text) }
         plane.onAccentMenuOpened = { [weak self] in self?.selectionFeedback() }
         engine.onSelectionStep = { [weak self] in self?.selectionFeedback() }
         engine.trackpadSelectionState.onHaptic = { [weak self] event in self?.trackpadHaptics.handle(event) }
@@ -371,6 +373,7 @@ final class FullKeyboardView: UIView {
             engine.quickAccentsEnabled = initialSettings.quickAccents
             stripView.pullUndoEnabled = initialSettings.pullDownToUndoAutocorrect
             plane.slideToDelete = initialSettings.slideToDelete
+            plane.deleteSliderEnabled = initialSettings.deleteSlider
             syncEmojiShortcodes()
             hidesWordSuggestions = initialSettings.hideWordSuggestions
             syncPlacement(initialSettings)
@@ -643,6 +646,7 @@ final class FullKeyboardView: UIView {
     var swipeOverride: Bool? { didSet { syncSwipeTyping() } }
     /// The field or its contents changed outside these keys.
     func textDidChange() {
+        plane.validateDeleteSlider()
         applyAppearance()
         // While you search emoji the keys still type the query, whatever the host changed.
         if routedTarget.isSearching {
@@ -765,6 +769,7 @@ final class FullKeyboardView: UIView {
         }
         engine.typingLog?.commitGeometry()
         syncSpatialAutocorrect()
+        plane.validateDeleteSlider()
         let layout = engine.layout
 
         let content = CGRect(x: 0, y: lift, width: bounds.width, height: bounds.height - lift)

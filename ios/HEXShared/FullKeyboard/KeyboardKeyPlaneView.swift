@@ -44,6 +44,14 @@ final class KeyboardKeyPlaneView: UIView {
     private var deleteStartedAt: TimeInterval = 0
     /// Hold delete and slide left to delete word by word (`DeleteWordSwipe`).
     private(set) var deleteSwipe: DeleteWordSwipe?
+    private(set) var deleteSlider: DeleteSlider?
+    var onDeletePreview: ((String?) -> Void)?
+    var deleteSliderEnabled = false {
+        didSet {
+            if deleteSliderEnabled != oldValue, deleteSlider != nil || deleteSwipe != nil { cancelAllTouches() }
+        }
+    }
+
     /// Each held key's pending hold: a letter's accents, or the space bar's trackpad.
     private var accentHoldWork: [Int: DispatchWorkItem] = [:]
     /// Function keys just tapped, still drawn shaded (`functionLinger`).
@@ -102,7 +110,8 @@ final class KeyboardKeyPlaneView: UIView {
     /// The key area, and while you type the strip's lower half (`takesStripTouch(at:)`):
     /// this view lies over the strip, so it gets those touches before the suggestions.
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        engine.layout.touchAreaFrame.contains(point) || engine.takesStripTouch(at: point, suggestions: suggestionFrame)
+        deleteSlider?.isActive == true || engine.layout.touchAreaFrame.contains(point)
+            || engine.takesStripTouch(at: point, suggestions: suggestionFrame)
             || (engine.startsTwoThumbSelection && (suggestionFrame ?? engine.layout.stripFrame).contains(point))
     }
 
@@ -148,8 +157,10 @@ final class KeyboardKeyPlaneView: UIView {
             return glyphAlpha > 0
         }
 
+        let slider = deleteSlider?.isActive == true ? deleteSlider : nil
         for key in layout.keys {
             guard key.frame.intersects(rect) else { continue }
+            if let slider, slider.track.intersects(key.frame) { continue }
             context.setAlpha(keycapAlpha)
             // Keycaps on whole device pixels, as Apple draws them: crisp edges, not half-covered ones.
             let frame = pixelAligned(key.frame)
@@ -293,6 +304,12 @@ final class KeyboardKeyPlaneView: UIView {
                 guard showGlyphs() else { continue }
                 drawSymbol("keyboard.chevron.compact.down", in: frame, color: palette.keyText, pointSize: 19, yOffset: 0)
             }
+        }
+        if let slider, slider.track.intersects(rect) {
+            context.setAlpha(1)
+            slider.draw(in: context, palette: palette, radius: radius)
+            let icon = slider.words > 0 ? "delete.left.fill" : "delete.left"
+            drawSymbol(icon, in: slider.thumb, color: palette.keyText)
         }
     }
 
@@ -790,6 +807,10 @@ final class KeyboardKeyPlaneView: UIView {
     // and after a move, so the line names the key the finger slid onto.
 
     func began(id: Int, sample: TypingLogTouchSample) {
+        if let slider = deleteSlider {
+            guard !slider.isActive else { return }
+            finishDeleteSlider(slider, at: sample.point.x)
+        }
         deleteCandidate = nil
         // A second finger on the trackpad: Two-thumb selection takes it, or it's ignored as
         // before (no click, no key). While its actions show, a touch only dismisses them.
@@ -815,13 +836,13 @@ final class KeyboardKeyPlaneView: UIView {
         if let log = typingLog {
             log.touch(.began, id: id, sample: sample, key: engine.key(at: sample.point), under: engine.layout.hitTest(sample.point))
         }
-        engine.touchBegan(id: id, at: sample.point)
+        engine.touchBegan(id: id, at: sample.point, deferDelete: deleteSliderEnabled)
         if var active = engine.touches[id] {
             active.downTime = sample.timestamp
             engine.touches[id] = active
             let kind = active.key.kind
             if kind == .delete {
-                holdDelete(id: id, at: sample.point)
+                holdDelete(id: id, at: sample.point, deferred: deleteSliderEnabled)
             } else if slideToDelete {
                 deleteCandidate = DeleteRetarget(id: id, down: sample.point, engine: engine)
             }
@@ -832,6 +853,11 @@ final class KeyboardKeyPlaneView: UIView {
     }
 
     func moved(id: Int, sample: TypingLogTouchSample) {
+        if let slider = deleteSlider, slider.touchID == id {
+            moveDeleteSlider(slider, to: sample.point.x)
+            return
+        }
+        stopRepeatIfDraggedOffDelete(id: id, at: sample.point.x)
         if retargetDelete(id: id, at: sample.point, lifting: false) {
             typingLog?.touch(.moved, id: id, sample: sample, key: engine.touches[id]?.key, under: engine.layout.hitTest(sample.point))
             return
@@ -886,7 +912,11 @@ final class KeyboardKeyPlaneView: UIView {
         }
         swipe?.forget(id)
         let lingering = lingerKind(forEnding: id)
-        if engine.touches[id]?.key.kind == .delete { stopDeleteRepeat() }
+        if let slider = deleteSlider, slider.touchID == id {
+            finishDeleteSlider(slider, at: sample.point.x)
+        } else if engine.touches[id]?.key.kind == .delete {
+            stopDeleteRepeat()
+        }
         finishDeleteSwipe(for: id)
         typingLog?.touch(.ended, id: id, sample: sample, key: engine.touches[id]?.key, under: engine.layout.hitTest(sample.point))
         engine.touchEnded(id: id, at: sample.point)
@@ -899,6 +929,7 @@ final class KeyboardKeyPlaneView: UIView {
         switch touch.key.kind {
         case .delete:
             let repeated = CACurrentMediaTime() - deleteStartedAt >= FullKeyboardEngine.repeatDelay
+            if deleteSlider?.touchID == id, deleteSlider?.isActive == true { return nil }
             return repeated || deleteSwipe?.touchID == id && deleteSwipe?.isActive == true ? nil : .delete
         case .space, .returnKey, .globe, .emoji, .dismiss:
             return touch.key.kind
@@ -1012,6 +1043,7 @@ final class KeyboardKeyPlaneView: UIView {
     }
 
     func cancelled(id: Int, sample: TypingLogTouchSample) {
+        if deleteSlider?.touchID == id { clearDeleteSlider() }
         if deleteCandidate?.id == id { deleteCandidate = nil }
         cancelAccentTimer(for: id)
         if let swipe, swipe.owns(id) {
@@ -1037,6 +1069,7 @@ final class KeyboardKeyPlaneView: UIView {
         for work in accentHoldWork.values { work.cancel() }
         accentHoldWork.removeAll()
         stopDeleteRepeat()
+        clearDeleteSlider()
         deleteSwipe?.finish()
         deleteSwipe = nil
         swipe?.cancelAll()
@@ -1044,10 +1077,58 @@ final class KeyboardKeyPlaneView: UIView {
         engine.cancelAllTouches()
     }
 
-    private func holdDelete(id: Int, at point: CGPoint) {
+    private func holdDelete(id: Int, at point: CGPoint, deferred: Bool = false) {
         startDeleteRepeat()
         deleteSwipe?.finish()
-        deleteSwipe = DeleteWordSwipe(engine: engine, touchID: id, startX: point.x)
+        if !deleteSliderEnabled {
+            deleteSwipe = DeleteWordSwipe(engine: engine, touchID: id, startX: point.x)
+        } else if deferred {
+            deleteSlider = DeleteSlider(engine: engine, touchID: id, startX: point.x)
+            if deleteSlider == nil { engine.deleteBackward() }
+        }
+    }
+
+    func validateDeleteSlider() {
+        guard let slider = deleteSlider else { return }
+        guard engine.touches[slider.touchID]?.key.kind == .delete, slider.matches(engine) else {
+            stopDeleteRepeat()
+            clearDeleteSlider()
+            return
+        }
+    }
+
+    private func stopRepeatIfDraggedOffDelete(id: Int, at positionX: CGFloat) {
+        guard deleteSliderEnabled, let touch = engine.touches[id], touch.key.kind == .delete else { return }
+        if touch.startPoint.x - positionX >= engine.layout.letterWidth / 2 { stopDeleteRepeat() }
+    }
+
+    private func moveDeleteSlider(_ slider: DeleteSlider, to positionX: CGFloat) {
+        validateDeleteSlider()
+        guard deleteSlider === slider else { return }
+        let first = !slider.isActive
+        let previous = slider.words
+        slider.move(to: positionX)
+        guard slider.isActive else { return }
+        stopDeleteRepeat()
+        if first || slider.words != previous { onDeletePreview?(slider.preview) }
+        if slider.words != previous { engine.onSelectionStep?() }
+        setNeedsDisplay(slider.track.insetBy(dx: -1, dy: -1))
+    }
+
+    private func finishDeleteSlider(_ slider: DeleteSlider, at positionX: CGFloat) {
+        stopDeleteRepeat()
+        clearDeleteSlider()
+        guard engine.touches[slider.touchID]?.key.kind == .delete else { return }
+        slider.finish(in: engine, at: positionX)
+    }
+
+    private func clearDeleteSlider() {
+        guard let slider = deleteSlider else { return }
+        deleteSlider = nil
+        if slider.isActive {
+            onDeletePreview?(nil)
+            setNeedsDisplay(slider.track.insetBy(dx: -1, dy: -1))
+        }
     }
 
     /// Intermediate samples may disqualify a long swipe, but never press a key.
@@ -1127,13 +1208,24 @@ final class KeyboardKeyPlaneView: UIView {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let held = CACurrentMediaTime() - self.deleteStartedAt
-                guard held >= FullKeyboardEngine.repeatDelay else { return }
-                self.engine.repeatDelete(heldFor: held)
-                self.onKeyDown?(.delete)
+                self.repeatDelete(heldFor: held)
             }
         }
         RunLoop.main.add(timer, forMode: .common)
         deleteTimer = timer
+    }
+
+    func repeatDelete(heldFor held: TimeInterval) {
+        guard deleteTimer != nil, held >= FullKeyboardEngine.repeatDelay else { return }
+        if let slider = deleteSlider {
+            validateDeleteSlider()
+            guard deleteSlider === slider else { return }
+            clearDeleteSlider()
+            engine.deleteBackward()
+        } else {
+            engine.repeatDelete(heldFor: held)
+        }
+        onKeyDown?(.delete)
     }
 
     private func stopDeleteRepeat() {

@@ -419,6 +419,7 @@ final class KeyboardViewController: UIInputViewController {
     /// the cursor commits, as its text is already in the field.
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
+        fullKeyboard?.plane.validateDeleteSlider()
         viewModel.dismissEnglishRetry()
         quickFix.refresh()
         fullKeyboard?.engine.commitCompositionIfHostMoved()

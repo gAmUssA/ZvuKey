@@ -68,7 +68,7 @@ touched iOS. The shared inputs above were unchanged.
 | Hex revision | Decision |
 | --- | --- |
 | [`cec123dda`](https://github.com/anomalyco/hex/pull/4368) | Show Done during startup on both keyboards when the local capture can queue a stop. Wait for audio on the app path. |
-| [`846793391`](https://github.com/anomalyco/hex/pull/4823) | Prototype the Backspace slider separately in Labs. Avoid restoring text through an uncertain proxy. |
+| [`846793391`](https://github.com/anomalyco/hex/pull/4823) | Offer the [Delete slider](keyboard.md#delete-slider) in Labs, off by default. Delay deletion until release so reversing a drag never reinserts text. |
 | [`0cb9243f7`](https://github.com/anomalyco/hex/pull/4351) | Defer live autocorrect to `zvukey-yw7e`. Russian has a swipe model only. Measure final accuracy and unwanted edits before enabling correction mid-word. |
 | [`6c816951f`](https://github.com/anomalyco/hex/pull/4370) | Keep the existing Quick Fix and dictation controls. A toolbar with undo history needs protected-field and Incognito isolation. |
 
