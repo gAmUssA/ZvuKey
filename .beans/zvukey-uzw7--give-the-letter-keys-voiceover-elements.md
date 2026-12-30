@@ -5,8 +5,8 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-12-25T20:17:32Z
-updated_at: 2026-12-28T23:06:59Z
-parent: zvukey-7gjd
+updated_at: 2026-12-30T08:10:18Z
+parent: zvukey-5s4n
 ---
 
 Only the number pads have VoiceOver elements. The letters, 123 and symbol pages have none, so VoiceOver users can't type there or reach the keypad from a text field. Found during zvukey-cj7m.
