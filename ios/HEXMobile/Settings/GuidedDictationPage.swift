@@ -104,12 +104,11 @@ struct GuidedDictationPage: View {
         Keep your speech model and mic session the same.
         """)
         SettingsCard {
-            Group {
-                if textSize.isAccessibilitySize {
-                    languagePicker.pickerStyle(.menu)
-                } else {
-                    languagePicker.pickerStyle(.segmented)
+            ViewThatFits(in: .horizontal) {
+                if !textSize.isAccessibilitySize {
+                    languagePicker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
                 }
+                languagePicker.pickerStyle(.menu)
             }
             .accessibilityIdentifier("guide.sample")
             .padding([.top, .horizontal], 16)
@@ -127,6 +126,7 @@ struct GuidedDictationPage: View {
         Picker("Sample language", selection: $sample) {
             Text(verbatim: "English").tag(GuidedDictation.Sample.english)
             Text(verbatim: "Русский").tag(GuidedDictation.Sample.russian)
+            Text(verbatim: "Українська").tag(GuidedDictation.Sample.ukrainian)
         }
     }
 

@@ -6,9 +6,14 @@ struct GuidedDictation {
     enum Sample: String {
         case english = "Meet me at the station at six."
         case russian = "Встретимся у станции в шесть."
+        case ukrainian = "Зустрінемося біля станції о шостій."
 
         init(locale: Locale) {
-            self = locale.language.languageCode?.identifier == "ru" ? .russian : .english
+            switch locale.language.languageCode?.identifier {
+            case "uk": self = .ukrainian
+            case "ru": self = .russian
+            default: self = .english
+            }
         }
     }
 

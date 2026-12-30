@@ -14,6 +14,11 @@ The app shows these under Settings › Acknowledgements (`HEXMobile/Acknowledgem
   and [INT8 model](https://huggingface.co/ekhodzitsky/rupunct-small-onnx)
   separately. See [the pack notes](russian-dictation-review.md) and
   [MIT terms](../HEXMobile/RussianGrammarNotices.swift).
+- **TinyASR Lite** uses Telegram’s [English, Russian and Ukrainian weights](https://huggingface.co/TelegramMessenger/TinyASR/tree/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239),
+  [TinyASR 0.1.0](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84)
+  and [Silero VAD](https://github.com/snakers4/silero-vad).
+  The [local adapter](../TinyASR/NOTICE) maps integer weights read-only.
+  The app bundles the Apache 2.0, MIT and Rust library notices.
 - **GigaAM and transcribe.cpp**. The iPhone app uses the
   [transcribe.cpp v0.6.0](https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.6.0)
   decoder with optional downloads of

@@ -502,13 +502,15 @@ nonisolated final class KeyboardPCMFile: @unchecked Sendable {
     let persistentScratchBytes: Int
 
     private let resampler: StreamingAudioResampler
+    private let onWritten: (@Sendable (Int64) -> Void)?
     private var fd: Int32
     private var isClosed = false
     private var writtenBytes: Int64 = 0
     private var frames: AVAudioFramePosition = 0
     private var failure: Error?
 
-    init(url: URL, inputSampleRate: Double) throws {
+    init(url: URL, inputSampleRate: Double, onWritten: (@Sendable (Int64) -> Void)? = nil) throws {
+        self.onWritten = onWritten
         let createdResampler = try StreamingAudioResampler(inputSampleRate: inputSampleRate)
 
         let opened = url.path.withCString { cPath in
@@ -612,6 +614,7 @@ nonisolated final class KeyboardPCMFile: @unchecked Sendable {
         try Self.writeBytes(fd: fd, base: UnsafeRawPointer(srcBase), count: byteCount)
         writtenBytes += Int64(byteCount)
         frames += AVAudioFramePosition(samples.count)
+        onWritten?(frames)
     }
 
     private static func writeWAVHeader(

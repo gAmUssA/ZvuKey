@@ -325,6 +325,7 @@ struct DictationSettingsPage: View {
             SettingsSectionHeader(title: "Models and downloads")
 
             SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
+            SettingsCard { TinyASRRow(dictation: dictation) }
 
             Group {
                 if dictation.speechDeferred {

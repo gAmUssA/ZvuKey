@@ -11,6 +11,9 @@ for the components and data used by the iPhone build.
   the five-second keyboard path and the FluidAudio 0.18.5 window and buffer
   patches in [PR 22](https://github.com/gAmUssA/ZvuKey/pull/22). FluidAudio
   retains its [Apache 2.0 license](https://github.com/FluidInference/FluidAudio/blob/v0.18.5/LICENSE).
+- [TinyASR Lite notices](ios/TinyASR/NOTICE) credit the optional speech
+  pack, the modified Rust runtime and Silero VAD. XcodeGen adds the
+  pinned runtime license and Rust library credits to the app.
 - [GigaAM and transcribe.cpp notices](ios/HEXMobile/GigaAM/GigaAMNotices.txt)
   credit the app and keyboard decoders, their dependencies and the optional speech models.
 - [Unicode terms](ios/HEXShared/FullKeyboard/Emoji/LICENSE-Unicode.txt) cover

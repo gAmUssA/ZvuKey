@@ -197,6 +197,17 @@ off. White bars on a red square mean the mic is active. The compact
 dictation bar uses the same symbols. VoiceOver announces the session
 state. The moving meter appears during recording.
 
+With [TinyASR Lite](dictation.md#tinyasr-lite) enabled and the app's
+mic session off, slide from the waveform and choose **Language**.
+The menu offers Russian, English and Ukrainian. Select the language
+you will speak. Changing layouts or using **English once** leaves that
+choice intact. Finish with the checkmark before changing fields or
+leaving the keyboard. Both actions cancel an unfinished Lite recording.
+
+On the compact dictation bar, tap the language above the waveform.
+The three Lite languages come first. Scroll the row for **English once**
+and the translation shortcut when available.
+
 For [GigaAM](dictation.md#russian-and-english-on-device), the app normally
 records and recognizes speech. In a warm session, tap the dictation key to start.
 When the app needs to open, tap **Open ZvuKey** and return to your text

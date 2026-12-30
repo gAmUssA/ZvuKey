@@ -1,0 +1,25 @@
+[package]
+name = "zvukey-panels"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+# XcodeGen builds this dependency from selected source files. Review pins and the
+# layout version together each quarter and before changing the model or Rust ABI.
+[package.metadata.tinyasr]
+version = "0.1.0"
+repository = "https://github.com/dkaraush/tinyasr.git"
+revision = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
+sha256 = "d6e7aacd848318d9c6f04557aa1930b61efbb5d41169083be0be35c6fd9575f7"
+
+[package.metadata.rust]
+version = "1.100.1"
+date = "2026-11-27"
+rustc-aarch64-apple-darwin = "48a4996564c1abca4cc127fb6c4a074fa3f30a5a4e28541352410507dd994201"
+rustc-x86_64-apple-darwin = "443b5a764d1d9ab3ccd3b21d21a9fb24068efa5165eb6e202c6b53277b50db7b"
+rust-std-aarch64-apple-ios = "48dc655243512242e75aa4d7c4006ae7d137acc25e0d03c340a029ff33f6dddc"
+rust-std-aarch64-apple-ios-sim = "4e9d34e7b0beac7b0eec7299b9eac24b9ca8f75a72a164096f19c31f675823a7"
+rust-std-x86_64-apple-ios = "e3f7df103adfd06bee1d6216cc696fca183dfbcb3192c39dd55ceaae38010d49"

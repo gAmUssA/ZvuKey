@@ -49,3 +49,11 @@ __pycache__/
 CompactUltra-Encoder.zip
 Folded.mlpackage/
 Folded.mlmodelc/
+
+# Local TinyASR build and optional model files
+/TinyASR/target/
+*.tzf
+*.tzf.gz
+*.zkpanels
+silero_vad.onnx*
+*.pcm

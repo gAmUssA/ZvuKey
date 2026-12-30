@@ -96,3 +96,61 @@ Ultra uses the local FluidAudio loader and one chunk at a time. The
 simulator has no real keyboard memory limit or iPhone Neural Engine.
 Recheck on hardware before adjusting memory gates or changing defaults.
 See [device checks](../../docs/russian-dictation-review.md#verification).
+
+## TinyASR Lite
+
+Run from `ios/` after [generating the project](../../docs/build-and-test.md).
+Set `SIM_UDID` to a disposable iPhone simulator running iOS 26 or later.
+The fixture generator uses the macOS Milena, Samantha and Lesya voices.
+It writes signed little-endian 16 kHz mono PCM and never plays a sound.
+
+```sh
+set -eu
+: "${SIM_UDID:?Set the simulator identifier}"
+fixtures="$PWD/build/tinyasr-fixtures"
+uv run --no-project --no-python-downloads --python '>=3.12' python -I \
+  benchmark/dictation/synthesize.py "$fixtures" --tinyasr
+revision=0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239
+base="https://huggingface.co/TelegramMessenger/TinyASR/resolve/$revision/models"
+for model in en-ru-uk.tzf.gz silero_vad.onnx.gz
+do
+  curl --fail --location --proto '=https' --retry 2 --output "$fixtures/$model" "$base/$model"
+done
+(
+  cd "$fixtures"
+  shasum -a 256 -c <<'DIGESTS'
+5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53  en-ru-uk.tzf.gz
+4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13  silero_vad.onnx.gz
+DIGESTS
+)
+TEST_RUNNER_ZVUKEY_TINYASR_FIXTURES="$fixtures" \
+TEST_RUNNER_ZVUKEY_TINYASR_DOWNLOAD=1 \
+  xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
+    -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+    -only-testing:HEXMobileTests/TinyASRInstallTests \
+    -only-testing:HEXMobileTests/TinyASRRoutingTests \
+    -only-testing:HEXMobileTests/TinyASRStreamTests
+```
+
+The download flag exercises the actual installer with another 35 MB transfer.
+The fixture flag tests a temporary install, same-size corruption, removal,
+memory pressure, truncated audio, silence and full sentences at both 16 and
+48 kHz. For each sentence a second 320 ms block must start before Stop.
+While a decoder is active, a second request must fail as busy. After
+cancellation, a new recording must preserve five English sentences with
+one second of silence between them. A 90-second recording checks both ends
+of a long pause. One more frame must trigger the duration limit.
+Assertions compare case-insensitive words and punctuation. All three suites
+must pass with no skipped tests. Speech synthesis can vary by macOS voice
+version. Keep all generated files under the ignored build directory.
+
+A separate Mac replay used the same session settings and repeated each
+fixture five times with a second of silence after each. Russian and English
+kept all five phrases, ignoring case. For Ukrainian, the fourth «Привіт»
+became «Привід». This is one synthetic example to check on a phone.
+
+In a separate text app on an iOS 27 simulator, the production keyboard
+accepted paced synthetic PCM through the simulator-only capture hook.
+It inserted the Russian, English and Ukrainian phrases once. Cancel, hide
+and changing fields discarded unfinished turns. [Check on an iPhone](../../docs/dictation.md#what-to-expect)
+before drawing conclusions about the microphone, memory headroom or speed.

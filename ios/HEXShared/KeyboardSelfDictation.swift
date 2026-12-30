@@ -81,18 +81,18 @@ nonisolated struct KeyboardSelfDictation {
         hasMemoryToStart: Bool = true,
         includeRecentHandoff: Bool = true,
         englishOnce: Bool = false,
+        tinyReady: @autoclosure () -> Bool = false,
         devReady: @autoclosure () -> Bool = false,
         devHeadroom: @autoclosure () -> Int = KeyboardDevBudget.available()
     ) -> Reason? {
         let languages = LanguageSettings(defaults: defaults)
+        if !englishOnce, osMajorVersion >= Self.firstVersion, tinyReady() {
+            return localBlock(hasMemoryToStart)
+        }
         if !englishOnce, let choice = languages.gigaAMChoice() {
             guard choice.model == .developer, languages.keyboardDevEnabled,
                   osMajorVersion >= Self.firstVersion, devReady() else { return .gigaAM }
-            if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
-            // Apple speech assets are optional for Dev.
-            guard hasMemoryToStart, devHeadroom() >= KeyboardDevBudget.start,
-                  !Self.simulatesShortMemory(defaults) else { return .memory }
-            return nil
+            return localBlock(hasMemoryToStart && devHeadroom() >= KeyboardDevBudget.start)
         }
         guard osMajorVersion >= Self.firstVersion else { return .openedHex }
         if !englishOnce, includeRecentHandoff,
@@ -104,9 +104,16 @@ nonisolated struct KeyboardSelfDictation {
         if !englishOnce, languages.keyboardNeedsHex(now: now) {
             return languages.keyboardLanguageUnavailable ? .languageUnavailable : .speechModel
         }
-        if !hasMemoryToStart || Self.simulatesShortMemory(defaults) {
-            return .memory
-        }
+        return memoryBlock(hasMemoryToStart)
+    }
+
+    private func localBlock(_ sufficient: @autoclosure () -> Bool) -> Reason? {
+        if KeyboardCaptureAvailability(defaults: defaults).isUnavailable { return .webCapture }
+        return memoryBlock(sufficient())
+    }
+
+    private func memoryBlock(_ sufficient: Bool) -> Reason? {
+        if !sufficient || Self.simulatesShortMemory(defaults) { return .memory }
         return nil
     }
 

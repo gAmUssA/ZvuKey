@@ -646,6 +646,7 @@ final class HexStyleMenuView: UIView {
     var style: DictationStyle = .polished { didSet { rebuild() } }
     /// Settings › Dictation language (nil for Automatic), what Automatic resolves to, and the
     /// quick choices; with no choices the menu has no Language row.
+    var usesTinyASR = false { didSet { if usesTinyASR != oldValue { rebuild() } } }
     var dictationLanguage: String? { didSet { if dictationLanguage != oldValue { rebuild() } } }
     var englishOnly: Bool? { didSet { if englishOnly != oldValue { rebuild() } } }
     var automaticLanguage: String? { didSet { if automaticLanguage != oldValue { rebuild() } } }
@@ -804,6 +805,15 @@ final class HexStyleMenuView: UIView {
                 })
             }
         case .languages:
+            if usesTinyASR {
+                for language in TinyASRLanguage.allCases {
+                    let selected = language.locale == dictationLanguage
+                    rows.append(makeRow(title: language.name, selected: selected) { [weak self] in
+                        self?.onLanguage?(language.locale)
+                    })
+                }
+                break
+            }
             if let englishOnly {
                 let shortcut = makeRow(title: String(localized: "English only"), selected: englishOnly) { [weak self] in
                     self?.onEnglishOnlyChanged?(!englishOnly)

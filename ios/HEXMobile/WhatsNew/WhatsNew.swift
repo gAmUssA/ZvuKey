@@ -39,7 +39,7 @@ struct WhatsNewMoment: Equatable {
 /// once it has shown. Home's What's new row opens it any time.
 @MainActor
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = [bilingualTyping, modelFiles, englishRecording, keypadUpdate]
+    static let releases: [WhatsNewRelease] = [tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate]
         + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [

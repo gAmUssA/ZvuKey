@@ -7,7 +7,8 @@ options:
   xcodeVersion: "2660"
   preGenCommand: >-
     uv run --no-python-downloads --locked scripts/keyboard-decoder.py &&
-    uv run --no-project --no-python-downloads --python ">=3.12" python -I scripts/grammar-runtime.py
+    uv run --no-project --no-python-downloads --python ">=3.12" python -I scripts/grammar-runtime.py &&
+    uv run --no-project --no-python-downloads --python ">=3.12" python -I scripts/tinyasr-runtime.py
   # XcodeGen keeps the old workspace between builds. Seed SwiftPM with the
   # committed pin so resolution doesn't apply new traits to an old checkout.
   postGenCommand: >-
@@ -36,6 +37,8 @@ settings:
     HEX_APP_ENTITLEMENTS: HEXMobile/HEXMobile.entitlements
     HEX_KEYBOARD_ENTITLEMENTS: HEXKeyboard/HEXKeyboard.entitlements
     SWIFT_VERSION: 6.0
+    SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/build/tinyasr-runtime/include"'
+    LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/build/tinyasr-runtime/$(PLATFORM_NAME)"'
     # The compiler finds the interface's strings for the String Catalogs (Localizable.xcstrings).
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -54,7 +57,7 @@ settingGroups:
   KeyboardDecoder:
     SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard"'
     LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard/$(PLATFORM_NAME)"'
-    OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate -weak_framework FoundationModels
+    OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate -lzktiny -weak_framework FoundationModels
     OTHER_SWIFT_FLAGS: $(inherited) -D ZVUKEY_KEYBOARD -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
 targets:
   HEXMobile:
@@ -64,6 +67,8 @@ targets:
       - path: HEXMobile
         excludes: [Info.plist]
       - HEXShared
+      - path: build/tinyasr-runtime/TinyASRNotices.txt
+        buildPhase: resources
       - path: build/grammar-runtime/ONNXRuntimeNotices.txt
         buildPhase: resources
       - HEXActivity
@@ -149,7 +154,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: 9.0.0
         TARGETED_DEVICE_FAMILY: "1"
-        OTHER_LDFLAGS: $(inherited) -weak_framework FoundationModels
+        OTHER_LDFLAGS: $(inherited) -lzktiny -weak_framework FoundationModels
         OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
         PRODUCT_BUNDLE_IDENTIFIER: $(HEX_BUNDLE_ID_PREFIX)
         PRODUCT_NAME: HEX
@@ -285,6 +290,8 @@ targets:
       - path: HEXResearch
         excludes: [Info.plist]
       - HEXShared
+      - path: build/tinyasr-runtime/TinyASRNotices.txt
+        buildPhase: resources
       - path: build/grammar-runtime/ONNXRuntimeNotices.txt
         buildPhase: resources
       - HEXActivity
@@ -362,7 +369,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: 9.0.0
         TARGETED_DEVICE_FAMILY: "1"
-        OTHER_LDFLAGS: $(inherited) -weak_framework FoundationModels
+        OTHER_LDFLAGS: $(inherited) -lzktiny -weak_framework FoundationModels
         OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
         PRODUCT_BUNDLE_IDENTIFIER: anomaly.hex.mobile.research
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) HEX_RESEARCH

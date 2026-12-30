@@ -51,6 +51,7 @@ final class KeyboardViewController: UIInputViewController {
     private var didWarmLexicon = false
     /// Learn how I type: what becomes of each dictation Hex inserts.
     private let dictationEdits = DictationEditTracker()
+    private var trackedDictationLocale: String?
     private lazy var documentTarget = DocumentProxyTextTarget { [weak self] in self?.textDocumentProxy }
     private lazy var quickFix = QuickFixSession(target: documentTarget)
     private var quickFixPanel: UIHostingController<QuickFixPanel>?
@@ -126,6 +127,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The launch's optional work ran: Translation's languages may be listed from now on.
     var mayRunOptionalWork = false
     var languageSignature: String?
+    var activeTinyLanguage: TinyASRLanguage? {
+        viewModel.route == .inKeyboard ? localDictation.tinyLanguage : nil
+    }
 
     /// Haptics need Full Access, and Settings › Keyboard › Haptics covers both keyboards.
     private var allowsKeyHaptics: Bool {
@@ -602,6 +606,7 @@ final class KeyboardViewController: UIInputViewController {
         if learnsFromDictation {
             let before = sent.before ?? ""
             dictationEdits.willInsert(heard: sent.heard, inserted: sent.typed, context: .init(before: before, after: "", hasText: !before.isEmpty))
+            trackedDictationLocale = LanguageSettings().effectiveDictationLanguage
             dictationEdits.observe(.init(before: before + sent.typed, after: "", hasText: true), fromKeys: true)
             dictationEdits.observe(.init(before: "", after: "", hasText: false), fromKeys: false)
         }
@@ -733,8 +738,9 @@ final class KeyboardViewController: UIInputViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(updateBackdrop), name: Self.onScreenDidChange, object: nil)
 
         viewModel.inputViewController = self
-        dictationEdits.onResult = { result in
-            let language = LanguageLearning.dictationCode(LanguageSettings().effectiveDictationLanguage)
+        dictationEdits.onResult = { [weak self] result in
+            guard let self else { return }
+            let language = LanguageLearning.dictationCode(trackedDictationLocale)
             TypingJournal.sharedIfEnabled()?.recordDictation(result, language: language)
         }
         logDictationEdits.onResult = { [weak self] result in
@@ -812,7 +818,14 @@ final class KeyboardViewController: UIInputViewController {
             self.refreshColdStartURL(now: Date().timeIntervalSince1970, force: true)
         }
         viewModel.onLanguageSelected = { [weak self] language in
-            self?.chooseSpeech { $0.chooseDictationLanguage(language) }
+            guard let self else { return }
+            if viewModel.usesTinyASR {
+                guard activeTinyLanguage != nil, !localDictation.isActive else { return }
+                TinyASRSettings().switchLanguage(to: language)
+                syncLanguageState()
+            } else {
+                chooseSpeech { $0.chooseDictationLanguage(language) }
+            }
         }
         viewModel.onEnglishOnlyChanged = { [weak self] enabled in
             self?.chooseSpeech { $0.setEnglishOnly(enabled) }
@@ -1131,10 +1144,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         refreshOfferedDictation(app: appSnapshot, now: now)
 
-        if shouldSyncSettings || languageSignature == nil {
-            syncLanguageState()
-        }
-
+        let previousRoute = viewModel.route
         viewModel.applyBridgeState(
             hasFullAccess: true,
             snapshot: snap,
@@ -1144,6 +1154,9 @@ final class KeyboardViewController: UIInputViewController {
             clearPending: insertedResult,
             animated: animated
         )
+        if shouldSyncSettings || languageSignature == nil || previousRoute != viewModel.route {
+            syncLanguageState()
+        }
         if let feedback = warmFeedback, let finish = appSnapshot.localFinish, finish.jobID == feedback.id {
             warmFeedback = nil
             if finish.fresh(at: now), feedback.finish(
@@ -1247,14 +1260,17 @@ final class KeyboardViewController: UIInputViewController {
         fullKeyboard?.engine.applyPendingSelectionDictation()
         // Type as I speak's words come out first: the text goes in where and as it would without them.
         let context = liveTyping.handOver() ?? editContext
+        let locale = localDictation.tinyLanguage(for: result.id)?.locale
         let insertion = TranscriptFormatter.insertionText(
             for: transcript,
             beforeContext: context.before,
             afterContext: context.after,
-            isWord: dictationWordCheck()
+            isWord: dictationWordCheck(locale: locale)
         )
         if learnsFromDictation {
             dictationEdits.willInsert(heard: heard, inserted: insertion, context: context)
+            // willInsert settles the previous edit synchronously. Only the new one uses this locale.
+            trackedDictationLocale = locale ?? LanguageSettings().effectiveDictationLanguage
         } else {
             dictationEdits.finish(context)
         }
@@ -1409,8 +1425,8 @@ final class KeyboardViewController: UIInputViewController {
     private func warmSpeechModel() {
         guard isShown, hasFullAccess else { return }
         let settings = LanguageSettings()
-        if settings.gigaAMChoice() != nil {
-            // Returning from English must leave Dev room to decode the next utterance.
+        if localDictation.tinyLanguage != nil || settings.gigaAMChoice() != nil {
+            // Leave room for the selected decoder before the next recording.
             KeyboardParakeet.shared.releaseForOtherModel()
             KeyboardCohereNano.shared.releaseIfUnused()
         } else if KeyboardCohereNano.wantsTakeover() {
@@ -1437,6 +1453,7 @@ final class KeyboardViewController: UIInputViewController {
             : KeyboardSelfDictation().handoffReason(
                 hasMemoryToStart: localDictation.hasMemoryToStart,
                 includeRecentHandoff: false,
+                tinyReady: localDictation.tinyLanguage != nil,
                 devReady: localDictation.hasDevCopy
             )
         let available = reason == nil
@@ -1566,7 +1583,7 @@ final class KeyboardViewController: UIInputViewController {
         warmFeedback = nil
         viewModel.dismissEnglishRetry()
         KeyboardNeuralLM.shared.yieldForDictation()
-        if KeyboardParakeet.usesCompactUltra {
+        if KeyboardParakeet.usesCompactUltra || (!englishOnce && localDictation.tinyLanguage != nil) {
             fullKeyboard?.handleMemoryWarning() // Drop rebuildable typing caches before capture.
         }
         localDictation.start(

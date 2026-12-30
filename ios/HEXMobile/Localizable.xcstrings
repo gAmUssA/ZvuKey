@@ -1,6 +1,710 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "After 90 seconds, or if memory runs low, ZvuKey can use Apple Speech if your language is installed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音超过 90 秒或内存不足时，如果已安装所选语言，ZvuKey 可改用 Apple 语音识别。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для записей длиннее 90 секунд или при нехватке памяти ZvuKey может использовать Apple Speech, если нужный язык установлен."
+          }
+        }
+      }
+    },
+    "Allow Full Access and microphone access. End the mic session, then dictate in Notes and tap the checkmark." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许键盘完全访问，并授予麦克风权限。结束麦克风会话，在“备忘录”中听写，然后轻点对勾。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите полный доступ для клавиатуры и доступ к микрофону. Завершите сеанс микрофона, продиктуйте фразу в «Заметках» и нажмите галочку."
+          }
+        }
+      }
+    },
+    "Check TinyASR Lite in ZvuKey → Dictation. You may need to download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 ZvuKey → 听写中检查 TinyASR Lite。可能需要重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте TinyASR Lite в разделе «Диктовка» в ZvuKey. Возможно, пакет нужно скачать заново."
+          }
+        }
+      }
+    },
+    "Choose a regular text field." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择普通文本框。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите обычное поле ввода."
+          }
+        }
+      }
+    },
+    "Couldn’t download TinyASR Lite. Check your connection and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载 TinyASR Lite。请检查网络连接后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скачать TinyASR Lite. Проверьте подключение к интернету и повторите попытку."
+          }
+        }
+      }
+    },
+    "Download again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新下载"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать заново"
+          }
+        }
+      }
+    },
+    "Download on Wi-Fi (35 MB)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过无线局域网下载（35 MB）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать по Wi-Fi (35 МБ)"
+          }
+        }
+      }
+    },
+    "Downloading TinyASR Lite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载 TinyASR Lite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка TinyASR Lite"
+          }
+        }
+      }
+    },
+    "End the active mic session in ZvuKey to try TinyASR Lite." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先结束 ZvuKey 中的麦克风会话，再试用 TinyASR Lite。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы попробовать TinyASR Lite, завершите сеанс микрофона в ZvuKey."
+          }
+        }
+      }
+    },
+    "End the mic session in ZvuKey. On the full keyboard, slide from the waveform and tap Language. Tap the waveform to dictate, then tap the checkmark to insert the text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束 ZvuKey 中的麦克风会话。在完整键盘上从波形图标滑动，轻点“语言”。轻点波形开始听写，再轻点对勾插入文字。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите сеанс микрофона в ZvuKey. На полной клавиатуре смахните со значка звуковой волны и выберите «Язык». Для диктовки нажмите на волну, а для вставки текста — на галочку."
+          }
+        }
+      }
+    },
+    "TinyASR Lite recognizes speech on this iPhone in one language at a time." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 在此 iPhone 上识别语音，每次使用一种语言。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite распознаёт речь на этом iPhone. Выберите один язык для диктовки."
+          }
+        }
+      }
+    },
+    "TinyASR Lite runs on this iPhone. If memory runs low, the keyboard can use an installed Apple model for the same language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 在此 iPhone 上运行。内存不足时，键盘可使用已安装的同语言 Apple 模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite работает на этом iPhone. Если памяти мало, клавиатура может использовать установленную модель Apple для того же языка."
+          }
+        }
+      }
+    },
+    "Free up space on this iPhone, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在此 iPhone 上腾出空间后重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободите место на iPhone и повторите попытку."
+          }
+        }
+      }
+    },
+    "Installed · About 77 MB on this iPhone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · 在此 iPhone 上约占 77 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · Около 77 МБ на iPhone"
+          }
+        }
+      }
+    },
+    "Installed · Off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · 已关闭"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · Выкл."
+          }
+        }
+      }
+    },
+    "Keyboard dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘听写"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка с клавиатуры"
+          }
+        }
+      }
+    },
+    "Keyboard dictation requires iOS 26 or later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘听写需要 iOS 26 或更高版本。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для диктовки с клавиатуры нужна iOS 26 или новее."
+          }
+        }
+      }
+    },
+    "Not enough memory for TinyASR Lite." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存不足，无法使用 TinyASR Lite。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для TinyASR Lite не хватает оперативной памяти."
+          }
+        }
+      }
+    },
+    "Off restores your usual keyboard model. The app and active mic sessions keep their own model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“关”可恢复键盘原来的模型。应用和进行中的麦克风会话仍使用原来的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Выкл.», чтобы вернуть обычную модель клавиатуры. В приложении и во время сеанса микрофона модель останется прежней."
+          }
+        }
+      }
+    },
+    "On iOS 26 or later, open Dictation → TinyASR Lite to download the optional 35 MB pack. Choose Russian, English or Ukrainian. Your usual model stays selected until you choose a language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 26 或更高版本中，打开“听写”→ TinyASR Lite 下载可选的 35 MB 模型包。可选俄语、英语或乌克兰语。选择语言前会继续使用原来的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iOS 26 и новее откройте «Диктовка» → TinyASR Lite и скачайте пакет (35 МБ). Выберите русский, английский или украинский язык. До выбора языка работает прежняя модель."
+          }
+        }
+      }
+    },
+    "On the full keyboard, slide your finger from the waveform, then tap Language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在完整键盘上从波形图标滑动，然后轻点“语言”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На полной клавиатуре проведите пальцем от значка звуковой волны и нажмите «Язык»."
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено"
+          }
+        }
+      }
+    },
+    "Preparing TinyASR Lite…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备 TinyASR Lite…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка TinyASR Lite…"
+          }
+        }
+      }
+    },
+    "Remove TinyASR Lite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 TinyASR Lite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить TinyASR Lite"
+          }
+        }
+      }
+    },
+    "Remove TinyASR Lite?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 TinyASR Lite？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить TinyASR Lite?"
+          }
+        }
+      }
+    },
+    "Russian, English and Ukrainian · 35 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语、英语和乌克兰语 · 35 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский, английский и украинский · 35 МБ"
+          }
+        }
+      }
+    },
+    "Switch dictation languages" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换听写语言"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смена языка диктовки"
+          }
+        }
+      }
+    },
+    "Text appears when you finish. Turn on Keyboard diagnostics to see which model ran." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写结束后才会显示文字。打开“键盘诊断”可查看使用了哪个模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст появится в конце диктовки. Чтобы узнать, какая модель сработала, включите «Диагностику клавиатуры»."
+          }
+        }
+      }
+    },
+    "The pack downloads from Hugging Face and uses about 77 MB after setup. Choose a language to turn it on." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型包从 Hugging Face 下载，安装后约占 77 MB。选择语言即可启用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет загружается с Hugging Face и после установки занимает около 77 МБ. Чтобы включить модель, выберите язык."
+          }
+        }
+      }
+    },
+    "These files are incomplete. Remove them and download the pack again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件不完整或已损坏。请移除后重新下载模型包。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы повреждены или загружены не полностью. Удалите их и скачайте пакет заново."
+          }
+        }
+      }
+    },
+    "This changes the app and active mic sessions. Turn off TinyASR Lite to use this choice in the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此选择适用于应用和进行中的麦克风会话。若要在键盘中使用所选模型，请关闭 TinyASR Lite。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот выбор действует в приложении и во время сеанса микрофона. Чтобы использовать ту же модель на клавиатуре, выключите TinyASR Lite."
+          }
+        }
+      }
+    },
+    "This restores your usual keyboard model and removes the three languages in this pack." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会恢复键盘原来的模型，并移除此模型包中的三种语言。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура вернётся к обычной модели. Пакет со всеми тремя языками будет удалён."
+          }
+        }
+      }
+    },
+    "TinyASR Lite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite"
+          }
+        }
+      }
+    },
+    "TinyASR Lite (Experimental)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite（实验性）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite (эксперимент)"
+          }
+        }
+      }
+    },
+    "TinyASR Lite couldn’t be verified. Download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证 TinyASR Lite。请重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить TinyASR Lite. Скачайте пакет заново."
+          }
+        }
+      }
+    },
+    "TinyASR Lite couldn’t finish. Try a shorter phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 未能完成听写。请试试短一些的句子。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite не удалось завершить диктовку. Попробуйте фразу покороче."
+          }
+        }
+      }
+    },
+    "TinyASR Lite is off. Couldn’t remove all files. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 已关闭。部分文件未能移除，请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite выключена. Не все файлы удалось удалить. Повторите попытку."
+          }
+        }
+      }
+    },
+    "TinyASR Lite paused after a load failure. Select a language again to retry." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 因加载失败而暂停。请重新选择语言以重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить TinyASR Lite. Чтобы повторить попытку, снова выберите язык."
+          }
+        }
+      }
+    },
+    "TinyASR Lite supports recordings up to 90 seconds." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite 支持最长 90 秒的录音。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TinyASR Lite поддерживает записи до 90 секунд."
+          }
+        }
+      }
+    },
+    "Try short phrases first. Names and mixed languages can be less accurate." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先试试短句。人名和多种语言混用时，识别可能不够准确。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните с коротких фраз. В именах и фразах на нескольких языках возможны ошибки."
+          }
+        }
+      }
+    },
+    "Turn off English only in Dictation to use TinyASR Lite." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写”中关闭“仅英语”，再使用 TinyASR Lite。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать TinyASR Lite, отключите «Только английский» в разделе «Диктовка»."
+          }
+        }
+      }
+    },
+    "Turn off remote dictation in Labs to use TinyASR Lite." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“实验室”中关闭远程听写，再使用 TinyASR Lite。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать TinyASR Lite, отключите удалённую диктовку в разделе «Эксперименты»."
+          }
+        }
+      }
+    },
+    "Verifying and preparing TinyASR Lite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证和准备 TinyASR Lite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка и подготовка TinyASR Lite"
+          }
+        }
+      }
+    },
+    "Wait for the previous dictation to finish." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待上一次听写完成。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дождитесь окончания предыдущей диктовки."
+          }
+        }
+      }
+    },
     "Typed Ghbdtn instead of Привет? Tap Quick Fix, then Fix Layout. Choose the Russian layout and review the result before applying." : {
       "localizations" : {
         "zh-Hans" : {
@@ -6706,6 +7410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有听到语音。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь не распознана."
           }
         }
       }

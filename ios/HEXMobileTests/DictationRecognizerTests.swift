@@ -148,7 +148,9 @@ struct DictationRecognizerTests {
             let recognizer = try #require(engine.recognizer)
             return (recognizer, engine.displayName)
         }
-        let models = appModels + [(DictationRecognizer.compactUltra, "Compact Ultra")]
+        let models = appModels + [
+            (DictationRecognizer.compactUltra, "Compact Ultra"), (.tinyASRLite, "TinyASR Lite")
+        ]
         #expect(Set(models.map(\.0)) == Set(DictationRecognizer.allCases))
         for (recognizer, displayName) in models {
             let result = KeyboardResult(
