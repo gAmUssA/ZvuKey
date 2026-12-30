@@ -624,7 +624,7 @@ final class KeyboardLocalDictation {
         let field = astraField()
         if let tiny {
             guard let request = TinyASRRequest(language: tiny, pack: .shared, field: field) else {
-                fail(String(localized: "Choose a regular text field to dictate with TinyASR Lite."))
+                fail(String(localized: "Choose a regular text field."))
                 return
             }
             guard request.pack.hasFiles else {

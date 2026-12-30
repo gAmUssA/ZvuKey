@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-30T00:42:43Z
-updated_at: 2026-12-30T02:08:55Z
+updated_at: 2026-12-30T02:22:38Z
 parent: zvukey-7gjd
 ---
 
@@ -18,6 +18,7 @@ Offer the opt-in TinyASR Lite (Experimental) keyboard model for build 18. Use th
 - [x] Update documentation, attribution, architecture decision and build notes.
 - [x] Run source gates, tests with real models and synthetic speech, simulator UI and unsigned device build.
 - [x] Verify the final committed changes and record remaining phone checks.
+- [x] Check the protected email field and keep the warning legible in the compact bar.
 
 ## Verification plan
 
@@ -42,3 +43,6 @@ Added opt-in TinyASR Lite for one of Russian, English or Ukrainian at a time. Th
 All 73 focused tests passed with the committed code, real weights and generated speech. The compact bar switched from Ukrainian to English to Russian and inserted exactly one phrase into the separate simulator app. The report identified TinyASR Lite. Scrolling revealed English once and translation. No audio was played. Both typing gates, the source and device-build privacy checks, the runtime tests and the relay checks passed.
 
 Keep this experimental. On physical iPhones check mic permission, a cold keyboard, 3–90 second messages, repeated use, battery, heat, memory pressure and interruptions in airplane mode before widening access. Compare Russian-accented English, capitals after pauses, Ukrainian homophones, names and mixed speech. The simulator cannot establish phone limits. Signing, TestFlight distribution and phone acceptance remain separate from this change.
+
+
+The full suite passed 1,873 tests with 19 opt-in skips. On an iPhone SE simulator the compact bar rejected an email field before capture, left text and the previous local report unchanged, and showed the shorter warning in full. All seven routing tests passed after the copy adjustment.

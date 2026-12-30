@@ -49,18 +49,18 @@
         }
       }
     },
-    "Choose a regular text field to dictate with TinyASR Lite." : {
+    "Choose a regular text field." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在普通文本栏中使用 TinyASR Lite 听写。"
+            "value" : "请选择普通文本框。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для диктовки с TinyASR Lite выберите обычное текстовое поле."
+            "value" : "Выберите обычное поле ввода."
           }
         }
       }
