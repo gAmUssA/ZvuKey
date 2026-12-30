@@ -342,8 +342,10 @@ dictation key prepares only the page on touch-down. Capture starts when the tap 
 hold commits. Sliding to the style menu never opens the microphone.
 
 When the keyboard records, you can tap **Done** immediately on the full
-keyboard or compact bar. The dots stay still and VoiceOver says “Starting
-microphone” until the first audio arrives. An early tap waits up to 750 ms
+keyboard or compact bar. The dots stay still and Done has the VoiceOver
+value “Starting microphone” until the first audio arrives. On the compact
+bar, the waveform becomes a status icon during dictation. The recording
+clock appears once audio starts. An early tap waits up to 750 ms
 for that audio. If there is too little speech, try again and speak a little
 longer. **✕** cancels. For a recording handled by the app, Done appears
 once recording starts. A spinner still indicates transcription.

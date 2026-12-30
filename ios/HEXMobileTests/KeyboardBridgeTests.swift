@@ -1324,6 +1324,39 @@ final class KeyboardBridgeTests: XCTestCase {
         model.finishFromDoneButton()
     }
 
+    func testCompactBarKeepsSetupAndDictateOutOfActiveCapture() {
+        let model = KeyboardViewModel()
+        model.configureFixture(snapshot: .offline, now: 100, hasFullAccess: false)
+        XCTAssertEqual(model.statusSlot, .noAccess)
+        XCTAssertTrue(model.showsIdleTrigger)
+        XCTAssertFalse(model.canPushToTalk)
+        model.onEarlyStop = { _ in XCTFail("Startup alone must never send Stop") }
+        let start = KeyboardSnapshot(state: .starting, heartbeat: 100, expiresAt: 160, jobID: "mic")
+        for local in [true, false] {
+            model.applyBridgeState(
+                hasFullAccess: true, snapshot: start, earlyStopJobID: local ? "mic" : nil, isModelInstalled: true,
+                style: .polished, now: 100, animated: false
+            )
+            XCTAssertEqual(model.statusSlot, .starting)
+            XCTAssertFalse(model.showsIdleTrigger)
+            XCTAssertFalse(model.canPushToTalk)
+            XCTAssertEqual(model.showsDone, local)
+        }
+        let recording = KeyboardSnapshot(
+            state: .recording, heartbeat: 101, expiresAt: 160, recordingStartedAt: 101, jobID: "new"
+        )
+        show(recording, at: 101, on: model)
+        XCTAssertEqual(model.statusSlot, .recording)
+        XCTAssertFalse(model.showsIdleTrigger)
+        show(KeyboardSnapshot(state: .transcribing, heartbeat: 102, expiresAt: 160, jobID: "new"), at: 102, on: model)
+        XCTAssertEqual(model.statusSlot, .none)
+        XCTAssertFalse(model.showsIdleTrigger)
+        show(KeyboardSnapshot(state: .ready, heartbeat: 103, expiresAt: 160), at: 103, on: model)
+        XCTAssertEqual(model.statusSlot, .warm)
+        XCTAssertTrue(model.showsIdleTrigger)
+        XCTAssertTrue(model.canPushToTalk)
+    }
+
     func testDoneIgnoresWarmMismatchedExpiredAndInaccessibleStartup() {
         let model = KeyboardViewModel()
         model.onEarlyStop = { _ in XCTFail("No local job is available") }
@@ -1404,6 +1437,7 @@ final class KeyboardBridgeTests: XCTestCase {
         )
         show(failed, at: t0 + 30, on: model)
         XCTAssertEqual(model.stagePhase, .failed)
+        XCTAssertTrue(model.showsIdleTrigger)
         XCTAssertEqual(model.statusMessage, UserFacingError.Context.microphone.fallback)
         show(failed, at: t0 + 39, on: model)
         XCTAssertEqual(model.stagePhase, .idle)

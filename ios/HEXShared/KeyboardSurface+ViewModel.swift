@@ -209,10 +209,12 @@ final class KeyboardViewModel: ObservableObject {
         )
     }
 
+    var showsIdleTrigger: Bool { stagePhase == .idle || stagePhase == .failed }
+
     /// Push-to-talk is available when idle or after a failure and dictation stays in-place;
     /// opening ZvuKey or setup stays a tap.
     var canPushToTalk: Bool {
-        route.dictatesInPlace && (stagePhase == .idle || stagePhase == .failed)
+        showsIdleTrigger && route.dictatesInPlace
     }
 
     /// Single mutually exclusive status for the leading bar slot and full-keyboard failure strip.

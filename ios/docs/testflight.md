@@ -269,7 +269,12 @@ state after a fresh download. Try a phone with little available memory.
 Check that switching fields while talking never inserts text elsewhere.
 
 On both keyboard sizes try Done during local startup, then Cancel on a
-second attempt. The app-assisted path should wait for recording. Verify
+second attempt. The app-assisted path should wait for recording. With
+VoiceOver, check the compact bar in both languages. Only the current
+status and open menu should be reachable. Check that the Full Access
+warning appears only with Full Access off and the recording timer
+starts only after the first audio. Close the language and style menus
+and check that the keys are reachable again. Verify
 the [Delete slider](keyboard.md#delete-slider) starts off, including on an
 upgrade. Test release, reversal and switching fields in Notes, then repeat
 with Russian phonetic keys, transliteration and a split landscape layout.
