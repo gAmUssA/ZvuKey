@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 17 used Xcode 27.3, Ruby 4.0.10 and Bundler 4.1.0.
+Build 18 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 17 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 18 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 17. Confirm the next unused number before signing and keep
+   1 through 18. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=18
+   export ZVUKEY_BUILD=19
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-18.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-19.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -190,7 +190,7 @@ before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
 Xcode can create an `AWAITING_UPLOAD` record during local export.
-For build 17, the record matched the local export and had no upload date or
+For build 18, the record matched the local export and had no upload date or
 files. Fastlane then filled that same record. If you see this state, compare
 the upload ID with Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
@@ -260,13 +260,15 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ### Upgrade from build 17 to build 18
 
-Planned checks for [TinyASR Lite](dictation.md#tinyasr-lite). Keep the
-same bundle IDs. Install over build 17 and verify that typing, model
-choices and diagnostics consent survive. No Lite files should appear
-until you request a download. Run the [synthetic tests](../benchmark/dictation/README.md#tinyasr-lite)
-before distribution. Check cancel, removal, reinstallation and the Off
-state after a fresh download. Try a phone with little available memory.
-Check that switching fields while talking never inserts text elsewhere.
+Run the [synthetic tests](../benchmark/dictation/README.md#tinyasr-lite)
+before distribution. On an iPhone, install build 18 over build 17 and
+verify that typing settings, model choices and diagnostics consent survive.
+[TinyASR Lite](dictation.md#tinyasr-lite) should stay off until you select
+a language. Check that no files appear before you request a download.
+Try cancelling the download, removing the pack and reinstalling it. End
+the app’s mic session and dictate offline in Notes. Try a phone with little
+available memory. Check that switching fields while talking never inserts
+text elsewhere.
 
 On both keyboard sizes try Done during local startup, then Cancel on a
 second attempt. The app-assisted path should wait for recording. With

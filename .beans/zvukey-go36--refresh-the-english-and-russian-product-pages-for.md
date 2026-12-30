@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-24T07:15:20Z
-updated_at: 2026-12-28T23:07:00Z
-parent: zvukey-7gjd
+updated_at: 2026-12-30T08:10:19Z
+parent: zvukey-5s4n
 ---
 
 Update both gamov.io/zvukey/ pages in the site repository when the release copy is ready.

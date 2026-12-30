@@ -5,8 +5,8 @@ status: todo
 type: bug
 priority: low
 created_at: 2026-12-30T04:43:18Z
-updated_at: 2026-12-30T04:43:18Z
-parent: zvukey-7gjd
+updated_at: 2026-12-30T08:10:19Z
+parent: zvukey-5s4n
 ---
 
 In a Russian launch of the iPhone 17 simulator, open Settings → Эксперименты → Ввод текста. The two Delete controls use Russian. Six other rows on the same card still show English titles and explanations. Reproduce with the settings-experiments-end debug scene and ru_RU. Found while checking zvukey-x96y.
