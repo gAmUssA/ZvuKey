@@ -202,7 +202,11 @@ class ZvuKey
 
   def check_info!(path, options, app:)
     info = plist!(File.join(path, "Info.plist"))
-    id = app ? ID : EXTENSIONS[info.dig("NSExtension", "NSExtensionPointIdentifier")]
+    extension = info["NSExtension"]
+    unless app || extension.is_a?(Hash)
+      raise Error, "Invalid NSExtension in #{File.basename(path)}."
+    end
+    id = app ? ID : EXTENSIONS[extension["NSExtensionPointIdentifier"]]
     raise Error, "Wrong public bundle identifier." unless id && info["CFBundleIdentifier"] == id
     unless info["DTPlatformName"] == "iphoneos" && info["CFBundleVersion"] == options[:build].to_s &&
            info["CFBundleShortVersionString"] == options[:version].to_s
@@ -212,11 +216,27 @@ class ZvuKey
       schemes = info.fetch("CFBundleURLTypes", []).flat_map { |item| item["CFBundleURLSchemes"] }
       raise Error, "Unexpected keyboard URL scheme." unless schemes == ["#{ID}.dictation"]
       raise Error, "Remove the private feedback key." unless info["BellhopReportKey"].to_s.empty?
+    elsif id == "#{ID}.keyboard"
+      check_keyboard!(info, extension)
     end
     if id != "#{ID}.widgets" && info["JexBundlePrefix"] != ID
       raise Error, "Incorrect shared keyboard prefix."
     end
     id
+  end
+
+  def check_keyboard!(info, extension)
+    raise Error, "Invalid keyboard CFBundlePackageType." unless info["CFBundlePackageType"] == "XPC!"
+    unless extension["NSExtensionPrincipalClass"] == "HEXKeyboard.KeyboardViewController"
+      raise Error, "Invalid keyboard NSExtensionPrincipalClass. Check the compiled module and controller names."
+    end
+
+    attributes = extension["NSExtensionAttributes"]
+    raise Error, "Missing keyboard NSExtensionAttributes." unless attributes.is_a?(Hash)
+
+    { "IsASCIICapable" => true, "PrimaryLanguage" => "mul", "RequestsOpenAccess" => true }.each do |key, value|
+      raise Error, "Invalid keyboard #{key}. Expected #{value.inspect}." unless attributes[key] == value
+    end
   end
 
   def check_entitlements!(path, id, team)

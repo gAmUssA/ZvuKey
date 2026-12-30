@@ -197,6 +197,12 @@ off. White bars on a red square mean the mic is active. The compact
 dictation bar uses the same symbols. VoiceOver announces the session
 state. The moving meter appears during recording.
 
+When the keyboard handles capture, tap the checkmark or **Done** as soon
+as it appears. ZvuKey can wait up to 750 ms for the first audio buffer.
+The dots stay still until audio arrives. If the app handles capture,
+the spinner stays until recording starts. **Cancel** works during either
+startup and discards the recording.
+
 With [TinyASR Lite](dictation.md#tinyasr-lite) enabled and the app's
 mic session off, slide from the waveform and choose **Language**.
 The menu offers Russian, English and Ukrainian. Select the language

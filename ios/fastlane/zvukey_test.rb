@@ -68,6 +68,13 @@ class ZvuKeyTest < Minitest::Test
         point = id.end_with?(".widgets") ? "com.apple.widgetkit-extension" : "com.apple.keyboard-service"
         info["NSExtension"] = { "NSExtensionPointIdentifier" => point }
       end
+      if id == "#{ID}.keyboard"
+        info["CFBundlePackageType"] = "XPC!"
+        info["NSExtension"]["NSExtensionPrincipalClass"] = "HEXKeyboard.KeyboardViewController"
+        info["NSExtension"]["NSExtensionAttributes"] = {
+          "IsASCIICapable" => true, "PrimaryLanguage" => "mul", "RequestsOpenAccess" => true
+        }
+      end
       path = bundle(name)
       FileUtils.mkdir_p(path)
       File.write(File.join(path, "Info.plist"), info.to_json)
@@ -230,6 +237,32 @@ class ZvuKeyTest < Minitest::Test
     Dir.mkdir(File.join(bundle, "PlugIns/Unexpected.appex"))
     assert_raises(ZvuKey::Error) { check_app }
     assert_raises(ZvuKey::Error) { @app.send(:check_app!, @root, RELEASE) }
+  end
+
+  def test_keyboard_launch_metadata_must_match_the_shipping_extension
+    path = File.join(bundle("HEXKeyboard.appex"), "Info.plist")
+    original = File.read(path)
+    check_app
+    [
+      [%w[CFBundlePackageType], "APPL"],
+      [%w[NSExtension], "invalid"],
+      [%w[NSExtension NSExtensionPointIdentifier], "com.apple.widgetkit-extension"],
+      [%w[NSExtension NSExtensionPrincipalClass], "$(PRODUCT_MODULE_NAME).KeyboardViewController"],
+      [%w[NSExtension NSExtensionPrincipalClass], "HEXKeyboard.WrongController"],
+      [%w[NSExtension NSExtensionAttributes], []],
+      [%w[NSExtension NSExtensionAttributes IsASCIICapable], false],
+      [%w[NSExtension NSExtensionAttributes PrimaryLanguage], "en-US"],
+      [%w[NSExtension NSExtensionAttributes RequestsOpenAccess], "true"]
+    ].each do |keys, invalid|
+      plist = JSON.parse(original)
+      parent = keys[0...-1].reduce(plist) { |dict, key| dict.fetch(key) }
+      parent[keys.last] = invalid
+      File.write(path, plist.to_json)
+      assert_raises(ZvuKey::Error, keys.last) { check_app }
+      parent.delete(keys.last)
+      File.write(path, plist.to_json)
+      assert_raises(ZvuKey::Error, "Missing #{keys.last}") { check_app }
+    end
   end
 
   def test_embedded_private_data_and_accidental_signatures

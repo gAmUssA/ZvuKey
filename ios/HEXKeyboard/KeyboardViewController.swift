@@ -795,6 +795,9 @@ final class KeyboardViewController: UIInputViewController {
             self.barSelectionHaptics.selectionChanged()
             self.barSelectionHaptics.prepare()
         }
+        viewModel.onEarlyStop = { [weak self] jobID in
+            self?.localDictation.stopStartingJob(jobID)
+        }
         viewModel.onStopTap = { [weak self] in
             guard let self else { return }
             if self.localDictation.isActive {
@@ -1148,6 +1151,7 @@ final class KeyboardViewController: UIInputViewController {
         viewModel.applyBridgeState(
             hasFullAccess: true,
             snapshot: snap,
+            earlyStopJobID: localDictation.earlyStopJobID,
             isModelInstalled: bridge.isModelInstalled,
             style: bridge.style,
             now: now,

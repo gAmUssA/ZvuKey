@@ -50,13 +50,9 @@ final class KeyboardProbeLog: @unchecked Sendable {
 
     static func memory() -> String {
         #if DEBUG
-        let info = processMemory()
-        let footprint = info.map { Double($0.phys_footprint) / 1_048_576 } ?? -1
-        let peak = info.map { Double($0.ledger_phys_footprint_peak) / 1_048_576 } ?? -1
-        let available = Double(os_proc_available_memory()) / 1_048_576
-        return String(format: "[footprint %.1f MB, peak %.1f MB, headroom %.1f MB]", footprint, peak, available)
+        keyboardMemorySummary(processMemory(), headroom: Int(os_proc_available_memory()))
         #else
-        return ""
+        ""
         #endif
     }
 }

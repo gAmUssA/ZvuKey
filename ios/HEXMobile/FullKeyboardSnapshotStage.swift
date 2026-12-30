@@ -308,6 +308,8 @@ private struct FullKeyboardFixture: UIViewRepresentable {
         let now: TimeInterval = 10_000
         let warm = KeyboardSnapshot(state: .ready, heartbeat: now - 0.1, expiresAt: now + 14 * 60)
         switch state {
+        case "local-starting", "warm-starting":
+            model.configureStartupFixture(local: state == "local-starting", now: now)
         case "recording", "live-words":
             model.configureFixture(
                 snapshot: KeyboardSnapshot(

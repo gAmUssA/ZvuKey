@@ -341,6 +341,16 @@ final class KeyboardLocalDictation {
 
     var isActive: Bool { phase.isActive }
 
+    var earlyStopJobID: String? {
+        guard case let .active(state) = session, !state.resources.isStreaming, !state.stopRequested else { return nil }
+        return state.job.id
+    }
+
+    func stopStartingJob(_ jobID: String) {
+        guard isCapturing(jobID) else { return }
+        stop()
+    }
+
     /// The capture for `jobID` is the one running: starting or recording.
     private func isCapturing(_ jobID: String) -> Bool { phase.isCapturing(jobID) }
 

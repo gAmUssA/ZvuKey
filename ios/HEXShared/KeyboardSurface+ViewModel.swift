@@ -192,6 +192,7 @@ final class KeyboardViewModel: ObservableObject {
     /// The mic can turn off while a transcription still accepts commands.
     @Published private(set) var showsActiveMicrophone = false
     @Published private(set) var stagePhase: StagePhase = .idle
+    @Published private var earlyStopJobID: String?
     @Published private(set) var usingEnglishOnce = false
     @Published private(set) var statusMessage: String?
     /// Why Dictate opens Hex when in-keyboard dictation can't take it, fed by `KeyboardViewController`.
@@ -405,6 +406,7 @@ final class KeyboardViewModel: ObservableObject {
     /// a hold or a slide.
     var onHexKeyPress: ((TimeInterval) -> Void)?
     var onStopTap: (() -> Void)?
+    var onEarlyStop: ((String) -> Void)?
     var onCancelTap: (() -> Void)?
     var onStyleSelected: ((DictationStyle) -> Void)?
     /// A language picked in the keyboard's switch; nil is Automatic.
@@ -497,6 +499,20 @@ final class KeyboardViewModel: ObservableObject {
         return "\(languageLabel) → \(DictationLanguageSwitch.nativeName(for: target))"
     }
 
+    var showsDone: Bool {
+        stagePhase == .recording || (stagePhase == .starting && earlyStopJobID != nil && onEarlyStop != nil)
+    }
+
+    func finishFromDoneButton() {
+        guard showsDone else { return }
+        if stagePhase == .recording {
+            onStopTap?()
+        } else if let jobID = earlyStopJobID {
+            earlyStopJobID = nil
+            onEarlyStop?(jobID)
+        }
+    }
+
     var dotScopePhase: DotScopePhase {
         switch stagePhase {
         case .idle:
@@ -535,6 +551,7 @@ final class KeyboardViewModel: ObservableObject {
     func applyBridgeState(
         hasFullAccess newFullAccess: Bool,
         snapshot newSnapshot: KeyboardSnapshot,
+        earlyStopJobID localJobID: String? = nil,
         isModelInstalled newModelInstalled: Bool,
         style newStyle: DictationStyle,
         now: TimeInterval,
@@ -547,6 +564,10 @@ final class KeyboardViewModel: ObservableObject {
         // A failure Hex wrote a while ago is over too (`KeyboardSnapshot.hasStaleMessage`).
         let newSnapshot = newSnapshot.droppingOrphanedJob(at: now).droppingStaleMessage(at: now)
         currentSnapshot = newSnapshot
+        // Stop cancels an opening app job. Only the local capture can wait for its first buffer.
+        let canStop = newFullAccess && newSnapshot.state == .starting && newSnapshot.jobID == localJobID
+        let earlyStop = canStop ? localJobID : nil
+        if earlyStopJobID != earlyStop { earlyStopJobID = earlyStop }
         let active = newFullAccess ? newSnapshot.activeAstraStatus : nil
         if activeAstraStatus != active { activeAstraStatus = active }
         if !resultSource.isEmpty, !newFullAccess || newSnapshot.state == .starting

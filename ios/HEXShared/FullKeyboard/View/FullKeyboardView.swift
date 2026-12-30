@@ -1073,6 +1073,7 @@ final class FullKeyboardView: UIView {
         guard let panel = recordingPanel, showsRecording else { return }
         panel.update(
             phase: model.dotScopePhase,
+            allowsEarlyStop: model.showsDone,
             style: model.style,
             status: model.activeAstraStatus
         )
@@ -1109,7 +1110,7 @@ final class FullKeyboardView: UIView {
         panel.alpha = 0
         panel.onDone = { [weak self] in
             self?.typingLog?.ui("dictation_stop")
-            self?.model.onStopTap?()
+            self?.model.finishFromDoneButton()
         }
         panel.onCancel = { [weak self] in
             self?.typingLog?.ui("dictation_cancel")

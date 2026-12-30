@@ -13,7 +13,7 @@ itself needs only the ZvuKey checkout.
 
 ```sh
 git fetch --no-tags https://github.com/anomalyco/hex.git refs/heads/dev:refs/remotes/hex/dev
-base=e8393fe68e734dcf801d2290cc7f8949717fa79e
+base=bf4eb50ef86d25837b3ef297fa9e8443cc233bea
 head=$(git rev-parse --verify 'refs/remotes/hex/dev^{commit}')
 git merge-base --is-ancestor "$base" "$head" &&
 git log --reverse --oneline "$base..$head" -- ios/ app/AppIcon.icon \
@@ -59,6 +59,23 @@ and local settings, and verify the app, keyboard and widgets. Check the branding
 and unit tests. Replay the [typing benchmark](../benchmark/typing/README.md)
 when a change can affect typing. Keep the optional neural model out of Git
 and check that the keyboard still works without it.
+
+## Build 18 review, December 30, 2026
+
+Four of the 154 commits in the [reviewed range](https://github.com/anomalyco/hex/compare/e8393fe68e734dcf801d2290cc7f8949717fa79e...bf4eb50ef86d25837b3ef297fa9e8443cc233bea)
+touched iOS. The shared inputs above were unchanged.
+
+| Hex revision | Decision |
+| --- | --- |
+| [`cec123dda`](https://github.com/anomalyco/hex/pull/4368) | Show Done during startup on both keyboards when the local capture can queue a stop. Wait for audio on the app path. |
+| [`846793391`](https://github.com/anomalyco/hex/pull/4823) | Prototype the Backspace slider separately in Labs. Avoid restoring text through an uncertain proxy. |
+| [`0cb9243f7`](https://github.com/anomalyco/hex/pull/4351) | Defer live autocorrect to `zvukey-yw7e`. Russian has a swipe model only. Measure final accuracy and unwanted edits before enabling correction mid-word. |
+| [`6c816951f`](https://github.com/anomalyco/hex/pull/4370) | Keep the existing Quick Fix and dictation controls. A toolbar with undo history needs protected-field and Incognito isolation. |
+
+Two open proposals informed local changes. [Launch checks](https://github.com/anomalyco/hex/pull/1646)
+now verify ZvuKey's compiled keyboard metadata, including `mul`, in Fastlane.
+The [memory investigation](https://github.com/anomalyco/hex/pull/2400)
+inspired two debug counters. Model installation remains an explicit app action.
 
 ## Build 4 review, December 20, 2026
 

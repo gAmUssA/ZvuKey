@@ -67,6 +67,11 @@ bundle exec fastlane ios archive_unsigned version:1.0.0 build:1
   keyboard URL, branding, privacy and absence of private resources. Inspect
   `build/testflight/unsigned/ZvuKey-1.0.0-1.xcarchive` locally. Installing
   or uploading requires a separate signed build.
+- Both archive lanes and the exported IPA check the built keyboard’s
+  `Info.plist`. The package must be `XPC!`, with keyboard service,
+  `HEXKeyboard.KeyboardViewController`, multilingual `mul`, ASCII support
+  and the Full Access request. The request lets users opt in. It grants
+  no permission on its own.
 - Both archive lanes reject a personal relay plist, local feedback override
   or private typing model. Leave these in the personal checkout and build
   the beta in a clean one. A saved personal project must use the shared

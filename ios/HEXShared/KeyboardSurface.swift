@@ -171,6 +171,17 @@ private extension View {
     func topBarHitTarget(alignment: Alignment = .center) -> some View {
         modifier(TopBarHitTarget(alignment: alignment))
     }
+
+    /// A transparent full-width Dictate button can still hide Done from accessibility hit testing.
+    @ViewBuilder
+    func stageControl(_ shown: Bool, reduceMotion: Bool, scale: CGFloat = 0.90, anchor: UnitPoint) -> some View {
+        if shown {
+            transition(.modifier(
+                active: HexControlReveal(shown: false, reduceMotion: reduceMotion, scale: scale, anchor: anchor),
+                identity: HexControlReveal(shown: true, reduceMotion: reduceMotion, scale: scale, anchor: anchor)
+            ))
+        }
+    }
 }
 
 private struct TopBarTriggerButtonStyle: ButtonStyle {
@@ -1219,9 +1230,9 @@ struct KeyboardSurfaceView: View {
 
     private var primaryStage: some View {
         let p = palette
-        let showStarting = model.stagePhase == .starting
-        let showRecordingControls = model.stagePhase == .recording
-        let showCancelControl = showStarting || showRecordingControls
+        let starting = model.stagePhase == .starting
+        let showDone = model.showsDone
+        let showCancelControl = starting || showDone
         let showIdleTrigger = model.stagePhase == .idle || model.stagePhase == .failed
         let spec = idleTriggerSpec
 
@@ -1266,7 +1277,6 @@ struct KeyboardSurfaceView: View {
                 .allowsHitTesting(false)
             }
 
-            // Recording peer controls (`✕`, starting spinner, and `Done`), always mounted so enter/exit springs stay continuous.
             HStack(spacing: 8) {
                 Button {
                     model.onKeyFeedback?()
@@ -1282,13 +1292,7 @@ struct KeyboardSurfaceView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Cancel dictation")
-                .hexControlReveal(
-                    showCancelControl,
-                    reduceMotion: reduceMotion,
-                    scale: 0.90,
-                    blur: 2.5,
-                    anchor: .leading
-                )
+                .stageControl(showCancelControl, reduceMotion: reduceMotion, anchor: .leading)
 
                 Spacer(minLength: 0)
 
@@ -1299,17 +1303,11 @@ struct KeyboardSurfaceView: View {
                         .frame(width: Self.doneWidth, height: Self.controlHeight)
                         .background(p.controlSubtleFill, in: Capsule())
                         .accessibilityLabel("Starting microphone")
-                        .hexControlReveal(
-                            showStarting,
-                            reduceMotion: reduceMotion,
-                            scale: 0.90,
-                            blur: 2.5,
-                            anchor: .trailing
-                        )
+                        .stageControl(starting && !showDone, reduceMotion: reduceMotion, anchor: .trailing)
 
                     Button {
                         model.onKeyFeedback?()
-                        model.onStopTap?()
+                        model.finishFromDoneButton()
                     } label: {
                         Text("Done")
                             .font(.system(size: 15, weight: .semibold))
@@ -1320,18 +1318,13 @@ struct KeyboardSurfaceView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .hexControlReveal(
-                        showRecordingControls,
-                        reduceMotion: reduceMotion,
-                        scale: 0.90,
-                        blur: 2.5,
-                        anchor: .trailing
-                    )
+                    .accessibilityIdentifier("dictation.done")
+                    .accessibilityValue(starting ? Text("Starting microphone") : Text(""))
+                    .stageControl(showDone, reduceMotion: reduceMotion, anchor: .trailing)
                 }
             }
             .padding(.horizontal, Self.wellInset)
 
-            // Single permanently mounted idle trigger (never swapped across 3 Button branches).
             Button {
                 guard !holdTookPress else { return }
                 model.onKeyFeedback?()
@@ -1359,13 +1352,7 @@ struct KeyboardSurfaceView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(spec.title)
             .accessibilityHint(model.canPushToTalk ? "Hold to talk, release to finish" : "")
-            .hexControlReveal(
-                showIdleTrigger,
-                reduceMotion: reduceMotion,
-                scale: 0.92,
-                blur: 2.5,
-                anchor: .trailing
-            )
+            .stageControl(showIdleTrigger, reduceMotion: reduceMotion, scale: 0.92, anchor: .trailing)
         }
         .frame(height: Self.wellHeight)
         .clipShape(Capsule())

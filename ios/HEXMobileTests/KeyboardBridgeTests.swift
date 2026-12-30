@@ -1242,6 +1242,108 @@ final class KeyboardBridgeTests: XCTestCase {
         XCTAssertNil(failed.snapshot(now: t0 + 8.0, loudnessDB: -62))
     }
 
+    #if DEBUG
+    func testDebugMemorySampleKeepsUnavailableCountersDistinctFromZero() {
+        var info = task_vm_info_data_t()
+        info.phys_footprint = 2_097_152
+        info.ledger_phys_footprint_peak = 5_242_880
+        info.internal = 1_572_864
+        info.compressed = 524_288
+        XCTAssertEqual(
+            keyboardMemorySummary(info, headroom: 4_194_304),
+            "[footprint 2.0 MB, peak 5.0 MB, headroom 4.0 MB, internal 1.5 MB, compressed 0.5 MB]"
+        )
+        XCTAssertEqual(
+            keyboardMemorySummary(nil, headroom: 0),
+            "[footprint -1.0 MB, peak -1.0 MB, headroom 0.0 MB, internal -1.0 MB, compressed -1.0 MB]"
+        )
+    }
+    #endif
+
+    func testDoneBeforeFirstAudioStopsOnlyTheLocalJobOnce() throws {
+        let model = KeyboardViewModel()
+        var earlyStops: [String] = []
+        var normalStops = 0
+        var cancellations = 0
+        model.onEarlyStop = { earlyStops.append($0) }
+        model.onStopTap = { normalStops += 1 }
+        model.onCancelTap = { cancellations += 1 }
+        let start = try XCTUnwrap(KeyboardLocalCapturePhase.starting(jobID: "local").snapshot(now: 100, loudnessDB: -3))
+        model.applyBridgeState(
+            hasFullAccess: true, snapshot: start, earlyStopJobID: "local", isModelInstalled: false,
+            style: .polished, now: 100, animated: false
+        )
+        let keyboard = FullKeyboardView(model: model, target: FixtureTextTarget())
+        defer { keyboard.dropRecordingPanel() }
+        if !keyboard.showsRecording { keyboard.setRecording(true) }
+        let panel = try XCTUnwrap(keyboard.recordingPanel)
+        let done = try XCTUnwrap(panel.subviews.compactMap { $0 as? UIControl }.first {
+            $0.accessibilityIdentifier == "dictation.done"
+        })
+        XCTAssertEqual(panel.scope.phase, .starting)
+        XCTAssertEqual(panel.debugMotionSample()["doneSymbol"], 1)
+        XCTAssertTrue(done.isEnabled)
+        XCTAssertEqual(done.accessibilityLabel, String(localized: "Done"))
+        XCTAssertEqual(done.accessibilityValue, String(localized: "Starting microphone"))
+        XCTAssertEqual(model.liveLoudnessDB, -62)
+        XCTAssertEqual(model.clock.recordingText, "0:00")
+        done.sendActions(for: .touchUpInside)
+        model.finishFromDoneButton()
+        keyboard.refreshRecordingPanel()
+        XCTAssertEqual(earlyStops, ["local"])
+        XCTAssertEqual(normalStops, 0)
+        XCTAssertFalse(done.isEnabled)
+        XCTAssertTrue(done.accessibilityTraits.contains(.notEnabled))
+        XCTAssertFalse(done.accessibilityTraits.contains(.button))
+        XCTAssertNil(done.accessibilityValue)
+        let cancel = try XCTUnwrap(panel.subviews.compactMap { $0 as? PanelKeyButton }.first { $0 !== done })
+        cancel.sendActions(for: .touchUpInside)
+        XCTAssertEqual(cancellations, 1)
+
+        checkDoneWhileRecording(model, keyboard: keyboard, button: done) { normalStops }
+        XCTAssertEqual(normalStops, 1)
+    }
+
+    private func checkDoneWhileRecording(
+        _ model: KeyboardViewModel, keyboard: FullKeyboardView, button done: UIControl, stops: () -> Int
+    ) {
+        let recording = KeyboardSnapshot(
+            state: .recording, heartbeat: 101, expiresAt: 160, recordingStartedAt: 101, jobID: "new"
+        )
+        show(recording, at: 101, on: model)
+        keyboard.refreshRecordingPanel()
+        XCTAssertTrue(done.isEnabled)
+        XCTAssertEqual(done.accessibilityTraits, .button)
+        XCTAssertNil(done.accessibilityValue)
+        done.sendActions(for: .touchUpInside)
+        XCTAssertEqual(stops(), 1)
+        show(KeyboardSnapshot(state: .transcribing, heartbeat: 102, expiresAt: 160, jobID: "new"), at: 102, on: model)
+        keyboard.refreshRecordingPanel()
+        XCTAssertFalse(done.isEnabled)
+        XCTAssertEqual(done.accessibilityLabel, String(localized: "Transcribing"))
+        model.finishFromDoneButton()
+    }
+
+    func testDoneIgnoresWarmMismatchedExpiredAndInaccessibleStartup() {
+        let model = KeyboardViewModel()
+        model.onEarlyStop = { _ in XCTFail("No local job is available") }
+        model.onStopTap = { XCTFail("Stop would cancel the opening app job") }
+        let start = KeyboardSnapshot(state: .starting, heartbeat: 100, expiresAt: 160, jobID: "app")
+        for (access, job, now) in [(true, nil, 100.0), (true, "other", 100), (false, "app", 100), (true, "app", 200)] {
+            model.applyBridgeState(
+                hasFullAccess: access, snapshot: start, earlyStopJobID: job, isModelInstalled: true,
+                style: .polished, now: now, animated: false
+            )
+            XCTAssertFalse(model.showsDone)
+            model.finishFromDoneButton()
+        }
+        show(.offline, at: 201, on: model)
+        model.setPendingCommand(.init(kind: .start, jobID: "pending", sentAt: 201), now: 201, animated: false)
+        XCTAssertEqual(model.stagePhase, .starting)
+        XCTAssertFalse(model.showsDone)
+        model.finishFromDoneButton()
+    }
+
     func testKeyboardViewModelShowsStartingUntilAudioFlowsAndHandlesEarlyCancelAndFailure() {
         let t0 = 70_000.0
         let model = KeyboardViewModel()
@@ -1312,7 +1414,7 @@ final class KeyboardBridgeTests: XCTestCase {
         show(starting, at: t0 + KeyboardSnapshot.orphanedJobTimeout + 1, on: model)
         XCTAssertEqual(model.stagePhase, .idle)
 
-        // Recording panel keeps spinner in Done's spot while starting, then shows checkmark when live.
+        // An app-backed recording must start before Stop can finish it.
         let panel = HexKeyRecordingPanel(loudness: { -62 })
         panel.update(phase: .starting, style: .polished)
         XCTAssertEqual(panel.scope.phase, .starting)

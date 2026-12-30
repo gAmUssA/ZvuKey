@@ -1,6 +1,18 @@
 #if DEBUG
 import SwiftUI
 
+extension KeyboardViewModel {
+    func configureStartupFixture(local: Bool, now: TimeInterval) {
+        let job = "startup"
+        onEarlyStop = { _ in }
+        onCancelTap = { [weak self] in self?.configureFixture(snapshot: .offline, now: now) }
+        applyBridgeState(
+            hasFullAccess: true, snapshot: .init(state: .starting, heartbeat: now, expiresAt: now + 60, jobID: job),
+            earlyStopJobID: local ? job : nil, isModelInstalled: true, style: .polished, now: now, animated: false
+        )
+    }
+}
+
 /// Renders `KeyboardSurfaceView` docked beneath a dark composer stage
 /// when `--snap-state keyboard-*` is passed on Simulator for deterministic UI proof.
 struct KeyboardSnapshotStage: View {
@@ -93,32 +105,8 @@ struct KeyboardSnapshotStage: View {
                 style: .casual
             )
 
-        case "keyboard-recording":
-            viewModel.configureFixture(
-                snapshot: KeyboardSnapshot(
-                    state: .recording,
-                    heartbeat: now - 0.05,
-                    expiresAt: now + 15 * 60,
-                    recordingStartedAt: now - 5,
-                    audioLevel: 0.78,
-                    loudnessDB: -31.0,
-                    jobID: "snap-job"
-                ),
-                now: now,
-                style: .polished
-            )
-
-        case "keyboard-transcribing":
-            viewModel.configureFixture(
-                snapshot: KeyboardSnapshot(
-                    state: .transcribing,
-                    heartbeat: now - 0.05,
-                    expiresAt: now + 15 * 60,
-                    jobID: "snap-job"
-                ),
-                now: now,
-                style: .polished
-            )
+        case "keyboard-local-starting", "keyboard-warm-starting", "keyboard-recording", "keyboard-transcribing":
+            configureCapture(at: now)
 
         case "keyboard-style":
             viewModel.configureFixture(
@@ -155,6 +143,40 @@ struct KeyboardSnapshotStage: View {
 
         default:
             break
+        }
+    }
+
+    private func configureCapture(at now: TimeInterval) {
+        switch scene {
+        case "keyboard-local-starting", "keyboard-warm-starting":
+            viewModel.configureStartupFixture(local: scene == "keyboard-local-starting", now: now)
+
+        case "keyboard-recording":
+            viewModel.configureFixture(
+                snapshot: KeyboardSnapshot(
+                    state: .recording,
+                    heartbeat: now - 0.05,
+                    expiresAt: now + 15 * 60,
+                    recordingStartedAt: now - 5,
+                    audioLevel: 0.78,
+                    loudnessDB: -31.0,
+                    jobID: "snap-job"
+                ),
+                now: now,
+                style: .polished
+            )
+
+        default:
+            viewModel.configureFixture(
+                snapshot: KeyboardSnapshot(
+                    state: .transcribing,
+                    heartbeat: now - 0.05,
+                    expiresAt: now + 15 * 60,
+                    jobID: "snap-job"
+                ),
+                now: now,
+                style: .polished
+            )
         }
     }
 
