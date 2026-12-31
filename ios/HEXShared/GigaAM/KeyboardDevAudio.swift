@@ -33,7 +33,12 @@ nonisolated enum KeyboardDevAudio {
             let segment = samples[..<end]
             start += AVAudioFramePosition(end)
             guard vDSP.maximumMagnitude(segment) > 0.0001 else { continue }
-            let phrase = try recognize(segment)
+            let phrase: String
+            do {
+                phrase = try recognize(segment)
+            } catch GigaAMError.noSpeech {
+                continue
+            }
             guard !phrase.isEmpty else {
                 guard start == input.length, phrases.isEmpty else { throw GigaAMError.decode }
                 guard input.length <= window else { throw GigaAMError.noSpeech }

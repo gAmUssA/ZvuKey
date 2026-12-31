@@ -10,6 +10,7 @@ import Foundation
 nonisolated final class GigaAMDecoder {
     private static let silenceLogs: Void = transcribe_log_set(nil, nil)
     private let handle: OpaquePointer
+    private let checksSpeech: Bool
 
     init(path: URL, variant: String) throws {
         _ = Self.silenceLogs
@@ -27,12 +28,14 @@ nonisolated final class GigaAMDecoder {
             throw GigaAMError.integrity
         }
         handle = pointer
+        checksSpeech = variant == GigaAMModel.developer.artifact.variant
     }
 
     deinit { transcribe_model_free(handle) }
 
     func recognize(_ samples: ArraySlice<Float>) throws -> String {
         guard let count = Int32(exactly: samples.count), count > 0 else { throw GigaAMError.decode }
+        if checksSpeech, try !LocalSpeechCheck.containsSpeech(samples) { throw GigaAMError.noSpeech }
         var parameters = transcribe_session_params()
         transcribe_session_params_init(&parameters)
         parameters.n_threads = Int32(min(4, max(1, ProcessInfo.processInfo.activeProcessorCount - 1)))

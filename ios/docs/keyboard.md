@@ -221,7 +221,9 @@ field. The keyboard displays the level meter and inserts the final text.
 On iOS 26+, **GigaAM Dev in keyboard (experimental)** can record and decode
 in the keyboard with the app closed. It uses a verified copy of Dev and
 requires Full Access, a working capture page and enough free memory.
-The meter stays live. Text appears once after you finish.
+The meter stays live. Text appears once after you finish. A local
+[speech check](dictation.md#when-dev-hears-sound-but-returns-no-words)
+lets you stop over a running fan without inserting a false confirmation.
 
 In the iOS 26+ simulator, launch a Debug build with
 `--snap-state full-keyboard-gigaam-dark --shifted --show-globe on`

@@ -77,6 +77,14 @@ see **Set up English dictation in ZvuKey first**, prepare English under
 
 ### When Dev hears sound but returns no words
 
+GigaAM Dev can mistake a running fan for someone saying «Да». Before
+decoding each window, Dev now checks for syllable-scale changes in volume
+and signs of voicing or changes in tone. This runs in the app and the
+keyboard, including offline with no other model installed. It never
+filters words out of a transcript. A very short or whispered answer can
+still sound like background noise. If no text appears, try again closer
+to the microphone.
+
 If GigaAM Dev detects sustained, varying sound but produces no text for a
 short recording, the keyboard can show **Try again in English** for eight
 seconds. Tap it and speak again. It starts a fresh recording. The retry
