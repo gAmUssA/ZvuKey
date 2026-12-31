@@ -14,6 +14,49 @@ iPhone memory limits, battery cost or accuracy for real speakers.
 
 See [how to repeat the tests](phone-replay.md) and [what to prototype](#what-to-prototype).
 
+## GigaAM Dev in the keyboard
+
+**Try reusing file verification first.** ZvuKey currently checks the
+255 MB model on every turn. Keep unloading the decoder after each
+recording while testing whether the keyboard can safely reuse a
+successful check of the same immutable file.
+
+On an iPhone 13 Pro Max, Oleg Šelajev reported three successful turns
+in one CopeyKey keyboard process. Sampled peaks ranged from 26.11 to
+36.71 MiB. A longer turn failed at 33.08 MiB. These were different
+recordings in an early build with five-second windows. The cause of the
+failure is unknown. See his [device notes and prototype](../../docs/gigaam-keyboard-reference.md).
+
+We tested the [later fork](https://github.com/shelajev/ZvuKey/commit/9e5dcfa5e6371de2e823d68eac43a74718e3ceb5)
+on an iPhone 13 Pro Max simulator with iOS 27.0. We replayed the same
+[four-second mixed-language clip](../../docs/build-and-test.md#check-gigaam-with-synthetic-speech),
+alternating which condition ran first. Each row is a separate comparison.
+The times cover the fork’s decoder call only. They exclude recording,
+handoff and text insertion.
+
+| Change | Pairs | Median before | Median after | Median time saved per pair |
+| --- | ---: | ---: | ---: | ---: |
+| Reuse verification and map the file each turn | 16 | 167 ms | 73 ms | 92 ms |
+| Keep the decoder mapped with verification already cached | 8 | 73 ms | 66.5 ms | 6.5 ms |
+
+Both calls in every pair returned identical text. We calculated the
+saving for each pair before taking the median. The first comparison
+used a new decoder actor for each full check and one process-local actor
+for cache hits. Both released the model after every turn. The second
+comparison kept one actor and explicitly released the model before
+each remap.
+
+On a [physical phone](#phone-tests), compare time from Stop to insertion,
+peak and idle memory, and keyboard restarts before choosing a retention
+policy.
+
+The prototype produced text from a synthetic fan that ZvuKey rejected.
+Keep the [speech check](../../HEXShared/GigaAM/LocalSpeechCheck.swift)
+and discard incomplete results. The fork’s standard build passed all 13
+keyboard GigaAM tests. Its Dev-only build passed 12. The
+[inherited routing test](https://github.com/shelajev/ZvuKey/blob/9e5dcfa5e6371de2e823d68eac43a74718e3ceb5/ios/HEXMobileTests/KeyboardGigaAMTests.swift#L42)
+expects a Multilingual handoff, but that profile always selects Dev.
+
 ## Build 10 app comparison
 
 The [app file decoder](../../HEXMobile/ParakeetFileDecoder.swift)
