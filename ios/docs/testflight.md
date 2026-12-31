@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 19 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
+Build 20 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 19 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 20 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 19. Confirm the next unused number before signing and keep
+   1 through 20. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=20
+   export ZVUKEY_BUILD=21
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-20.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-21.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -190,7 +190,7 @@ before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
 Xcode can create an `AWAITING_UPLOAD` record during local export.
-For build 19, the record matched the local export and had no upload date or
+For build 20, the record matched the local export and had no upload date or
 files. Fastlane then filled that same record. If you see this state, compare
 the upload ID with Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
@@ -257,6 +257,49 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### Compare GigaAM Dev recordings in build 20
+
+1. Upgrade over build 19. Confirm saved layouts, model choices and
+   [diagnostics consent](dictation.md#keyboard-diagnostics) survive.
+   With reporting off, check that no timings are saved.
+2. On iOS 26 or later, [enable Dev in the keyboard](dictation.md#russian-and-english-on-device).
+   End the app mic session. Turn on reports for this test. Open the
+   [guided test](dictation.md#guided-dictation-test) and use a blank
+   note for both attempts.
+3. Compare two successful **Keyboard** runs with **GigaAM Dev**. After
+   preparing a new copy, look for **Full** then **Reused** if the same
+   keyboard process survives. A later full check can indicate a restart.
+   The decoder still loads on each turn. Compare **Stop to result**
+   separately from verification, loading and speech recognition.
+4. Cancel a recording and check that neither the field nor the last
+   report changes. Disable and re-enable Dev in the keyboard. Expect
+   another full check. Try a fan alone, quiet speech and a longer phrase
+   with pauses. Check that **Clear report** removes the timings.
+5. Record the phone model, iOS version, timings, memory warnings,
+   restarts and heat. Leave out text and audio. The [simulator
+   comparison](../benchmark/dictation/older-iphones.md#zvukey-before-and-after)
+   used synthetic recordings. Measure actual keyboard latency on a phone.
+
+### What to Test in build 20
+
+English
+
+> - Build 20 can speed up repeat dictation with GigaAM Dev. The keyboard checks the whole model on first use and can reuse that check while the file stays unchanged.
+> - On iOS 26 or later, allow Full Access for ZvuKey and microphone access for the app. Turn off English only and remote dictation. In ZvuKey → Dictation → Russian and English, select GigaAM Dev. Enable GigaAM Dev in keyboard (experimental). The keyboard copy needs up to 255 MB extra. End the app’s mic session.
+> - In Dictation → Keyboard diagnostics, turn on Keep the latest report. Open Guided dictation test and choose Russian. Follow the prompts to read the same sentence twice in Notes. Tap the waveform to start and tap the checkmark to finish.
+> - Check that both reports show Keyboard and GigaAM Dev. Compare Stop to result and File verification. Full means the keyboard checked the entire file. Reused means it recognized the same verified copy. A keyboard restart can cause another full check.
+> - Try “Открой GitHub и проверь логи на сервере” and a longer message with pauses. Check that Cancel leaves the field unchanged. If you switch the keyboard experiment off and on again, the first recording should show Full.
+> - Please report your iPhone model, iOS version, both timings and any restarts or missing words. Leave out recordings and private messages. Turn off reporting to delete the latest report.
+
+Русский
+
+> - В сборке 20 повторная диктовка с GigaAM Dev может работать быстрее. При первом запуске клавиатура проверяет весь файл модели. Пока файл не меняется, можно использовать результат предыдущей проверки.
+> - На iOS 26 или новее разрешите клавиатуре ZvuKey полный доступ, а приложению — доступ к микрофону. Выключите «Только английский» и удалённую диктовку. В ZvuKey откройте «Диктовка» → «Русский и английский», выберите GigaAM Dev и включите «GigaAM Dev в клавиатуре (эксперимент)». Для копии модели нужно ещё до 255 МБ. Завершите сеанс микрофона в приложении.
+> - Откройте «Диктовка» → «Диагностика клавиатуры» и включите «Сохранять последний отчёт». В разделе «Проверка диктовки» выберите русский язык. Следуйте подсказкам и дважды продиктуйте одну и ту же фразу в «Заметках». Для начала нажмите на значок волны, в конце нажмите на галочку.
+> - В обоих отчётах проверьте, что распознавание выполняла клавиатура с GigaAM Dev. Сравните строки «От остановки до результата» и «Проверка файла». «Полная» означает, что проверен весь файл. «Из кэша» означает, что использован результат прошлой проверки. После перезапуска клавиатуры возможна новая полная проверка.
+> - Попробуйте фразу «Открой GitHub и проверь логи на сервере» и длинное сообщение с паузами. При отмене текст в поле должен остаться прежним. Если выключить и снова включить эксперимент, в первом отчёте должна появиться отметка «Полная».
+> - Сообщите модель iPhone, версию iOS и время обеих попыток. Отметьте перезапуски клавиатуры и пропуски слов. Не присылайте записи и личные сообщения. Чтобы удалить последний отчёт, выключите его сохранение.
 
 ### Try Rumble and GigaAM Dev in build 19
 

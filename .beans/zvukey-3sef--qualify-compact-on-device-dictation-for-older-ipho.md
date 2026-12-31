@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: high
 created_at: 2026-12-24T07:16:16Z
-updated_at: 2026-12-31T04:32:30Z
-parent: zvukey-xm4d
+updated_at: 2026-12-31T17:54:35Z
+parent: zvukey-qyc1
 ---
 
 The 86 MB Parakeet 110M export missed more words than V2 in the initial simulator study. The keyboard checks and the app fallback must remain independent.
