@@ -245,7 +245,8 @@ private extension GigaAMSettingsPage {
                     .fixedSize(horizontal: false, vertical: true)
                 if downloads.downloading == model {
                     ModelTransferProgress(
-                        name: model.name, status: downloads.status(for: model), cancel: downloads.cancel
+                        name: model.name, bytes: model.artifact.bytes, status: downloads.status(for: model),
+                        cancelIdentifier: model.rawValue + ".cancel", cancel: downloads.cancel
                     )
                 } else {
                     controls(for: model, selected: selected, size: size)

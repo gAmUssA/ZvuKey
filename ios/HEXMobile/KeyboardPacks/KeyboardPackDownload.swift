@@ -122,6 +122,10 @@ final class KeyboardPackDownload {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
+                if let reason = ModelDownload.networkMessage(for: error) {
+                    message = reason
+                    return
+                }
                 switch error {
                 case CocoaError.fileWriteOutOfSpace:
                     message = String(localized: "Free up space on this iPhone, then try again.")

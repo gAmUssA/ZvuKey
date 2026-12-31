@@ -1,6 +1,134 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Connecting…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接…"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ из %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
+        }
+      }
+    },
+    "Download timed out. Check your connection and try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время ожидания загрузки истекло. Проверьте соединение и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载超时。请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "This network limits downloads. Try another Wi-Fi network or allow mobile data." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сети загрузки ограничены. Попробуйте другую сеть Wi-Fi или разрешите загрузку через сотовую сеть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络限制下载。请尝试其他无线局域网或允许使用蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Model download progress" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ход загрузки моделей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型下载进度"
+          }
+        }
+      }
+    },
+    "Large downloads like GigaAM Multilingual v2 could stay at 0% while data was arriving. You can now see how much has downloaded and when verification starts." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При загрузке больших моделей, например GigaAM Multilingual v2, индикатор мог оставаться на 0%. Теперь видно, сколько данных уже загружено и когда начинается проверка."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 GigaAM Multilingual v2 等大型模型时，进度可能一直显示为 0%。现在可以看到已下载的数据量和验证开始的时间。"
+          }
+        }
+      }
+    },
+    "Choose when to switch" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смените модель, когда удобно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自行选择切换时间"
+          }
+        }
+      }
+    },
+    "Keep ZvuKey open during the download. When GigaAM appears under Installed, tap Use to switch to it. Downloading alone keeps your current model." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставьте ZvuKey открытым до конца загрузки. Когда GigaAM появится в разделе «Установлено», нажмите «Выбрать». До этого будет работать прежняя модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载时请保持 ZvuKey 打开。GigaAM 出现在「已安装」中后，轻点「使用」即可切换。仅下载不会更改当前模型。"
+          }
+        }
+      }
+    },
     "Rumble 2 Flash (Experimental)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -10157,6 +10285,12 @@
     },
     "Downloading…" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

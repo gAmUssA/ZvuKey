@@ -208,15 +208,12 @@ struct KeyboardPackPage: View {
             .accessibilityIdentifier("\(identifier).cellular")
     }
 
-    @ViewBuilder private func transfer(_ progress: Double) -> some View {
-        if progress < 1 {
-            ProgressView(value: progress) { Text("Downloading \(download.name)") }
-        } else {
-            ProgressView("Verifying and preparing \(download.name)")
-        }
-        Button("Cancel") { download.cancel() }
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("\(identifier).cancel")
+    private func transfer(_ progress: Double) -> some View {
+        ModelTransferProgress(
+            name: download.name, bytes: rumble ? RumbleInstaller.archive.bytes : TinyASRInstaller.downloadBytes,
+            status: ModelDownloadStatus(progress: progress, installed: false),
+            cancelIdentifier: "\(identifier).cancel", cancel: download.cancel
+        )
     }
 
     private var removeButton: some View {

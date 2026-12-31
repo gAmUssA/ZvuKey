@@ -60,7 +60,8 @@ final class CompactUltraDownload {
                 case CompactUltraInstaller.Failure.integrity, is CleanupV3Archive.ArchiveError:
                     message = String(localized: "The encoder failed verification. Download it again.")
                 case is URLError:
-                    message = String(localized: "Download interrupted. Check your connection and try again.")
+                    message = ModelDownload.networkMessage(for: error)
+                        ?? String(localized: "Download interrupted. Check your connection and try again.")
                 default:
                     message = String(localized:
                         "This iPhone couldn’t prepare Compact Ultra. Standard dictation is unchanged.")
@@ -216,14 +217,11 @@ struct CompactUltraPage: View {
 
     @ViewBuilder private var controls: some View {
         if let progress = download.progress {
-            if progress < 1 {
-                ProgressView(value: progress) { Text("Downloading encoder") }
-            } else {
-                ProgressView("Verifying and preparing the encoder")
-            }
-            Button("Cancel") { download.cancel() }
-                .frame(minHeight: 44)
-                .accessibilityIdentifier("compact.cancel")
+            ModelTransferProgress(
+                name: "Compact Ultra", bytes: CompactUltraInstaller.archive.bytes,
+                status: ModelDownloadStatus(progress: progress, installed: false),
+                cancelIdentifier: "compact.cancel", cancel: download.cancel
+            )
         } else if let requirement {
             detail(Text(verbatim: requirement))
         } else if download.installed {

@@ -34,6 +34,7 @@ final class GigaAMDownloads {
     private let keyboard: GigaAMFiles?
     private let settings: LanguageSettings
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var generation = UUID()
     private(set) var installed = Set<GigaAMModel>()
     private(set) var fileRevision = 0
     private(set) var downloading: GigaAMModel?
@@ -106,6 +107,8 @@ final class GigaAMDownloads {
         failedDownload = nil
         downloading = model
         progress = 0
+        let id = UUID()
+        generation = id
         task = Task { [self] in
             defer {
                 refresh()
@@ -115,14 +118,15 @@ final class GigaAMDownloads {
             do {
                 try await installer.download(model, cellular: cellular) { [weak self] fraction in
                     Task { @MainActor in
-                        guard let self, self.downloading == model else { return }
+                        guard let self, self.generation == id, self.downloading == model else { return }
                         self.progress = max(self.progress, fraction)
                     }
                 }
             } catch {
                 guard !Task.isCancelled else { return }
                 failedDownload = model
-                errorMessage = (error as? GigaAMError)?.errorDescription ?? GigaAMError.download.errorDescription
+                errorMessage = ModelDownload.networkMessage(for: error)
+                    ?? (error as? GigaAMError)?.errorDescription ?? GigaAMError.download.errorDescription
             }
         }
     }

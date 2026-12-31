@@ -57,6 +57,10 @@ final class RussianPackDownload<Installer: RussianPackInstaller> {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
+                if let reason = ModelDownload.networkMessage(for: error) {
+                    message = reason
+                    return
+                }
                 switch error {
                 case RussianPackError.storage:
                     message = kind == .grammar

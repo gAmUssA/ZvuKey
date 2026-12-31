@@ -35,7 +35,8 @@ struct ModelFilesCard: View {
                     SettingsAdaptiveRow {
                         Text("Model files").font(.headline)
                     } control: {
-                        Text(summary).font(.headline).monospacedDigit()
+                        Text(Self.summary(for: usage, transferring: transferring))
+                            .font(.headline).monospacedDigit()
                     }
                     if let usage, usage.bytes > 0 {
                         segments(usage)
@@ -66,9 +67,10 @@ struct ModelFilesCard: View {
         }
     }
 
-    private var summary: String {
+    static func summary(for usage: ModelFileUsage?, transferring: Bool) -> String {
         guard let usage else { return String(localized: "Checking sizes…") }
         if usage.entries.isEmpty {
+            if transferring { return String(localized: "Downloading…") }
             return usage.hasUnavailableFiles ? String(localized: "Unavailable") : String(localized: "No downloads")
         }
         let size = KeyboardParakeetDownload.format(usage.bytes)

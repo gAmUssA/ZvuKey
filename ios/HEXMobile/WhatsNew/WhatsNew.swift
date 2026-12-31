@@ -40,7 +40,7 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
-        rumble, tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate
+        downloadProgress, rumble, tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate
     ]
         + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
