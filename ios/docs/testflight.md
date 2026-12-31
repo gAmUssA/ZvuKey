@@ -258,6 +258,45 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
+### Check download progress in build 21
+
+Upgrade over build 20. Keep existing model files and language choices.
+Use a model you have not installed. Compare the first download on a
+clean installation with adding a model while another is selected.
+
+1. Watch the Connecting, size and percentage, and Verifying states. Use
+   both English and Russian. With VoiceOver, read the progress value and
+   find Cancel without waiting for a percentage announcement.
+2. Cancel a partial download, then start it again. Check that the previous
+   transfer cannot update the new one. A canceled model must stay out of
+   Installed. An installed model must remain selected until you choose Use.
+3. Try a slower connection. Check that a timeout explains how to retry
+   and that Wi-Fi only does not silently switch to cellular.
+4. Try a two-file download such as Russian punctuation or TinyASR Lite.
+   Progress should cover both files. The same downloader serves GigaAM,
+   Russian grammar, Compact Ultra and Rumble 2 Flash. Check that a failed
+   verification leaves no new model available for use.
+
+### What to Test in build 21
+
+English
+
+> Build 21 fixes model downloads that appeared stuck at 0%.
+>
+> - On Wi-Fi, open ZvuKey → Dictation → Russian and English. Pick a model you haven’t installed, such as GigaAM Multilingual v2 (827.5 MB) or GigaAM Dev (255.1 MB). Keep ZvuKey open.
+> - Watch for Connecting, the downloaded size and percentage, then Verifying. Fast downloads may pass through these steps quickly.
+> - Cancel partway through and start again. When the model appears under Installed, tap Use to switch. Your current model should stay selected until then.
+> - If progress stops, tell us your iPhone model, iOS version, connection type, last percentage and how long you waited. Leave out private messages and recordings.
+
+Русский
+
+> В сборке 21 исправили индикатор загрузки моделей. Раньше он мог показывать 0%, даже если файл уже загружался.
+>
+> - Подключитесь к Wi-Fi и откройте ZvuKey → Диктовка → Русский и английский. Выберите модель, которой у вас ещё нет, например GigaAM Multilingual v2 (827,5 МБ) или GigaAM Dev (255,1 МБ). Оставьте ZvuKey открытым.
+> - Сначала появится «Подключение», затем объём загруженных данных и процент, а в конце пройдёт проверка. На быстром соединении некоторые этапы можно не заметить.
+> - Отмените загрузку на середине и начните заново. Когда модель появится в разделе «Установлено», нажмите «Выбрать». До этого должна оставаться выбранной прежняя модель.
+> - Если загрузка остановится, укажите модель iPhone, версию iOS, тип подключения, последний процент и время ожидания. Не присылайте личные сообщения и записи.
+
 ### Compare GigaAM Dev recordings in build 20
 
 1. Upgrade over build 19. Confirm saved layouts, model choices and

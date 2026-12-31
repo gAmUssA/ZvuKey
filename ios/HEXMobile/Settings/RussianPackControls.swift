@@ -59,7 +59,10 @@ struct RussianPackControls<Installer: RussianPackInstaller>: View {
             SettingsNote(grammar ? "This installation can’t share a grammar pack with the keyboard."
                          : "This installation can’t share settings or models with the keyboard.")
         case .downloading, .verifying:
-            ModelTransferProgress(name: kind.name, status: downloads.status, cancel: downloads.cancel)
+            ModelTransferProgress(
+                name: kind.name, bytes: kind.downloadBytes, status: downloads.status,
+                cancelIdentifier: prefix + ".cancel", cancel: downloads.cancel
+            )
         case .installed, .incomplete:
             if downloads.installed {
                 Label("Installed · \(size)", systemImage: "checkmark.circle.fill")

@@ -238,9 +238,18 @@ is a separate text suggestion you can apply or dismiss after dictation.
 Open **ZvuKey → Dictation → Russian and English** or expand **Change model**
 and tap **Download or remove models**. The list groups installed and available
 downloads. Choose Wi-Fi only or allow mobile data. You can cancel while the
-files download or during verification. A failed transfer offers **Try again**.
-After verification, tap **Use** on a speech model to switch to it. Downloading
-alone never switches engines.
+files download or during verification. Keep ZvuKey open for the transfer.
+
+**Connecting** appears before the first bytes arrive. The bar shows the
+downloaded amount, total size and percentage. **Verifying** means ZvuKey
+has received the file and is checking it. Small downloads can finish before
+you see every stage. The **Model files** total counts installed files.
+
+If a download times out, check your connection and tap **Try again**.
+A retry starts a new transfer. A network that limits downloads may require
+a different Wi-Fi network. Allow mobile data only if you want ZvuKey to use
+it. Once the model appears under **Installed**, tap **Use** to switch to
+it. Downloading alone never switches engines.
 
 The same list includes [Russian grammar](russian-grammar.md) for Quick Fix
 and [Russian punctuation](russian-dictation-review.md) for Dictation review.

@@ -153,23 +153,39 @@ struct ModelDownloadButton: View {
 
 struct ModelTransferProgress: View {
     let name: String
+    let bytes: Int64
     let status: ModelDownloadStatus
+    let cancelIdentifier: String
     let cancel: () -> Void
+
+    static func reading(fraction: Double, bytes: Int64) -> String {
+        let amount = KeyboardParakeetDownload.format(Int64((Double(bytes) * fraction).rounded()))
+        let total = KeyboardParakeetDownload.format(bytes)
+        let percent = fraction < 0.01 ? "<" + 0.01.formatted(.percent)
+            : min(fraction, 0.99).formatted(.percent.precision(.fractionLength(0)))
+        return String(localized: "\(amount) of \(total)") + " · " + percent
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if case let .downloading(fraction) = status {
+            if case let .downloading(fraction) = status, fraction > 0 {
                 ProgressView(value: fraction)
                     .accessibilityLabel(Text(name))
+                    .accessibilityValue(Text(verbatim: Self.reading(fraction: fraction, bytes: bytes)))
             }
             SettingsAdaptiveRow {
-                if case let .downloading(fraction) = status {
-                    Text(fraction, format: .percent.precision(.fractionLength(0)))
+                if case let .downloading(fraction) = status, fraction > 0 {
+                    Text(verbatim: Self.reading(fraction: fraction, bytes: bytes))
+                        .font(.subheadline)
                         .monospacedDigit()
                         .accessibilityHidden(true)
                 } else {
                     Label {
-                        Text("Verifying \(name)…")
+                        if status == .downloading(0) {
+                            Text("Connecting…")
+                        } else {
+                            Text("Verifying \(name)…")
+                        }
                     } icon: {
                         ProgressView()
                     }
@@ -181,6 +197,7 @@ struct ModelTransferProgress: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Cancel \(name) download"))
+                .accessibilityIdentifier(cancelIdentifier)
             }
         }
     }

@@ -1,14 +1,20 @@
 ---
 # zvukey-qyc1
-title: TestFlight build 21 — Feedback and device checks
-status: draft
+title: TestFlight build 21 — Model download progress
+status: in-progress
 type: milestone
 priority: normal
 created_at: 2026-12-31T17:54:24Z
-updated_at: 2026-12-31T17:54:24Z
+updated_at: 2026-12-31T20:54:16Z
 ---
 
-Use feedback from [build 20](../ios/docs/testflight.md#what-to-test-in-build-20) to choose the next beta. Build 21 is provisional. Keep App Store submission separate (zvukey-o3yw).
+Build 21 fixes the download indicator reported in zvukey-r5r2. See the [tester instructions](../ios/docs/testflight.md#what-to-test-in-build-21). Keep App Store submission separate (zvukey-o3yw).
+
+- [ ] Confirm the tested main commit, signed app and extension IDs, profiles, privacy, icon, symbols and correct build number.
+- [ ] Verify the signed file and completed upload with Apple, then confirm the valid build.
+- [ ] Verify English and Russian notes, both tester groups, review, automatic notifications and the public link.
+
+## Device checks to carry forward
 
 - [ ] Install over build 20 on an iPhone. Include upgrades from builds 17–19. Verify existing keyboard layouts, saved models, diagnostics consent and the app model. Try Fix Layout, Undo, Russian autocorrect and Quick Fix in another app.
 - [ ] Use build 20’s [GigaAM Dev test](../ios/docs/testflight.md#compare-gigaam-dev-recordings-in-build-20) in a separate text app on an older iPhone (zvukey-1un4). Record Full or Reused, verification, loading, recognition, Stop to result, memory warnings, restarts and heat. Check repair and cancellation. Leave out recordings and private messages.

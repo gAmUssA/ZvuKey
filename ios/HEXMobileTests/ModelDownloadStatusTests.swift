@@ -4,6 +4,66 @@ import Testing
 
 @MainActor
 struct ModelDownloadStatusTests {
+    @Test func firstTransferDoesNotSayThereAreNoDownloads() {
+        let empty = ModelFileUsage(entries: [], hasUnavailableFiles: false)
+        #expect(ModelFilesCard.summary(for: empty, transferring: true) == String(localized: "Downloading…"))
+        #expect(ModelFilesCard.summary(for: empty, transferring: false) == String(localized: "No downloads"))
+        let size = GigaAMModel.developer.artifact.bytes
+        let installed = ModelFileUsage(
+            entries: [.init(id: .appDev, bytes: size, incomplete: false)], hasUnavailableFiles: false
+        )
+        #expect(ModelFilesCard.summary(for: installed, transferring: true) == KeyboardParakeetDownload.format(size))
+        #expect(ModelFilesCard.summary(for: installed, transferring: false) == KeyboardParakeetDownload.format(size))
+    }
+
+    @Test func transferReadingDistinguishesEarlyPartialAndNearlyCompleteDownloads() {
+        let total = GigaAMModel.multilingual.artifact.bytes
+        let early = ModelTransferProgress.reading(fraction: 0.0005, bytes: total)
+        #expect(early.contains("<" + 0.01.formatted(.percent)))
+        let halfway = ModelTransferProgress.reading(fraction: 0.5, bytes: total)
+        #expect(halfway.contains(KeyboardParakeetDownload.format(total / 2)))
+        #expect(halfway.contains(KeyboardParakeetDownload.format(total)))
+        #expect(halfway.contains(0.5.formatted(.percent)))
+        let almost = ModelTransferProgress.reading(fraction: 0.9999, bytes: total)
+        #expect(almost.contains(0.99.formatted(.percent)))
+    }
+
+    @Test func failuresExplainHowToRetryWithoutHidingIntegrityFailures() {
+        #expect(ModelDownload.networkMessage(for: URLError(.timedOut)) ==
+            String(localized: "Download timed out. Check your connection and try again."))
+        #expect(ModelDownload.networkMessage(for: URLError(.dataNotAllowed)) ==
+            String(localized: "This network limits downloads. Try another Wi-Fi network or allow mobile data."))
+        #expect(ModelDownload.networkMessage(for: URLError(.networkConnectionLost)) ==
+            String(localized: "Download interrupted. Check your connection and try again."))
+        #expect(ModelDownload.networkMessage(for: URLError(.badServerResponse)) == nil)
+        #expect(ModelDownload.networkMessage(for: GigaAMError.integrity) == nil)
+    }
+
+    @Test func build21ExplainsProgressOnceOnUpgrade() throws {
+        let suite = UUID().uuidString
+        let store = try #require(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let previous = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 20))
+        let current = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 21))
+        #expect(previous.id == "1.0.0+19")
+        #expect(current.id == "1.0.0+21")
+        WhatsNew.markSeen(previous, defaults: store)
+        #expect(WhatsNew.decideAtLaunch(current, defaults: store, firstRun: false) == current)
+        WhatsNew.markSeen(current, defaults: store)
+        #expect(WhatsNew.decideAtLaunch(current, defaults: store, firstRun: false) == nil)
+        for language in ["ru", "zh-Hans"] {
+            let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try #require(Bundle(path: path))
+            let labels = [
+                "Connecting…", "Downloading…", "%@ of %@", "Download timed out. Check your connection and try again.",
+                "This network limits downloads. Try another Wi-Fi network or allow mobile data."
+            ] + current.items.flatMap { [$0.title.key, $0.detail.key] }
+            for key in labels {
+                #expect(bundle.localizedString(forKey: key, value: key, table: nil) != key)
+            }
+        }
+    }
+
     @Test func progressDoesNotMeanInstalled() {
         #expect(ModelDownloadStatus(progress: 0, installed: false) == .downloading(0))
         #expect(ModelDownloadStatus(progress: 0.65, installed: false) == .downloading(0.65))
