@@ -1,4 +1,5 @@
 """Regression checks for the public iOS privacy gate."""
+
 import importlib.util
 import pathlib
 import plistlib
@@ -47,9 +48,16 @@ class PrivacyGateTests(unittest.TestCase):
                 "labels.onnx",
                 "rupunct_small_int8.onnx",
             ):
-                with self.subTest(name=name, extension=in_extension), self.assertRaises(AssertionError):
-                    audit.audit_model_resource(pathlib.Path(name), in_extension=in_extension)
-            audit.audit_model_resource(pathlib.Path("ru-swipe.hextm"), in_extension=in_extension)
+                with (
+                    self.subTest(name=name, extension=in_extension),
+                    self.assertRaises(AssertionError),
+                ):
+                    audit.audit_model_resource(
+                        pathlib.Path(name), in_extension=in_extension
+                    )
+            audit.audit_model_resource(
+                pathlib.Path("ru-swipe.hextm"), in_extension=in_extension
+            )
 
     def test_dynamic_speech_decoder_is_host_only(self):
         for name in (
@@ -63,11 +71,15 @@ class PrivacyGateTests(unittest.TestCase):
             audit.audit_model_resource(path, in_extension=False)
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 audit.audit_model_resource(path, in_extension=True)
-        audit.audit_model_resource(pathlib.Path("Localizable.strings"), in_extension=True)
+        audit.audit_model_resource(
+            pathlib.Path("Localizable.strings"), in_extension=True
+        )
 
     def test_keyboard_runs_grammar_and_release_host_excludes_the_duplicate(self):
         flags = {"OTHER_SWIFT_FLAGS": "$(inherited) -D ZVUKEY_KEYBOARD"}
-        excluded = {"EXCLUDED_SOURCE_FILE_NAMES": "$(inherited) RussianInference.cpp RussianTagger.swift"}
+        excluded = {
+            "EXCLUDED_SOURCE_FILE_NAMES": "$(inherited) RussianInference.cpp RussianTagger.swift"
+        }
         for suffix in ("", "Research"):
             app = "HEXMobile" + suffix
             keyboard = "HEXKeyboard" + suffix
@@ -78,7 +90,9 @@ class PrivacyGateTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     audit.audit_grammar_link(keyboard, configuration, {})
                 with self.assertRaises(AssertionError):
-                    audit.audit_grammar_link(keyboard, configuration, {**flags, **excluded})
+                    audit.audit_grammar_link(
+                        keyboard, configuration, {**flags, **excluded}
+                    )
             with self.assertRaises(AssertionError):
                 audit.audit_grammar_link(app, "Release", {})
             with self.assertRaises(AssertionError):
@@ -87,7 +101,10 @@ class PrivacyGateTests(unittest.TestCase):
             audit.audit_grammar_link("HEXWidgets", "Release", flags)
 
     def test_keyboard_decoder_stays_in_keyboards_and_hosted_tests(self):
-        cpu = {"OTHER_LDFLAGS": "$(inherited) -ltranscribe -lggml-cpu -lc++", "APPLICATION_EXTENSION_API_ONLY": "YES"}
+        cpu = {
+            "OTHER_LDFLAGS": "$(inherited) -ltranscribe -lggml-cpu -lc++",
+            "APPLICATION_EXTENSION_API_ONLY": "YES",
+        }
         tests = {
             "OTHER_LDFLAGS": cpu["OTHER_LDFLAGS"],
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) ZVUKEY_RUMBLE_TESTS",
@@ -105,20 +122,35 @@ class PrivacyGateTests(unittest.TestCase):
             ("HEXKeyboardResearch", set(), {}),
             ("HEXKeyboardResearch", {"CTranscribe"}, cpu),
             ("HEXKeyboard", set(), {**cpu, "OTHER_LDFLAGS": "-ltranscribe"}),
-            ("HEXKeyboard", set(), {**cpu, "OTHER_LDFLAGS": "-ltranscribe -lggml-cpu -lggml-metal"}),
+            (
+                "HEXKeyboard",
+                set(),
+                {**cpu, "OTHER_LDFLAGS": "-ltranscribe -lggml-cpu -lggml-metal"},
+            ),
             ("HEXKeyboard", set(), {**cpu, "APPLICATION_EXTENSION_API_ONLY": "NO"}),
             ("HEXMobile", {"CTranscribe"}, cpu),
             ("HEXMobileTests", set(), {}),
             ("HEXMobileTests", set(), cpu),
             ("HEXMobileTests", set(), {**tests, "BUNDLE_LOADER": ""}),
             ("HEXMobileTests", set(), {**tests, "OTHER_LDFLAGS": ""}),
-            ("HEXMobileTests", set(), {**tests, "OTHER_LDFLAGS": "-ltranscribe -lggml-metal"}),
+            (
+                "HEXMobileTests",
+                set(),
+                {**tests, "OTHER_LDFLAGS": "-ltranscribe -lggml-metal"},
+            ),
             ("HEXMobileTests", {"CTranscribe"}, tests),
-            ("HEXMobile", {"CTranscribe"}, {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": "ZVUKEY_RUMBLE_TESTS"}),
+            (
+                "HEXMobile",
+                {"CTranscribe"},
+                {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": "ZVUKEY_RUMBLE_TESTS"},
+            ),
             ("HEXWidgets", set(), cpu),
             ("HEXWidgets", {"CTranscribe"}, {}),
         ]:
-            with self.subTest(name=name, flags=flags), self.assertRaises(AssertionError):
+            with (
+                self.subTest(name=name, flags=flags),
+                self.assertRaises(AssertionError),
+            ):
                 audit.audit_decoder_link(name, products, flags)
 
     def test_commented_endif_does_not_hide_public_code(self):
@@ -154,14 +186,26 @@ class PrivacyGateTests(unittest.TestCase):
             audit.audit_source("#if HEX_RESEARCH\nResearchDrop()", "Fixture.swift")
 
     def test_research_identifiers_are_not_a_fixed_catalog(self):
-        for name in ("ResearchKeychain", "ResearchFutureType", "PromptDrill", "KeyboardTouchPayload"):
+        for name in (
+            "ResearchKeychain",
+            "ResearchFutureType",
+            "PromptDrill",
+            "KeyboardTouchPayload",
+        ):
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 audit.audit_source(name + "()", "Fixture.swift")
 
     def test_binary_plists_and_localizations_are_inspected(self):
         with tempfile.TemporaryDirectory() as directory:
             for name, value in (
-                ("Info.plist", {"CFBundleURLTypes": [{"CFBundleURLSchemes": ["hex-research-dictation"]}]}),
+                (
+                    "Info.plist",
+                    {
+                        "CFBundleURLTypes": [
+                            {"CFBundleURLSchemes": ["hex-research-dictation"]}
+                        ]
+                    },
+                ),
                 ("PrivacyInfo.xcprivacy", {"ResearchFutureType": True}),
                 ("Localizable.strings", {"title": "Drop last 60s session"}),
                 ("Localizable.loctable", {"en": {"title": "Typing lab"}}),

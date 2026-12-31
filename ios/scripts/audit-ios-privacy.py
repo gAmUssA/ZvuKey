@@ -69,7 +69,14 @@ def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
     ), "Optional model files in bundle"
     assert not (
         name.endswith(".zkr")
-        or name in {"encoder.mlmodelc", "encoder.mlpackage", "vocab.bin", "mel.bin", "weight.bin"}
+        or name
+        in {
+            "encoder.mlmodelc",
+            "encoder.mlpackage",
+            "vocab.bin",
+            "mel.bin",
+            "weight.bin",
+        }
         or name.startswith(("rumble-2-flash-", "kaption-ane-asr-"))
     ), "Optional Rumble files in bundle"
     assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), (
@@ -123,7 +130,9 @@ def audit_decoder_link(name, products, settings):
         f"Unexpected Rumble test configuration for {name}"
     )
     if tests:
-        assert settings.get("BUNDLE_LOADER") == "$(TEST_HOST)", "Expected a hosted test bundle"
+        assert settings.get("BUNDLE_LOADER") == "$(TEST_HOST)", (
+            "Expected a hosted test bundle"
+        )
     assert static == (keyboard or tests), (
         f"Unexpected static decoder linkage for {name}"
     )
