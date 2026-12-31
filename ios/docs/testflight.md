@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 18 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
+Build 19 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 18 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 19 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 18. Confirm the next unused number before signing and keep
+   1 through 19. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=19
+   export ZVUKEY_BUILD=20
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-19.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-20.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -190,7 +190,7 @@ before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
 Xcode can create an `AWAITING_UPLOAD` record during local export.
-For build 18, the record matched the local export and had no upload date or
+For build 19, the record matched the local export and had no upload date or
 files. Fastlane then filled that same record. If you see this state, compare
 the upload ID with Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
@@ -271,12 +271,32 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
    Check cancellation, changing fields, interruptions, the compact bar
    and an active app session. Verify that removal restores the usual route
    and typing still works. Test a protected field without entering secrets.
-4. Choose GigaAM Dev. With the mic session off and Dev enabled in the
-   keyboard, try a running fan alone, then a quiet “да” and “нет”.
+4. Turn Rumble off and select GigaAM Dev for the keyboard. End the app mic
+   session. Try a running fan alone, then a quiet “да” and “нет”.
    Check an English sentence spoken with a Russian accent.
 5. Report the iPhone model, iOS version, recognizer, fallback reason,
    time after Stop, memory warnings and any restarts or unusual heating.
    Leave out recordings, private text and screenshots of messages.
+
+### What to Test in build 19
+
+English
+
+> - Build 19 adds Rumble 2 Flash for keyboard dictation on iOS 26 or later. It’s optional and off by default. In ZvuKey, open Dictation → Change model → Rumble 2 Flash (Experimental). The download is 440 MB. Allow 1.5 GB free for setup.
+> - Allow Full Access for the keyboard and microphone access for ZvuKey. Turn off English only and remote dictation. Choose English to enable Rumble. TinyASR Lite turns off and keeps its files. End the mic session in ZvuKey.
+> - In Notes, tap the waveform, say “Can you check the build before the meeting?” in English and tap the checkmark. Slide from the waveform, tap Language and choose Русский. Try “Привет, как у тебя дела?” offline. On the compact bar, tap the language name.
+> - Use one language per recording, up to 8 seconds including pauses. For longer clips or low memory, ZvuKey may try an installed Apple model in the same language. The keyboard may close on some phones. Choose Off to return to your usual keyboard model.
+> - With Rumble off, select GigaAM Dev for the keyboard. Record a running fan alone. In a second recording, quietly say “да” or “нет”. The fan alone should leave the field empty.
+> - In Dictation → Keyboard diagnostics, check which model ran. Please report your iPhone model, iOS version, time after Stop and any fallback or keyboard restart. Leave out recordings and private messages.
+
+Русский
+
+> - В сборке 19 появилась Rumble 2 Flash. Эта модель работает в клавиатуре на iOS 26 и новее. По умолчанию она выключена. В ZvuKey откройте «Диктовка» → «Сменить модель» → «Rumble 2 Flash (эксперимент)». Размер загрузки 440 МБ. Для установки нужно 1,5 ГБ свободного места.
+> - Разрешите полный доступ для клавиатуры и доступ к микрофону для ZvuKey. Отключите «Только английский» и удалённую диктовку. Выберите «Русский», чтобы включить Rumble. TinyASR Lite отключится, но её файлы останутся. Завершите сеанс микрофона в ZvuKey.
+> - В «Заметках» нажмите на значок волны, скажите «Привет, как у тебя дела?» и нажмите на галочку. Проведите пальцем от значка волны и выберите «Язык» → English. Без интернета продиктуйте «Can you check the build before the meeting?». На компактной панели нажмите на название языка.
+> - Говорите на одном языке до 8 секунд, включая паузы. Если запись длиннее или не хватает памяти, ZvuKey может использовать установленную модель Apple для того же языка. На некоторых iPhone клавиатура может закрыться. Пункт «Выкл.» вернёт обычную модель клавиатуры.
+> - Выключите Rumble и выберите GigaAM Dev для клавиатуры. Запишите только шум вентилятора. Поле должно остаться пустым. Во второй записи тихо скажите «да» или «нет».
+> - В разделе «Диктовка» → «Диагностика клавиатуры» проверьте, какая модель сработала. Сообщите модель iPhone, версию iOS, время после остановки, случаи смены модели или перезапуска клавиатуры. Не отправляйте записи и личные сообщения.
 
 ### Upgrade from build 17 to build 18
 

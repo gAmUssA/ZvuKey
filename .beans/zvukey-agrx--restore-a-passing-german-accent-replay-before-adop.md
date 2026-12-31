@@ -5,8 +5,8 @@ status: todo
 type: bug
 priority: normal
 created_at: 2026-12-20T19:26:18Z
-updated_at: 2026-12-30T08:10:18Z
-parent: zvukey-5s4n
+updated_at: 2026-12-31T04:32:30Z
+parent: zvukey-xm4d
 ---
 
 Baseline bc414933 on a fresh iPhone 17 simulator with iOS 27.0 and no optional LM. The German deterministic typing gate passed both critical examples, with 6.23% noisy word error and 0.12% correct words changed. It restored 0/52 unambiguous accents against the 85% threshold. The simulator also reported a missing German lexicon. Establish whether this depends on simulator dictionaries or on the decoder before porting Hex f91d4d91 (#3713). Keep the ceiling intact.

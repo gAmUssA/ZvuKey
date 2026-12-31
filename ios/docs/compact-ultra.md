@@ -1,7 +1,7 @@
 # Compact Ultra on an iPhone
 
 [Join ZvuKey on TestFlight](https://testflight.apple.com/join/dpqkwrCE) and
-install **1.0.0 (18)**. Builds 12 through 17 include the same optional
+install **1.0.0 (19)**. Builds 12 through 18 include the same optional
 keyboard dictation trial based on [Oleg Šelajev’s draft #22](https://github.com/gAmUssA/ZvuKey/pull/22).
 It starts disabled. Normal typing and your existing dictation choice are
 available without downloading anything.
@@ -36,8 +36,9 @@ The experiment sends no speech to GitHub.
 1. In ZvuKey, complete speech setup and allow the microphone and speech
    recognition. In iOS Settings, give the ZvuKey keyboard Full Access.
 2. In **ZvuKey → Settings → Dictation**, turn off **English only**.
-   If you tried [TinyASR Lite](dictation.md#tinyasr-lite), choose **Off**
-   on its page. Under **Russian and English**, select
+   If you tried [TinyASR Lite](dictation.md#tinyasr-lite) or
+   [Rumble 2 Flash](dictation.md#rumble-2-flash), choose **Off** on its
+   page. Under **Russian and English**, select
    **Standard speech models**. Pick a supported dictation language,
    such as Russian or English. Turn off two-language dictation, Cohere
    and remote dictation if available.
