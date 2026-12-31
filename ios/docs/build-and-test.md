@@ -323,6 +323,8 @@ both GigaAM recognizers with Parakeet Ultra. It reports word errors and
 process memory in separate simulator runs.
 See [Dictation on older iPhones](../benchmark/dictation/older-iphones.md)
 for the smaller English and bilingual models, longer clips and device runs.
+For GigaAM Dev, compare the [iPhone 13 Pro Max observations](gigaam-keyboard-reference.md)
+with the [simulator verification and retention tests](../benchmark/dictation/older-iphones.md#gigaam-dev-in-the-keyboard).
 
 For a physical phone, use the [personal build](../Signing/README.md).
 Enable Full Access, leave remote dictation off, install a model and try
