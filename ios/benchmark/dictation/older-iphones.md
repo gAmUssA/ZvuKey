@@ -50,6 +50,15 @@ On a [physical phone](#phone-tests), compare time from Stop to insertion,
 peak and idle memory, and keyboard restarts before choosing a retention
 policy.
 
+We also ran both keyboard decoders on the same [48 short synthetic
+clips](README.md#reproduce-the-check). Each made 31 word edits across
+289 words. Both finished all [six Russian length tests](phone-replay.md#measure-recognition-in-the-simulator)
+on three runs, including a 121-second recording with pauses. All the
+errors in this set came from the same 59 seconds of nearly continuous
+speech. ZvuKey made one word edit in 133 words and CopeyKey made four
+on each run. The comparison covers both decoders as a whole. It cannot
+attribute the difference to the way either one splits speech.
+
 The prototype produced text from a synthetic fan that ZvuKey rejected.
 Keep the [speech check](../../HEXShared/GigaAM/LocalSpeechCheck.swift)
 and discard incomplete results. The fork’s standard build passed all 13

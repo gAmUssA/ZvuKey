@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-31T14:59:24Z
-updated_at: 2026-12-31T15:17:52Z
+updated_at: 2026-12-31T15:25:35Z
 parent: zvukey-xm4d
 ---
 
@@ -26,6 +26,8 @@ ZvuKey rechecks the full 255,076,352-byte file and creates a fresh decoder per t
 The full HEXMobile suite ran with the pinned Dev and Multilingual models on an iPhone 13 Pro Max simulator with iOS 27.0. On `3d6b633d78440a21489ed602653f23811f29c192`, 1,897 tests passed and 42 conditional tests skipped. All 61 GigaAM, speech detection, diagnostics and interrupted-load checks passed. Branding, source privacy, secret scanning, links, Beans and 13 Fastlane tests passed.
 
 Ran the 13 original KeyboardGigaAMTests on the pinned fork in two configurations. All passed in the standard build. The Dev-only build passed 12. Its inherited routing assertion at line 42 expects a Multilingual handoff after the test selects that model. The profile deliberately forces Dev and returns no handoff. A separate check confirmed the override. That branch of the fork is outside the PR.
+
+The opt-in `DictationComparisonTests/compareSyntheticSpeech()` replayed the same 48 short clips once and six Russian length cases three times per decoder. Both made 31 word edits across 289 short-clip words. In all three length runs, ZvuKey made one edit and CopeyKey made four across 585 words. Every error in that set was in the same 59-second dense clip. The other five cases matched, including all 234 words of the 121-second paused recording.
 
 ## Summary of Changes
 
