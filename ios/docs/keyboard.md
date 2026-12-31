@@ -232,6 +232,11 @@ The meter stays live. Text appears once after you finish. A local
 [speech check](dictation.md#when-dev-hears-sound-but-returns-no-words)
 lets you stop over a running fan without inserting a false confirmation.
 
+The keyboard can reuse the file check for repeat recordings with the
+same verified copy. The model still unloads between recordings. Turn
+on [Keyboard diagnostics](dictation.md#keyboard-diagnostics) to see
+whether a recording needed the full check and how long it took.
+
 In the iOS 26+ simulator, launch a Debug build with
 `--snap-state full-keyboard-gigaam-dark --shifted --show-globe on`
 to see the first prompt. Compare it with `full-keyboard-warm-dark` for

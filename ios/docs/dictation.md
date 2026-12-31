@@ -145,6 +145,12 @@ a sample in Notes and return here to check the result. A report can show
   includes the recognizer and the reason another model took over.
 - Milliseconds from tapping Stop until the keyboard gets the result. This
   includes processing and any wait for the app to reply.
+- For successful GigaAM Dev recordings in the keyboard, separate times
+  for file verification, model loading and speech recognition. **Full**
+  means the keyboard checked the entire file. **Reused** means the same
+  keyboard process had already checked this copy. The decoder still
+  loads for each recording. Other work after Stop can make the total
+  longer than the sum of these times.
 - The keyboard's remaining memory allowance at Stop, in MiB, when available.
   This differs from the phone's total RAM and free storage.
 
@@ -186,6 +192,13 @@ Stop only when the recognizer, fallback reason and location match. A
 change in available keyboard memory can help explain a fallback. The test
 doesn't measure peak memory, startup time or word accuracy. Two readings
 cannot establish a reliable speed for a model.
+
+To check GigaAM Dev, end the app mic session and use the experimental
+keyboard model for both attempts. Look for **Ran in → Keyboard** and
+**Speech model → GigaAM Dev**. A second **Full** check can mean iOS
+restarted the keyboard, the previous turn failed or the app replaced
+the file. A first **Reused** result is possible if you already dictated
+in this process. Clearing a report leaves verification unchanged.
 
 You have ten minutes for both attempts. Switching to Notes keeps the
 comparison open. Going back, canceling, clearing reports or turning them
@@ -347,12 +360,15 @@ to prepare a fresh copy.
   `gigaam-dev`. An absent or unknown value selects the standard route.
   The opt-in `settings.dictation.gigaAM.keyboardDev` is absent by default.
   The app writes a fresh copy ID only after successful verification.
-  The keyboard verifies the copy in `KeyboardDev/` before mapping it, checks
-  the variant and releases it after each recording. The folder is excluded
+  The keyboard checks the SHA-256 digest of the copy in `KeyboardDev/`
+  on first use. After success, the same process can reuse the check for
+  the same unchanged publication. It checks file identity around loading
+  and before returning text. The keyboard still checks the model variant
+  and frees the decoder after each recording. The folder is excluded
   from backups. Interrupted recordings can carry an optional `devLanguage`.
   Existing commands, meter snapshots and result formats remain compatible.
 
-See [ADR 0002](../../docs/adr/0002-optional-keyboard-gigaam-dev.md) and the
+See [ADR 0014](../../docs/adr/0014-gigaam-verification.md) and the
 [offline test](build-and-test.md#check-gigaam-with-synthetic-speech).
 
 ## App status and engines

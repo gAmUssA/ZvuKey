@@ -10,7 +10,7 @@ A longer turn failed at a sampled 33.08 MiB peak. Inspection showed that a singl
 
 ## 1. Cache verification independently
 
-The current ZvuKey Dev keyboard path verifies the entire model again on each turn. CopeyKey keeps SHA-256 verification once per keyboard process per file identity, even when it releases the model handle. This can save a full read and hash of the 255 MB GGUF on later turns.
+ZvuKey build 19 verified the entire Dev model again on each keyboard turn. See [the current verification policy](../../docs/adr/0014-gigaam-verification.md). CopeyKey keeps SHA-256 verification once per keyboard process per file identity, even when it releases the model handle. This can save a full read and hash of the 255 MB GGUF on later turns.
 
 - Keep install-time digest verification and immutable, atomic publication.
 - Key the process-local result by path, publication ID, device, inode, size and change timestamp. Reject symlinks and non-regular files. Recheck identity around verification and mapping. Invalidate on replacement, removal, repair or an identity read error.
