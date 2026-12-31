@@ -1,26 +1,27 @@
 ---
 # zvukey-qyc1
 title: TestFlight build 21 — Model download progress
-status: in-progress
+status: completed
 type: milestone
 priority: normal
 created_at: 2026-12-31T17:54:24Z
-updated_at: 2026-12-31T20:54:16Z
+updated_at: 2026-12-31T21:18:09Z
 ---
 
 Build 21 fixes the download indicator reported in zvukey-r5r2. See the [tester instructions](../ios/docs/testflight.md#what-to-test-in-build-21). Keep App Store submission separate (zvukey-o3yw).
 
-- [ ] Confirm the tested main commit, signed app and extension IDs, profiles, privacy, icon, symbols and correct build number.
-- [ ] Verify the signed file and completed upload with Apple, then confirm the valid build.
-- [ ] Verify English and Russian notes, both tester groups, review, automatic notifications and the public link.
+- [x] Confirm the tested main commit, signed app and extension IDs, profiles, privacy, icon, symbols and correct build number.
+- [x] Verify the signed file and completed upload with Apple, then confirm the valid build.
+- [x] Verify English and Russian notes, both tester groups, review, automatic notifications and the public link.
 
-## Device checks to carry forward
+## Release source
 
-- [ ] Install over build 20 on an iPhone. Include upgrades from builds 17–19. Verify existing keyboard layouts, saved models, diagnostics consent and the app model. Try Fix Layout, Undo, Russian autocorrect and Quick Fix in another app.
-- [ ] Use build 20’s [GigaAM Dev test](../ios/docs/testflight.md#compare-gigaam-dev-recordings-in-build-20) in a separate text app on an older iPhone (zvukey-1un4). Record Full or Reused, verification, loading, recognition, Stop to result, memory warnings, restarts and heat. Check repair and cancellation. Leave out recordings and private messages.
-- [ ] Compare Rumble 2 Flash and GigaAM Dev on a lower-memory iPhone (zvukey-1un4). Check English spoken with a Russian accent, a fan alone, quiet speech, eight seconds and longer clips. Confirm Apple fallback in the same language, without truncation. Check app switching, the compact bar, offline recognition, keyboard restarts and heat. Keep both experiments optional.
-- [ ] With TinyASR Lite on an older iPhone, test Russian, English and Ukrainian separately in Notes. Check cold and warm runs, long and short recordings, cancellation and interruptions. Test switching to Rumble and back without deleting a pack.
-- [ ] With spoken VoiceOver, check Model files, keyboard copy removal, English and Russian keys on both halves, including ё and ъ (zvukey-uzw7). On the compact bar verify that only visible controls receive focus and audio starts the recording timer.
-- [ ] Compare guided dictation runs only when the recognizer, location and fallback reason match. Record time after Stop and memory warnings. Track Compact Ultra (zvukey-78f7) separately from smaller app models (zvukey-3sef). Omit recordings and private text from reports.
-- [ ] On full and split keyboards try the optional Delete slider. Check preview, reversal, changing fields and ordinary deletion with the switch off.
-- [ ] Choose the candidate, run release checks, verify the exact processed build, both translations and both TestFlight groups.
+[PR #53](https://github.com/gAmUssA/ZvuKey/pull/53) merged at `d07e6fb9e36da47721408864b6418ea8566b27d4`. Its tree matches the tested revision `05d33f78ad254c7102fdb7c8f6b8454928a9cf1c`. Fastlane used version 1.0.0, build 21, the shared signing configuration and `ZVUKEY_COMPACT_ULTRA=1`. The app, keyboard and widget passed profile, signature, symbol and privacy checks. The icon and optional model notices matched, and both Russian and Simplified Chinese translations shipped for the nine updated keys.
+
+## Summary of Changes
+
+- ZvuKey now shows actual model transfer progress and verification. The build 20 report and reproduction are in zvukey-r5r2. Implementation and simulator checks are in zvukey-5osr.
+- Both unsigned Release archives passed. The standard simulator run passed 1,912 tests with 52 conditional skips. The Compact Ultra configuration passed 1,916 with 48 conditional skips. Both finished without failures. Extra tests covered live Dev, TinyASR Lite and Compact Ultra downloads and installation of the pinned Rumble archive. Live Russian grammar and punctuation downloads passed in both runs.
+- Apple validated the 59,911,718-byte IPA. Its file size and checksum matched the export. The completed upload linked to 1.0.0 (21) with zero delivery errors and warnings. The signed archive, IPA, symbols and receipt are retained locally.
+- Apple approved build 21 for beta testing on 2026-12-31 UTC. Both ZvuKey Internal and ZvuKey Public Beta showed `IN_BETA_TESTING`. The English and Russian notes matched, automatic notifications were enabled, and the [public invitation](https://testflight.apple.com/join/dpqkwrCE) opened with the 1,000-tester limit unchanged.
+- The 16 unfinished tasks moved to the [draft build 22 milestone](zvukey-qrur--testflight-build-22-feedback-and-device-checks.md). Physical network transitions and spoken VoiceOver remain phone checks. App Store submission stays separate.
