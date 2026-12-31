@@ -182,6 +182,17 @@ extension LocalDictationReport {
             items.append(Row(title: String(localized: "Fallback reason"), value: fallback.label))
         }
         items.append(Row(title: String(localized: "Stop to result"), value: String(localized: "\(milliseconds) ms")))
+        if let devTiming {
+            items.append(Row(title: String(localized: "File verification"), value: devTiming.verificationLabel))
+            items.append(Row(
+                title: String(localized: "Model loading"),
+                value: String(localized: "\(devTiming.loadingMS) ms")
+            ))
+            items.append(Row(
+                title: String(localized: "Speech recognition"),
+                value: String(localized: "\(devTiming.recognitionMS) ms")
+            ))
+        }
         let memory = freeMiB.map { String(localized: "\($0) MiB") } ?? unknown
         items.append(Row(title: String(localized: "Free keyboard memory at stop"), value: memory))
         return items
@@ -190,6 +201,15 @@ extension LocalDictationReport {
     var shareText: String {
         let title = String(localized: "ZvuKey keyboard diagnostics")
         return ([title] + rows.map { $0.title + " — " + $0.value }).joined(separator: "\n")
+    }
+}
+
+private extension KeyboardDevTiming {
+    var verificationLabel: String {
+        guard reusedVerification else { return String(localized: "Full · \(verificationMS) ms") }
+        return verificationMS == 0
+            ? String(localized: "Reused · <1 ms")
+            : String(localized: "Reused · \(verificationMS) ms")
     }
 }
 

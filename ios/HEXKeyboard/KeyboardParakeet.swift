@@ -589,15 +589,7 @@ enum KeyboardTranscription {
             return .init(text: astra, language: language, recognizer: nil)
         }
         if let devLanguage {
-            feedback?.attempted = .gigaAMDev
-            guard LanguageSettings().keyboardDevEnabled, let files = GigaAMFiles.keyboard else {
-                throw GigaAMError.load
-            }
-            let text = try await KeyboardGigaAM.shared.transcribe(url, files: files)
-            try Task.checkCancellation()
-            let language = SpeechLanguage(locale: Locale(identifier: devLanguage), module: .speech)
-            noteLanguage(language)
-            return .init(text: text, language: language, recognizer: .gigaAMDev)
+            return try await devRecording(url, devLanguage: devLanguage, feedback: feedback)
         }
         if CohereNanoSettings().isEnabled,
            let cohere = await KeyboardCohereNano.shared.transcribe(
@@ -624,6 +616,24 @@ enum KeyboardTranscription {
         }
         noteLanguage(language)
         return .init(text: text, language: language, recognizer: .appleSpeech)
+    }
+
+    private static func devRecording(
+        _ url: URL, devLanguage: String, feedback: KeyboardDictationFeedback?
+    ) async throws -> KeyboardParakeet.Transcript {
+        feedback?.attempted = .gigaAMDev
+        guard let publication = LanguageSettings().keyboardDevCopy, let files = GigaAMFiles.keyboard else {
+            throw GigaAMError.load
+        }
+        let result = try await KeyboardGigaAM.shared.transcribe(
+            url, files: files, measure: feedback?.canMeasureDev == true
+        )
+        try Task.checkCancellation()
+        guard LanguageSettings().keyboardDevCopy == publication else { throw GigaAMError.load }
+        feedback?.devTiming = result.timing
+        let language = SpeechLanguage(locale: Locale(identifier: devLanguage), module: .speech)
+        noteLanguage(language)
+        return .init(text: result.text, language: language, recognizer: .gigaAMDev)
     }
 
     private static func packRecording(

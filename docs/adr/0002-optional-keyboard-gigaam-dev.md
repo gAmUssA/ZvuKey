@@ -2,7 +2,8 @@
 
 ## Status
 
-proposed
+The per-turn verification rule is superseded by
+[ADR 0014](0014-gigaam-verification.md).
 
 ## Date
 

@@ -16,10 +16,45 @@ See [how to repeat the tests](phone-replay.md) and [what to prototype](#what-to-
 
 ## GigaAM Dev in the keyboard
 
-**Try reusing file verification first.** ZvuKey currently checks the
-255 MB model on every turn. Keep unloading the decoder after each
-recording while testing whether the keyboard can safely reuse a
-successful check of the same immutable file.
+ZvuKey now [reuses verification](../../../docs/adr/0014-gigaam-verification.md)
+for an unchanged GigaAM Dev file in the same keyboard process. It
+continues to release the decoder after each recording. The comparison
+below explains why we tested those changes separately.
+
+### ZvuKey before and after
+
+We compared the keyboard decoder at `9a98ae254` with verification reuse
+on an iPhone 13 Pro Max simulator running iOS 27.0. We used the same
+Dev Q8 weights and audio in both builds. Each set ran three times per
+build, with a fresh test process per pass. The table gives the median
+of the three per-pass medians in milliseconds. It includes the first
+recording, which requires a full check in both builds.
+
+| Synthetic recordings | Check every turn | Reuse verification | Word edits in each pass |
+| --- | ---: | ---: | ---: |
+| [48 short clips](README.md#reproduce-the-check) | 147.8 | 52.2 | 31 / 289 |
+| [6 Russian length tests](phone-replay.md#measure-recognition-in-the-simulator) | 859.4 | 754.6 | 1 / 585 |
+
+To repeat, run `DictationComparisonTests` with the `keyboard-dev`
+engine on each revision. Use the default set for short clips and
+`long-ru` for longer speech. All group scores matched, including
+Latin words. No recording returned empty. The first short recording
+took 180.1 ms before and 185.2 ms after at the median. The benefit
+comes on repeat turns. The keyboard decoder runs inside the app test
+process here. Use the [guided test](../../docs/dictation.md#guided-dictation-test)
+to check the actual wait on a phone.
+
+We also ran the installed keyboard in a separate text app on the
+iPhone 13 Pro Max and iPhone SE (3rd generation) simulators. We fed
+synthetic speech to the simulator capture page with microphone access
+denied. Both reported **Full** followed by **Reused**. Replacing the
+file with an identical copy in the 13 Pro Max simulator forced another
+full check even with the same publication ID. The next turn reused it.
+Cancel left the field empty and preserved the previous report. These
+tests verify routing and invalidation. They do not measure hardware
+limits, microphone quality or battery use.
+
+### CopeyKey reference
 
 On an iPhone 13 Pro Max, Oleg Šelajev reported three successful turns
 in one CopeyKey keyboard process. Sampled peaks ranged from 26.11 to

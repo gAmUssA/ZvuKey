@@ -306,6 +306,9 @@ TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$fixtures" \
   -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
   -only-testing:HEXMobileTests/GigaAMTests \
   -only-testing:HEXMobileTests/LocalSpeechCheckTests \
+  -only-testing:HEXMobileTests/KeyboardDevVerificationTests \
+  -only-testing:HEXMobileTests/KeyboardDevCacheTests \
+  -only-testing:HEXMobileTests/KeyboardDevReportTests \
   -only-testing:HEXMobileTests/KeyboardGigaAMTests \
   -only-testing:HEXMobileTests/DictationControllerTests/testKeyboardHandoffDeliversSyntheticRussianFromGigaAM \
   -only-testing:HEXMobileTests/DictationControllerTests/testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay
@@ -357,6 +360,13 @@ this in Airplane Mode.
    GitHub и проверь логи на сервере”. Finish with ✓. Expect one complete
    insertion with no app switch when memory permits. Check ×, a second
    recording, a 30-second passage with pauses, interruption and low memory.
+   With [diagnostics](dictation.md#keyboard-diagnostics) on, compare two
+   successful recordings in the same field. After a fresh installation
+   expect **Full** on the first and **Reused** on the next if the same
+   keyboard process survives. Compare verification, loading, recognition
+   and total time. Repeat after disabling and re-enabling the experiment.
+   Expect **Full** for the new copy. Check cancellation, a keyboard
+   restart and a memory warning separately. Avoid sharing speech or text.
    Turn off the experiment. Confirm Dev still works through the app.
    On iOS 18, expect the original app handoff and no experiment switch.
 6. While a Russian keyboard layout and GigaAM are selected, turn on

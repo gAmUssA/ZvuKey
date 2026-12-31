@@ -14,10 +14,41 @@ nonisolated struct LocalDictationReport: Codable, Equatable, Sendable {
     let fallback: Fallback?
     let milliseconds: Int
     let freeMiB: Int?
+    var devTiming: KeyboardDevTiming?
 
     var isValid: Bool {
-        (0...600_000).contains(milliseconds) && (freeMiB.map { (0...65_536).contains($0) } ?? true)
-            && (outcome != .recognized || recognizer != nil)
+        guard (0 ... 600_000).contains(milliseconds),
+              freeMiB.map({ (0 ... 65536).contains($0) }) ?? true,
+              outcome != .recognized || recognizer != nil else { return false }
+        guard let devTiming else { return true }
+        return source == .keyboard && outcome == .recognized && recognizer == .gigaAMDev
+            && fallback == nil && devTiming.fits(within: milliseconds)
+    }
+}
+
+private struct LocalReportEntry: Codable {
+    enum CodingKeys: String, CodingKey {
+        case version, consent, recordedAt, report
+        case schemaVersion = "schema_version"
+    }
+
+    // Keep the original envelope readable by keyboards still on the preceding build.
+    static let currentSchema = 2
+    let version: Int
+    var schemaVersion: Int? = currentSchema
+    let consent: UUID
+    let recordedAt: Date
+    let report: LocalDictationReport
+
+    func valid(at now: Date) -> Bool {
+        guard version == 1, report.isValid,
+              (0 ..< LocalDictationReports.lifetime).contains(now.timeIntervalSince(recordedAt))
+        else { return false }
+        switch schemaVersion {
+        case nil, 1: return report.devTiming == nil
+        case Self.currentSchema: return true
+        default: return false
+        }
     }
 }
 
@@ -28,18 +59,6 @@ struct LocalDictationReports {
     private enum Key {
         static let consent = "settings.keyboard.localReportConsent"
         static let latest = "keyboard.localReport.v1"
-    }
-
-    private struct Entry: Codable {
-        let version: Int
-        let consent: UUID
-        let recordedAt: Date
-        let report: LocalDictationReport
-
-        func valid(at now: Date) -> Bool {
-            version == 1 && (0..<LocalDictationReports.lifetime).contains(now.timeIntervalSince(recordedAt))
-                && report.isValid
-        }
     }
 
     nonisolated static let lifetime: TimeInterval = 24 * 60 * 60
@@ -82,19 +101,26 @@ struct LocalDictationReports {
         return entry.report
     }
 
-    private func entry(now: Date) -> Entry? {
-        guard let ticket, let data = defaults?.data(forKey: Key.latest) else { return nil }
-        guard let entry = try? JSONDecoder().decode(Entry.self, from: data),
-              entry.consent == ticket, entry.valid(at: now) else {
-            defaults?.removeObject(forKey: Key.latest)
+    private func entry(now: Date) -> LocalReportEntry? {
+        guard let ticket, let defaults, let data = defaults.data(forKey: Key.latest) else { return nil }
+        guard let entry = try? JSONDecoder().decode(LocalReportEntry.self, from: data),
+              entry.consent == ticket, entry.valid(at: now)
+        else {
+            defaults.removeObject(forKey: Key.latest)
             return nil
+        }
+        if entry.schemaVersion != LocalReportEntry.currentSchema {
+            // Upgrade the same report only. Preserve its original expiry and recheck consent.
+            guard defaults.data(forKey: Key.latest) == data,
+                  record(entry.report, ticket: ticket, now: entry.recordedAt)
+            else { return nil }
         }
         return entry
     }
 
     @discardableResult
     func record(_ report: LocalDictationReport, ticket: UUID, now: Date = Date()) -> Bool {
-        let entry = Entry(version: 1, consent: ticket, recordedAt: now, report: report)
+        let entry = LocalReportEntry(version: 1, consent: ticket, recordedAt: now, report: report)
         guard entry.valid(at: now), self.ticket == ticket,
               let data = try? JSONEncoder().encode(entry), let defaults else { return false }
         defaults.set(data, forKey: Key.latest)

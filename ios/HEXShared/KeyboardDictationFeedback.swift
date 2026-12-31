@@ -45,6 +45,12 @@ final class KeyboardDictationFeedback {
     let id: String
     var attempted: DictationRecognizer?
     var fallback: LocalDictationReport.Fallback?
+    var devTiming: KeyboardDevTiming?
+
+    var canMeasureDev: Bool {
+        guard valid, stopped != nil, let ticket else { return false }
+        return reports.ticket == ticket
+    }
 
     init?(id: String, field: AstraField?, remote: Bool, reports: LocalDictationReports = .init()) {
         guard let field, field.permitsLocalFeedback, !remote else { return nil }
@@ -83,7 +89,8 @@ final class KeyboardDictationFeedback {
             let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
             reports.record(.init(
                 source: source, outcome: outcome, recognizer: recognizer, fallback: fallback,
-                milliseconds: Int(milliseconds), freeMiB: freeMiB
+                milliseconds: Int(milliseconds), freeMiB: freeMiB,
+                devTiming: outcome == .recognized ? devTiming : nil
             ), ticket: ticket)
         }
         return retryEnglish
