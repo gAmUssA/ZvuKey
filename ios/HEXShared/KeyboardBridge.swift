@@ -688,7 +688,7 @@ struct KeyboardBridge {
     ) -> Bool {
         KeyboardSelfDictation(defaults: defaults).handoffReason(
             osMajorVersion: osMajorVersion, now: now,
-            tinyReady: TinyASRSettings(defaults: defaults).active(hasFiles: TinyASRPack.shared?.hasFiles == true) != nil
+            packReady: KeyboardPackChoice.active(defaults: defaults) != nil
         ) == nil
     }
 

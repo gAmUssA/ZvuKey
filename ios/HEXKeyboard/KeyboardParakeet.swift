@@ -570,7 +570,7 @@ nonisolated final class FootprintPeak: @unchecked Sendable {
 enum KeyboardTranscription {
     static func transcribe(
         _ url: URL, hints: [String], audioSeconds: Double, astra: String? = nil,
-        tiny: TinyASRRequest? = nil, frames: Int64 = 0,
+        pack: KeyboardPackRequest? = nil, frames: Int64 = 0,
         keyboardHints: Bool = false, devLanguage: String? = nil, englishOnce: Bool = false,
         feedback: KeyboardDictationFeedback? = nil
     ) async throws -> KeyboardParakeet.Transcript {
@@ -578,8 +578,8 @@ enum KeyboardTranscription {
         if englishOnce {
             return try await englishRecording(url, hints: hints, seconds: audioSeconds, feedback: feedback)
         }
-        if let tiny {
-            return try await tinyRecording(url, request: tiny, frames: frames, hints: hints, feedback: feedback)
+        if let pack {
+            return try await packRecording(url, request: pack, frames: frames, hints: hints, feedback: feedback)
         }
         if let astra {
             let settings = LanguageSettings()
@@ -626,14 +626,29 @@ enum KeyboardTranscription {
         return .init(text: text, language: language, recognizer: .appleSpeech)
     }
 
-    private static func tinyRecording(
-        _ url: URL, request: TinyASRRequest, frames: Int64, hints: [String], feedback: KeyboardDictationFeedback?
+    private static func packRecording(
+        _ url: URL, request: KeyboardPackRequest, frames: Int64, hints: [String], feedback: KeyboardDictationFeedback?
     ) async throws -> KeyboardParakeet.Transcript {
-        guard let stream = request.stream else { throw TinyASRError.load }
-        let result = try await TinyASRRecognition.finish(
-            language: request.language, feedback: feedback,
-            recognize: { try await stream.finish(frames: frames) },
-            installed: { try await InstalledSpeech.transcribe(url, language: $0, hints: hints) }
+        let result = try await KeyboardPackRecognition.finish(
+            choice: request.choice, feedback: feedback,
+            recognize: {
+                switch request.files {
+                case .tinyASR:
+                    guard let stream = request.stream else { throw TinyASRError.load }
+                    return try await stream.finish(frames: frames)
+                case .rumble(let pack):
+                    return try await RumbleDecoder.shared.transcribe(
+                        url, frames: frames, pack: pack, language: request.choice.language,
+                        available: request.availableMemory, guardForLoad: { KeyboardPackSettings(.rumble).loadGuard }
+                    )
+                }
+            },
+            installed: { locale in
+                if case .rumble = request.files {
+                    try await RumbleAudio.validateForRetry(url, frames: frames)
+                }
+                return try await InstalledSpeech.transcribe(url, language: locale, hints: hints)
+            }
         )
         noteLanguage(result.language)
         return .init(text: result.text, language: result.language, recognizer: result.recognizer)

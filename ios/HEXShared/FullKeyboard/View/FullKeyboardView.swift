@@ -626,7 +626,7 @@ final class FullKeyboardView: UIView {
         languageSettings.currentKeyboardLanguage = next
         selectionFeedback()
         syncLanguage()
-        guard !model.usesTinyASR, languageSettings.dictationFollowsKeyboard, model.hasFullAccess,
+        guard model.speechPack == nil, languageSettings.dictationFollowsKeyboard, model.hasFullAccess,
               !languageSettings.englishOnly,
               languageSettings.dictationLanguage != nil else { return }
         model.onLanguageSelected?(nil)
@@ -909,7 +909,7 @@ final class FullKeyboardView: UIView {
     }
 
     private func applyLanguages(to menu: HexStyleMenuView) {
-        menu.usesTinyASR = model.usesTinyASR
+        menu.speechPack = model.speechPack
         menu.dictationLanguage = model.dictationLanguage
         menu.englishOnly = model.showsLanguageSwitch ? model.englishOnly : nil
         menu.offersEnglishOnce = model.offersEnglishOnce

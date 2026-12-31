@@ -44,7 +44,7 @@ struct TinyASRStreamTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let source = try URL(filePath: #require(Self.fixtures))
         let pack = try await install(in: directory, from: source)
-        let samples: [(TinyASRLanguage, String)] = [
+        let samples: [(KeyboardPackLanguage, String)] = [
             (.russian, "привет, как у тебя дела?"),
             (.english, "can you check the build before the meeting?"),
             (.ukrainian, "привіт, як у тебе справи?")
@@ -96,10 +96,10 @@ struct TinyASRStreamTests {
         func open() -> TinyASRStream {
             TinyASRStream(
                 recording: file, pack: missing, language: .english, available: { Int.max },
-                guardForLoad: { TinyASRSettings(defaults: UserDefaults(suiteName: suite)).loadGuard }
+                guardForLoad: { KeyboardPackSettings(.tinyASR, defaults: UserDefaults(suiteName: suite)).loadGuard }
             )
         }
-        let control = TinyASRSettings(defaults: store).loadGuard
+        let control = KeyboardPackSettings(.tinyASR, defaults: store).loadGuard
         #expect(!control.lastLoadWasInterrupted)
         await #expect(throws: TinyASRError.integrity) { try await open().finish(frames: frames) }
         #expect(control.lastLoadWasInterrupted)
@@ -151,7 +151,7 @@ struct TinyASRStreamTests {
     }
 
     private func replay(
-        _ data: Data, pack: TinyASRPack, language: TinyASRLanguage, sampleRate: Double
+        _ data: Data, pack: TinyASRPack, language: KeyboardPackLanguage, sampleRate: Double
     ) async throws -> String {
         let file = pack.directory.deletingLastPathComponent().appending(path: UUID().uuidString + ".wav")
         let (decoder, frames) = try await start(
@@ -161,7 +161,7 @@ struct TinyASRStreamTests {
     }
 
     private func start(
-        _ data: Data, file: URL, pack: TinyASRPack, language: TinyASRLanguage, sampleRate: Double
+        _ data: Data, file: URL, pack: TinyASRPack, language: KeyboardPackLanguage, sampleRate: Double
     ) async throws -> (TinyASRStream, Int64) {
         let (signals, observer) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let checks = OSAllocatedUnfairLock(initialState: 0)

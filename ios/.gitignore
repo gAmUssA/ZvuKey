@@ -57,3 +57,13 @@ Folded.mlmodelc/
 *.zkpanels
 silero_vad.onnx*
 *.pcm
+
+# Optional Rumble 2 Flash pack and compiled model
+rumble-2-flash-v1*/
+kaption-ane-asr-*.zip*
+*.zkr
+*.zkr.partial
+encoder.mlpackage/
+encoder.mlmodelc/
+vocab.bin
+mel.bin

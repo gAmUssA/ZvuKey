@@ -9,6 +9,11 @@ struct AcknowledgementsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     NavigationLink("ONNX Runtime") { RuntimeNotices() }
+                    NavigationLink("Rumble 2 Flash") {
+                        RuntimeNotices(
+                            resource: "RumbleNotices", fallback: "https://huggingface.co/kaptionai/rumble-2-flash-ane"
+                        )
+                    }
                     NavigationLink("TinyASR Lite") {
                         RuntimeNotices(resource: "TinyASRNotices", fallback: "https://github.com/dkaraush/tinyasr")
                     }

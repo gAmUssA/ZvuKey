@@ -9,7 +9,7 @@ struct TinyASRRoutingTests {
         let suite = UUID().uuidString
         let store = try #require(UserDefaults(suiteName: suite))
         defer { store.removePersistentDomain(forName: suite) }
-        let tiny = TinyASRSettings(defaults: store)
+        let tiny = KeyboardPackSettings(.tinyASR, defaults: store)
         let usual = LanguageSettings(defaults: store)
         usual.dictationLanguage = "ru-RU"
         usual.gigaAMModel = .multilingual
@@ -18,16 +18,16 @@ struct TinyASRRoutingTests {
         tiny.switchLanguage(to: "en-US")
         #expect(tiny.language == nil)
         #expect(keyboard.handoffReason(osMajorVersion: 26) == .gigaAM)
-        #expect(keyboard.handoffReason(osMajorVersion: 18, tinyReady: true) == .gigaAM)
-        #expect(keyboard.handoffReason(osMajorVersion: 26, tinyReady: true) == nil)
-        #expect(keyboard.handoffReason(osMajorVersion: 26, hasMemoryToStart: false, tinyReady: true) == .memory)
+        #expect(keyboard.handoffReason(osMajorVersion: 18, packReady: true) == .gigaAM)
+        #expect(keyboard.handoffReason(osMajorVersion: 26, packReady: true) == nil)
+        #expect(keyboard.handoffReason(osMajorVersion: 26, hasMemoryToStart: false, packReady: true) == .memory)
         KeyboardCaptureAvailability(defaults: store).record(.init(hasGetUserMedia: false, hasAudioContext: true))
-        #expect(keyboard.handoffReason(osMajorVersion: 26, tinyReady: true) == .webCapture)
+        #expect(keyboard.handoffReason(osMajorVersion: 26, packReady: true) == .webCapture)
         guard #available(iOS 26.0, *) else { return }
         tiny.language = .russian
         #expect(tiny.active(hasFiles: false) == nil)
         #expect(tiny.active(hasFiles: true) == .russian)
-        for language in TinyASRLanguage.allCases {
+        for language in KeyboardPackLanguage.allCases {
             tiny.switchLanguage(to: language.locale)
             #expect(tiny.active(hasFiles: true) == language)
             tiny.switchLanguage(to: "de-DE")
@@ -44,11 +44,13 @@ struct TinyASRRoutingTests {
         tiny.loadGuard.forget()
         #expect(tiny.active(hasFiles: true) == .ukrainian)
         tiny.language = nil
-        #expect(store.object(forKey: TinyASRSettings.key) == nil)
+        #expect(store.object(forKey: KeyboardPack.tinyASR.key) == nil)
     }
 
     @Test func settingsPreviewShowsTheColdAndWarmRoutes() {
-        var state = KeyboardSpeechRoute.State(tinyASR: .english, gigaAM: .developer, needsApp: true)
+        var state = KeyboardSpeechRoute.State(
+            pack: .init(model: .tinyASR, language: .english), gigaAM: .developer, needsApp: true
+        )
         #expect(state.active(warm: false) == .inKeyboard("TinyASR Lite · English"))
         #expect(state.active(warm: true) == .warmSession)
         #expect(state.preview(for: .developer) == .opensApp)
@@ -62,10 +64,10 @@ struct TinyASRRoutingTests {
         menu.languageChoices = ["de-DE"]
         menu.moreLanguages = ["ja-JP"]
         menu.englishOnly = false
-        menu.usesTinyASR = true
+        menu.speechPack = .tinyASR
         var picked: [String?] = []
         menu.onLanguage = { picked.append($0) }
-        for language in TinyASRLanguage.allCases {
+        for language in KeyboardPackLanguage.allCases {
             menu.dictationLanguage = language.locale
             menu.show(page: .languages)
             menu.layoutIfNeeded()
@@ -87,6 +89,7 @@ struct TinyASRRoutingTests {
         let suite = UUID().uuidString
         let store = try #require(UserDefaults(suiteName: suite))
         defer { store.removePersistentDomain(forName: suite) }
+        let tinyEnglish = KeyboardPackChoice(model: .tinyASR, language: .english)
         let pack = TinyASRPack(root: FileManager.default.temporaryDirectory)
         func field(
             shown: UUID? = nil, id: UUID? = nil, connected: Bool = true, visible: Bool = true,
@@ -107,18 +110,18 @@ struct TinyASRRoutingTests {
             field(content: .telephoneNumber), field(keyboard: .URL), field(keyboard: .numberPad)
         ]
         for blocked in blockedFields {
-            #expect(TinyASRRequest(language: .english, pack: pack, field: blocked) == nil)
+            #expect(KeyboardPackRequest(choice: tinyEnglish, field: blocked, tiny: pack) == nil)
         }
-        #expect(TinyASRRequest(language: .english, pack: nil, field: field()) == nil)
-        let request = try #require(TinyASRRequest(language: .english, pack: pack, field: field()))
-        #expect(request.matches(field: field(), language: .english))
-        #expect(!request.matches(field: field(id: UUID()), language: .english))
-        #expect(!request.matches(field: field(shown: UUID()), language: .english))
-        #expect(!request.matches(field: field(), language: .russian))
-        #expect(!request.matches(field: field(), language: nil))
-        #expect(!request.matches(field: nil, language: .english))
+        #expect(KeyboardPackRequest(choice: tinyEnglish, field: field(), tiny: nil) == nil)
+        let request = try #require(KeyboardPackRequest(choice: tinyEnglish, field: field(), tiny: pack))
+        #expect(request.matches(field: field(), choice: tinyEnglish))
+        #expect(!request.matches(field: field(id: UUID()), choice: tinyEnglish))
+        #expect(!request.matches(field: field(shown: UUID()), choice: tinyEnglish))
+        #expect(!request.matches(field: field(), choice: .init(model: .tinyASR, language: .russian)))
+        #expect(!request.matches(field: field(), choice: nil))
+        #expect(!request.matches(field: nil, choice: tinyEnglish))
         store.set(true, forKey: KeyboardIncognito.key)
-        #expect(!request.matches(field: field(), language: .english))
+        #expect(!request.matches(field: field(), choice: tinyEnglish))
         #expect(field().permitsLocalRecognition)
         #expect(!field().permitsLocalFeedback)
     }
@@ -130,8 +133,9 @@ struct TinyASRRoutingTests {
             appearance: UUID(), document: UUID(), visible: true, fullAccess: true,
             secure: false, content: nil, keyboard: .default, lab: AstraDictation(defaults: nil, relay: nil)
         )
+        let tinyEnglish = KeyboardPackChoice(model: .tinyASR, language: .english)
         let pack = TinyASRPack(root: file.deletingLastPathComponent())
-        let request = try #require(TinyASRRequest(language: .english, pack: pack, field: field))
+        let request = try #require(KeyboardPackRequest(choice: tinyEnglish, field: field, tiny: pack))
         let writer = try request.openRecording(at: file, sampleRate: 48000)
         let decoder = try #require(request.stream)
         #expect(throws: TinyASRError.busy) { try request.openRecording(at: file, sampleRate: 16000) }
@@ -162,8 +166,8 @@ struct TinyASRRoutingTests {
             ))
             let start = ContinuousClock.now
             #expect(feedback.stop(in: field, available: 24 << 20, at: start))
-            let result = try await TinyASRRecognition.finish(
-                language: .ukrainian, feedback: feedback,
+            let result = try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .ukrainian), feedback: feedback,
                 recognize: {
                     if let error { throw error }
                     return "Привіт"
@@ -185,15 +189,17 @@ struct TinyASRRoutingTests {
         let russian = Locale(identifier: "ru-RU")
         #expect(InstalledSpeech.installed(for: "uk-UA", speech: [english], dictation: [russian]) == nil)
         let speech = try #require(InstalledSpeech.installed(for: "ru-RU", speech: [english], dictation: [russian]))
-        let spoken = try await TinyASRRecognition.finish(
-            language: .russian, feedback: nil, recognize: { "Привет" },
+        let spoken = try await KeyboardPackRecognition.finish(
+            choice: .init(model: .tinyASR, language: .russian), feedback: nil,
+            recognize: { "Привет" },
             installed: { _ in Issue.record("Unexpected fallback"); return nil }
         )
         #expect(spoken.recognizer == .tinyASRLite)
         #expect(spoken.language.locale == russian)
         for error in [TinyASRError.memory, .load, .integrity, .busy, .duration, .decode] {
-            let fallback = try await TinyASRRecognition.finish(
-                language: .russian, feedback: nil, recognize: { throw error },
+            let fallback = try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .russian), feedback: nil,
+                recognize: { throw error },
                 installed: { locale in
                     #expect(locale == "ru-RU")
                     return ("Привет", speech)
@@ -203,25 +209,29 @@ struct TinyASRRoutingTests {
             #expect(fallback.language.locale == russian)
         }
         await #expect(throws: TinyASRError.memory) {
-            try await TinyASRRecognition.finish(
-                language: .ukrainian, feedback: nil, recognize: { throw TinyASRError.memory },
+            try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .ukrainian), feedback: nil,
+                recognize: { throw TinyASRError.memory },
                 installed: { _ in ("Привет", speech) }
             )
         }
         await #expect(throws: TinyASRError.load) {
-            try await TinyASRRecognition.finish(
-                language: .english, feedback: nil, recognize: { throw TinyASRError.load }, installed: { _ in nil }
+            try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .english), feedback: nil,
+                recognize: { throw TinyASRError.load }, installed: { _ in nil }
             )
         }
         await #expect(throws: TinyASRError.noSpeech) {
-            try await TinyASRRecognition.finish(
-                language: .russian, feedback: nil, recognize: { throw TinyASRError.noSpeech },
+            try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .russian), feedback: nil,
+                recognize: { throw TinyASRError.noSpeech },
                 installed: { _ in Issue.record("No fallback for silence"); return nil }
             )
         }
         await #expect(throws: CancellationError.self) {
-            try await TinyASRRecognition.finish(
-                language: .english, feedback: nil, recognize: { throw CancellationError() },
+            try await KeyboardPackRecognition.finish(
+                choice: .init(model: .tinyASR, language: .english), feedback: nil,
+                recognize: { throw CancellationError() },
                 installed: { _ in Issue.record("No fallback for cancelled audio"); return nil }
             )
         }

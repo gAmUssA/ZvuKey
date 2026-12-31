@@ -10,6 +10,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Codable, Sendable {
     case gigaAM
     case gigaAMDev
     case tinyASRLite
+    case rumble2Flash
 
     var name: String {
         switch self {
@@ -21,6 +22,7 @@ nonisolated enum DictationRecognizer: String, CaseIterable, Codable, Sendable {
         case .gigaAM: GigaAMModel.multilingual.name
         case .gigaAMDev: GigaAMModel.developer.name
         case .tinyASRLite: "TinyASR Lite"
+        case .rumble2Flash: "Rumble 2 Flash"
         }
     }
 }

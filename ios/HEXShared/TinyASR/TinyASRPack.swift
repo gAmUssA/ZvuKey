@@ -19,60 +19,6 @@ nonisolated enum TinyASRError: HexDescribedError, NoSpeechError, Equatable {
     }
 }
 
-nonisolated enum TinyASRLanguage: String, CaseIterable, Sendable {
-    case russian = "ru"
-    case english = "en"
-    case ukrainian = "uk"
-
-    var locale: String {
-        switch self {
-        case .russian: "ru-RU"
-        case .english: "en-US"
-        case .ukrainian: "uk-UA"
-        }
-    }
-
-    var name: String {
-        switch self {
-        case .russian: "Русский"
-        case .english: "English"
-        case .ukrainian: "Українська"
-        }
-    }
-}
-
-nonisolated struct TinyASRSettings {
-    static let key = "keyboard.tinyASR.v1"
-    let defaults: UserDefaults?
-
-    init(defaults: UserDefaults? = KeyboardBridge.sharedDefaults) {
-        self.defaults = defaults
-    }
-
-    var language: TinyASRLanguage? {
-        get { defaults?.string(forKey: Self.key).flatMap(TinyASRLanguage.init(rawValue:)) }
-        nonmutating set {
-            if let newValue {
-                defaults?.set(newValue.rawValue, forKey: Self.key)
-            } else {
-                defaults?.removeObject(forKey: Self.key)
-            }
-        }
-    }
-
-    @MainActor
-    var allowsSelection: Bool {
-        defaults != nil && !LanguageSettings(defaults: defaults).englishOnly
-            && !AstraDictation(defaults: defaults).isEnabled
-    }
-
-    @MainActor
-    var preferred: TinyASRLanguage? {
-        guard #available(iOS 26.0, *), let language, allowsSelection else { return nil }
-        return language
-    }
-}
-
 nonisolated struct TinyASRPack: Sendable {
     static var shared: Self? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: KeyboardBridge.appGroup)
@@ -157,7 +103,7 @@ final nonisolated class TinyASRModel {
             tinyasr_lang(loaded, index).flatMap { String(validatingCString: $0) }
         }
         guard tinyasr_chunk_ms(loaded) == 320,
-              Set(languages) == Set(TinyASRLanguage.allCases.map(\.rawValue)) else { throw TinyASRError.load }
+              Set(languages) == Set(KeyboardPackLanguage.allCases.map(\.rawValue)) else { throw TinyASRError.load }
     }
 
     deinit { tinyasr_free(handle) }

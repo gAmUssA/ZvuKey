@@ -29,7 +29,9 @@ struct SpeechModelOptions: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         SettingsDivider()
-        TinyASRRow(dictation: dictation, identifier: "dictation-model-tinyasr")
+        KeyboardPackRow(dictation: dictation, download: .tiny, identifier: "dictation-model-tinyasr")
+        SettingsDivider()
+        KeyboardPackRow(dictation: dictation, download: .rumble, identifier: "dictation-model-rumble")
         option(nil, title: String(localized: "Standard speech models"))
         ForEach(GigaAMModel.allCases.filter(downloads.installed.contains), id: \.self) { model in
             option(model, title: model.name)
@@ -47,12 +49,13 @@ struct SpeechModelOptions: View {
 
     @ViewBuilder
     private func option(_ model: GigaAMModel?, title: String) -> some View {
-        let selected = routes.tinyASR == nil && !dictation.englishOnly && dictation.selectedGigaAM == model
+        let selected = routes.pack == nil && !dictation.englishOnly && dictation.selectedGigaAM == model
         let detail = routes.detail(for: model, canShareDev: downloads.canShareDev)
         SettingsDivider()
         Button {
             guard allowsSelection else { return }
-            TinyASRDownload.shared.select(nil)
+            KeyboardPackDownload.tiny.select(nil)
+            KeyboardPackDownload.rumble.select(nil)
             dictation.selectGigaAM(model)
             close()
         } label: {

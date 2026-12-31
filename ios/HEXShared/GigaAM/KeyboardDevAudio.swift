@@ -23,17 +23,17 @@ nonisolated enum KeyboardDevAudio {
             let remaining = Int(input.length - start)
             let count = min(window, remaining)
             input.framePosition = start
-            try input.read(into: buffer, frameCount: AVAudioFrameCount(count))
-            guard buffer.frameLength == count, let channel = buffer.floatChannelData?[0] else {
-                throw GigaAMError.decode
-            }
-            let samples = Array(UnsafeBufferPointer(start: channel, count: count))
-            guard samples.allSatisfy(\.isFinite) else { throw GigaAMError.decode }
+            let samples = try read(input, into: buffer, count: count)
             let end = remaining <= window ? count : boundary(in: samples, limit: min(window, remaining - minimum))
             let segment = samples[..<end]
             start += AVAudioFramePosition(end)
             guard vDSP.maximumMagnitude(segment) > 0.0001 else { continue }
-            let phrase = try recognize(segment)
+            let phrase: String
+            do {
+                phrase = try recognize(segment)
+            } catch GigaAMError.noSpeech {
+                continue
+            }
             guard !phrase.isEmpty else {
                 guard start == input.length, phrases.isEmpty else { throw GigaAMError.decode }
                 guard input.length <= window else { throw GigaAMError.noSpeech }
@@ -44,6 +44,16 @@ nonisolated enum KeyboardDevAudio {
         try Task.checkCancellation()
         guard !phrases.isEmpty else { throw GigaAMError.noSpeech }
         return phrases.joined(separator: " ")
+    }
+
+    private static func read(_ input: AVAudioFile, into buffer: AVAudioPCMBuffer, count: Int) throws -> [Float] {
+        try input.read(into: buffer, frameCount: AVAudioFrameCount(count))
+        guard buffer.frameLength == count, let channel = buffer.floatChannelData?[0] else {
+            throw GigaAMError.decode
+        }
+        let samples = Array(UnsafeBufferPointer(start: channel, count: count))
+        guard samples.allSatisfy(\.isFinite) else { throw GigaAMError.decode }
+        return samples
     }
 
     /// Prefer the middle of a pause in the second half. For continuous

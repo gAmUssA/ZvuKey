@@ -58,6 +58,7 @@ settingGroups:
     SWIFT_INCLUDE_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard"'
     LIBRARY_SEARCH_PATHS: '$(inherited) "$(SRCROOT)/TranscribeCpp/.build/keyboard/$(PLATFORM_NAME)"'
     OTHER_LDFLAGS: $(inherited) -ltranscribe -lggml -lggml-cpu -lggml-base -lc++ -framework Accelerate -lzktiny -weak_framework FoundationModels
+  KeyboardExtension:
     OTHER_SWIFT_FLAGS: $(inherited) -D ZVUKEY_KEYBOARD -Xfrontend -disable-autolink-framework -Xfrontend FoundationModels
 targets:
   HEXMobile:
@@ -217,7 +218,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
-      groups: [KeyboardDecoder, RussianGrammar]
+      groups: [KeyboardDecoder, KeyboardExtension, RussianGrammar]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: $(HEX_KEYBOARD_ENTITLEMENTS)
@@ -264,6 +265,8 @@ targets:
     platform: iOS
     sources:
       - HEXMobileTests
+      - HEXKeyboard/RumbleDecoder.swift
+      - HEXKeyboard/RumbleEncoder.swift
       # The Hex words file's shared cases, read in place (HexWordsSharedCasesTests).
       - path: Fixtures/hex-words
         type: folder
@@ -271,8 +274,10 @@ targets:
     dependencies:
       - target: HEXMobile
     settings:
+      groups: [KeyboardDecoder]
       base:
         BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) ZVUKEY_RUMBLE_TESTS
         # ZvuKey: Swift 6.3.3 (Xcode 26.6) rejects or crashes on nested test helpers that mutate
         # captured vars; the test target compiles in Swift 5 mode, the app and keyboard stay on 6.
         SWIFT_VERSION: 5.0
@@ -412,7 +417,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
     settings:
-      groups: [KeyboardDecoder, RussianGrammar]
+      groups: [KeyboardDecoder, KeyboardExtension, RussianGrammar]
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
         CODE_SIGN_ENTITLEMENTS: Signing/Research.entitlements

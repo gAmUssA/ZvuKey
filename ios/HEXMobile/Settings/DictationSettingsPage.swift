@@ -325,7 +325,8 @@ struct DictationSettingsPage: View {
             SettingsSectionHeader(title: "Models and downloads")
 
             SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
-            SettingsCard { TinyASRRow(dictation: dictation) }
+            SettingsCard { KeyboardPackRow(dictation: dictation, download: .tiny, identifier: "dictation.tinyASR") }
+            SettingsCard { KeyboardPackRow(dictation: dictation, download: .rumble, identifier: "dictation.rumble") }
 
             Group {
                 if dictation.speechDeferred {
