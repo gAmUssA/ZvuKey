@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: low
 created_at: 2026-12-24T08:38:58Z
-updated_at: 2026-12-31T04:33:07Z
-parent: zvukey-xm4d
+updated_at: 2026-12-31T17:54:35Z
+parent: zvukey-qyc1
 ---
 
 Both builds 9 and 10 gave the same 6,002 outputs, suggestion digests and metrics when compared on identical simulator state. On the first replay, 430 of 724 names retained their capitals. On later runs the number was 429. The single changed lowercase fixture was en-lower-159. Both neural settings on the warm simulator agreed, with the optional context model absent. Both builds passed the published gate.

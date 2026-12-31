@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: low
 created_at: 2026-12-31T04:05:09Z
-updated_at: 2026-12-31T04:33:07Z
-parent: zvukey-xm4d
+updated_at: 2026-12-31T17:54:35Z
+parent: zvukey-qyc1
 ---
 
 A patch review raised a possible decoder loop that would never introduce a space or punctuation. No such transcript was observed in the 1,462 synthetic inputs for build 19.
