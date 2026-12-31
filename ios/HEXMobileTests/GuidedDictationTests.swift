@@ -68,7 +68,7 @@ final class GuidedDictationTests: XCTestCase {
         guide.start(now: start)
         XCTAssertNil(guide.deadline)
         XCTAssertNil(defaults.persistentDomain(forName: suite)?.first)
-        TinyASRSettings(defaults: defaults).language = .ukrainian
+        KeyboardPackSettings(.tinyASR, defaults: defaults).language = .ukrainian
         reports.enabled = true
         let before = defaults.persistentDomain(forName: suite) as NSDictionary?
         guide.refresh(now: start)

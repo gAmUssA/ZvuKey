@@ -3,8 +3,9 @@
 title: TestFlight build 19 — Feedback and device checks
 status: draft
 type: milestone
+priority: normal
 created_at: 2026-12-30T08:10:02Z
-updated_at: 2026-12-30T08:10:02Z
+updated_at: 2026-12-31T03:44:21Z
 ---
 
 Use [build 18 feedback](../ios/docs/testflight.md#upgrade-from-build-17-to-build-18) to prioritize the next beta. Build 19 is a provisional target. Keep App Store submission separate (zvukey-o3yw).
@@ -15,3 +16,5 @@ Use [build 18 feedback](../ios/docs/testflight.md#upgrade-from-build-17-to-build
 - [ ] Use the guided dictation test to compare cold and warm runs only when the recognizer, location and fallback reason match. Record time after Stop and any memory warnings. Track Compact Ultra (zvukey-78f7) separately from smaller app models (zvukey-3sef).
 - [ ] On the full and split keyboards, try the optional Delete slider. Verify preview, reversal, field changes and ordinary deletion with the switch off.
 - [ ] Run release checks on the selected changes. Verify the processed build, both What to Test translations and both tester groups before closing the milestone.
+
+The build 19 candidate adds the GigaAM Dev noise check (zvukey-1otb) and the optional Rumble 2 Flash keyboard pack (zvukey-uswj). Check both on a lower-memory iPhone using [the test plan](../ios/docs/testflight.md#try-rumble-and-gigaam-dev-in-build-19). Record results under zvukey-1un4 before considering a change to the default.

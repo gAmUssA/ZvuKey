@@ -203,16 +203,23 @@ The dots stay still until audio arrives. If the app handles capture,
 the spinner stays until recording starts. **Cancel** works during either
 startup and discards the recording.
 
-With [TinyASR Lite](dictation.md#tinyasr-lite) enabled and the app's
-mic session off, slide from the waveform and choose **Language**.
-The menu offers Russian, English and Ukrainian. Select the language
-you will speak. Changing layouts or using **English once** leaves that
-choice intact. Finish with the checkmark before changing fields or
-leaving the keyboard. Both actions cancel an unfinished Lite recording.
+### Switch the spoken language
 
-On the compact dictation bar, tap the language above the waveform.
-The three Lite languages come first. Scroll the row for **English once**
-and the translation shortcut when available.
+With [TinyASR Lite](dictation.md#tinyasr-lite) or
+[Rumble 2 Flash](dictation.md#rumble-2-flash) enabled, end any active app
+mic session. Slide from the waveform and tap **Language**. Both models
+offer Russian and English. Lite also offers Ukrainian. On the compact
+dictation bar, tap the language above the waveform. Scroll for **English
+once** and the translation shortcut when available.
+
+Select the language you will speak. Changing layouts and **English once**
+leave this choice intact. Tap the checkmark before changing fields or
+leaving the keyboard. Both actions discard an unfinished recording.
+Rumble processes up to eight seconds after Stop. Lite can process up to
+90 seconds while you speak. Longer recordings can use an installed Apple
+model for the same language.
+
+### GigaAM in the keyboard
 
 For [GigaAM](dictation.md#russian-and-english-on-device), the app normally
 records and recognizes speech. In a warm session, tap the dictation key to start.

@@ -1,6 +1,550 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Rumble 2 Flash (Experimental)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash（实验性）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash (эксперимент)"
+          }
+        }
+      }
+    },
+    "Check which model ran" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看使用的模型"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая модель распознала речь"
+          }
+        }
+      }
+    },
+    "Fewer false replies with GigaAM Dev" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev 减少误识别"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev реже принимает шум за речь"
+          }
+        }
+      }
+    },
+    "On iOS 26 or later, open Dictation → Rumble 2 Flash to download the optional 440 MB pack. Choose Russian or English, end the mic session and dictate up to 8 seconds in the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 26 或更高版本中，打开“听写”→“Rumble 2 Flash”下载可选模型包（440 MB）。选择俄语或英语，结束麦克风会话，即可在键盘上听写最长 8 秒。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iOS 26 и новее откройте «Диктовка» → «Rumble 2 Flash» и скачайте дополнительный пакет (440 МБ). Выберите русский или английский, завершите сеанс микрофона и диктуйте в клавиатуре до 8 секунд."
+          }
+        }
+      }
+    },
+    "Rumble needs extra memory. For longer recordings or low memory, ZvuKey can try Apple Speech on this iPhone. Turn on Keyboard diagnostics in Dictation to see which model ran." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 需要额外内存。录音较长或内存不足时，ZvuKey 可以尝试使用此 iPhone 上的 Apple 语音识别。在“听写”中打开“键盘诊断”，即可查看使用的模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble нужно больше оперативной памяти. Для длинных записей или при нехватке памяти ZvuKey может использовать Apple Speech на этом iPhone. Включите «Диагностика клавиатуры» в разделе «Диктовка», чтобы узнать, какая модель сработала."
+          }
+        }
+      }
+    },
+    "GigaAM Dev now checks for speech before turning background noise into words. Try a fan on its own, then say “да” or “нет”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM Dev 现在会先检测语音，以免把背景噪声识别为文字。试着先只录风扇声，再单独说“да”或“нет”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед распознаванием GigaAM Dev проверяет, есть ли в записи речь. Попробуйте записать шум вентилятора, а затем отдельно скажите «да» или «нет»."
+          }
+        }
+      }
+    },
+    "%@ (Experimental)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（实验性）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (эксперимент)"
+          }
+        }
+      }
+    },
+    "%@ is off. Couldn’t remove all files. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已关闭。未能移除所有文件，请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель %@ выключена. Не удалось удалить все файлы. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "%@ paused after a load failure. Select a language again to retry." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 加载失败，已暂停。请重新选择语言以重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить %@ в память. Выберите язык ещё раз, чтобы повторить попытку."
+          }
+        }
+      }
+    },
+    "Check Rumble 2 Flash in ZvuKey → Dictation. You may need to download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 ZvuKey → 听写中检查 Rumble 2 Flash，可能需要重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте Rumble 2 Flash в разделе «Диктовка» в ZvuKey. Возможно, пакет нужно скачать заново."
+          }
+        }
+      }
+    },
+    "Choose Russian or English, then dictate up to 8 seconds in that language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择俄语或英语，然后用所选语言听写，最长 8 秒。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите русский или английский и диктуйте на этом языке до 8 секунд."
+          }
+        }
+      }
+    },
+    "Choosing a language switches off the other experimental keyboard model." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择语言后，另一款实验性键盘模型将关闭。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При выборе языка другая экспериментальная модель клавиатуры отключится."
+          }
+        }
+      }
+    },
+    "Couldn’t download %@. Check your connection and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能下载 %@。请检查网络连接并重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скачать %@. Проверьте подключение к интернету и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Couldn’t verify %@. Download it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能验证 %@，请重新下载。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить %@. Скачайте пакет заново."
+          }
+        }
+      }
+    },
+    "Download on Wi-Fi (440 MB)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过无线局域网下载（440 MB）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать по Wi-Fi (440 МБ)"
+          }
+        }
+      }
+    },
+    "Downloading %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载 %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка %@"
+          }
+        }
+      }
+    },
+    "End the active mic session in ZvuKey to try %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请结束 ZvuKey 中正在进行的麦克风会话，再试用 %@。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы попробовать %@, завершите сеанс микрофона в ZvuKey."
+          }
+        }
+      }
+    },
+    "Installed · About 470 MB on this iPhone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装 · 在此 iPhone 上约占 470 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установлено · Около 470 МБ на этом iPhone"
+          }
+        }
+      }
+    },
+    "Not enough memory for Rumble 2 Flash." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存不足，无法运行 Rumble 2 Flash。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для Rumble 2 Flash не хватает оперативной памяти."
+          }
+        }
+      }
+    },
+    "Over 8 seconds or low on memory? ZvuKey tries the full recording with Apple Speech on this iPhone. If the language isn’t installed, try a shorter phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音超过 8 秒或内存不足时，ZvuKey 会尝试用此 iPhone 上的 Apple 语音识别处理整段录音。如果未安装所选语言，请尝试更短的短语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если запись длиннее 8 секунд или не хватает памяти, ZvuKey попробует распознать её целиком с помощью Apple Speech на этом iPhone. Если язык не установлен, продиктуйте фразу покороче."
+          }
+        }
+      }
+    },
+    "Preparing %@…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备 %@…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка %@…"
+          }
+        }
+      }
+    },
+    "Remove %@?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %@？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить %@?"
+          }
+        }
+      }
+    },
+    "Rumble 2 Flash" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash"
+          }
+        }
+      }
+    },
+    "Rumble 2 Flash couldn’t finish. Try a shorter phrase." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash 未能完成识别，请尝试更短的短语。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash не удалось завершить распознавание. Продиктуйте фразу покороче."
+          }
+        }
+      }
+    },
+    "Rumble 2 Flash runs on this iPhone. For recordings over 8 seconds or when memory is low, the keyboard can use an installed Apple model for the same language." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash 在此 iPhone 上运行。录音超过 8 秒或内存不足时，键盘可以使用已安装的同一语言的 Apple 模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumble 2 Flash работает на этом iPhone. Если запись длиннее 8 секунд или не хватает памяти, клавиатура может использовать установленную модель Apple для того же языка."
+          }
+        }
+      }
+    },
+    "Try up to 8 seconds with Rumble." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请用 Rumble 录制不超过 8 秒的语音。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для Rumble запишите до 8 секунд."
+          }
+        }
+      }
+    },
+    "Russian or English · 8 seconds · 440 MB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语或英语 · 8 秒 · 440 MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский или английский · 8 секунд · 440 МБ"
+          }
+        }
+      }
+    },
+    "The pack downloads from Hugging Face. Allow 1.5 GB for setup. It uses about 470 MB afterward. Choose a language to turn it on." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型包从 Hugging Face 下载。安装时请预留 1.5 GB 空间，安装后约占 470 MB。选择语言即可启用。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет загружается с Hugging Face. Для установки нужно 1,5 ГБ свободного места. После установки пакет займёт около 470 МБ. Чтобы включить модель, выберите язык."
+          }
+        }
+      }
+    },
+    "This changes the app and active mic sessions. Turn off %@ to use this choice in the keyboard." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设置适用于 App 和活动的麦克风会话。要在键盘中使用所选模型，请关闭 %@。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта настройка действует в приложении и во время сеанса микрофона. Чтобы использовать выбранную модель в клавиатуре, отключите %@."
+          }
+        }
+      }
+    },
+    "This experiment needs extra memory. On some iPhones the keyboard may close during recognition." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此实验性模型需要额外内存。部分 iPhone 上的键盘可能会在识别过程中关闭。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментальной модели нужно больше оперативной памяти. На некоторых iPhone клавиатура может закрыться во время распознавания."
+          }
+        }
+      }
+    },
+    "This removes the pack from this iPhone. If it’s selected, your usual keyboard model takes over." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型包将从此 iPhone 移除。如果当前选用了此模型包，键盘将恢复使用常规模型。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет будет удалён с этого iPhone. Если он выбран, клавиатура вернётся к обычной модели."
+          }
+        }
+      }
+    },
+    "Turn off English only in Dictation to use %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用 %@，请在“听写”中关闭“仅限英语”。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать %@, отключите «Только английский» в разделе «Диктовка»."
+          }
+        }
+      }
+    },
+    "Turn off remote dictation in Labs to use %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用 %@，请在“实验室”中关闭远程听写。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать %@, отключите удалённую диктовку в разделе «Лаборатория»."
+          }
+        }
+      }
+    },
+    "Verifying and preparing %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证并准备 %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка и подготовка %@"
+          }
+        }
+      }
+    },
     "After 90 seconds, or if memory runs low, ZvuKey can use Apple Speech if your language is installed." : {
       "localizations" : {
         "zh-Hans" : {

@@ -6,7 +6,7 @@ final nonisolated class TinyASRStream: Sendable {
     private struct Source: Sendable {
         let recording: URL
         let pack: TinyASRPack
-        let language: TinyASRLanguage
+        let language: KeyboardPackLanguage
     }
 
     private struct Update: Sendable {
@@ -20,7 +20,7 @@ final nonisolated class TinyASRStream: Sendable {
     private let warned = OSAllocatedUnfairLock(initialState: false)
 
     init(
-        recording: URL, pack: TinyASRPack, language: TinyASRLanguage,
+        recording: URL, pack: TinyASRPack, language: KeyboardPackLanguage,
         available: @escaping @Sendable () -> Int = KeyboardDevBudget.available,
         guardForLoad: @escaping @Sendable () -> ParakeetLoadGuard? = { nil }
     ) {

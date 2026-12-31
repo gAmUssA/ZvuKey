@@ -11,19 +11,19 @@ struct TinyASRInstallTests {
         let suite = "TinyASRSettings." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let settings = TinyASRSettings(defaults: defaults)
+        let settings = KeyboardPackSettings(.tinyASR, defaults: defaults)
         let existing = LanguageSettings(defaults: defaults)
         existing.gigaAMModel = .developer
         existing.chooseDictationLanguage("ru-RU")
         #expect(settings.preferred == nil)
-        #expect(TinyASRSettings(defaults: nil).language == nil)
+        #expect(KeyboardPackSettings(.tinyASR, defaults: nil).language == nil)
         for invalid in ["", "auto", "en,ru", "de", "ru-RU"] {
-            defaults.set(invalid, forKey: TinyASRSettings.key)
+            defaults.set(invalid, forKey: KeyboardPack.tinyASR.key)
             #expect(settings.preferred == nil)
         }
-        for language in TinyASRLanguage.allCases {
+        for language in KeyboardPackLanguage.allCases {
             settings.language = language
-            #expect(TinyASRSettings(defaults: defaults).language == language)
+            #expect(KeyboardPackSettings(.tinyASR, defaults: defaults).language == language)
             if #available(iOS 26.0, *) { #expect(settings.preferred == language) }
             #expect(language.locale.hasPrefix(language.rawValue))
             #expect(!language.name.isEmpty)
@@ -33,7 +33,7 @@ struct TinyASRInstallTests {
         existing.setEnglishOnly(true)
         #expect(settings.preferred == nil)
         settings.language = nil
-        #expect(defaults.object(forKey: TinyASRSettings.key) == nil)
+        #expect(defaults.object(forKey: KeyboardPack.tinyASR.key) == nil)
     }
 
     @Test func artifactContracts() {
@@ -111,8 +111,8 @@ struct TinyASRInstallTests {
         let suite = UUID().uuidString
         let store = try #require(UserDefaults(suiteName: suite))
         defer { store.removePersistentDomain(forName: suite) }
-        let settings = TinyASRSettings(defaults: store)
-        let download = TinyASRDownload(pack: pack, settings: settings)
+        let settings = KeyboardPackSettings(.tinyASR, defaults: store)
+        let download = KeyboardPackDownload(.tinyASR, root: directory, defaults: store)
         await download.checkFiles()
         #expect(download.installed && !download.needsRepair)
         #expect(download.activeLanguage == nil)

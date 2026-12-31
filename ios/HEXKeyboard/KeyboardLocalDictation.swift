@@ -17,7 +17,7 @@ final class KeyboardLocalDictation {
         let id: String
         let document: UUID?
         var devLanguage: String?
-        var tiny: TinyASRRequest?
+        var pack: KeyboardPackRequest?
         let englishOnce: Bool
         var preferences: DictationPipeline.Preferences
         var interrupted = false
@@ -179,7 +179,7 @@ final class KeyboardLocalDictation {
         }
         if session.job !== next.job {
             session.job?.stream?.cancel()
-            session.job?.tiny?.stream?.cancel()
+            session.job?.pack?.cancel()
         }
         session = next
         if next.isHoldingAudioSession {
@@ -253,9 +253,9 @@ final class KeyboardLocalDictation {
     var astraField: () -> AstraField? = { nil }
     var onEnglishRetry: (() -> Void)?
 
-    private func verifyTinyField() -> Bool {
-        guard let request = session.job?.tiny else { return true }
-        guard request.matches(field: astraField(), language: TinyASRSettings().preferred) else {
+    private func verifyPackField() -> Bool {
+        guard let request = session.job?.pack else { return true }
+        guard request.matches(field: astraField(), choice: KeyboardPackChoice.preferred()) else {
             cancel()
             return false
         }
@@ -263,7 +263,7 @@ final class KeyboardLocalDictation {
     }
 
     func checkAstraField() {
-        guard verifyTinyField() else { return }
+        guard verifyPackField() else { return }
         session.job?.feedback?.check(astraField())
         guard let job = session.job, let route = job.route,
               route.permitted || route.context.keyboardHints == true else { return }
@@ -316,19 +316,28 @@ final class KeyboardLocalDictation {
     // The availability poll runs during typing. Probe the file at most once a
     // second while opted in, then recheck on the actual capture request.
     private var devCheck: (at: TimeInterval, ready: Bool)?
-    private var tinyCheck: (at: TimeInterval, ready: Bool)?
-    private static let noteTinyLaunch: Void = TinyASRSettings().loadGuard.noteLaunch()
+    private struct PackCheck {
+        let checkedAt: TimeInterval
+        let model: KeyboardPack
+        let ready: Bool
+    }
+    private var packCheck: PackCheck?
+    private static let notePackLaunch: Void = {
+        for model in KeyboardPack.allCases { KeyboardPackSettings(model).loadGuard.noteLaunch() }
+    }()
 
-    var tinyLanguage: TinyASRLanguage? {
-        if let current = session.job?.tiny { return current.language }
-        let settings = TinyASRSettings()
-        guard settings.language != nil else { return nil }
-        _ = Self.noteTinyLaunch
+    var packChoice: KeyboardPackChoice? {
+        if let current = session.job?.pack { return current.choice }
+        guard let choice = KeyboardPackChoice.preferred() else { return nil }
+        _ = Self.notePackLaunch
+        guard !KeyboardPackSettings(choice.model).loadGuard.lastLoadWasInterrupted else { return nil }
         let now = Date.timeIntervalSinceReferenceDate
-        if let tinyCheck, now - tinyCheck.at < 1 { return settings.active(hasFiles: tinyCheck.ready) }
-        let ready = TinyASRPack.shared?.hasFiles == true
-        tinyCheck = (now, ready)
-        return settings.active(hasFiles: ready)
+        if let packCheck, packCheck.model == choice.model, now - packCheck.checkedAt < 1 {
+            return packCheck.ready ? choice : nil
+        }
+        let ready = choice.model.hasFiles
+        packCheck = PackCheck(checkedAt: now, model: choice.model, ready: ready)
+        return ready ? choice : nil
     }
 
     var hasDevCopy: Bool {
@@ -355,7 +364,7 @@ final class KeyboardLocalDictation {
     private func isCapturing(_ jobID: String) -> Bool { phase.isCapturing(jobID) }
 
     func snapshot(now: TimeInterval) -> KeyboardSnapshot? {
-        guard verifyTinyField() else { return nil }
+        guard verifyPackField() else { return nil }
         if case .failed(_, let until) = session, until <= now {
             setSession(.idle)
             return nil
@@ -373,9 +382,9 @@ final class KeyboardLocalDictation {
         return snap
     }
 
-    func tinyLanguage(for resultID: String) -> TinyASRLanguage? {
+    func packLanguage(for resultID: String) -> KeyboardPackLanguage? {
         guard case let .finished(job, result) = session, result.id == resultID else { return nil }
-        return job.tiny?.language
+        return job.pack?.choice.language
     }
 
     func markDelivered(resultID: String) {
@@ -396,7 +405,7 @@ final class KeyboardLocalDictation {
         if Self.pendingOtherAudioResume { releaseAudioSession() }
         guard !KeyboardParakeet.shared.compactBusy else { return }
         // Keep the capability recheck after an earlier WebKit failure.
-        if KeyboardParakeet.usesCompactUltra, tinyLanguage == nil,
+        if KeyboardParakeet.usesCompactUltra, packChoice == nil,
            !KeyboardCaptureAvailability().isUnavailable { return }
         guard Self.isSupported, capture == nil, !isActive, Self.ownership.canAcquire(by: ownerID) else { return }
         let headroom = os_proc_available_memory()
@@ -491,7 +500,7 @@ final class KeyboardLocalDictation {
     }
 
     func handleMemoryWarning() {
-        session.job?.tiny?.stream?.memoryWarning()
+        session.job?.pack?.memoryWarning()
         switch session {
         case .active(let state):
             state.resources.sendMemoryWarning()
@@ -607,8 +616,8 @@ final class KeyboardLocalDictation {
                        automatic: Bool, englishOnce: Bool) {
         let log = KeyboardProbeLog.shared
         guard !KeyboardParakeet.shared.compactBusy else { return }
-        let tiny = englishOnce ? nil : tinyLanguage
-        if tiny == nil, KeyboardParakeet.usesCompactUltra {
+        let pack = englishOnce ? nil : packChoice
+        if pack == nil, KeyboardParakeet.usesCompactUltra {
             guard !Self.microphoneInUse else { return }
             guard hasMemoryToStart else {
                 KeyboardParakeet.shared.releaseForOtherModel()
@@ -627,24 +636,24 @@ final class KeyboardLocalDictation {
         let requestedTime = requestedAt.timeIntervalSince1970
         let preferences = DictationPipeline.Preferences.current(
             style: KeyboardBridge().style,
-            corrections: corrections(englishOnce ? EnglishOnce.language : tiny?.locale)
+            corrections: corrections(englishOnce ? EnglishOnce.language : pack?.language.locale)
         )
         let job = Job(id: jobID, document: currentDocument(), preferences: preferences, englishOnce: englishOnce)
         let settings = LanguageSettings()
         let field = astraField()
-        if let tiny {
-            guard let request = TinyASRRequest(language: tiny, pack: .shared, field: field) else {
+        if let pack {
+            guard let request = KeyboardPackRequest(choice: pack, field: field) else {
                 fail(String(localized: "Choose a regular text field."))
                 return
             }
-            guard request.pack.hasFiles else {
-                tinyCheck = nil
-                fail(String(localized: "Check TinyASR Lite in ZvuKey → Dictation. You may need to download it again."))
+            guard request.files.hasFiles else {
+                packCheck = nil
+                fail(pack.model.missingFiles)
                 return
             }
             KeyboardParakeet.shared.releaseForOtherModel()
             KeyboardCohereNano.shared.releaseIfUnused()
-            job.tiny = request
+            job.pack = request
         } else if !englishOnce, let choice = settings.gigaAMChoice() {
             guard choice.model == .developer, settings.keyboardDevEnabled, KeyboardGigaAM.shared.canStart() else {
                 devCheck = nil
@@ -653,7 +662,7 @@ final class KeyboardLocalDictation {
             }
             job.devLanguage = choice.language
         }
-        if !englishOnce, tiny == nil, let field {
+        if !englishOnce, pack == nil, let field {
             let route = AstraKeyboardRoute(field: field, warm: false, automatic: automatic)
             let lab = AstraDictation()
             job.route = route
@@ -808,14 +817,14 @@ final class KeyboardLocalDictation {
                 }
                 do {
                     let url = FileManager.default.temporaryDirectory.appendingPathComponent("keyboard-\(jobID).wav")
-                    let pcmFile: KeyboardPCMFile = if let request = state.job.tiny {
+                    let pcmFile: KeyboardPCMFile = if let request = state.job.pack {
                         try request.openRecording(at: url, sampleRate: sampleRate)
                     } else {
                         try KeyboardPCMFile(url: url, inputSampleRate: sampleRate)
                     }
                     if state.job.route?.permitted == true { streamAudio(for: state.job, url: url) }
                     // A second recognizer can insert competing text and exhaust the budget.
-                    let liveAllowed = !state.job.englishOnce && state.job.devLanguage == nil && state.job.tiny == nil
+                    let liveAllowed = !state.job.englishOnce && state.job.devLanguage == nil && state.job.pack == nil
                         && !KeyboardParakeet.usesCompactUltra
                     let live = liveAllowed ? KeyboardLiveDictation.start(sampleRate: sampleRate, text: liveText) : nil
                     state.resources = .awaitingFirstAudio(
@@ -959,7 +968,7 @@ final class KeyboardLocalDictation {
     /// (a send) or on into this one, so the cut is where the field first read empty.
     func holdForSend() {
         guard case .active(var state) = session,
-              !state.job.englishOnce, state.job.devLanguage == nil, state.job.tiny == nil,
+              !state.job.englishOnce, state.job.devLanguage == nil, state.job.pack == nil,
               case .streaming(var sink, let startedAt) = state.resources,
               sink.sendHeld == nil else { return }
         sink.sendHeld = []
@@ -1026,7 +1035,7 @@ final class KeyboardLocalDictation {
     func keyboardWillHide() {
         endWarmDucking()
         keyboardHiding = true
-        if session.job?.tiny != nil {
+        if session.job?.pack != nil {
             cancel()
             parkCapture()
             return
@@ -1141,9 +1150,9 @@ final class KeyboardLocalDictation {
 
     #if targetEnvironment(simulator)
         /// Simulator only. The App Group's capture-debug.js can inject synthetic PCM or an interruption.
-        /// TinyASR skips the diagnostic WAV copy so the same cleanup checks run as on a phone.
+        /// A keyboard pack skips the diagnostic WAV copy so the same cleanup checks run as on a phone.
     private func runSimulatorScript() {
-        guard let capture, let group = Self.simulatorFolder else { return }
+        guard let capture, capture.loadedAt != nil, let group = Self.simulatorFolder else { return }
         let url = group.appendingPathComponent("capture-debug.js")
         guard let script = try? String(contentsOf: url, encoding: .utf8) else { return }
         try? FileManager.default.removeItem(at: url)
@@ -1198,7 +1207,7 @@ final class KeyboardLocalDictation {
     }
 
     /// Detach only our own idle view. Tear it down outside the WebKit message callback.
-    private func retireCompactCapture() {
+    private func retireCapture() {
         guard let current = capture else { return }
         capture = nil
         if current === Self.sharedCapture {
@@ -1214,7 +1223,7 @@ final class KeyboardLocalDictation {
     }
 
     private func finishRecording(jobID: String) {
-        guard verifyTinyField() else { return }
+        guard verifyPackField() else { return }
         releaseSend(sent: false)
         guard case .active(let state) = session, state.job.id == jobID else { return }
         guard case .streaming(var sink, let startedAt) = state.resources else {
@@ -1224,8 +1233,8 @@ final class KeyboardLocalDictation {
         sink.stopLive()
         endCaptureOwnership()
         releaseAudioSession()
-        let compact = state.job.tiny == nil && KeyboardParakeet.usesCompactUltra
-        if compact { retireCompactCapture() }
+        let compact = state.job.pack == nil && KeyboardParakeet.usesCompactUltra
+        if compact || state.job.pack?.choice.model == .rumble { retireCapture() }
         let job = state.job
         job.stream?.freeze()
         let file = sink.pcmFile
@@ -1241,10 +1250,10 @@ final class KeyboardLocalDictation {
             )
             return
         }
-        let seconds = compact || job.tiny != nil ? Double(frames) / file.outputSampleRate : wallSeconds
+        let seconds = compact || job.pack != nil ? Double(frames) / file.outputSampleRate : wallSeconds
         KeyboardProbeLog.shared.write("stopped after \(String(format: "%.1f", seconds)) s, frames=\(frames) \(KeyboardProbeLog.memory())")
         #if targetEnvironment(simulator)
-            if job.tiny == nil { Self.keepForSimulator(file.url) }
+            if job.pack == nil { Self.keepForSimulator(file.url) }
         #endif
         guard !EmptyCapture.isTooShort(frames: frames, sampleRate: file.outputSampleRate) else {
             try? FileManager.default.removeItem(at: file.url)
@@ -1285,7 +1294,7 @@ final class KeyboardLocalDictation {
             defer { Self.transcribingJobs.remove(job.id) }
             let started = Date()
             do {
-                let remote = job.tiny == nil ? try await AstraDictation().transcript(
+                let remote = job.pack == nil ? try await AstraDictation().transcript(
                     file: url, seconds: seconds, verbatim: preferences.style == .verbatim,
                     stream: job.stream, attempt: job.attempt, block: { job.route?.context.block },
                     status: { if job.astraStatus != nil { job.astraStatus = $0 } },
@@ -1297,7 +1306,7 @@ final class KeyboardLocalDictation {
                 ) : nil
                 let result = try await KeyboardTranscription.transcribe(
                     url, hints: hints, audioSeconds: seconds, astra: remote,
-                    tiny: job.tiny, frames: frames,
+                    pack: job.pack, frames: frames,
                     keyboardHints: !job.interrupted && job.route?.context.keyboardHints == true,
                     devLanguage: job.devLanguage, englishOnce: job.englishOnce, feedback: job.feedback
                 )
@@ -1380,9 +1389,9 @@ final class KeyboardLocalDictation {
         let text = steps.formatted
         output.noteTiming()
         guard !Task.isCancelled else { return }
-        if job.tiny != nil {
+        if job.pack != nil {
             guard let keyboard, !job.interrupted, keyboard.session.job === job,
-                  keyboard.verifyTinyField() else { return }
+                  keyboard.verifyPackField() else { return }
         }
         // A translation's words can't be compared with what was heard, so it isn't learned from.
         let resultID = UUID().uuidString
@@ -1432,7 +1441,7 @@ final class KeyboardLocalDictation {
             recognizer: job.feedback?.attempted,
             retryEnglish: job.devLanguage != nil && error as? GigaAMError == .audibleEmpty
         ) == true
-        guard verifyTinyField() else { return }
+        guard verifyPackField() else { return }
         if EmptyCapture.endsQuietly(error) {
             endQuietly("no speech")
             if retry { onEnglishRetry?() }
@@ -1475,6 +1484,10 @@ final class KeyboardLocalDictation {
     }
 
     nonisolated static func describe(_ error: Error) -> String {
+        if let failure = error as? KeyboardPackRetryFailure {
+            let retry = failure.retry as NSError
+            return "\(failure.original) followed by Apple Speech \(retry.domain) \(retry.code)"
+        }
         let ns = error as NSError
         return "\(ns.domain) \(ns.code) \(ns.localizedDescription)"
     }

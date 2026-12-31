@@ -973,7 +973,7 @@ struct KeyboardSurfaceView: View {
     private func languageTrayBar(palette p: KeyboardChromePalette) -> some View {
         // The close's 44 pt tap area ends on the screen's edge, so the spacing before
         // its pair keeps the scroll view's end at the same place either way.
-        let pinnedTranslation = model.showsTranslationSwitch && !model.usesTinyASR
+        let pinnedTranslation = model.showsTranslationSwitch && model.speechPack == nil
         return HStack(spacing: pinnedTranslation ? 4 : -4) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
@@ -1004,9 +1004,9 @@ struct KeyboardSurfaceView: View {
 
     @ViewBuilder
     private func languageChips(palette colors: KeyboardChromePalette) -> some View {
-        if model.usesTinyASR {
-            // Keep all three choices visible before the shortcuts on a narrow bar.
-            ForEach(TinyASRLanguage.allCases, id: \.self) { language in
+        if let pack = model.speechPack {
+            // Keep all pack languages visible before the shortcuts on a narrow bar.
+            ForEach(pack.languages, id: \.self) { language in
                 languageChip(id: language.locale, label: language.name, palette: colors)
             }
             if model.offersEnglishOnce { englishOnceChip(palette: colors) }
@@ -1100,16 +1100,16 @@ struct KeyboardSurfaceView: View {
         .buttonStyle(TopBarChipButtonStyle())
         .simultaneousGesture(
             LongPressGesture(minimumDuration: Self.removeHoldDuration).onEnded { _ in
-                guard let id, !model.usesTinyASR, model.removingLanguage != id else { return }
+                guard let id, model.speechPack == nil, model.removingLanguage != id else { return }
                 model.onSelectionStep?()
                 removeTookPress = true
                 setRemovingLanguage(id)
             },
-            including: id == nil || model.usesTinyASR ? .subviews : .all
+            including: id == nil || model.speechPack != nil ? .subviews : .all
         )
         .accessibilityLabel(id == nil ? "Automatic language" : label)
         .accessibilityActions {
-            if let id, !model.usesTinyASR {
+            if let id, model.speechPack == nil {
                 Button("Remove") { model.onLanguageRemoved?(id) }
             }
         }

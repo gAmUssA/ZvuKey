@@ -81,12 +81,12 @@ nonisolated struct KeyboardSelfDictation {
         hasMemoryToStart: Bool = true,
         includeRecentHandoff: Bool = true,
         englishOnce: Bool = false,
-        tinyReady: @autoclosure () -> Bool = false,
+        packReady: @autoclosure () -> Bool = false,
         devReady: @autoclosure () -> Bool = false,
         devHeadroom: @autoclosure () -> Int = KeyboardDevBudget.available()
     ) -> Reason? {
         let languages = LanguageSettings(defaults: defaults)
-        if !englishOnce, osMajorVersion >= Self.firstVersion, tinyReady() {
+        if !englishOnce, osMajorVersion >= Self.firstVersion, packReady() {
             return localBlock(hasMemoryToStart)
         }
         if !englishOnce, let choice = languages.gigaAMChoice() {

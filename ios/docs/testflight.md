@@ -258,6 +258,26 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
+### Try Rumble and GigaAM Dev in build 19
+
+1. Upgrade over build 18. Verify the keyboard language, model files,
+   TinyASR Lite selection, saved app model and diagnostics consent. Leave
+   Rumble off and confirm that it needs no download for normal use.
+2. Follow [Rumble setup](dictation.md#rumble-2-flash). Use a short message
+   in Notes with the app mic session off. Test English and Russian, then
+   repeat offline. Check **Keyboard diagnostics** after each recording.
+3. Compare the same English phrase with Lite. Try an eight-second clip
+   and a longer one. Check both ends of the text on Apple fallback.
+   Check cancellation, changing fields, interruptions, the compact bar
+   and an active app session. Verify that removal restores the usual route
+   and typing still works. Test a protected field without entering secrets.
+4. Choose GigaAM Dev. With the mic session off and Dev enabled in the
+   keyboard, try a running fan alone, then a quiet “да” and “нет”.
+   Check an English sentence spoken with a Russian accent.
+5. Report the iPhone model, iOS version, recognizer, fallback reason,
+   time after Stop, memory warnings and any restarts or unusual heating.
+   Leave out recordings, private text and screenshots of messages.
+
 ### Upgrade from build 17 to build 18
 
 Run the [synthetic tests](../benchmark/dictation/README.md#tinyasr-lite)

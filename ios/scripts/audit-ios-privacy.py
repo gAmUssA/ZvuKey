@@ -67,6 +67,11 @@ def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
     assert not name.endswith(
         (".gguf", ".onnx", ".ort", ".nupkg", ".tzf", ".tzf.gz", ".onnx.gz", ".zkpanels")
     ), "Optional model files in bundle"
+    assert not (
+        name.endswith(".zkr")
+        or name in {"encoder.mlmodelc", "encoder.mlpackage", "vocab.bin", "mel.bin", "weight.bin"}
+        or name.startswith(("rumble-2-flash-", "kaption-ane-asr-"))
+    ), "Optional Rumble files in bundle"
     assert not re.fullmatch(r"zvukey-russian-.*\.zip", name), (
         "Optional grammar download in bundle"
     )
@@ -84,6 +89,7 @@ def audit_model_resource(path: pathlib.Path, *, in_extension: bool):
             "GigaAMNotices.txt",
             "ONNXRuntimeNotices.txt",
             "TinyASRNotices.txt",
+            "RumbleNotices.txt",
         )
         assert path.name not in host_resources, "App-only model resources in extension"
 
@@ -110,15 +116,24 @@ def audit_decoder_link(name, products, settings):
     assert dynamic == (name in ("HEXMobile", "HEXMobileResearch")), (
         f"Unexpected app decoder linkage for {name}"
     )
-    assert static == (name in ("HEXKeyboard", "HEXKeyboardResearch")), (
+    keyboard = name in ("HEXKeyboard", "HEXKeyboardResearch")
+    tests = name == "HEXMobileTests"
+    defines = settings.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "").split()
+    assert ("ZVUKEY_RUMBLE_TESTS" in defines) == tests, (
+        f"Unexpected Rumble test configuration for {name}"
+    )
+    if tests:
+        assert settings.get("BUNDLE_LOADER") == "$(TEST_HOST)", "Expected a hosted test bundle"
+    assert static == (keyboard or tests), (
         f"Unexpected static decoder linkage for {name}"
     )
-    if static:
+    if keyboard:
         assert settings.get("APPLICATION_EXTENSION_API_ONLY") == "YES", (
             "Keyboard needs extension-safe APIs"
         )
+    if static:
         assert "-lggml-cpu" in flags and "-lggml-metal" not in flags, (
-            "Keyboard needs the CPU decoder"
+            "The keyboard and its tests need the CPU decoder"
         )
 
 
@@ -148,8 +163,8 @@ def main():
         config_list = objects[target["buildConfigurationList"]]
         return [objects[key] for key in config_list["buildConfigurations"]]
 
-    # The dynamic, Metal-capable framework stays in each app. Only the two
-    # keyboards link the extension-safe CPU build. Widgets use neither.
+    # The Metal-capable framework stays in each app. Only the keyboards
+    # and their unit tests link the CPU build. Widgets use neither.
     for name, target in targets.items():
         products = {
             objects[key].get("productName")
@@ -271,6 +286,7 @@ def main():
         for x in extensions
     ), "Public keyboard missing"
     assert (app / "GigaAMNotices.txt").is_file(), "Speech decoder notices missing"
+    assert (app / "RumbleNotices.txt").is_file(), "Rumble notices missing"
     assert (app / "TinyASRNotices.txt").is_file(), "TinyASR runtime notices missing"
     assert (app / "ONNXRuntimeNotices.txt").is_file(), "Grammar runtime notices missing"
     for bundle in [app] + extensions:

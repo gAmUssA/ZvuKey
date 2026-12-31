@@ -54,7 +54,7 @@ final nonisolated class TinyASRSession {
     private var words = TinyASRWords()
     private var pcm = [Float](repeating: 0, count: chunkFrames)
 
-    init(pack: TinyASRPack, language: TinyASRLanguage) throws {
+    init(pack: TinyASRPack, language: KeyboardPackLanguage) throws {
         let loaded = try TinyASRModel(pack: pack)
         model = loaded
         try Task.checkCancellation()

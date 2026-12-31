@@ -7,6 +7,43 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## Rumble 2 Flash
+
+Try **Rumble 2 Flash (Experimental)** for short Russian or English messages
+on iOS 26 or later. It runs in the keyboard after you tap the checkmark.
+It is off by default and uses more memory than [TinyASR Lite](#tinyasr-lite).
+On some phones the keyboard may close during recognition.
+
+1. Give the keyboard Full Access and allow the microphone in ZvuKey.
+   Turn off **English only** and any remote dictation provider.
+2. Go to **ZvuKey → Dictation → Change model → Rumble 2 Flash
+   (Experimental)**. Choose **Download on Wi-Fi** or **Use mobile data**.
+   The app downloads 440 MB from Hugging Face. Allow 1.5 GB free for setup.
+   The installed files take about 470 MB. Downloading leaves Rumble off.
+3. Choose **Русский** or **English**. This turns off TinyASR Lite and keeps
+   its files. End any active ZvuKey mic session to try the keyboard model.
+4. In Notes, tap the waveform, say “Привет, как у тебя дела?” or “Can you
+   check the build before the meeting?” in the selected language and tap
+   the checkmark. Keep each recording, including pauses, to eight seconds.
+   To switch languages, [use the waveform menu](keyboard.md#switch-the-spoken-language)
+   or the compact bar. The typing layout stays the same.
+
+Rumble uses one language per recording. Names, code switching and English
+spoken with a Russian accent can still go wrong. For longer recordings or
+low memory, ZvuKey tries the whole clip with an installed Apple Speech
+model for the same language. If that fails, try a shorter phrase. Turning
+on **Keyboard diagnostics** lets you check which model actually ran.
+These recordings never go to a remote recognizer. Cancel, hide the keyboard
+or change fields to discard the turn.
+
+**English once**, the app and active mic sessions keep their own routes.
+Choose **Off** to return to your usual keyboard model. Select a language
+again to retry after an interrupted load. If the files are damaged, use
+**Remove Rumble 2 Flash** and download again.
+
+See the [simulator results](../benchmark/dictation/rumble.md) and
+[phone checks](testflight.md#try-rumble-and-gigaam-dev-in-build-19).
+
 ## TinyASR Lite
 
 **TinyASR Lite (Experimental)** runs in the keyboard on iOS 26 or later.
@@ -1543,8 +1580,9 @@ app, a warm session and the Action Button each kept 59.8 s.
   finishes with what was said, as before. In the simulator, which has no
   microphone and no interruptions, `capture-debug.js` left in the App Group
   runs once in the capture page (to stand a recording in for the microphone,
-  or suspend the context, mute or stop the track by hand), and each recording
-  is kept there as `capture-debug.wav`. What iOS sends a capture for a
+  or suspend the context, mute or stop the track by hand). TinyASR Lite and
+  Rumble skip the simulator debug copy. Other recordings are kept there as
+  `capture-debug.wav`. What iOS sends a capture for a
   notification on a phone, with the ringer on and on silent, is unverified.
 - Phone/FaceTime/Siri audio interruptions finalize captures `>= 300 ms` so
   spoken words are not lost, cancel shorter taps cleanly out of `Listening`,

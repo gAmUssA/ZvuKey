@@ -183,6 +183,52 @@ timings. Don't save audio, screenshots of chats or personal text.
 The [compact model comparison](../benchmark/dictation/phone-replay.md)
 requires a development test host. It adds no model to TestFlight.
 
+## Build and check Rumble 2 Flash
+
+XcodeGen builds the [CPU adapter](../Rumble/Decoder.cpp) with the
+keyboard’s existing pinned transcribe.cpp source. Regenerate after an
+adapter or header change. The simulator tests use the same Swift encoder,
+decoder and native library as the keyboard. Normal builds and tests
+require no optional speech weights.
+
+For the real model checks, generate the project first and run the
+following from `ios/`. Use a disposable simulator with at least 3 GB free.
+The synthetic fixture generator uses the Milena, Samantha and Lesya
+voices from macOS and writes clips without playing them. The tests read
+only the Russian and English clips. They exercise installation, damage,
+removal, the full decoder, both languages and memory pressure. No test
+downloads anything during recognition.
+
+```bash
+set -euo pipefail
+: "${SIM_UDID:?Set the simulator identifier}"
+fixtures="$PWD/build/rumble-fixtures"
+uv run --no-project --no-python-downloads --python '>=3.12' python -I \
+  benchmark/dictation/synthesize.py "$fixtures" --tinyasr
+revision=b3fd86b7336a3b28d472bf64b454738bf3425924
+base="https://huggingface.co/kaptionai/rumble-2-flash-ane/resolve/$revision"
+curl --fail --location --proto '=https' --retry 2 --output "$fixtures/rumble.zip" \
+  "$base/kaption-ane-asr-enc8-adq5-ctx1024.zip"
+(
+  cd "$fixtures"
+  shasum -a 256 -c <<'DIGEST'
+3968dfdd27da42ca36b92a18f88b007d55c590d3b6edaec72ffefe8b539ed3a2  rumble.zip
+DIGEST
+)
+TEST_RUNNER_ZVUKEY_RUMBLE_FIXTURE="$fixtures/rumble.zip" \
+TEST_RUNNER_ZVUKEY_RUMBLE_CLIPS="$fixtures" \
+  xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
+    -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+    -only-testing:HEXMobileTests/RumbleInstallerTests \
+    -only-testing:HEXMobileTests/RumbleDecoderTests \
+    -only-testing:HEXMobileTests/RumbleAudioTests \
+    -only-testing:HEXMobileTests/RumbleRoutingTests
+```
+
+With both fixture flags, all four suites should run without skips.
+Without the archive or synthetic clips the two opt-in tests stay disabled.
+For the external keyboard and phone checks, see [Rumble setup](dictation.md#rumble-2-flash).
+
 ## Build and check TinyASR Lite
 
 XcodeGen runs [tinyasr-runtime.py](../scripts/tinyasr-runtime.py). On first

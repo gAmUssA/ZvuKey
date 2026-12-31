@@ -149,7 +149,8 @@ struct DictationRecognizerTests {
             return (recognizer, engine.displayName)
         }
         let models = appModels + [
-            (DictationRecognizer.compactUltra, "Compact Ultra"), (.tinyASRLite, "TinyASR Lite")
+            (DictationRecognizer.compactUltra, "Compact Ultra"), (.tinyASRLite, "TinyASR Lite"),
+            (.rumble2Flash, "Rumble 2 Flash")
         ]
         #expect(Set(models.map(\.0)) == Set(DictationRecognizer.allCases))
         for (recognizer, displayName) in models {

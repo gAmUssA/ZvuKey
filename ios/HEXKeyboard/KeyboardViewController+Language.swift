@@ -33,10 +33,10 @@ extension KeyboardViewController {
     func syncLanguageState() {
         guard KeyboardLocalDictation.isSupported else { return }
         let settings = LanguageSettings()
-        let tiny = activeTinyLanguage
-        let explicit = tiny?.locale ?? settings.dictationLanguage
+        let pack = activeSpeechPack
+        let explicit = pack?.language.locale ?? settings.dictationLanguage
         let englishOnly = settings.englishOnly
-        let automatic = tiny == nil ? automaticDictationLanguage(settings) : nil
+        let automatic = pack == nil ? automaticDictationLanguage(settings) : nil
         let recent = settings.recentDictationLanguages
         let removed = settings.removedDictationLanguages
         let supported = settings.dictationMenuLanguages
@@ -47,7 +47,7 @@ extension KeyboardViewController {
         let hinglish = HinglishSettings().isEnabled
         let greeklish = GreeklishSettings().isEnabled
         let signature = [
-            tiny?.rawValue ?? "", explicit ?? "", automatic ?? "",
+            pack?.model.rawValue ?? "", explicit ?? "", automatic ?? "",
             recent.joined(separator: ","), removed.joined(separator: ","),
             "\(supported.count)", settings.gigaAMModel?.rawValue ?? "", "\(englishOnly)",
             target ?? "", "\(hinglish)", "\(greeklish)",
@@ -55,18 +55,17 @@ extension KeyboardViewController {
         ].joined(separator: "|")
         guard signature != languageSignature else { return }
         languageSignature = signature
-        let choices = tiny == nil
-            ? settings.keyboardLanguageChoices(hinglish: hinglish, greeklish: greeklish)
-            : TinyASRLanguage.allCases.map(\.locale)
-        let more = tiny == nil
+        let choices = pack?.model.languages.map(\.locale)
+            ?? settings.keyboardLanguageChoices(hinglish: hinglish, greeklish: greeklish)
+        let more = pack == nil
             ? DictationLanguageSwitch.more(choices: choices, preferred: Locale.preferredLanguages, supported: supported)
             : []
-        if viewModel.usesTinyASR != (tiny != nil) {
+        if viewModel.speechPack != pack?.model {
             viewModel.removingLanguage = nil
-            viewModel.usesTinyASR = tiny != nil
+            viewModel.speechPack = pack?.model
         }
         if viewModel.dictationLanguage != explicit { viewModel.dictationLanguage = explicit }
-        viewModel.englishOnly = tiny == nil ? englishOnly : nil
+        viewModel.englishOnly = pack == nil ? englishOnly : nil
         if viewModel.automaticLanguage != automatic { viewModel.automaticLanguage = automatic }
         if viewModel.languageChoices != choices { viewModel.languageChoices = choices }
         if viewModel.moreLanguages != more { viewModel.moreLanguages = more }

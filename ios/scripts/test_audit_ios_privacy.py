@@ -21,6 +21,15 @@ class PrivacyGateTests(unittest.TestCase):
                 "model.TZF.GZ",
                 "silero_vad.onnx.gz",
                 "model.zkpanels.partial",
+                "decoder.zkr",
+                "decoder.ZKR.partial",
+                "rumble-2-flash-v1",
+                "encoder.mlmodelc",
+                "encoder.mlpackage",
+                "weight.bin",
+                "mel.bin",
+                "vocab.bin",
+                "kaption-ane-asr-enc8-adq5-ctx1024.zip",
                 "model.gguf",
                 "model.GGUF",
                 "model.gguf.partial",
@@ -48,6 +57,7 @@ class PrivacyGateTests(unittest.TestCase):
             "GigaAMNotices.txt",
             "ONNXRuntimeNotices.txt",
             "TinyASRNotices.txt",
+            "RumbleNotices.txt",
         ):
             path = pathlib.Path(name)
             audit.audit_model_resource(path, in_extension=False)
@@ -76,8 +86,14 @@ class PrivacyGateTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             audit.audit_grammar_link("HEXWidgets", "Release", flags)
 
-    def test_only_keyboard_links_extension_safe_cpu_decoder(self):
+    def test_keyboard_decoder_stays_in_keyboards_and_hosted_tests(self):
         cpu = {"OTHER_LDFLAGS": "$(inherited) -ltranscribe -lggml-cpu -lc++", "APPLICATION_EXTENSION_API_ONLY": "YES"}
+        tests = {
+            "OTHER_LDFLAGS": cpu["OTHER_LDFLAGS"],
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) ZVUKEY_RUMBLE_TESTS",
+            "BUNDLE_LOADER": "$(TEST_HOST)",
+        }
+        audit.audit_decoder_link("HEXMobileTests", set(), tests)
         audit.audit_decoder_link("HEXKeyboard", set(), cpu)
         audit.audit_decoder_link("HEXKeyboardResearch", set(), cpu)
         audit.audit_decoder_link("HEXMobile", {"CTranscribe"}, {})
@@ -92,6 +108,13 @@ class PrivacyGateTests(unittest.TestCase):
             ("HEXKeyboard", set(), {**cpu, "OTHER_LDFLAGS": "-ltranscribe -lggml-cpu -lggml-metal"}),
             ("HEXKeyboard", set(), {**cpu, "APPLICATION_EXTENSION_API_ONLY": "NO"}),
             ("HEXMobile", {"CTranscribe"}, cpu),
+            ("HEXMobileTests", set(), {}),
+            ("HEXMobileTests", set(), cpu),
+            ("HEXMobileTests", set(), {**tests, "BUNDLE_LOADER": ""}),
+            ("HEXMobileTests", set(), {**tests, "OTHER_LDFLAGS": ""}),
+            ("HEXMobileTests", set(), {**tests, "OTHER_LDFLAGS": "-ltranscribe -lggml-metal"}),
+            ("HEXMobileTests", {"CTranscribe"}, tests),
+            ("HEXMobile", {"CTranscribe"}, {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": "ZVUKEY_RUMBLE_TESTS"}),
             ("HEXWidgets", set(), cpu),
             ("HEXWidgets", {"CTranscribe"}, {}),
         ]:

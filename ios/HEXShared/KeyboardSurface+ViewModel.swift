@@ -350,7 +350,7 @@ final class KeyboardViewModel: ObservableObject {
     @Published var activeTray: PickerTray = .none
     /// Settings › Dictation language (nil for Automatic), what Automatic resolves to, and the
     /// languages the keyboard's quick switch offers. Empty choices hide the switch.
-    @Published var usesTinyASR = false
+    @Published var speechPack: KeyboardPack?
     @Published var dictationLanguage: String?
     @Published var englishOnly: Bool?
     @Published var automaticLanguage: String?

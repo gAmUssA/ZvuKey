@@ -11,7 +11,7 @@ enum KeyboardSpeechRoute: Equatable {
 
     struct State {
         var osMajorVersion = KeyboardSelfDictation.firstVersion
-        var tinyASR: TinyASRLanguage?
+        var pack: KeyboardPackChoice?
         var gigaAM: GigaAMModel?
         var hasDevCopy = false
         var needsApp = false
@@ -28,7 +28,7 @@ enum KeyboardSpeechRoute: Equatable {
         // Preview the cold start for Russian and English without changing the saved language or model.
         func preview(for model: GigaAMModel?) -> KeyboardSpeechRoute {
             var candidate = self
-            candidate.tinyASR = nil
+            candidate.pack = nil
             candidate.gigaAM = model
             return .resolve(candidate)
         }
@@ -38,8 +38,8 @@ enum KeyboardSpeechRoute: Equatable {
         guard state.osMajorVersion >= KeyboardSelfDictation.firstVersion, !state.captureUnavailable else {
             return .opensApp
         }
-        if let language = state.tinyASR {
-            return .inKeyboard("\(DictationRecognizer.tinyASRLite.name) · \(language.name)")
+        if let pack = state.pack {
+            return .inKeyboard("\(pack.model.recognizer.name) · \(pack.language.name)")
         }
         if let gigaAM = state.gigaAM {
             guard gigaAM == .developer else { return .opensApp }
@@ -57,7 +57,7 @@ enum KeyboardSpeechRoute: Equatable {
 
     static func snapshot(
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
-        devCopyReady: Bool, tinyASR: TinyASRLanguage? = nil
+        devCopyReady: Bool, pack: KeyboardPackChoice? = nil
     ) -> State {
         let languages = LanguageSettings(defaults: defaults)
         let parakeet = KeyboardParakeetSettings(defaults: defaults)
@@ -68,7 +68,7 @@ enum KeyboardSpeechRoute: Equatable {
         }
         return State(
             osMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
-            tinyASR: tinyASR,
+            pack: pack,
             gigaAM: languages.gigaAMChoice()?.model,
             hasDevCopy: languages.keyboardDevEnabled && devCopyReady,
             needsApp: languages.keyboardNeedsHex(),
@@ -170,15 +170,17 @@ struct SpeechModelSummary: View {
         .onChange(of: dictation.englishOnly) { refreshRoutes() }
         .onChange(of: dictation.dictationLanguage) { refreshRoutes() }
         .onChange(of: downloads.keyboardDevEnabled) { refreshRoutes() }
-        .onChange(of: TinyASRDownload.shared.activeLanguage) { refreshRoutes() }
+        .onChange(of: KeyboardPackDownload.tiny.activeLanguage) { refreshRoutes() }
+        .onChange(of: KeyboardPackDownload.rumble.activeLanguage) { refreshRoutes() }
     }
 
     private func refreshRoutes() {
         let fixture = SettingsSnapshotFixture.gigaAMState != nil
         if !fixture { downloads.refresh() }
-        TinyASRDownload.shared.refresh()
+        KeyboardPackDownload.tiny.refresh()
+        KeyboardPackDownload.rumble.refresh()
         let ready = downloads.keyboardDevEnabled && (fixture || KeyboardGigaAM.shared.hasCopy())
-        snapshot = KeyboardSpeechRoute.snapshot(devCopyReady: ready, tinyASR: TinyASRDownload.shared.activeLanguage)
+        snapshot = KeyboardSpeechRoute.snapshot(devCopyReady: ready, pack: KeyboardPackDownload.activeChoice)
     }
 
     private var footer: String {
@@ -187,7 +189,13 @@ struct SpeechModelSummary: View {
             Remote dictation is on: recordings go to \(remote). Turn it off in Labs to keep them on this iPhone.
             """)
         }
-        if routes.tinyASR != nil {
+        if routes.pack?.model == .rumble {
+            return String(localized: """
+            Rumble 2 Flash runs on this iPhone. For recordings over 8 seconds or when memory is low, \
+            the keyboard can use an installed Apple model for the same language.
+            """)
+        }
+        if routes.pack != nil {
             return String(localized: """
             TinyASR Lite runs on this iPhone. If memory runs low, the keyboard can use \
             an installed Apple model for the same language.
@@ -199,7 +207,7 @@ struct SpeechModelSummary: View {
     }
 
     private var choice: String {
-        if routes.tinyASR != nil { return DictationRecognizer.tinyASRLite.name }
+        if let pack = routes.pack { return pack.model.recognizer.name }
         if dictation.englishOnly { return String(localized: "English only") }
         return dictation.selectedGigaAM?.name ?? String(localized: "Standard")
     }
