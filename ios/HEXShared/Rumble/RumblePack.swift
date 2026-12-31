@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum RumbleError: HexDescribedError, NoSpeechError, Equatable {
-    case integrity, memory, load, decode, noSpeech, busy, duration
+    case integrity, memory, load, decode, noSpeech, busy, duration, incomplete
 
     var meansNoSpeech: Bool { self == .noSpeech }
 
@@ -12,6 +12,7 @@ nonisolated enum RumbleError: HexDescribedError, NoSpeechError, Equatable {
         case .memory: String(localized: "Not enough memory for Rumble 2 Flash.")
         case .busy: String(localized: "Wait for the previous dictation to finish.")
         case .duration: String(localized: "Try up to 8 seconds with Rumble.")
+        case .incomplete: String(localized: "Incomplete recording. Try again.")
         case .decode: String(localized: "Rumble 2 Flash couldn’t finish. Try a shorter phrase.")
         case .noSpeech: String(localized: "No speech heard.")
         }
@@ -25,7 +26,7 @@ nonisolated enum RumbleError: HexDescribedError, NoSpeechError, Equatable {
         case .busy: .busy
         case .duration: .duration
         case .decode: .failed
-        case .noSpeech: nil
+        case .noSpeech, .incomplete: nil
         }
     }
 }

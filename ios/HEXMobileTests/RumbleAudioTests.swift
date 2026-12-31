@@ -18,8 +18,8 @@ struct RumbleAudioTests {
         let frames = try writer.finish()
         #expect(frames == RumbleAudio.maximumFrames)
         #expect(try RumbleAudio.read(url, frames: frames).count == samples.count)
-        #expect(throws: RumbleError.decode) { try RumbleAudio.read(url, frames: frames - 1) }
-        #expect(throws: RumbleError.duration) { try RumbleAudio.read(url, frames: frames + 1) }
+        #expect(throws: RumbleError.incomplete) { try RumbleAudio.read(url, frames: frames - 1) }
+        #expect(throws: RumbleError.incomplete) { try RumbleAudio.read(url, frames: frames + 1) }
         #expect(throws: RumbleError.noSpeech) { try RumbleAudio.read(url, frames: 4799) }
         #expect(RumbleAudio.tokens(for: 30) == 4)
         #expect(RumbleAudio.tokens(for: 99) == 13)
@@ -65,6 +65,12 @@ struct RumbleAudioTests {
         #expect(!RumbleVocabulary.isLoop("Да, да, да!"))
         #expect(!RumbleVocabulary.isLoop("One two three four five six seven eight nine ten eleven twelve."))
         #expect(RumbleVocabulary.isLoop("Привет. " + String(repeating: "Да, да, да! ", count: 4)))
+        let long = "one two three four five six seven eight nine "
+        #expect(RumbleVocabulary.isLoop(String(repeating: long, count: 4)))
+        #expect(RumbleVocabulary.isLoop("well " + String(repeating: long, count: 4) + "finished"))
+        #expect(RumbleVocabulary.isLoop(String(repeating: "yes ", count: 40) + "okay"))
+        #expect(!RumbleVocabulary.isLoop(String(repeating: long, count: 3) + "finished"))
+        #expect(!RumbleVocabulary.isLoop(String(repeating: "да ", count: 11) + "точно"))
         #expect(RumbleVocabulary.isLoop(String(repeating: "this phrase repeats ", count: 4)))
         let vocabulary = Data([75, 86, 79, 67, 1, 0, 0, 0, 46, 133, 1, 0, 0, 2, 0, 97, 32])
         let repeated = ArraySlice<Int32>(repeating: 0, count: 12)

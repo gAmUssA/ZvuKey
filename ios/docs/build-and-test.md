@@ -305,6 +305,7 @@ TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$fixtures" \
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
   -only-testing:HEXMobileTests/GigaAMTests \
+  -only-testing:HEXMobileTests/LocalSpeechCheckTests \
   -only-testing:HEXMobileTests/KeyboardGigaAMTests \
   -only-testing:HEXMobileTests/DictationControllerTests/testKeyboardHandoffDeliversSyntheticRussianFromGigaAM \
   -only-testing:HEXMobileTests/DictationControllerTests/testMissingGigaAMFallsBackToPreviousLocalModelWithoutRelay

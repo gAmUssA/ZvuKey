@@ -6,7 +6,12 @@ import Foundation
 import KeyboardTranscribe
 
 nonisolated enum RumbleEncoder {
-    static func encode(_ samples: [Float], pack: RumblePack) throws -> [Float] {
+    static func encode(
+        _ samples: [Float], pack: RumblePack, require: (Int) throws -> Void,
+        predict: (MLModel, MLDictionaryFeatureProvider) throws -> any MLFeatureProvider = {
+            try $0.prediction(from: $1)
+        }
+    ) throws -> [Float] {
         let frames = samples.count / 160
         guard frames > 0, frames <= 800 else { throw RumbleError.duration }
         let features = try mel(samples, frames: frames, file: pack.filters)
@@ -14,11 +19,11 @@ nonisolated enum RumbleEncoder {
         let provider = try input(features, frames: frames, count: count)
         let config = MLModelConfiguration()
         config.computeUnits = .cpuAndNeuralEngine
-        try Task.checkCancellation()
+        try require(RumbleBudget.load)
         let encoder = try MLModel(contentsOf: pack.encoder, configuration: config)
-        try Task.checkCancellation()
-        let prediction = try encoder.prediction(from: provider)
-        try Task.checkCancellation()
+        try require(RumbleBudget.reserve)
+        let prediction = try predict(encoder, provider)
+        try require(RumbleBudget.reserve)
         return try embeddings(prediction, count: count)
     }
 

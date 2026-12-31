@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-31T02:41:33Z
-updated_at: 2026-12-31T03:44:08Z
+updated_at: 2026-12-31T03:53:09Z
 parent: zvukey-5s4n
 ---
 
@@ -24,3 +24,12 @@ The iPhone 17e simulator downloaded the pack, cancelled a transfer, removed dama
 ## Summary of Changes
 
 Added a removable, opt-in Rumble 2 Flash experiment for Russian or English messages up to eight seconds. The keyboard uses the pinned CPU decoder and Core ML encoder after Stop. The download leaves the model off. No weight or recording ships in the app. See [replay results](../ios/benchmark/dictation/rumble.md), [phone instructions](../ios/docs/testflight.md#try-rumble-and-gigaam-dev-in-build-19) and the [decision record](../docs/adr/0013-rumble-keyboard.md). Physical-device testing, including Apple fallback and memory pressure, is tracked in zvukey-1un4.
+
+## Candidate review
+
+- [x] R1. Reject truncated or inconsistent WAVs before any local retry.
+- [x] R2. Detect repeated runs inside the answer, including longer periods.
+- [x] R3. Check memory after loading the encoder and before prediction.
+- [x] Verify the revised candidate and document the synthetic Dev test selection.
+
+All 24 focused tests passed with real speech packs and no skips after the three fixes. A short or truncated WAV cannot reach the Apple retry. Tests cover a nine-word loop, an interrupted loop, normal doubled words, a warning before prediction, pressure during CPU decoding and a complete same-language fallback. The GigaAM fixture command includes the Dev noise suite.

@@ -25,7 +25,7 @@ actor RumbleDecoder {
         do {
             try pack.verify()
             try memory.require(RumbleBudget.load)
-            let audio = try autoreleasepool { try RumbleEncoder.encode(samples, pack: pack) }
+            let audio = try autoreleasepool { try RumbleEncoder.encode(samples, pack: pack, require: memory.require) }
             let ids = try Self.decode(audio, hint: hint, pack: pack, memory: memory)
             let vocabulary = try Data(contentsOf: pack.vocabulary)
             loaded = true

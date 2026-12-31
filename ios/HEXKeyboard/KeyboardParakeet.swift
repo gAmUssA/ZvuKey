@@ -643,7 +643,12 @@ enum KeyboardTranscription {
                     )
                 }
             },
-            installed: { try await InstalledSpeech.transcribe(url, language: $0, hints: hints) }
+            installed: { locale in
+                if case .rumble = request.files {
+                    try await RumbleAudio.validateForRetry(url, frames: frames)
+                }
+                return try await InstalledSpeech.transcribe(url, language: locale, hints: hints)
+            }
         )
         noteLanguage(result.language)
         return .init(text: result.text, language: result.language, recognizer: result.recognizer)

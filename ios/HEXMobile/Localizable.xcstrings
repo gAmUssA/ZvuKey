@@ -401,6 +401,22 @@
         }
       }
     },
+    "Incomplete recording. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音不完整。请重试。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись неполная. Повторите."
+          }
+        }
+      }
+    },
     "Try up to 8 seconds with Rumble." : {
       "localizations" : {
         "zh-Hans" : {

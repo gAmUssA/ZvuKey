@@ -14,13 +14,18 @@ struct RumbleDecoderTests {
 
     @Test func stoppedOrUnsupportedTurnsDoNotOpenThePack() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let file = directory.appendingPathExtension("wav")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let writer = try KeyboardPCMFile(url: file, inputSampleRate: 16_000)
+        writer.append(Data(repeating: 0, count: 128_001 * 2))
+        #expect(try writer.finish() == 128_001)
         let pack = RumblePack(root: directory)
         let model = UUID().uuidString
         let decoder = RumbleDecoder()
         defer { ParakeetLoadGuard(model: model).forget() }
         func request(_ language: KeyboardPackLanguage, frames: Int64 = 16_000) async throws -> String {
             try await decoder.transcribe(
-                directory, frames: frames, pack: pack, language: language,
+                file, frames: frames, pack: pack, language: language,
                 guardForLoad: { ParakeetLoadGuard(model: model) }
             )
         }
@@ -66,12 +71,13 @@ struct RumbleDecoderTests {
                     try await recognize {
                         calls.withLock { count in
                             count += 1
-                            return count > 3 ? 0 : Int.max
+                            return count > 6 ? 0 : Int.max
                         }
                     }
                 }
-                #expect(calls.withLock { $0 } >= 4)
+                #expect(calls.withLock { $0 } >= 7)
                 #expect(!ParakeetLoadGuard(model: model).lastLoadWasInterrupted)
+                try await checkWarningDuringLoad(wav, frames: frames, pack: pack)
             }
             let text = try await recognize { Int.max }
             let words = text.lowercased().split { !$0.isLetter }.joined(separator: " ")
@@ -79,5 +85,32 @@ struct RumbleDecoderTests {
                 language == .russian ? "привет как у тебя дела" : "can you check the build before the meeting"
             #expect(words == expected)
         }
+    }
+
+    @MainActor private func checkWarningDuringLoad(_ url: URL, frames: Int64, pack: RumblePack) async throws {
+        let samples = try RumbleAudio.read(url, frames: frames)
+        var limits: [Int] = []
+        let result = try await KeyboardPackRecognition.finish(
+            choice: .init(model: .rumble, language: .russian), feedback: nil,
+            recognize: {
+                _ = try RumbleEncoder.encode(
+                    samples, pack: pack,
+                    require: { limit in
+                        limits.append(limit)
+                        if limit == RumbleBudget.reserve { throw RumbleError.memory }
+                    },
+                    predict: { _, _ in
+                        Issue.record("A pressure warning during load must prevent prediction")
+                        throw RumbleError.decode
+                    })
+                return "unexpected"
+            },
+            installed: { locale in
+                #expect(locale == "ru-RU")
+                return ("Вся запись", SpeechLanguage(locale: Locale(identifier: locale), module: .speech))
+            })
+        #expect(limits == [RumbleBudget.load, RumbleBudget.reserve])
+        #expect(result.recognizer == .appleSpeech)
+        #expect(result.text == "Вся запись")
     }
 }

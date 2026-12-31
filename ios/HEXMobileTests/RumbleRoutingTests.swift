@@ -206,6 +206,36 @@ extension RumbleRoutingTests {
         }
     }
 
+    @Test func aPartialRecordingCannotReachEitherRecognizer() async throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try KeyboardPCMFile(url: url, inputSampleRate: 16_000)
+        writer.append(Data(repeating: 0, count: 32_000))
+        #expect(try writer.finish() == 16_000)
+        try await RumbleAudio.validateForRetry(url, frames: 16_000)
+        for expected: Int64 in [32_000, 128_001, Int64.max] {
+            await #expect(throws: RumbleError.incomplete) {
+                try await KeyboardPackRecognition.finish(
+                    choice: russian, feedback: nil,
+                    recognize: {
+                        _ = try RumbleAudio.read(url, frames: expected)
+                        Issue.record("Incomplete data reached the decoder")
+                        return "partial"
+                    },
+                    installed: { _ in
+                        Issue.record("Never retry a partial recording")
+                        return nil
+                    })
+            }
+        }
+        let handle = try FileHandle(forWritingTo: url)
+        try handle.truncate(atOffset: 8_000)
+        try handle.close()
+        await #expect(throws: RumbleError.incomplete) {
+            try await RumbleAudio.validateForRetry(url, frames: 16_000)
+        }
+    }
+
     @Test func failedAppleRetryKeepsTheLimitAndDoesNotExposeFrameworkText() async throws {
         do {
             _ = try await KeyboardPackRecognition.finish(

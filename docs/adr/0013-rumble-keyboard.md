@@ -46,16 +46,18 @@ For an eligible keyboard request, release the capture page after Stop,
 check the full 16 kHz mono recording and run the encoder once. Release it
 before decoding with the keyboard’s existing CPU build of transcribe.cpp.
 Require at least 48 MiB of available memory before load, 32 MiB before
-decoding and an 8 MiB reserve during generation. Reject incomplete token
-streams and repeated tails. Two consecutive interrupted loads on a build
+decoding and an 8 MiB reserve before and after Core ML prediction and
+during generation. Reject incomplete token streams and sustained loops. Two consecutive interrupted loads on a build
 pause the model. The user can reselect a language to retry.
 
 A recording belongs to one field, language and model. Preserve the Full
 Access, protected-field, English once, remote-provider and app-session
 rules from the Lite experiment. Longer clips and recoverable failures may
 retry the complete recording with installed Apple Speech in the requested
-language. Silence and cancellation end the turn. Never use the relay or hold
-a result after the field goes away.
+language. Check the writer’s frame count against the WAV length and size
+before inference and again before a retry. An incomplete recording,
+silence or cancellation ends the turn. Never use the relay or hold a
+result after the field goes away.
 
 ## Consequences
 
