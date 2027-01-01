@@ -1,7 +1,7 @@
 # Compact Ultra on an iPhone
 
 [Join ZvuKey on TestFlight](https://testflight.apple.com/join/dpqkwrCE) and
-install **1.0.0 (21)**. Builds 12 through 20 include the same optional
+install **1.0.0 (22)**. Builds 12 through 21 include the same optional
 keyboard dictation trial based on [Oleg Šelajev’s draft #22](https://github.com/gAmUssA/ZvuKey/pull/22).
 It starts disabled. Normal typing and your existing dictation choice are
 available without downloading anything.

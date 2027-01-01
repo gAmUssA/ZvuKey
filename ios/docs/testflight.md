@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 21 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
+Build 22 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 21 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 22 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 21. Confirm the next unused number before signing and keep
+   1 through 22. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=22
+   export ZVUKEY_BUILD=23
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-22.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-23.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -190,7 +190,7 @@ before sending a build. If an upload times out, repeat the API build list
 above and check the exact version and build before retrying.
 
 Xcode can create an `AWAITING_UPLOAD` record during local export.
-For build 21, the record matched the local export and had no upload date or
+For build 22, the record matched the local export and had no upload date or
 files. Fastlane then filled that same record. If you see this state, compare
 the upload ID with Xcode's private delivery log and check the [upload files](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builduploads-_id_-builduploadfiles)
 and the uploaded date. If delivery has started, check its status and the
@@ -262,17 +262,21 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 English
 
-> - In **What’s new**, tap **Try ZvuKey**. Hold English `e` and lift on `3`. Then flick down on `e` and lift. Look for `33` and two checkmarks. With **Number row** on, try `a` for `@`.
-> - In **Keyboard → Full → Placement**, turn off **Show corner hints**. In Notes, try both shortcuts again on English QWERTY. Russian and Транслит should keep their hints.
-> - With **Key flicks** on, flick down on Russian `ю` for an em dash. Hold `е` for `ё`. Turn off **Key flicks** and check that English holds still work.
-> - On iPhone Duo, turn off **One keyboard when unfolded** in ZvuKey. Type `abcdefghmm` on the cover. Open wide. Check for two space bars and tap Backspace three times. You should see `abcdefg`. Rotate and try again. If letters appear, tell us which app, layout and iOS version you used.
+> Build 22 lets you hide English corner hints and fixes a Backspace problem on iPhone Duo.
+>
+> - In What’s new, tap Try ZvuKey. Hold the English e key until the preview shows 3, then lift. Flick down on e and lift again. Look for 33 and two checkmarks. With Number row on, use a for @.
+> - In Keyboard → Full → Placement, turn off Show corner hints. Try both shortcuts again in Notes. English keys should look plain. Russian and Транслит should keep their hints.
+> - With Key flicks on, flick down on Russian ю for an em dash. Hold е to choose ё. Turn off Key flicks and check that English holds still work.
+> - On iPhone Duo, turn off One keyboard when unfolded in ZvuKey. Type abcdefghmm on the cover. Open the phone wide. Check for two space bars and tap Backspace three times. You should see abcdefg. Rotate and repeat. If Backspace types m, tell us the app, keyboard layout and iOS version. Leave out private text.
 
 Русский
 
-> - Откройте **Что нового → Уроки ZvuKey**. На английской раскладке удерживайте `e` и отпустите, когда выделится `3`. Затем смахните по `e` вниз. Должны появиться `33` и две галочки. Если включён **Ряд цифр**, попробуйте оба жеста на `a` для ввода `@`.
-> - В разделе **Клавиатура → Полная → Расположение** выключите **Показывать подсказки в углу**. Повторите оба жеста на английской раскладке в «Заметках». На русских раскладках и в режиме «Транслит» подсказки должны остаться.
-> - Включите **Смахивание по клавише**. Смахните вниз по `ю`, чтобы ввести длинное тире. Удерживайте `е`, чтобы выбрать `ё`. Выключите смахивание и проверьте, что удержание английской клавиши по-прежнему работает.
-> - На iPhone Duo выключите **Цельная клавиатура в раскрытом виде** в ZvuKey. Наберите `abcdefghmm` на внешнем экране. Раскройте телефон широким экраном к себе. Должны появиться две клавиши пробела. Трижды нажмите клавишу удаления. Должно остаться `abcdefg`. Поверните телефон и повторите проверку. Если вместо удаления появляются буквы, укажите приложение, раскладку и версию iOS.
+> В сборке 22 можно скрыть подсказки в углах английских клавиш. Ещё мы исправили ошибку с клавишей удаления на iPhone Duo.
+>
+> - Откройте «Что нового» → «Уроки ZvuKey». Удерживайте английскую e, пока не появится подсказка о вводе цифры 3, и отпустите. Затем смахните по e вниз. Должны появиться 33 и две галочки. Если включён «Ряд цифр», попробуйте оба жеста на клавише a для ввода @.
+> - В разделе «Клавиатура» → «Полная» → «Расположение» выключите «Показывать подсказки в углу». Повторите оба жеста в «Заметках». На английской раскладке подсказки должны исчезнуть, а на русских раскладках и в режиме «Транслит» остаться.
+> - Включите «Смахивание по клавише». Смахните вниз по ю, чтобы ввести длинное тире. Удерживайте е, чтобы выбрать ё. Выключите смахивание и проверьте, что удержание английской клавиши по-прежнему работает.
+> - На iPhone Duo отключите «Цельная клавиатура в раскрытом виде». Наберите abcdefghmm на внешнем экране. Раскройте телефон и держите его широким краем вниз. Проверьте, что появились две клавиши пробела. Трижды нажмите клавишу удаления. Должно остаться abcdefg. Поверните телефон и повторите проверку. Если появляется буква m, укажите приложение, раскладку и версию iOS. Не присылайте личные сообщения.
 
 ### Check download progress in build 21
 

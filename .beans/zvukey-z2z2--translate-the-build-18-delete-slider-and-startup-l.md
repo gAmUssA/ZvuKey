@@ -5,8 +5,8 @@ status: todo
 type: bug
 priority: low
 created_at: 2026-12-30T08:12:28Z
-updated_at: 2026-12-31T21:15:26Z
-parent: zvukey-qrur
+updated_at: 2027-01-01T04:46:52Z
+parent: zvukey-4jsr
 ---
 
 Comparing ios/HEXMobile/Localizable.xcstrings at build 17 and 18 showed 59 changed strings with Russian translations. Seven have no zh-Hans entry. Their English source strings are the fallback.
