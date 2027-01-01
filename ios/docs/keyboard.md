@@ -1835,15 +1835,25 @@ than 600 pt (`KeyboardLayout.liveColumn`), ✕ and ✓ at its end. Every layout 
 the same rule (measured against Apple's English split only; AZERTY, QWERTZ, Russian
 and the rest follow the rule unchecked), and every page (123, #+=). Spatial autocorrect
 reads taps as on the unsplit keyboard (`KeyboardLayout.unsplitX`), so either G is one
-key. Apple's split follows its own Split Keyboard preference, which a keyboard extension
-can't read, so ZvuKey splits whenever the Duo is in that posture (the iOS 27.2 simulator
-has Apple's off until `KeyboardShouldSplitInDefaultContext` is set). Settings › Labs ›
-Join the keyboard when unfolded (off by default, `experiments.joinKeyboardWhenUnfolded`,
-App Group) draws one joined keyboard there instead: unfoldedWide's own 41.7 pt rows on
-a 55.1 pt row pitch, 19 pt in from the keyboard's own side as unfoldedTall's keys sit
-from its screen's, with the iPhone's portrait bottom row (123 and the globe to z's
-right edge, the emoji key on x's column when the globe shows, space after them,
-return from m). Off, nothing changes.
+key. ZvuKey cannot read Apple's Split Keyboard preference. Use **ZvuKey → Keyboard
+→ Full → One keyboard when unfolded** to keep the halves together. The setting
+is off by default (`experiments.joinKeyboardWhenUnfolded` in the App Group).
+The joined layout uses the same 41.7 pt keys and 55.1 pt row pitch, a 19 pt
+side inset and the iPhone's portrait bottom row.
+
+When the Duo opens or turns, its keyboard can resize before the screen
+bounds and size classes settle. Once the keyboard has a width, it uses
+that width to choose its layout. The fixed split needs 741 pt for the two
+halves of Russian row three. The cover, the tall orientation and narrower
+windows stay joined. The inner display keeps its own row heights even if
+the previous layout reported compact height.
+
+In keyboard coordinates, the centre of Backspace at 801 pt falls on
+`m` at 951 pt. If iOS delivers a tap before the next layout pass, ZvuKey
+updates the keys to the new width before deciding which key owns the tap.
+When the keys move, ZvuKey also cancels unfinished touches and stops any
+Backspace repeat. Redrawing the same layout leaves active presses alone.
+See the [Duo checks](build-and-test.md#check-backspace-on-iphone-duo).
 
 ## iPad
 

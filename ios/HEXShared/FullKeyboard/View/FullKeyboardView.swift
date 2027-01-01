@@ -352,7 +352,9 @@ final class FullKeyboardView: UIView {
             .sink { [weak self] _ in self?.scheduleRefreshFromModel() }
             .store(in: &subscriptions)
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self]) { (view: FullKeyboardView, _) in
+        registerForTraitChanges([
+            UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self, UITraitHorizontalSizeClass.self
+        ]) { (view: FullKeyboardView, _) in
             view.applyAppearance()
             view.setNeedsLayout()
         }
@@ -431,7 +433,9 @@ final class FullKeyboardView: UIView {
     }
 
     var orientation: KeyboardOrientation {
-        orientationOverride ?? padOrientation ?? Self.orientation(for: traitCollection)
+        // Both inner layouts use full-height rows even if the cover's compact trait lingers.
+        if engine.posture == .unfoldedWide || engine.posture == .unfoldedTall { return .portrait }
+        return orientationOverride ?? padOrientation ?? Self.orientation(for: traitCollection)
     }
 
     /// On an iPad, which way up its screen is (`KeyboardPadPlacement.orientation`); nil on an iPhone.
@@ -460,14 +464,14 @@ final class FullKeyboardView: UIView {
         max(0, min(lift, bounds.height - keysHeight))
     }
 
-    /// Reads which device and posture the keyboard is on, and how far iOS set it in from the
-    /// screen's sides, from its window. The Duo's unfolded screen has regular size classes either
-    /// way up, so the size classes alone can't tell its postures apart.
+    /// The Duo has regular size classes both ways up. Use the keyboard's own width to tell them apart.
     private func syncPosture() {
         guard let screen = window?.windowScene?.screen ?? window?.screen else { return }
         let size = screen.bounds.size
-        let posture = KeyboardPosture.current(screenSize: size, isFoldable: Self.isFoldable)
-        let inset = posture == .phone ? 0 : max(0, (size.width - bounds.width) / 2)
+        let posture = KeyboardPosture.current(
+            screenSize: size, isFoldable: Self.isFoldable, keyboardWidth: bounds.width
+        )
+        let inset = posture.windowInset(screenSize: size, keyboardWidth: bounds.width)
         let phoneSize = KeyboardPhoneSize.current(screenSize: size)
         let pad = Self.isPad ? KeyboardPadPlacement.current(screenSize: size, keyboardWidth: bounds.width) : nil
         let padOrientation = pad.map { KeyboardPadPlacement.orientation(screenSize: size, placement: $0, keyboardWidth: bounds.width) }
@@ -755,11 +759,31 @@ final class FullKeyboardView: UIView {
 
     // MARK: - Layout
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { plane.cancelAllTouches() }
+        setNeedsLayout()
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // UIKit can ask for a target after resizing the input view but before laying out its keys.
+        if let input = superview as? UIInputView, input.bounds.width != bounds.width {
+            input.layoutIfNeeded()
+        }
+        if bounds.width > 0, engine.width != bounds.width || plane.bounds.width != bounds.width {
+            setNeedsLayout()
+            layoutIfNeeded()
+        }
+        return super.hitTest(point, with: event)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
-        let lift = appliedLift
+        let previous = engine.layout
+        var lift: CGFloat = 0
         engine.performBatchUpdates {
             syncPosture()
+            lift = appliedLift
             let isLandscape = orientation == .landscape
             engine.typingLog?.viewGeometry(size: bounds.size, safeArea: safeAreaInsets)
             engine.orientation = orientation
@@ -768,9 +792,14 @@ final class FullKeyboardView: UIView {
             engine.availableHeight = bounds.height - lift
         }
         engine.typingLog?.commitGeometry()
+        let layout = engine.layout
+        // A finger on Backspace can land over M when iOS widens the keyboard during a press.
+        let keysMoved = layout.width != previous.width || layout.posture != previous.posture
+            || layout.orientation != previous.orientation || layout.horizontalInset != previous.horizontalInset
+            || layout.metrics != previous.metrics
+        if keysMoved { plane.cancelAllTouches() }
         syncSpatialAutocorrect()
         plane.validateDeleteSlider()
-        let layout = engine.layout
 
         let content = CGRect(x: 0, y: lift, width: bounds.width, height: bounds.height - lift)
         plane.frame = content

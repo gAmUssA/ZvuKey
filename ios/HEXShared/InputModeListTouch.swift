@@ -40,7 +40,10 @@ extension KeyboardPosture {
     /// where Hex takes Apple's keyboard to be split.
     @MainActor static func current(in window: UIWindow?) -> KeyboardPosture? {
         guard FullKeyboardView.isFoldable else { return .phone }
-        guard let screen = window?.windowScene?.screen ?? window?.screen else { return nil }
+        guard let window else { return nil }
+        // Keep the globe's safe route if either the screen or the keyboard is already wide.
+        if window.bounds.width >= SplitGeometry.minimumDuoWidth { return .unfoldedWide }
+        let screen = window.windowScene?.screen ?? window.screen
         return current(screenSize: screen.bounds.size, isFoldable: true)
     }
 }

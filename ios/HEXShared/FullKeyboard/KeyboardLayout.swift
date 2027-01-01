@@ -159,11 +159,27 @@ nonisolated enum KeyboardPosture: Equatable, Sendable {
     /// The Duo's model identifier (the simulator's too).
     static let foldableModels: Set<String> = ["iPhone19,4"]
 
-    /// The posture for a screen of `screenSize` points (as it is turned now), on a foldable or not.
-    static func current(screenSize: CGSize, isFoldable: Bool) -> KeyboardPosture {
+    /// During a fold the keyboard can resize before the screen reports its new bounds.
+    static func current(screenSize: CGSize, isFoldable: Bool, keyboardWidth: CGFloat = 0) -> KeyboardPosture {
         guard isFoldable else { return .phone }
+        if keyboardWidth >= SplitGeometry.minimumDuoWidth { return .unfoldedWide }
         guard min(screenSize.width, screenSize.height) >= 600 else { return .cover }
+        if keyboardWidth > 0 { return .unfoldedTall }
         return screenSize.width > screenSize.height ? .unfoldedWide : .unfoldedTall
+    }
+
+    func windowInset(screenSize: CGSize, keyboardWidth: CGFloat) -> CGFloat {
+        let screenWidth: CGFloat
+        switch self {
+        case .phone: return 0
+        case .cover: screenWidth = screenSize.width
+        case .unfoldedTall: screenWidth = min(screenSize.width, screenSize.height)
+        case .unfoldedWide:
+            // The old cover screen can still be attached when the wide keyboard arrives.
+            let longerSide = max(screenSize.width, screenSize.height)
+            screenWidth = longerSide < SplitGeometry.minimumDuoWidth ? 951 : longerSide
+        }
+        return max(0, (screenWidth - keyboardWidth) / 2)
     }
 
     /// Apple splits its keyboard on the Duo unfolded and held upright (the inner screen wider
@@ -1314,6 +1330,8 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
 nonisolated struct SplitGeometry: Equatable, Sendable {
     static let keyWidth: CGFloat = 46.3
     static let gap: CGFloat = 10.7
+    /// Each half of Russian row three needs five letters and a 1.5-pitch modifier.
+    static let minimumDuoWidth = 13 * (keyWidth + gap)
     static let modifierWidth: CGFloat = 63.3
     static let layerSwitchWidth: CGFloat = 66.7
     static let smallKeyWidth: CGFloat = 40.7

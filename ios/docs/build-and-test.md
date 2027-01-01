@@ -84,6 +84,30 @@ The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
 `KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
 `ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
 
+## Check Backspace on iPhone Duo
+
+Use a fresh note with synthetic text. Keep the cursor in that note throughout
+the fold and rotation checks. In **ZvuKey → Keyboard → Full**, leave
+**One keyboard when unfolded** off.
+
+1. On the cover, type `abcdefghmm` on English QWERTY. Open the Duo wide.
+   Expect two space bars. Tap Backspace three times. The note should read
+   `abcdefg`. Tap `m` once and delete it.
+2. Rotate to the tall orientation and back. Check for one space bar when
+   tall and two when wide. Repeat the taps after switching to ZvuKey with
+   the globe and after switching between two text apps.
+3. Hold Backspace and change the keyboard width. When the keys move, repeat
+   should stop. Lift, then check that fresh taps and a fresh hold work.
+   Repeat with **Delete slider** on, and on ЙЦУКЕН beside `ю`.
+4. Turn on **One keyboard when unfolded**. The wide keyboard should stay
+   joined. Check the same keys and restore the setting. Verify the separate
+   **Keypad on both sides** choice in a number field.
+
+`KeyboardDuoTransitionTests` covers conflicting screen and keyboard sizes,
+stale touches, repeat and ordinary redraws. Simulator checks complement the
+device test. Report the app, iOS version, layout and steps if a tap goes
+astray. Leave out personal text.
+
 ## Check Quick Fix in a text editor
 
 Use synthetic text and leave the microphone off. Run `QuickFixTests`,

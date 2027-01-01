@@ -3,13 +3,17 @@
 title: TestFlight build 22 — Feedback and device checks
 status: draft
 type: milestone
+priority: normal
 created_at: 2026-12-31T21:15:26Z
-updated_at: 2026-12-31T21:15:26Z
+updated_at: 2027-01-01T03:45:20Z
 ---
 
 Use feedback from [build 21](../ios/docs/testflight.md#what-to-test-in-build-21) to choose the next beta. Build 22 is provisional. Keep App Store submission separate (zvukey-o3yw).
 
 ## Device checks
+
+- [ ] Try the [symbol shortcuts](../ios/docs/testflight.md#what-to-test-in-build-22) in the lesson and in another app. Verify the saved hint side, hidden English hints, hold and flick, Number row, Russian variants, Транслит and spoken VoiceOver (zvukey-cfe4).
+- [ ] On a physical iPhone Duo, [fold, reopen and rotate while typing](../ios/docs/build-and-test.md#check-backspace-on-iphone-duo). Verify the split returns and Backspace taps and holds never type m. Compare both choices of One keyboard when unfolded and the Delete slider (zvukey-x1sh).
 
 - [ ] In **Dictation → Russian and English**, check the progress and cancellation of a new model on Wi-Fi. Try an interrupted connection and retry. Verify the mobile-data choice without enabling it unintentionally. Check the reading in English and Russian with VoiceOver.
 - [ ] Install over build 21 on an iPhone. Include upgrades from builds 17–20. Verify existing keyboard layouts, saved models, diagnostics consent and the app model. Try Fix Layout, Undo, Russian autocorrect and Quick Fix in another app.
