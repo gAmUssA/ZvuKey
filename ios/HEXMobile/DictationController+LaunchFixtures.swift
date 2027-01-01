@@ -58,6 +58,9 @@ extension DictationController {
             controller.setWarmSession(.cold)
             controller.transcript = "Meet at ten on Thursday and bring the updated design notes."
             controller.transcriptSource = DictationSource(recognizer: .appleSpeech)
+            controller.transcriptStats = DictationStats(
+                engine: .appleSpeech, language: "en-US", seconds: 4.8, latency: .milliseconds(312)
+            )
 
         case "warm":
             controller.applyFixturePhase(.ready)

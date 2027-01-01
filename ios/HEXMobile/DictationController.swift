@@ -130,6 +130,8 @@ final class DictationController {
 
     var isModelReady = false
     var transcript = ""
+    var transcriptStats: DictationStats?
+    var activeTest: DictationTest?
     private(set) var astraStatus: AstraStatus?
     var transcriptSource = DictationSource()
     var transcriptStatus: AstraStatus? { transcriptSource.status }
@@ -633,6 +635,7 @@ final class DictationController {
 
     func clearTranscript() {
         transcriptSource = DictationSource()
+        transcriptStats = nil
         transcript = ""
         copied = false
     }
@@ -713,6 +716,8 @@ final class DictationController {
         if let keyboardJobID, keyboardJobID == capture.keyboardJobID {
             return
         }
+        activeTest?.clear()
+        activeTest = nil
         if keyboardJobID != nil {
             setKeyboardMessage(nil)
         }
@@ -891,6 +896,8 @@ final class DictationController {
     func finishRecording(allowsAstra: Bool = false, astraBlock: AstraStatus? = nil, keyboardHints: Bool = false,
                          wantsLocalFeedback: Bool = false) {
         guard case .recording(let session) = capture else { return }
+        let stopped = ContinuousClock.now
+        let test = activeTest
 
         if session.astraContext.source == .handoff { astra.clearHandoff() }
         stopMetering()
@@ -918,7 +925,7 @@ final class DictationController {
             return
         }
 
-        if keyboardJobID == nil, automaticallyKeepsMicWarm(), !warmSession.isWarm {
+        if test == nil, keyboardJobID == nil, automaticallyKeepsMicWarm(), !warmSession.isWarm {
             enableWarmSessionBookkeeping()
             startKeyboardSessionLoop()
         }
@@ -998,12 +1005,27 @@ final class DictationController {
                 }
                 let formatted = stages.formatted
                 self.recordingDuration = 0
-                self.finishFeedback(for: session, requested: wantsLocalFeedback)
-                self.transcript = formatted
-                self.transcriptSource = DictationSource(
+                let source = DictationSource(
                     status: self.astraStatus, recognizer: remote == nil ? activeTranscriber.engine.recognizer : nil,
                     relayName: session.attempt?.provider.engineName
                 )
+                let stats = DictationStats(
+                    engine: activeTranscriber.engine, language: session.language, seconds: finalDuration,
+                    latency: .now - stopped, source: source
+                )
+                if let test {
+                    let clip = await DictationTest.readClip(captureURL)
+                    guard jobGeneration == captureGeneration, activeTest === test,
+                          !Task.isCancelled, !isInBackground else { return }
+                    test.complete(text: formatted, raw: rawText, stats: stats, clip: clip)
+                    finishSuccessfulCapture()
+                    return
+                }
+                finishFeedback(for: session, requested: wantsLocalFeedback)
+                transcript = formatted
+                transcriptSource = source
+                transcriptStats = session.astraContext.source == .app && keyboardJobID == nil
+                    && !formatted.isEmpty ? stats : nil
                 session.attempt?.finish(completed: !formatted.isEmpty)
                 if keyboardJobID == nil && !formatted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     self.keyboardBridge.recordSuccessfulDictation()
@@ -1053,11 +1075,7 @@ final class DictationController {
                     )
                     self.setKeyboardMessage(nil)
                 }
-                self.refreshWarmExpiry()
-                self.transition(capture: .idle)
-                self.publishKeyboardSnapshot()
-                self.prepareDeferredLanguageIfNeeded()
-                self.resumePendingHandoffIfReady()
+                finishSuccessfulCapture()
             } catch {
                 guard !Task.isCancelled, let self, self.jobGeneration == captureGeneration else {
                     return
@@ -1103,6 +1121,14 @@ final class DictationController {
             return rawText
         }
         return await cleaner.clean(rawText) ?? rawText
+    }
+
+    private func finishSuccessfulCapture() {
+        refreshWarmExpiry()
+        transition(capture: .idle)
+        publishKeyboardSnapshot()
+        prepareDeferredLanguageIfNeeded()
+        resumePendingHandoffIfReady()
     }
 
     private func restoreAudioAfterCapture() {
@@ -1404,6 +1430,7 @@ final class DictationController {
     func handleAudioSystemEvent(_ event: AudioSystemEvent) {
         switch event {
         case .interruptionBegan:
+            activeTest?.stopPlayback()
             pendingWarmStart = nil
             setWarmSession(warmSession.suspendingForInterruption())
             if case .recording(let session) = capture {
@@ -1444,6 +1471,7 @@ final class DictationController {
             }
 
         case .routeOldDeviceUnavailable(let lostInput):
+            activeTest?.stopPlayback()
             // Only end an active recording when its input device actually went away (not an
             // output-only A2DP disconnect such as AirPods removed while recording on built-in mic).
             if case .recording(let session) = capture {
@@ -1465,6 +1493,7 @@ final class DictationController {
             }
 
         case .mediaServicesReset:
+            activeTest?.stopPlayback()
             if case .recording(let session) = capture {
                 if max(recordingDuration, session.capture.currentTime) >= Self.minCaptureDuration {
                     finishRecording()
@@ -1488,16 +1517,20 @@ final class DictationController {
         }
     }
 
+    private func finishForSystemCommand() async -> String? {
+        // Tests preserve the previous Home text. A shortcut stopping one must return neither transcript.
+        let wasTest = activeTest != nil
+        if phase == .recording {
+            finishFromApp()
+            await transcriptionTask?.value
+        }
+        return wasTest ? nil : transcript
+    }
+
     func performSystemCommand(_ command: HexSystemCommand) async -> String? {
         switch command {
         case .toggleDictation:
-            if phase == .recording {
-                finishFromApp()
-                if let task = transcriptionTask {
-                    await task.value
-                }
-                return transcript
-            }
+            if phase == .recording { return await finishForSystemCommand() }
             followDictationLanguageSetting()
             if phase == .modelRequired || isFailedPhase {
                 prepareModel()
@@ -1512,15 +1545,14 @@ final class DictationController {
             return ""
 
         case .stopDictation:
-            guard phase == .recording else { return transcript }
-            finishFromApp()
-            if let task = transcriptionTask {
-                await task.value
-            }
-            return transcript
+            return await finishForSystemCommand()
 
         case .cancelDictation:
-            cancelCurrentJob()
+            if let activeTest {
+                closeTest(activeTest)
+            } else {
+                cancelCurrentJob()
+            }
             return nil
 
         case .warmSession:

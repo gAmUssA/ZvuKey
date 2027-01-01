@@ -12,6 +12,11 @@ People who chose to start with typing see **Set up dictation**. After voice
 setup, the header shows readiness, recording or the warm microphone alongside
 the dictation controls.
 
+Tap **Stats** under a Home dictation to see its model, recording length,
+time after Stop and final text. For a replay, run a separate
+[on-device test](dictation.md#test-dictation-in-the-app) from
+**Dictation → Test dictation**. It leaves the Home transcript in place.
+
 **Try ZvuKey** opens the [practice keyboard](onboarding-and-setup.md#try-zvukey).
 **Report a problem** opens an editable [email draft](#report-a-problem).
 The four settings pages, iOS Settings, **Run setup again**,

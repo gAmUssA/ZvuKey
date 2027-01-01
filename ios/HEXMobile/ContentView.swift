@@ -209,6 +209,8 @@ struct ContentView: View {
         }
         .sheet(item: $homeSheet) { sheet in
             switch sheet {
+            case .stats:
+                DictationResultSheet(dictation: dictation, home: true)
             case .news(let release):
                 WhatsNewSheet(release: release) {
                     homeSheet = .practice(KeyboardPractice(startingAt: release.practiceLesson))
@@ -634,10 +636,28 @@ struct ContentView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let recognizer = dictation.transcriptRecognizer {
-                Text("Transcribed by \(recognizer.name)")
-                    .font(.caption)
-                    .foregroundStyle(HexTheme.textMuted)
+            if dictation.transcriptRecognizer != nil || dictation.transcriptStats != nil {
+                SettingsAdaptiveRow {
+                    if let recognizer = dictation.transcriptRecognizer {
+                        Text("Transcribed by \(recognizer.name)")
+                            .font(.caption)
+                            .foregroundStyle(HexTheme.textMuted)
+                    }
+                } control: {
+                    if dictation.transcriptStats != nil {
+                        Button { homeSheet = .stats } label: {
+                            Label("Stats", systemImage: "chart.bar.xaxis")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(HexTheme.agentBlue)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 8)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.dictation.stats")
+                    }
+                }
             }
 
             HStack(spacing: 6) {

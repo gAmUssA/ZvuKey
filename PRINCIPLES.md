@@ -4,7 +4,7 @@ These principles guide every feature, upstream merge, and tuning decision in Zvu
 
 ## 1. Local typing and voice by default
 
-- Audio stays on the iPhone by default. ZvuKey removes its capture after transcription, cancellation, or failure.
+- Audio stays on the iPhone by default. ZvuKey removes its capture file after transcription, cancellation, or failure. Only the [explicit in-app test](docs/adr/0015-in-app-dictation-test.md) keeps a replay in memory until the test closes, the app goes into the background or another capture starts.
 - [Remote dictation](ios/relay/README.md) requires a configured relay and a separate opt-in. Explain where audio goes and what the proxy may retain. Switching [providers](ios/relay/providers.md) clears prior consent. Keep credentials on the relay. Once enabled, prefer the selected provider for eligible dictations, including auto-start and shortcuts. Keep Incognito and protected fields local. Never send typed words, surrounding text or app identifiers with audio.
 - Work context requires its own opt-in. Only the relay can supply a reviewed profile. Permit a fixed message, search or post hint from eligible keyboard traits. Never use the profile as instructions or include it in diagnostics.
 - Keep relay diagnostics with the configured personal relay. Local keyboard diagnostics require separate consent and keep only the latest outcome, model, fallback reason, timing and memory available. Sharing is manual. Never include content, field IDs or device identity in reports.

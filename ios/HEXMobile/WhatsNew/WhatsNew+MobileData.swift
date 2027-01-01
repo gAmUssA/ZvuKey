@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     static let mobileData = WhatsNewRelease(version: "1.0.0", minimumBuild: 23, items: [
         WhatsNewItem(
+            symbol: "stopwatch",
+            title: "Test dictation",
+            detail: """
+            Open Dictation → Test dictation to replay a short recording and see how long the result took. \
+            Tap Stats under a Home transcript to check its timing without saving audio.
+            """
+        ),
+        WhatsNewItem(
             symbol: "antenna.radiowaves.left.and.right",
             title: "Mobile data for speech packs",
             detail: """

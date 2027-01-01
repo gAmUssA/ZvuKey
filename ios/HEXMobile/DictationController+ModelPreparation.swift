@@ -321,6 +321,7 @@ extension DictationController {
     func appMovedToBackground() {
         isInBackground = true
         hasActiveScene = false
+        if let activeTest { closeTest(activeTest) }
         multilingualDownload.appMovedToBackground()
     }
 

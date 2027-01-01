@@ -7,6 +7,41 @@ dictation language and translation, warm sessions and live dictation,
 capture, audio and the Action Button. The keyboard's own keys are in
 [keyboard.md](keyboard.md).
 
+## Test dictation in the app
+
+Open **Dictation → Test dictation** under **Speech model**. Tap **Record**,
+read the sample or say your own phrase, then tap **Stop**. The test uses the
+app’s current on-device model, even if you enabled a relay. You can use it
+without installing the keyboard or enabling keyboard reports.
+
+- **Recording** shows how long the microphone recorded. **After Stop**
+  measures the wait from stopping the recording to the final text, including
+  any cleanup, formatting or translation. Replay preparation is excluded.
+- **Engine** identifies the recognition software. **Speech model** names the
+  model that returned the words. **Dictation language** is the setting at
+  recording time. A multilingual model can recognize other languages too.
+- **Format** describes the WAV file the recorder writes. The microphone can
+  run at a different sample rate. Compare the transcript with **Play** to
+  check names, punctuation and mixed languages. When the final text changed,
+  expand **Before formatting** to see the recognizer’s original words.
+  A short wait alone says nothing about accuracy.
+
+**Record again** replaces the test. Closing the sheet or leaving the app
+discards the replay and test text. The temporary recording file is removed
+after transcription. Only the open test keeps a replay in memory. The test
+doesn’t copy text, replace your Home transcript or add a keyboard report.
+Using the Action Button to stop a test leaves its result in the window.
+Shortcuts receives no text from the test or from an earlier Home recording.
+
+After dictating on **Home**, tap **Stats** below the text to see the same
+measurements. Home doesn’t keep a replay. For a relay result the engine
+shows the provider when available and the model is marked **Not reported**.
+**Clear text** also clears the measurements.
+
+For a keyboard-only model such as TinyASR Lite or Rumble 2 Flash, use the
+[guided test](#guided-dictation-test) in **Keyboard diagnostics**. The app
+and the keyboard can use different models.
+
 ## Rumble 2 Flash
 
 Try **Rumble 2 Flash (Experimental)** for short Russian or English messages

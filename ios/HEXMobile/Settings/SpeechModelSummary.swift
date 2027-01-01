@@ -113,6 +113,7 @@ struct SpeechModelSummary: View {
     @State private var downloads = GigaAMDownloads.shared
     @State private var snapshot = KeyboardSpeechRoute.State()
     @State private var expanded = false
+    @State private var showsTest = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var routes: KeyboardSpeechRoute.State {
@@ -155,12 +156,26 @@ struct SpeechModelSummary: View {
                         openModels: openModels, close: { expanded = false }
                     )
                 }
+                SettingsDivider()
+                Button { showsTest = true } label: {
+                    SettingsLinkLabel(
+                        title: String(localized: "Test dictation"),
+                        detail: String(localized: "Record a phrase and check the response time."),
+                        icon: "waveform"
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(!dictation.canTestDictation)
+                .accessibilityIdentifier("dictation.test")
             })
             Text(footer)
                 .font(.footnote)
                 .foregroundStyle(HexTheme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
+        }
+        .sheet(isPresented: $showsTest) {
+            DictationResultSheet(dictation: dictation)
         }
         .onAppear(perform: refreshRoutes)
         .onChange(of: scenePhase) { if scenePhase == .active { refreshRoutes() } }

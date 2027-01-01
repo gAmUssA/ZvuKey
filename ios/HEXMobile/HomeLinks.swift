@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum HomeSheet: Identifiable {
+    case stats
     case acknowledgements
     case practice(KeyboardPractice)
     case report
@@ -8,6 +9,7 @@ enum HomeSheet: Identifiable {
 
     var id: String {
         switch self {
+        case .stats: "stats"
         case .acknowledgements: "acknowledgements"
         case .practice: "practice"
         case .report: "report"
