@@ -4,6 +4,53 @@ import Testing
 
 @MainActor
 struct ModelDownloadStatusTests {
+    @Test func mobileDataIsOfferedOnlyWhenItCanUnblockTheEnglishModel() {
+        typealias Download = KeyboardParakeetDownload
+        for state in [Download.State.idle, .failed("Offline")] {
+            #expect(KeyboardParakeetStatus.offersMobileData(state: state, downloaded: false, hold: .notOnWiFi))
+            #expect(!KeyboardParakeetStatus.offersMobileData(state: state, downloaded: true, hold: .notOnWiFi))
+            let holds: [Download.Hold?] = [
+                nil, .otherEngine, .notEnglish, .keyboardNotMeasured, .keyboardTooSmall, .needsSpace
+            ]
+            for hold in holds {
+                #expect(!KeyboardParakeetStatus.offersMobileData(state: state, downloaded: false, hold: hold))
+            }
+        }
+        #expect(!KeyboardParakeetStatus.offersMobileData(
+            state: .downloading(0.5), downloaded: false, hold: .notOnWiFi
+        ))
+    }
+
+    @Test func standardModelChoicesShowTheSizeWithoutImplyingWiFiIsRequired() {
+        for model in SpeechModelChoice.allCases {
+            #expect(model.detail.contains(model.downloadSize))
+            #expect(!model.detail.contains("over Wi-Fi"))
+        }
+    }
+
+    @Test func mobileDataPromptAndReleaseNotesAreLocalized() throws {
+        let release = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 23))
+        #expect(release.id == "1.0.0+23")
+        let prompts = [
+            "Wi-Fi or mobile data", "Waiting for Wi-Fi", "Parakeet Ultra is waiting for Wi-Fi.",
+            "Use mobile data (%@)", "Allows mobile data for this download only.", "Opens Dictation settings.",
+            "English only. Download size is %@.",
+            "Parakeet Ultra covers 25 European languages. You can mix Russian and English in one sentence. " +
+                "Download size is %@.",
+            "Choose Wi-Fi or mobile data.", "Tap Download to choose Wi-Fi or mobile data.",
+            "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi."
+        ] + release.items.flatMap { [$0.title.key, $0.detail.key] }
+        for locale in ["ru", "zh-Hans"] {
+            let path = try #require(Bundle.main.path(forResource: locale, ofType: "lproj"))
+            let bundle = try #require(Bundle(path: path))
+            for prompt in prompts {
+                let localized = bundle.localizedString(forKey: prompt, value: prompt, table: nil)
+                #expect(localized != prompt)
+                #expect(localized.components(separatedBy: "%@").count == prompt.components(separatedBy: "%@").count)
+            }
+        }
+    }
+
     @Test func firstTransferDoesNotSayThereAreNoDownloads() {
         let empty = ModelFileUsage(entries: [], hasUnavailableFiles: false)
         #expect(ModelFilesCard.summary(for: empty, transferring: true) == String(localized: "Downloading…"))
@@ -33,6 +80,8 @@ struct ModelDownloadStatusTests {
             String(localized: "Download timed out. Check your connection and try again."))
         #expect(ModelDownload.networkMessage(for: URLError(.dataNotAllowed)) ==
             String(localized: "This network limits downloads. Try another Wi-Fi network or allow mobile data."))
+        #expect(ModelDownload.networkMessage(for: URLError(.dataNotAllowed), cellular: true) ==
+            String(localized: "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi."))
         #expect(ModelDownload.networkMessage(for: URLError(.networkConnectionLost)) ==
             String(localized: "Download interrupted. Check your connection and try again."))
         #expect(ModelDownload.networkMessage(for: URLError(.badServerResponse)) == nil)

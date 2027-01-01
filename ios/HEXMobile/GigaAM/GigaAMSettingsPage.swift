@@ -106,6 +106,9 @@ private struct GigaAMSettingsPage: View {
             ForEach(groups) { group in
                 SettingsSectionHeader(title: group.title)
                     .accessibilityAddTraits(.isHeader)
+                if group.id == .available, !group.transferring {
+                    note("Tap Download to choose Wi-Fi or mobile data.")
+                }
                 ForEach(group.items, id: \.self) { item in
                     switch item {
                     case let .speech(model):

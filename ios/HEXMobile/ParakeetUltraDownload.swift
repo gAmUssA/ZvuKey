@@ -124,14 +124,10 @@ final class ParakeetUltraDownload {
     func connectionChanged() {
         if mayDownload() {
             if isWaitingForWiFi { start() }
-        } else if let running = task {
-            task = nil
-            running.cancel()
-            Task { [weak self] in
-                await running.value
-                guard let self, self.task == nil else { return }
-                self.waitForWiFi()
-            }
+        } else if task != nil {
+            restart()
+        } else if isFailed, failedForConnection {
+            waitForWiFi()
         }
     }
 
@@ -139,20 +135,14 @@ final class ParakeetUltraDownload {
     /// replaces is cancelled and awaited first, as `stop` does, so a late write can't land in
     /// the `.partial` file the new one resumes from.
     func restart() {
-        let running = task
-        task = nil
-        tries = 0
-        guard let running else {
-            guard mayDownload() else { return waitForWiFi() }
-            run()
-            return
-        }
+        guard let running = task else { return start() }
         running.cancel()
         task = Task { [weak self] in
             await running.value
             guard let self, !Task.isCancelled else { return }
             self.task = nil
-            self.run()
+            // Wi-Fi or the user's permission can change while the old writer finishes.
+            start()
         }
     }
 
@@ -412,7 +402,7 @@ final class ParakeetUltraDownload {
         case .failed(let message):
             message
         case .waitingForWiFi:
-            String(localized: "Downloads on Wi-Fi.")
+            String(localized: "Parakeet Ultra is waiting for Wi-Fi.")
         }
     }
 
@@ -500,11 +490,7 @@ struct MultilingualModelStatus: View {
                     .buttonStyle(MultilingualStatusButtonStyle())
                 }
                 if download.isWaitingForWiFi {
-                    Button("Use mobile data", action: useMobileData)
-                        .accessibilityIdentifier("multilingual-model-use-mobile-data")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(HexTheme.textBase)
-                        .buttonStyle(MultilingualStatusButtonStyle())
+                    SpeechModelMobileDataButton(model: .multilingual, start: useMobileData)
                 }
             }
             .padding(14)
@@ -516,7 +502,7 @@ struct MultilingualModelStatus: View {
     }
 }
 
-/// The capsule the speech model rows' actions wear (Try again, Use English, Use mobile data).
+/// The capsule the speech model rows' retry, remove and switch actions wear.
 struct MultilingualStatusButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

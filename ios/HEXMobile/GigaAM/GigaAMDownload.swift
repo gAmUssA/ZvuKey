@@ -125,7 +125,7 @@ final class GigaAMDownloads {
             } catch {
                 guard !Task.isCancelled else { return }
                 failedDownload = model
-                errorMessage = ModelDownload.networkMessage(for: error)
+                errorMessage = ModelDownload.networkMessage(for: error, cellular: cellular)
                     ?? (error as? GigaAMError)?.errorDescription ?? GigaAMError.download.errorDescription
             }
         }

@@ -189,9 +189,10 @@ extension DictationController {
         multilingualDownload.start()
     }
 
-    /// Use mobile data beside the multilingual model's "Downloads on Wi-Fi.": starts it now, on
-    /// any connection, until it is on the iPhone.
+    /// A stale tap after a model switch must not authorize a later download.
     func useMobileDataForMultilingualParakeet() {
+        guard multilingualDownload.isWaitingForWiFi, models.multilingual.isEnabled,
+              languageSettings.gigaAMChoice() == nil, !models.isUltraDownloaded else { return }
         downloadNetwork.allowMobileData(for: .multilingual)
         startMultilingualDownloadIfWanted()
     }
@@ -309,6 +310,7 @@ extension DictationController {
 
     /// Use English beside the multilingual model's status, as Settings › Dictation › Model does.
     func turnOffMultilingualParakeet() {
+        downloadNetwork.forgetMobileData(for: .multilingual)
         models.multilingual.isEnabled = false
         multilingualParakeetChanged()
     }

@@ -60,7 +60,7 @@ final class CompactUltraDownload {
                 case CompactUltraInstaller.Failure.integrity, is CleanupV3Archive.ArchiveError:
                     message = String(localized: "The encoder failed verification. Download it again.")
                 case is URLError:
-                    message = ModelDownload.networkMessage(for: error)
+                    message = ModelDownload.networkMessage(for: error, cellular: cellular)
                         ?? String(localized: "Download interrupted. Check your connection and try again.")
                 default:
                     message = String(localized:

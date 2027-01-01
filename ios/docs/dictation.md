@@ -1004,6 +1004,28 @@ mixed Dutch-English test sentences 7.5% WER against Apple Speech nl-NL's 26.9%,
 pure Dutch 0.9% (0.4%), pure English 0% (0%). Load memory, compile time and speed
 on an iPhone are unmeasured.
 
+## Using mobile data
+
+ZvuKey waits for Wi-Fi before automatically downloading Parakeet V2
+(about 464 MB) or Ultra (about 632 MB) for the keyboard. On Home or in
+**Dictation**, tap **Use mobile data** beside the waiting model. The button
+shows the full download size. Leave it alone to wait for Wi-Fi.
+
+The choice covers one model download, including retries and reopening
+ZvuKey. Installing the model, turning off its download or choosing the
+other model clears the choice. Switching models asks again. Turning on
+**Speech model in keyboard** alone does not grant permission.
+
+- For **GigaAM**, open **Dictation → Russian and English**. Tap **Download**
+  on a model and choose **Wi-Fi only** or **Allow mobile data**. Russian
+  grammar and punctuation packs offer the same choices.
+- **TinyASR Lite**, **Rumble 2 Flash** and **Compact Ultra** have separate
+  **Download on Wi-Fi** and **Use mobile data** buttons.
+- If the phone blocks mobile data, check ZvuKey's cellular access in iPhone
+  Settings or use Wi-Fi. Apple Speech language files are managed by iOS.
+
+See the [network checks](build-and-test.md#check-mobile-data-for-model-downloads).
+
 ## Speech model in keyboard (Settings › Dictation › Speech model in keyboard, iOS 26+)
 
 **Build 12 experiment.** [Compact Ultra](compact-ultra.md) is a separate,
@@ -1027,24 +1049,16 @@ to the App Group at each launch and tells ZvuKey with a Darwin notification) and
 cellular (`NWPathMonitor`, `KeyboardParakeetDownload.isUnmetered`: not cellular, even 5G that
 iOS calls not expensive under "Allow More Data on 5G", a personal hotspot or Low Data Mode),
 and 2 GB free.
-It checks at launch, whenever ZvuKey comes to the front, when such a connection returns and
-when the keyboard reports its limit. Turned on by hand (a stored true, including from
-the builds where it was off by default) it downloads at once on any connection. Until
-then the row says what it waits for: "Downloads after you first use the ZvuKey keyboard",
-"Downloads on Wi-Fi", "Downloads once the iPhone has 2 GB free", "Only for English
-dictation".
+ZvuKey checks at launch, on returning to the foreground, when the network
+changes and when the keyboard reports its limit. The row says whether
+ZvuKey is waiting for first use, Wi-Fi or space on the phone.
 
-Both of Model's downloads follow one rule (`SpeechModelDownloadNetwork`, TestFlight build
-151: Multilingual started 632 MB over mobile data the moment it was picked, while English
-waited for Wi-Fi): on Wi-Fi a picked model downloads as before; off Wi-Fi it waits, its line
-says "Downloads on Wi-Fi." and **Use mobile data** beside it starts it now. Wi-Fi coming back
-starts a waiting download by itself, and a download ZvuKey started on Wi-Fi stops where it is
-(its files resume) when Wi-Fi goes, as English's always did. Use mobile data is one
-decision for that model's download, kept in the App Group (`settings.speechModel.mobileData`)
-until it is on the iPhone: a stop, a Try again or the next launch carries on over any
-connection. Picking the other model forgets it, so that model's download asks again. Home's
-multilingual line has the same action; Home's English card opens Settings instead.
-`--simulate-cellular` makes the simulator read as off Wi-Fi. Home shows the same status under **Parakeet V2** wherever the
+`SpeechModelDownloadNetwork` keeps the selected model's name in the App Group
+under `settings.speechModel.mobileData`. A missing value means no mobile-data
+permission. If Wi-Fi drops without permission, the download pauses. Ultra
+checks the current network and permission again after the previous transfer
+has stopped writing. Its next request can resume from the partial file.
+Home shows the same status under **Parakeet V2** wherever the
 keyboard would use it (`SpeechModelHomeCard`: the switch on, an iPhone that fits, English
 and no other engine); once it's ready in the keyboard the card can be dismissed, for good. The keyboard's own dictation transcribes with Parakeet in
 the keyboard's process (`HEXKeyboard/KeyboardParakeet.swift`), with the app closed:
@@ -1094,18 +1108,17 @@ says why: after a memory warning (in that view controller, or within `reloadAfte
 it writes `shortOfMemory` rather than nothing, and a model still loaded says ready again if
 ZvuKey cleared it. Where the plan picks no model (a limit under 131 MB, another language, nothing
 downloaded) the keyboard writes nothing and ZvuKey says why from the same plan: a limit under
-131 MB says so even with the model downloaded, as a download turned on by hand skips the
-hold. The keyboard writes a reason with every `.unavailable`, before the state, so no
+131 MB says so even when an earlier installation left the model on disk. The keyboard writes a reason with every `.unavailable`, before the state, so no
 reason means the keyboard hasn't said anything since: "Downloaded. The keyboard gets it
 ready the next time it opens." The two memory causes carry their numbers where the keyboard
 measured them, whole megabytes rounded down, and stay on the iPhone: "This iPhone's keyboard
 has 118 MB; the model needs 131 MB, …" (the limit it records at each open) and "The keyboard
 had 41 MB free when it last opened; loading the model needs 58 MB, …" (`keyboardStateFree`,
 written with `shortOfMemory` by the budget check, not after a memory warning); without them
-the same words without numbers. A switch turned on by hand downloads at once on any
-connection and whatever space is free, but never where the keyboard measured under 131 MB
-(`KeyboardParakeetDownload.downloads`); before the keyboard has ever opened it still
-downloads at once. Where English's model is on the iPhone and the keyboard is too small for
+the same words without numbers. Manually enabling the model can skip the
+initial keyboard measurement and automatic storage checks. The network rule
+and a measured keyboard limit below 131 MB still apply.
+Where English's model is on the iPhone and the keyboard is too small for
 it, the line offers **Remove (464 MB)** (the folder's size on disk), which deletes it as
 turning the switch off does, with the switch left on; never by itself, not while ZvuKey
 dictates with that model, and not for Multilingual, which ZvuKey dictates with too. Dictating in another

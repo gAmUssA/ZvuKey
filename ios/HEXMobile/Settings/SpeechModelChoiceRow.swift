@@ -17,16 +17,23 @@ enum SpeechModelChoice: String, CaseIterable, Hashable {
     }
 
     @MainActor
+    var downloadSize: String {
+        switch self {
+        case .english: KeyboardParakeetDownload.format(KeyboardParakeetDownload.bytes)
+        case .multilingual: ParakeetUltraTranscriber.downloadSize
+        }
+    }
+
+    @MainActor
     var detail: String {
         switch self {
         case .english:
-            let size = KeyboardParakeetDownload.format(KeyboardParakeetDownload.bytes)
-            return String(localized: "English only. Download size over Wi-Fi is \(size).")
+            String(localized: "English only. Download size is \(downloadSize).")
         case .multilingual:
-            return String(localized: """
-                Parakeet Ultra covers 25 European languages. You can mix Russian and English \
-                in one sentence. Download size over Wi-Fi is \(ParakeetUltraTranscriber.downloadSize).
-                """)
+            String(localized: """
+            Parakeet Ultra covers 25 European languages. You can mix Russian and English \
+            in one sentence. Download size is \(downloadSize).
+            """)
         }
     }
 
@@ -41,7 +48,14 @@ enum SpeechModelChoice: String, CaseIterable, Hashable {
         SpeechModelDownloadNetwork.shared.forgetMobileData()
         MultilingualParakeetSettings().isEnabled = self == .multilingual
         DictationController.shared.multilingualParakeetChanged()
-        DictationController.shared.startKeyboardParakeetDownloadIfWanted()
+        if self == .english {
+            DictationController.shared.startKeyboardParakeetDownloadIfWanted()
+        } else {
+            Task {
+                guard Self.current == .multilingual else { return }
+                await KeyboardParakeetDownload.shared.stop()
+            }
+        }
     }
 }
 
@@ -69,10 +83,33 @@ extension SpeechModelChoice {
     }
 }
 
-/// The model picker describes the download before the user changes models.
-struct SpeechModelChoiceRow: View {
+struct SpeechModelMobileDataButton: View {
+    let model: SpeechModelChoice
+    let start: () -> Void
+
+    var body: some View {
+        Button(action: start) {
+            Label("Use mobile data (\(model.downloadSize))", systemImage: "antenna.radiowaves.left.and.right")
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .foregroundStyle(HexTheme.agentBlue)
+                .background(HexTheme.agentBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Allows mobile data for this download only.")
+        .accessibilityIdentifier(model == .english
+            ? "keyboard-parakeet-use-mobile-data" : "multilingual-model-use-mobile-data")
+    }
+}
+
+struct SpeechModelChoiceRow<Status: View>: View {
     let choice: SpeechModelChoice
     let onSelect: (SpeechModelChoice) -> Void
+    @ViewBuilder var status: Status
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -84,6 +121,7 @@ struct SpeechModelChoiceRow: View {
                     onSelect: onSelect
                 )
             }
+            status
             Text(choice.detail)
                 .font(.subheadline)
                 .foregroundStyle(HexTheme.textMuted)

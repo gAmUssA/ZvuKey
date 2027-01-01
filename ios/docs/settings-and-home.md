@@ -26,9 +26,10 @@ setup sheet shows (and ZvuKey is active), Home reads the setup state once a seco
 (`KeyboardSetupMonitor.refresh`), as well as when ZvuKey comes to the foreground and when the
 keyboard reports Full Access, so a change made with ZvuKey still in front (the keyboard's Allow
 Paste flag in one of ZvuKey's own fields, a keyboard added from Settings beside ZvuKey in iPad
-Split View) shows within a second; on a Settings page it doesn't run. Home's speech model
-card opens Settings › Dictation at Speech model in keyboard; the page opened from Home's
-list starts at the top.
+Split View) shows within a second. On a Settings page it doesn't run. Tap the
+Parakeet V2 heading on Home to open **Dictation → Speech model in keyboard**.
+When a model waits for Wi-Fi, **Use mobile data** on Home starts that download
+without opening Settings. The button shows the download size.
 
 In a wide window (a regular width: the iPhone Duo unfolded, an iPad) Home is two columns
 from the top: the header, Dictate, its transcript and model cards on the left; the four pages
@@ -48,14 +49,18 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   Expanding the list never changes your selection or starts a download.
   The line below says whether speech stays on the iPhone. Home shows the
   model and where it runs under **Dictation**.
+  **Speech model in keyboard** sits just below the summary. On iPhones with
+  6 GB or more, pick Parakeet V2 or Parakeet Ultra. Download progress and the
+  [mobile data option](dictation.md#using-mobile-data) sit below the picker.
   **Style and language** has Style, Dictation language,
   [English only](dictation.md#english-only) and Translate what I say.
   [Keyboard diagnostics](dictation.md#keyboard-diagnostics) lets you keep,
   clear or share a report about the latest local keyboard recording. You
   can leave it off and still use [English once](dictation.md#english-once).
   **Models and downloads**, after Microphone, has
-  [Russian and English](dictation.md#russian-and-english-on-device) and Speech
-  model in keyboard. Compact Ultra is last, under **Experiments**. The Russian and English page (`settings-dictation-gigaam`,
+  [Russian and English](dictation.md#russian-and-english-on-device), TinyASR Lite
+  and Rumble 2 Flash. Compact Ultra is last, under **Experiments**.
+  The Russian and English page (`settings-dictation-gigaam`,
   or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
   for each state its status card explains; `settings-dictation-speech-<state>` shows
   the same states on Dictation) groups both speech models and the optional
@@ -79,9 +84,7 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   switch while it's on: its list, then the **Word replacements** and **Words file** rows,
   and **Undo last import** while an import can still be undone; see
   [dictation.md](dictation.md#word-replacements-and-zvukey-words-files-settings--dictation--custom-vocabulary));
-  Keep mic warm and Microphone; and Speech model in keyboard, then **Model** with **Parakeet V2** (the
-  default) or **Parakeet Ultra** (`SpeechModelChoice`, from Experiments until 2026-11-24, on
-  iPhones with 6 GB or more), with what the picked one means and its status below.
+  Keep mic warm and Microphone.
 - **Keyboard:** Keyboard, **Full** (the default) or **Dictation bar** (stored
   as `FullKeyboardSettings.isEnabled`, App Group key `experiments.fullKeyboard`
   from when the full keyboard was an experiment: unset or true is Full, false

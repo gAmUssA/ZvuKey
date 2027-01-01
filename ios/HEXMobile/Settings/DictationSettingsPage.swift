@@ -57,34 +57,30 @@ struct DictationSettingsPage: View {
             if keyboardParakeetFits {
                 SettingsDivider()
 
-                SpeechModelChoiceRow(choice: speechModel) { choice in
-                    choice.select()
-                    withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
-                        speechModel = SpeechModelChoice.current
+                SpeechModelChoiceRow(choice: speechModel, onSelect: selectSpeechModel) {
+                    if speechModel == .multilingual {
+                        MultilingualModelStatus(
+                            download: dictation.multilingualDownload,
+                            retry: dictation.retryMultilingualParakeet,
+                            turnOff: { selectSpeechModel(.english) },
+                            useMobileData: dictation.useMobileDataForMultilingualParakeet
+                        )
+                    }
+                    if keyboardParakeet {
+                        KeyboardParakeetStatus(
+                            download: KeyboardParakeetDownload.shared,
+                            multilingual: speechModel == .multilingual
+                        )
                     }
                 }
-
-                if speechModel == .multilingual {
-                    MultilingualModelStatus(
-                        download: dictation.multilingualDownload,
-                        retry: { dictation.retryMultilingualParakeet() },
-                        turnOff: { SpeechModelChoice.english.select(); speechModel = .english },
-                        useMobileData: { dictation.useMobileDataForMultilingualParakeet() }
-                    )
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-                }
             }
+        }
+    }
 
-            if keyboardParakeet {
-                KeyboardParakeetStatus(
-                    download: KeyboardParakeetDownload.shared,
-                    multilingual: speechModel == .multilingual,
-                    offersMobileData: true
-                )
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-            }
+    private func selectSpeechModel(_ choice: SpeechModelChoice) {
+        choice.select()
+        withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
+            speechModel = SpeechModelChoice.current
         }
     }
 
@@ -92,6 +88,17 @@ struct DictationSettingsPage: View {
         SettingsPageScaffold(title: "Dictation", startsAt: opensAtSpeechModel ? Self.speechModelRow : nil) {
             SettingsSectionHeader(title: "Speech model")
             SpeechModelSummary(dictation: dictation, refresh: revision) { showsModels = true }
+
+            Group {
+                if dictation.speechDeferred {
+                    SpeechSetupPrompt { dictation.prepareModel() }
+                } else if dictation.englishOnly || dictation.engine.isGigaAM {
+                    SpeechModelNote(dictation: dictation)
+                } else {
+                    keyboardSpeechSettings
+                }
+            }
+            .id(Self.speechModelRow)
 
             SettingsSectionHeader(title: "Style and language")
             SettingsCard {
@@ -327,17 +334,6 @@ struct DictationSettingsPage: View {
             SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
             SettingsCard { KeyboardPackRow(dictation: dictation, download: .tiny, identifier: "dictation.tinyASR") }
             SettingsCard { KeyboardPackRow(dictation: dictation, download: .rumble, identifier: "dictation.rumble") }
-
-            Group {
-                if dictation.speechDeferred {
-                    SpeechSetupPrompt { dictation.prepareModel() }
-                } else if dictation.englishOnly || dictation.engine.isGigaAM {
-                    SpeechModelNote(dictation: dictation)
-                } else {
-                    keyboardSpeechSettings
-                }
-            }
-            .id(Self.speechModelRow)
 
             if CompactUltraModel.included {
                 SettingsSectionHeader(title: "Experiments")

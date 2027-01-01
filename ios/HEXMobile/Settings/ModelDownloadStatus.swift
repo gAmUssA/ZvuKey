@@ -148,6 +148,7 @@ struct ModelDownloadButton: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel(Text("Download \(name), \(size)"))
+        .accessibilityHint("Choose Wi-Fi or mobile data.")
     }
 }
 

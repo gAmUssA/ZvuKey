@@ -18,6 +18,23 @@ struct ModelDownloadTests {
         )
     }
 
+    @Test(arguments: [false, true])
+    func appliesTheChosenNetworkToEachTransfer(cellular: Bool) async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ModelResponse.self]
+        configuration.allowsCellularAccess = !cellular
+        configuration.allowsExpensiveNetworkAccess = !cellular
+        configuration.allowsConstrainedNetworkAccess = !cellular
+        let source = try #require(URL(string: "https://model.invalid/chunks"))
+        try await ModelDownload.fetch(
+            source: source, size: 524_288, cellular: cellular, configuration: configuration,
+            progress: { _ in }, install: { _ in }
+        )
+        #expect(configuration.allowsCellularAccess == cellular)
+        #expect(configuration.allowsExpensiveNetworkAccess == cellular)
+        #expect(configuration.allowsConstrainedNetworkAccess == cellular)
+    }
+
     @Test func reportsIntermediateProgressBeforeInstallation() async throws {
         let updates = Mutex<[Double]>([])
         let installed = Mutex<URL?>(nil)

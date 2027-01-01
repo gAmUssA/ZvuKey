@@ -1,6 +1,246 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Wi-Fi or mobile data" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi или сотовая сеть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi 或蜂窝数据"
+          }
+        }
+      }
+    },
+    "Waiting for Wi-Fi" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание Wi-Fi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 Wi-Fi"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra is waiting for Wi-Fi." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra ждёт Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra 正在等待 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "Use mobile data (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по сотовой сети (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用蜂窝数据（%@）"
+          }
+        }
+      }
+    },
+    "Allows mobile data for this download only." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешает использовать сотовую сеть только для этой загрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅允许这次下载使用蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Opens Dictation settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает настройки диктовки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开听写设置。"
+          }
+        }
+      }
+    },
+    "English only. Download size is %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только английская речь. Размер загрузки — %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅支持英语。下载大小为 %@。"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra covers 25 European languages. You can mix Russian and English in one sentence. Download size is %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra поддерживает 25 европейских языков. Можно говорить по-русски и по-английски в одной фразе. Размер загрузки — %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra 支持 25 种欧洲语言，一句话里可以混用俄语和英语。下载大小为 %@。"
+          }
+        }
+      }
+    },
+    "Tap Download to choose Wi-Fi or mobile data." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Загрузить», чтобы выбрать Wi-Fi или сотовую сеть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点「下载」，选择 Wi-Fi 或蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Choose Wi-Fi or mobile data." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите Wi-Fi или сотовую сеть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Wi-Fi 或蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В настройках iPhone разрешите ZvuKey использовать сотовые данные или подключитесь к Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 iPhone 设置中允许 ZvuKey 使用蜂窝数据，或切换到 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "Download without Wi-Fi" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка без Wi-Fi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需 Wi-Fi 也能下载"
+          }
+        }
+      }
+    },
+    "When Parakeet is waiting for Wi-Fi, tap Use mobile data on Home or in Dictation. The button shows the model size. Your choice applies only to that download." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если Parakeet ждёт подключения к Wi-Fi, нажмите «Загрузить по сотовой сети» на главном экране или в разделе «Диктовка». На кнопке указан размер модели. Разрешение действует только для этой загрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 Parakeet 等待 Wi-Fi 时，在首页或「听写」中轻点「使用蜂窝数据」。按钮会显示模型大小。此选择仅适用于本次下载。"
+          }
+        }
+      }
+    },
+    "Choose how to download GigaAM" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как загрузить GigaAM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择如何下载 GigaAM"
+          }
+        }
+      }
+    },
+    "In Dictation → Russian and English, tap Download and choose Wi-Fi only or Allow mobile data." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» → «Русский и английский» нажмите «Загрузить» и выберите «Только Wi-Fi» или «Разрешить сотовые данные»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「听写」→「俄语和英语」中轻点「下载」，然后选择「仅限无线局域网」或「允许使用蜂窝数据」。"
+          }
+        }
+      }
+    },
     "Lift to type “%@”" : {
       "localizations" : {
         "ru" : {
