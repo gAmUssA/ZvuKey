@@ -44,8 +44,8 @@ The experiment sends no speech to GitHub.
    and remote dictation if available.
 3. Enable **Speech model in keyboard**. Under **Model**, select
    **Parakeet Ultra** and let it finish downloading.
-4. Open **Compact Ultra** in Dictation. Choose **Download on Wi-Fi
-   (605 MB)** or explicitly allow mobile data. Keep the app open. When
+4. Open **Compact Ultra** in Dictation. Choose [Wi-Fi or mobile data](dictation.md#using-mobile-data)
+   for the 605 MB encoder. Keep the app open. When
    installation finishes, turn on **Use Compact Ultra**. Installation
    alone leaves it off.
 5. End any active microphone session in ZvuKey. In an ordinary Notes

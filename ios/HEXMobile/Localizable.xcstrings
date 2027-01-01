@@ -1,6 +1,326 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Wi-Fi or mobile data" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi или сотовая сеть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi 或蜂窝数据"
+          }
+        }
+      }
+    },
+    "Waiting for Wi-Fi" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание Wi-Fi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 Wi-Fi"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra is waiting for Wi-Fi." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra ждёт Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra 正在等待 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "Use mobile data (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по сотовой сети (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用蜂窝数据（%@）"
+          }
+        }
+      }
+    },
+    "Allows mobile data for this download only." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешает использовать сотовую сеть только для этой загрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅允许这次下载使用蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Opens Dictation settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает настройки диктовки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开听写设置。"
+          }
+        }
+      }
+    },
+    "English only. Download size is %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только английская речь. Размер загрузки — %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅支持英语。下载大小为 %@。"
+          }
+        }
+      }
+    },
+    "Parakeet Ultra covers 25 European languages. You can mix Russian and English in one sentence. Download size is %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra поддерживает 25 европейских языков. Можно говорить по-русски и по-английски в одной фразе. Размер загрузки — %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parakeet Ultra 支持 25 种欧洲语言，一句话里可以混用俄语和英语。下载大小为 %@。"
+          }
+        }
+      }
+    },
+    "Choose Wi-Fi or mobile data." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите Wi-Fi или сотовую сеть."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Wi-Fi 或蜂窝数据。"
+          }
+        }
+      }
+    },
+    "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В настройках iPhone разрешите ZvuKey использовать сотовые данные или подключитесь к Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 iPhone 设置中允许 ZvuKey 使用蜂窝数据，或切换到 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "When Parakeet is waiting for Wi-Fi, tap Use mobile data on Home or in Dictation. The button shows the model size. Your choice applies only to that download." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если Parakeet ждёт подключения к Wi-Fi, нажмите «Загрузить по сотовой сети» на главном экране или в разделе «Диктовка». На кнопке указан размер модели. Разрешение действует только для этой загрузки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 Parakeet 等待 Wi-Fi 时，在首页或「听写」中轻点「使用蜂窝数据」。按钮会显示模型大小。此选择仅适用于本次下载。"
+          }
+        }
+      }
+    },
+    "Use mobile data once" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по сотовой сети один раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅此次使用蜂窝数据"
+          }
+        }
+      }
+    },
+    "Allow cellular downloads" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить загрузки по сотовой сети"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许使用蜂窝数据下载"
+          }
+        }
+      }
+    },
+    "For new GigaAM, TinyASR Lite, Rumble and Compact Ultra downloads. Data charges may apply." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для новых загрузок GigaAM, TinyASR Lite, Rumble и Compact Ultra. Оператор может взимать плату за трафик."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于新开始的 GigaAM、TinyASR Lite、Rumble 和 Compact Ultra 下载。可能产生流量费用。"
+          }
+        }
+      }
+    },
+    "Download on Wi-Fi (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по Wi-Fi (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Wi-Fi 下载（%@）"
+          }
+        }
+      }
+    },
+    "Retry on Wi-Fi (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить по Wi-Fi (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Wi-Fi 重试（%@）"
+          }
+        }
+      }
+    },
+    "Try again (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试（%@）"
+          }
+        }
+      }
+    },
+    "Mobile data for speech packs" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка моделей по сотовой сети"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用蜂窝数据下载语音包"
+          }
+        }
+      }
+    },
+    "Tap Use mobile data once under a speech pack. To save the choice for GigaAM, TinyASR Lite, Rumble and Compact Ultra, turn on Allow cellular downloads in Dictation → Models and downloads." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Загрузить по сотовой сети один раз» под нужной моделью. Чтобы запомнить выбор для GigaAM, TinyASR Lite, Rumble и Compact Ultra, включите «Разрешить загрузки по сотовой сети» в разделе «Диктовка» → «Модели и загрузки»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点语音包下方的「仅此次使用蜂窝数据」。如需为 GigaAM、TinyASR Lite、Rumble 和 Compact Ultra 记住此选择，请在「听写」→「模型与下载」中打开「允许使用蜂窝数据下载」。"
+          }
+        }
+      }
+    },
+    "Parakeet downloads" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка Parakeet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 Parakeet"
+          }
+        }
+      }
+    },
     "Lift to type “%@”" : {
       "localizations" : {
         "ru" : {

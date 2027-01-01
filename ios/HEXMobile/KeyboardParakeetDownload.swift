@@ -95,9 +95,7 @@ final class SpeechModelDownloadNetwork {
 /// Settings › Dictation › Speech model in keyboard: gets Parakeet V2 into the App Group for the keyboard,
 /// with FluidAudio's download (each file resumes from its `.partial`), at launch, whenever Hex
 /// comes back to the front, on Wi-Fi coming back and once the keyboard measured its memory,
-/// until every file is there. By itself only where the keyboard would use it (`hold`), on Wi-Fi
-/// or after Use mobile data (`SpeechModelDownloadNetwork`); turned on by hand, at once on any
-/// connection.
+/// until every file is there. Turning on the keyboard model does not opt into mobile data.
 @MainActor
 @Observable
 final class KeyboardParakeetDownload {
@@ -184,7 +182,8 @@ final class KeyboardParakeetDownload {
             plan: KeyboardParakeetPlan.current(),
             unmetered: network.isUnmetered,
             freeBytes: Self.freeBytes(),
-            mobileData: network.usesMobileData(for: .english)
+            mobileData: network.usesMobileData(for: .english),
+            manuallyEnabled: KeyboardParakeetSettings().isTurnedOnByHand
         )
     }
 
@@ -195,30 +194,32 @@ final class KeyboardParakeetDownload {
         plan: KeyboardParakeetPlan,
         unmetered: Bool?,
         freeBytes: Int64?,
-        mobileData: Bool = false
+        mobileData: Bool = false,
+        manuallyEnabled: Bool = false
     ) -> Hold? {
         switch plan {
         case .twoLanguage, .multilingual:
             return .otherEngine
         case .notEnglish:
             return .notEnglish
-        case .unmeasured:
+        case .unmeasured where !manuallyEnabled:
             return .keyboardNotMeasured
         case .tooSmall:
             return .keyboardTooSmall
-        case .off, .awaitingV2Download, .awaitingV2DownloadUsingUltra, .readyV2:
+        case .off, .unmeasured, .awaitingV2Download, .awaitingV2DownloadUsingUltra, .readyV2:
             guard unmetered == true || mobileData else { return .notOnWiFi }
             if let freeBytes, freeBytes < freeSpaceNeeded { return .needsSpace }
             return nil
         }
     }
 
-    /// Turned on by hand: at once, on any connection and whatever space is free, but never
-    /// where the keyboard measured that it can't use it (`keyboardTooSmall`), so not again
-    /// after Remove there either; before the keyboard has measured anything, still at once.
-    /// Otherwise only with nothing holding it.
+    /// A manual start can skip the automatic storage and first-use checks, never network consent.
     nonisolated static func downloads(turnedOnByHand: Bool, hold: Hold?) -> Bool {
-        turnedOnByHand ? hold != .keyboardTooSmall : hold == nil
+        switch hold {
+        case nil: true
+        case .keyboardNotMeasured, .needsSpace: turnedOnByHand
+        case .otherEngine, .notEnglish, .keyboardTooSmall, .notOnWiFi: false
+        }
     }
 
     /// Whether a connection lets the download start by itself: up, not expensive (a personal
@@ -265,7 +266,7 @@ final class KeyboardParakeetDownload {
               !isDownloaded else {
             return false
         }
-        if !settings.isTurnedOnByHand { watch() }
+        watch()
         return Self.downloads(turnedOnByHand: settings.isTurnedOnByHand, hold: hold)
     }
 
@@ -321,6 +322,7 @@ final class KeyboardParakeetDownload {
 
     /// Use mobile data on the line that says it downloads on Wi-Fi: starts now, on any connection.
     func useMobileData() {
+        guard !isDownloaded, hold == .notOnWiFi, KeyboardParakeetSettings().isOn else { return }
         SpeechModelDownloadNetwork.shared.allowMobileData(for: .english)
         DictationController.shared.startKeyboardParakeetDownloadIfWanted()
     }
@@ -351,9 +353,11 @@ final class KeyboardParakeetDownload {
     private func networkChanged(_ unmetered: Bool) {
         if unmetered {
             DictationController.shared.startKeyboardParakeetDownloadIfWanted()
-        } else if task != nil, !KeyboardParakeetSettings().isTurnedOnByHand,
-                  !SpeechModelDownloadNetwork.shared.usesMobileData(for: .english) {
-            Task { await stop() }
+        } else if task != nil {
+            Task { [weak self] in
+                guard !SpeechModelDownloadNetwork.shared.mayDownload(.english) else { return }
+                await self?.stop()
+            }
         }
     }
 }
@@ -381,6 +385,7 @@ extension DictationController {
     /// Hex itself dictates with it. Remove, where the keyboard can't use it, does the same with
     /// the switch left on; `startIfWanted` then never downloads it again there.
     func deleteKeyboardParakeet() {
+        downloadNetwork.forgetMobileData(for: .english)
         Task {
             await KeyboardParakeetDownload.shared.stop {
                 // Hex may have picked Parakeet V2 while the download stopped.
@@ -408,8 +413,14 @@ struct KeyboardParakeetStatus: View {
     var framed = true
     /// About the multilingual model (Settings › Dictation › Model) rather than English's.
     var multilingual = false
-    /// Use mobile data beside "Downloads on Wi-Fi." (Settings; Home's card opens Settings).
-    var offersMobileData = false
+
+    static func offersMobileData(
+        state: KeyboardParakeetDownload.State, downloaded: Bool, hold: KeyboardParakeetDownload.Hold?
+    ) -> Bool {
+        guard !downloaded, hold == .notOnWiFi else { return false }
+        if case .downloading = state { return false }
+        return true
+    }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 2)) { context in
@@ -424,10 +435,15 @@ struct KeyboardParakeetStatus: View {
                         ProgressView(value: fraction)
                             .tint(HexTheme.textBase)
                     }
-                    if case .failed = download.state {
+                    if !multilingual, Self.offersMobileData(
+                        state: download.state, downloaded: download.isDownloaded, hold: download.hold
+                    ) {
+                        SpeechModelMobileDataButton(model: .english, start: download.useMobileData)
+                    } else if !multilingual, case .failed = download.state {
                         Button("Try again") { download.retry() }
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(HexTheme.textBase)
+                            .foregroundStyle(HexTheme.agentBlue)
+                            .frame(minHeight: 44)
                             .accessibilityIdentifier("keyboard-parakeet-try-again")
                     }
                     // Only beside a load that failed, which the keyboard doesn't try again in that
@@ -459,14 +475,6 @@ struct KeyboardParakeetStatus: View {
                         .foregroundStyle(HexTheme.textBase)
                         .buttonStyle(MultilingualStatusButtonStyle())
                         .accessibilityIdentifier("keyboard-parakeet-remove")
-                    }
-                    if offersMobileData, !multilingual, download.state == .idle, !download.isDownloaded,
-                       download.hold == .notOnWiFi {
-                        Button("Use mobile data") { download.useMobileData() }
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(HexTheme.textBase)
-                            .buttonStyle(MultilingualStatusButtonStyle())
-                            .accessibilityIdentifier("keyboard-parakeet-use-mobile-data")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -643,7 +651,7 @@ struct KeyboardParakeetStatus: View {
         case .keyboardNotMeasured:
             String(localized: "Downloads after you first use the ZvuKey keyboard.")
         case .notOnWiFi:
-            String(localized: "Downloads on Wi-Fi.")
+            String(localized: "Waiting for Wi-Fi")
         case .needsSpace:
             String(localized: "Downloads once the iPhone has \(KeyboardParakeetDownload.format(KeyboardParakeetDownload.freeSpaceNeeded)) free.")
         case .keyboardTooSmall, .otherEngine, nil:
@@ -653,7 +661,7 @@ struct KeyboardParakeetStatus: View {
 }
 
 /// Home's card about Speech model in keyboard: what it is, then where its download stands in
-/// the status lines Settings › Dictation shows; a tap opens that page. Only where the keyboard
+/// the status lines Settings › Dictation shows. The header opens that page. Only where the keyboard
 /// would use it (the switch on, an iPhone that fits, none of the holds that mean it never
 /// will); once it's ready it can be dismissed, and a dismissed card never comes back.
 struct SpeechModelHomeCard: View {
@@ -712,26 +720,12 @@ struct SpeechModelHomeCard: View {
     private func card(ready: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "waveform")
-                    .font(.body)
-                    .foregroundStyle(HexTheme.textMuted)
-                    .padding(.top, 1)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(DictationRecognizer.parakeetV2.name)
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(HexTheme.textBase)
-                    Text("English dictation, right in the keyboard.")
-                        .font(.footnote)
-                        .foregroundStyle(HexTheme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
+                Button(action: open) {
+                    header(ready: ready)
                 }
-                Spacer(minLength: 4)
-                if !ready {
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(HexTheme.textMuted)
-                        .frame(width: 28, height: 28)
-                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("speech-model-card")
+                .accessibilityHint("Opens Dictation settings.")
                 if ready {
                     Button {
                         Self.dismiss()
@@ -755,11 +749,32 @@ struct SpeechModelHomeCard: View {
             Color.white.opacity(0.055),
             in: RoundedRectangle(cornerRadius: 14, style: .continuous)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .onTapGesture(perform: open)
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: Text("Dictation"), open)
-        .accessibilityIdentifier("speech-model-card")
+    }
+
+    private func header(ready: Bool) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "waveform")
+                .font(.body)
+                .foregroundStyle(HexTheme.textMuted)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(DictationRecognizer.parakeetV2.name)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(HexTheme.textBase)
+                Text("English dictation, right in the keyboard.")
+                    .font(.footnote)
+                    .foregroundStyle(HexTheme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            if !ready {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(HexTheme.textMuted)
+                    .frame(width: 28, height: 28)
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }

@@ -1121,7 +1121,7 @@ final class KeyboardBridgeTests: XCTestCase {
 
         let view = keyboard(FixtureTextTarget(text: ""))
         XCTAssertEqual(view.modelNotice, KeyboardStripNotice(
-            title: "Parakeet V2", detail: "Downloads in ZvuKey on Wi-Fi", button: "Open ZvuKey", dismissible: true
+            title: "Parakeet V2", detail: "Wi-Fi or mobile data", button: "Open ZvuKey", dismissible: true
         ))
         view.stripView.onOpenNotice?()
         XCTAssertEqual(opened, [KeyboardParakeetNotice.opensHex])

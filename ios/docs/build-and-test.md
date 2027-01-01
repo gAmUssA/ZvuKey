@@ -85,6 +85,36 @@ The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
 `KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
 `ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
 
+## Check mobile data for model downloads
+
+Use a disposable simulator for the two waiting screens. Launch the debug app
+with `--snap-state settings-dictation-model-english-waiting --simulate-cellular`
+and repeat with `settings-dictation-model-multilingual-waiting`. Check the
+model, download size and **Use mobile data** in Dictation and on Home.
+The simulation changes the connection report only. Allowing a download can
+still fetch real files. Use the network fixtures in `DictationControllerTests`,
+`ModelDownloadTests` and `SpeechModelIsolationTests` for offline checks.
+
+On an eligible iPhone, use a data plan that permits the displayed size.
+
+1. With Wi-Fi off and no earlier permission, open a waiting Parakeet
+   model. Verify that turning **Speech model in keyboard** off and on
+   does not authorize cellular data. Turning it off can remove the English
+   model, so use a test device.
+2. On Home, tap **Use mobile data**. Check that only the displayed model
+   starts. Switch models. The new download should wait for its own permission.
+3. Start Ultra on Wi-Fi, switch Wi-Fi off, then restore it or allow mobile
+   data. Check that it resumes, including after a quick network change.
+4. On GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra, start with
+   **Allow cellular downloads** off. Verify **Download on Wi-Fi** waits or
+   fails off Wi-Fi. Choose **Use mobile data once** and cancel. The switch
+   should stay off and the retry should offer both choices.
+5. Turn the switch on, close the app and reopen a different pack. Check
+   that **Download** permits cellular data. Choose **Wi-Fi only** and verify
+   the switch stays on. Turn it off again. Verify automatic Parakeet
+   downloads still require their own permission. If iOS restricts cellular
+   access for ZvuKey, confirm the app explains where to check it.
+
 ## Check Backspace on iPhone Duo
 
 Use a fresh note with synthetic text. Keep the cursor in that note throughout

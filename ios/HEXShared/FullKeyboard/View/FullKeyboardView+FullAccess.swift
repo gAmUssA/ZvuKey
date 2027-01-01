@@ -116,7 +116,7 @@ extension FullKeyboardView {
         guard showsModelNotice, !isDictating else { return nil }
         return KeyboardStripNotice(
             title: DictationRecognizer.parakeetV2.name,
-            detail: String(localized: "Downloads in ZvuKey on Wi-Fi"),
+            detail: String(localized: "Wi-Fi or mobile data"),
             button: String(localized: "Open ZvuKey"),
             dismissible: true
         )

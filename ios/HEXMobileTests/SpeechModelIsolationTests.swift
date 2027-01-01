@@ -43,6 +43,48 @@ final class SpeechModelIsolationTests: XCTestCase {
         XCTAssertEqual(models.ultraTransfers, 0)
     }
 
+    func testMobileConsentStartsOnlyTheWaitingUltraTransferAndEndsWhenSwitchingBack() async throws {
+        let network = models.environment.network
+        network.report(unmetered: false)
+        models.environment.multilingual.isEnabled = true
+        let controller = makeController()
+        controller.prepareModel()
+        try await waitForController { controller.phase == .ready && controller.multilingualDownload.isWaitingForWiFi }
+        XCTAssertEqual(models.ultraTransfers, 0)
+        controller.useMobileDataForMultilingualParakeet()
+        controller.useMobileDataForMultilingualParakeet()
+        try await waitForController { self.models.ultraTransfers == 1 }
+        XCTAssertTrue(network.usesMobileData(for: .multilingual))
+        XCTAssertFalse(network.usesMobileData(for: .english))
+        XCTAssertEqual(controller.engine, .appleSpeech)
+        controller.turnOffMultilingualParakeet()
+        try await waitForController { controller.multilingualDownload.state == .idle }
+        XCTAssertNil(network.mobileDataModel)
+        controller.useMobileDataForMultilingualParakeet()
+        XCTAssertNil(network.mobileDataModel)
+        XCTAssertEqual(models.ultraTransfers, 1)
+    }
+
+    func testStaleMobileButtonCannotAuthorizeAnInactiveOrInstalledModel() throws {
+        let network = models.environment.network
+        network.report(unmetered: false)
+        let controller = makeController()
+        controller.multilingualDownload.waitForWiFi()
+        controller.useMobileDataForMultilingualParakeet()
+        XCTAssertNil(network.mobileDataModel)
+
+        models.environment.multilingual.isEnabled = true
+        let languages = LanguageSettings(defaults: defaults)
+        languages.gigaAMModel = .developer
+        controller.useMobileDataForMultilingualParakeet()
+        XCTAssertNil(network.mobileDataModel)
+        languages.gigaAMModel = nil
+        try models.installUltra()
+        controller.useMobileDataForMultilingualParakeet()
+        XCTAssertNil(network.mobileDataModel)
+        XCTAssertEqual(models.ultraTransfers, 0)
+    }
+
     func testUltraOnWithoutItsFilesStartsOneControlledDownload() async throws {
         models.environment.multilingual.isEnabled = true
         let controller = makeController()

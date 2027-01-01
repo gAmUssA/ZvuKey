@@ -4,12 +4,17 @@ import Synchronization
 
 /// Model acquisition belongs to the app. No cookies, credentials, content or shared cache.
 nonisolated enum ModelDownload {
-    static func networkMessage(for error: Error) -> String? {
+    static func networkMessage(for error: Error, cellular: Bool = false) -> String? {
         guard let error = error as? URLError else { return nil }
         if error.code == .timedOut {
             return String(localized: "Download timed out. Check your connection and try again.")
         }
         if error.networkUnavailableReason != nil || error.code == .dataNotAllowed {
+            if cellular {
+                return String(
+                    localized: "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi."
+                )
+            }
             return String(localized: "This network limits downloads. Try another Wi-Fi network or allow mobile data.")
         }
         switch error.code {

@@ -40,9 +40,9 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
-        symbolShortcuts, downloadProgress, rumble, tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate
-    ]
-        + (CompactUltraModel.included ? [compactTrial] : []) + [
+        mobileData, symbolShortcuts, downloadProgress, rumble, tinyASR,
+        bilingualTyping, modelFiles, englishRecording, keypadUpdate
+    ] + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
         WhatsNewRelease(version: "1.0.0", minimumBuild: 10, items: [
             WhatsNewItem(

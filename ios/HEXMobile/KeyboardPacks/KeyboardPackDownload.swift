@@ -122,7 +122,7 @@ final class KeyboardPackDownload {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                if let reason = ModelDownload.networkMessage(for: error) {
+                if let reason = ModelDownload.networkMessage(for: error, cellular: cellular) {
                     message = reason
                     return
                 }

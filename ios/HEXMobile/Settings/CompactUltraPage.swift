@@ -60,7 +60,7 @@ final class CompactUltraDownload {
                 case CompactUltraInstaller.Failure.integrity, is CleanupV3Archive.ArchiveError:
                     message = String(localized: "The encoder failed verification. Download it again.")
                 case is URLError:
-                    message = ModelDownload.networkMessage(for: error)
+                    message = ModelDownload.networkMessage(for: error, cellular: cellular)
                         ?? String(localized: "Download interrupted. Check your connection and try again.")
                 default:
                     message = String(localized:
@@ -155,6 +155,9 @@ struct CompactUltraPage: View {
             Compact Ultra splits speech into overlapping five-second windows to fit a smaller \
             keyboard memory limit.
             """)
+            if !download.installed {
+                SettingsCard { SpeechPackNetworkRow() }
+            }
             SettingsCard {
                 if download.installed {
                     Toggle(isOn: Binding(get: { download.enabled }, set: download.setEnabled)) {
@@ -244,19 +247,10 @@ struct CompactUltraPage: View {
             Keep Parakeet Ultra (632 MB). The extra encoder downloads from GitHub. Leave 2 GB free \
             for setup and keep ZvuKey open.
             """)
-            Button { download.start(cellular: false) } label: {
-                Text("Download on Wi-Fi (605 MB)")
-                    .foregroundStyle(HexTheme.textContrast)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(HexTheme.bgContrast)
-            .controlSize(.large)
-            .accessibilityIdentifier("compact.download")
-            Button("Use mobile data") { download.start(cellular: true) }
-                .frame(minHeight: 44)
-                .accessibilityIdentifier("compact.cellular")
+            SpeechPackDownloadButtons(
+                name: "Compact Ultra", size: KeyboardParakeetDownload.format(CompactUltraInstaller.archive.bytes),
+                identifier: "compact", retry: download.message != nil, start: download.start
+            )
         }
     }
 

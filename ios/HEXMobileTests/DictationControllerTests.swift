@@ -2811,7 +2811,7 @@ final class DictationControllerTests: XCTestCase {
         settings.isEnabled = false
         XCTAssertFalse(settings.isEnabled)
         settings.isEnabled = true
-        XCTAssertTrue(settings.isTurnedOnByHand, "turned back on: downloads at once")
+        XCTAssertTrue(settings.isTurnedOnByHand, "the user explicitly enabled the keyboard model")
         XCTAssertNil(settings.keyboardLimit, "until the keyboard first opens")
         settings.recordKeyboardLimit(177 * KeyboardParakeetBudget.megabyte)
         XCTAssertEqual(settings.keyboardLimit, 177 * KeyboardParakeetBudget.megabyte)
@@ -2913,17 +2913,29 @@ final class DictationControllerTests: XCTestCase {
         XCTAssertEqual(hold(unmetered: nil), .notOnWiFi, "before the connection is known")
         XCTAssertEqual(hold(free: 1_500_000_000), .needsSpace)
         XCTAssertNil(hold(free: nil), "space iOS doesn't report doesn't hold it")
-        // Use mobile data, tapped beside "Downloads on Wi-Fi.": any connection, nothing else waived.
+        // A mobile data choice only waives the connection check.
         XCTAssertNil(hold(unmetered: false, mobileData: true), "Use mobile data starts it on cellular")
         XCTAssertNil(hold(unmetered: nil, mobileData: true))
         XCTAssertEqual(hold(unmetered: false, free: 1_500_000_000, mobileData: true), .needsSpace)
         XCTAssertEqual(hold(english: false, unmetered: false, mobileData: true), .notEnglish)
+    }
 
-        // Turned on by hand: at once whatever the connection or space, but never where the
-        // keyboard measured that it can't use it (an iPhone 14 on TestFlight 153 had 464 MB it
-        // could never load); before the keyboard has measured anything, still at once.
+    func testEnablingTheKeyboardModelDoesNotAuthorizeMobileData() {
         XCTAssertFalse(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .keyboardTooSmall))
-        XCTAssertTrue(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .notOnWiFi))
+        XCTAssertFalse(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .notOnWiFi))
+        XCTAssertTrue(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: nil))
+        XCTAssertFalse(KeyboardParakeetDownload.downloads(turnedOnByHand: false, hold: .notOnWiFi))
+        XCTAssertFalse(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .otherEngine))
+        XCTAssertFalse(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .notEnglish))
+        for permission in [true, false] {
+            let pending = KeyboardParakeetDownload.hold(
+                plan: .unmeasured(language: "en-US", v2Downloaded: false),
+                unmetered: false, freeBytes: 8_000_000_000,
+                mobileData: permission, manuallyEnabled: true
+            )
+            XCTAssertEqual(pending, permission ? nil : .notOnWiFi)
+            XCTAssertEqual(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: pending), permission)
+        }
         XCTAssertTrue(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .needsSpace))
         XCTAssertTrue(KeyboardParakeetDownload.downloads(turnedOnByHand: true, hold: .keyboardNotMeasured))
         XCTAssertTrue(KeyboardParakeetDownload.downloads(turnedOnByHand: false, hold: nil))
@@ -3058,7 +3070,7 @@ final class DictationControllerTests: XCTestCase {
 
         download.start()
         XCTAssertEqual(download.state, .waitingForWiFi(0))
-        XCTAssertEqual(download.status, "Downloads on Wi-Fi.")
+        XCTAssertEqual(download.status, String(localized: "Parakeet Ultra is waiting for Wi-Fi."))
         XCTAssertNil(download.fraction)
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertTrue(UltraStubProtocol.requested.isEmpty, "nothing requested over mobile data")
@@ -3087,6 +3099,35 @@ final class DictationControllerTests: XCTestCase {
         again.start()
         guard case .downloading = again.state else { return XCTFail("\(again.state)") }
         try await waitUntil { again.state == .loading }
+    }
+
+    func testUltraRechecksPermissionIfTheNetworkChangesWhileItsWriterStops() async throws {
+        for useCellular in [true, false] {
+            let model = try UltraStubModel()
+            defer { model.remove() }
+            UltraStubProtocol.script([.hang(800), .serve])
+            let network = SpeechModelDownloadNetwork(defaults: nil, isUnmetered: true, watchesConnection: false)
+            let download = model.download(stallLimit: .seconds(30))
+            download.mayDownload = { network.mayDownload(.multilingual) }
+            network.observe { [weak download] _ in download?.connectionChanged() }
+            download.start()
+            try await waitUntil { ParakeetUltraModel.bytesOnDisk(in: model.folder) == 800 }
+
+            // Both events arrive before the cancelled transfer has released the partial file.
+            network.report(unmetered: false)
+            if useCellular {
+                network.allowMobileData(for: .multilingual)
+                download.connectionChanged()
+            } else {
+                network.report(unmetered: true)
+            }
+
+            try await waitUntil { download.isWaitingForWiFi || download.state == .loading }
+            XCTAssertEqual(download.state, .loading)
+            XCTAssertEqual(Array(UltraStubProtocol.requested.prefix(2)), [nil, "bytes=800-"])
+            XCTAssertFalse(network.usesMobileData(for: .english))
+            XCTAssertTrue(ParakeetUltraModel.isDownloaded(in: model.folder))
+        }
     }
 
     /// A download waiting for Wi-Fi starts by itself when Wi-Fi comes back; one running on Wi-Fi
@@ -3193,6 +3234,24 @@ final class DictationControllerTests: XCTestCase {
             "the suspended transfer resumed from its partial file"
         )
         XCTAssertTrue(ParakeetUltraModel.isDownloaded(in: model.folder))
+    }
+
+    func testOnlyAnInterruptedUltraTransferOffersMobileDataAfterLeavingWiFi() async throws {
+        for temporary in [true, false] {
+            let model = try UltraStubModel()
+            defer { model.remove() }
+            UltraStubProtocol.script(Array(repeating: .status(temporary ? 503 : 404), count: 10))
+            let network = SpeechModelDownloadNetwork(defaults: nil, isUnmetered: true, watchesConnection: false)
+            let download = model.download()
+            download.mayDownload = { network.mayDownload(.multilingual) }
+            network.observe { [weak download] _ in download?.connectionChanged() }
+            download.start()
+            try await waitUntil { download.isFailed }
+            network.report(unmetered: false)
+            XCTAssertEqual(download.isWaitingForWiFi, temporary)
+            XCTAssertEqual(download.isFailed, !temporary)
+            XCTAssertFalse(download.isRunning)
+        }
     }
 
     func testAMultilingualDownloadThatKeepsFailingSaysWhatHappened() async throws {

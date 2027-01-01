@@ -5,7 +5,7 @@ import Testing
 
 struct ModelDownloadTests {
     private func fetch(
-        _ path: String = "chunks", size: Int64 = 524_288,
+        _ path: String = "chunks", size: Int64 = 524_288, cellular: Bool = false,
         progress: @escaping @Sendable (Double) -> Void = { _ in },
         install: @Sendable (URL) throws -> Void = { _ in Issue.record("Unexpected installation") }
     ) async throws {
@@ -13,9 +13,26 @@ struct ModelDownloadTests {
         configuration.protocolClasses = [ModelResponse.self]
         let url = try #require(URL(string: "https://model.invalid/\(path)"))
         try await ModelDownload.fetch(
-            source: url, size: size, cellular: false,
+            source: url, size: size, cellular: cellular,
             configuration: configuration, progress: progress, install: install
         )
+    }
+
+    @Test(arguments: [false, true])
+    func appliesTheChosenNetworkToEachTransfer(cellular: Bool) async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ModelResponse.self]
+        configuration.allowsCellularAccess = !cellular
+        configuration.allowsExpensiveNetworkAccess = !cellular
+        configuration.allowsConstrainedNetworkAccess = !cellular
+        let source = try #require(URL(string: "https://model.invalid/chunks"))
+        try await ModelDownload.fetch(
+            source: source, size: 524_288, cellular: cellular, configuration: configuration,
+            progress: { _ in }, install: { _ in }
+        )
+        #expect(configuration.allowsCellularAccess == cellular)
+        #expect(configuration.allowsExpensiveNetworkAccess == cellular)
+        #expect(configuration.allowsConstrainedNetworkAccess == cellular)
     }
 
     @Test func reportsIntermediateProgressBeforeInstallation() async throws {
@@ -83,11 +100,12 @@ struct ModelDownloadTests {
         }
     }
 
-    @Test(.timeLimit(.minutes(1))) func cancellationStopsAPartialDownloadAndAllowsRetry() async throws {
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+    func cancellationStopsAPartialDownloadAndAllowsRetry(cellular: Bool) async throws {
         let (events, continuation) = AsyncStream<Double>.makeStream()
         let download = Task {
             defer { continuation.finish() }
-            try await fetch("hold", progress: { continuation.yield($0) })
+            try await fetch("hold", cellular: cellular, progress: { continuation.yield($0) })
         }
         var iterator = events.makeAsyncIterator()
         let first = await iterator.next()

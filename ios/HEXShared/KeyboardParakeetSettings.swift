@@ -63,8 +63,7 @@ nonisolated struct KeyboardParakeetSettings {
     /// What the switch shows: on where the iPhone has the memory and the person didn't turn it off.
     var isOn: Bool { isEnabled && Self.fits() }
 
-    /// Turned on by the person (in this build or when it was off by default), as stored: its
-    /// download starts at once on any connection.
+    /// Explicitly enabled, even before the keyboard measured its memory. Network consent is separate.
     var isTurnedOnByHand: Bool {
         defaults?.object(forKey: Self.enabledKey) as? Bool == true
     }

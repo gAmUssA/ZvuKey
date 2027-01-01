@@ -427,9 +427,10 @@ Settings banner once iOS has created that row. A later fast cross-app paste
 (ignoring ZvuKey's own copies via `markOwnedCopy`) or tapping dismiss clears
 it. With Full Access, when the keyboard appears while it would dictate English
 with Parakeet V2 but the model isn't downloaded, the strip shows
-`Parakeet V2` / `Downloads in ZvuKey on Wi-Fi` with an **Open ZvuKey** chip
-that opens ZvuKey as it is, where the download starts on Wi-Fi
-(`KeyboardParakeetNotice`): at most once a day and three times in all, never
+`Parakeet V2` / `Wi-Fi or mobile data` with an **Open ZvuKey** chip.
+The app waits for Wi-Fi unless you [allow mobile data](dictation.md#using-mobile-data)
+for this download. Opening the app alone gives no permission. The notice
+(`KeyboardParakeetNotice`) appears at most once a day and three times in all, never
 again once tapped or put away with its ✕ (counts in the App Group), gone as
 soon as you type or dictate, and never in a password or one-time-code field.
 Turning off Speech model in keyboard (Settings › Dictation) stops it too.
