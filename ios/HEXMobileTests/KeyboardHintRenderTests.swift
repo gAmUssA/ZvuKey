@@ -15,6 +15,33 @@ final class KeyboardHintRenderTests: XCTestCase {
         }
     }
 
+    func testEnglishVisibilityOnlyChangesPaintInPortraitAndSplitLandscape() throws {
+        for language: KeyboardLanguage in [.english, .russian, .russianPhonetic, .russianTranslit] {
+            for landscape in [false, true] {
+                let target = FixtureTextTarget()
+                let engine = FullKeyboardEngine(target: target, autocorrect: AutocorrectEngine())
+                engine.width = landscape ? 874 : 393
+                engine.orientation = landscape ? .landscape : .portrait
+                engine.splitInLandscape = true
+                engine.language = language
+                engine.configureForField()
+                let keys = engine.layout.keys
+                let plane = KeyboardKeyPlaneView(engine: engine)
+                plane.frame = CGRect(x: 0, y: 0, width: engine.width, height: engine.layout.totalHeight)
+                let original = render(plane)
+                plane.showEnglishCornerHints = false
+                XCTAssertEqual(render(plane) != original, language == .english)
+                XCTAssertEqual(engine.layout.keys, keys)
+                if language == .english {
+                    let key = try XCTUnwrap(engine.layout.key(.character("e")))
+                    XCTAssertEqual(key.hint, "3")
+                }
+                plane.showEnglishCornerHints = true
+                XCTAssertEqual(render(plane), original)
+            }
+        }
+    }
+
     func testMovingHintsChangesOnlyLayoutsThatDrawThemAndKeepsTapTargets() {
         for language: KeyboardLanguage in [.english, .russian, .russianPhonetic, .russianTranslit, .german] {
             let engine = FullKeyboardEngine(target: FixtureTextTarget(), autocorrect: AutocorrectEngine())

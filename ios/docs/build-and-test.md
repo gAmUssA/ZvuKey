@@ -56,6 +56,9 @@ after checking ordinary typing and dictation. Only a result labelled
    layouts. On Транслит, use backspace in the middle of a combination.
    Typing `shkola` one letter at a time should leave the swipe lesson unchecked.
    Tap **Try again** and swipe the same word. Rotate and slide on the space bar.
+   In **Type symbols**, hold English `e` and release on `3`, then flick down
+   on `e` and lift. Check for `33` and two checkmarks. With **Number row** on,
+   use `a` for `@`. A plain tap should leave both gestures unchecked.
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
    hold the globe key and select ZvuKey. Try typing with Full Access off.
    Earlier language choices should still be there.
@@ -66,6 +69,10 @@ after checking ordinary typing and dictation. Only a result labelled
    keyboard. Check English hints, Транслит after `s`, corrections, swipe
    alternatives and a long press on the quoted spelling. Change the waveform
    side and repeat in split landscape. **Auto** should restore word order.
+   Turn off **Show corner hints**. Check that the English labels disappear in
+   Notes and practice, both shortcuts work and the Russian hints stay put.
+   Disable **Key flicks**. English holds should still work. Try the insertion
+   button with VoiceOver and check the saved hint position after relaunch.
 5. In **Report a problem**, enter a fictional example. Turn off device and
    layout details and check the draft. Cancel it without sending. On a device
    without a mail app, check that the support address and copy action appear.
@@ -73,8 +80,9 @@ after checking ordinary typing and dictation. Only a result labelled
    with the network off after installation. A real recording on a physical
    iPhone remains a separate manual check.
 
-The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `ProblemReportTests`,
-`SettingsHierarchyTests` and `DictationControllerTests`.
+The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
+`KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
+`ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
 
 ## Check Quick Fix in a text editor
 

@@ -13,10 +13,11 @@ Open **ZvuKey → Keyboard**, select **Full**, then scroll to **Placement**.
 Each control works independently. For example, keep the waveform on the
 right and move both kinds of hints to the left.
 
-| Setting | Choices | What moves |
+| Setting | Choices | What changes |
 | --- | --- | --- |
 | Dictation key | Left, Right (default) | The waveform, its menu, the setup prompt and the recording controls. |
-| Corner hints | Left, Right (default) | The small numbers and symbols on English QWERTY and the changing Cyrillic hints on Транслит. |
+| Show corner hints | On (default), Off | Show or hide the small numbers and symbols on English QWERTY. |
+| Hint position | Left, Right (default) | Choose a corner for English and Russian symbols and the changing Cyrillic hints on Транслит. |
 | Word suggestions | Left, Auto (default), Right | The top correction, next word, swipe preview or best alternative. |
 
 **Auto** keeps the familiar order, with a pending correction in the middle.
@@ -25,12 +26,15 @@ On a split keyboard the group of words also moves over that half of the
 keys. Tap a word to choose it. Hold the quoted spelling to add it to your
 vocabulary. The space bar still applies the same correction.
 
-On ЯШЕРТЫ and ЯВЕРТЫ every key shows its Cyrillic letter, with no extra
-corner label. **Try ZvuKey** uses the saved hint side and order of swipe
+Hiding English hints keeps the chosen corner and the shortcuts. Hold a
+key and lift when the symbol is selected, or flick down and lift with
+**Key flicks** on. On ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ, **Key flicks** controls
+the symbol hints. Holding a Russian letter still shows its variants.
+**Try ZvuKey** uses the saved visibility, hint position and order of swipe
 alternatives. The compact dictation bar keeps its own layout.
 
 The app and keyboard share `settings.keyboardHexKeyLeft` (preserved on
-upgrade), `settings.keyboardKeyHintsLeft` and
+upgrade), `settings.keyboardShowEnglishCornerHints`, `settings.keyboardKeyHintsLeft` and
 `settings.keyboardWordSuggestionPlacement`. If iOS denies shared access,
 the keyboard uses the defaults above.
 
@@ -1636,8 +1640,9 @@ for now: its docked keyboards would need Apple's own number row on the 13-inch a
 above the strip on the others. There the switch is hidden (ZvuKey is an iPhone app, so the page
 reads the device's model, not its idiom), and Key flicks takes its place.
 
-**Key hints (ZvuKey).** On iPhone, [Placement](#placement) selects the top-left
-or top-right corner. The hint is 8.5 pt, with the ink 5.2 pt from the chosen
+**Key hints (ZvuKey).** On iPhone, [Placement](#placement) controls the corner
+and whether English QWERTY labels are drawn. The shortcut stays on the key
+when the label is hidden. The hint is 8.5 pt, with the ink 5.2 pt from the chosen
 edge and the top of a digit 3 pt down. The hints are 1 to 0 over row 1,
 @ # $ % & - ( ) : over row 2 and " ' , . ! ? / over row 3 (`KeyboardHints`) in English on QWERTY,
 the rows they were read on. Russian on ЙЦУКЕН, ЯШЕРТЫ and ЯВЕРТЫ has its own set by position:
@@ -1666,10 +1671,12 @@ names the keyboard's language when nothing else does (Gboard's "English"). The d
 Apple's key flicks instead.
 
 The [Try ZvuKey lesson](onboarding-and-setup.md#try-zvukey) uses the same key
-plane in a temporary field. Only a committed flick reports the chosen key and
-symbol to that field. A hold can insert the same symbol without completing the
-gesture. Drags that start on the practice keys stay with the keyboard so the
-sheet can still be dismissed from outside the keys.
+plane in a temporary field. Committing a shortcut reports the key, symbol
+and gesture to that field. Either English gesture completes the exercise.
+Each has its own checkmark. The accessible insertion button also completes
+the exercise and leaves both gestures unchecked. Drags that start on the
+practice keys stay with the keyboard so the sheet can still be dismissed
+from outside the keys.
 
 ## Web search fields (full keyboard)
 

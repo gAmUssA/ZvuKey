@@ -2,6 +2,7 @@ import SwiftUI
 
 struct KeyboardPlacementSection: View {
     @Binding var dictationOnLeft: Bool
+    @Binding var showEnglishCornerHints: Bool
     @Binding var hintsOnLeft: Bool
     @Binding var suggestions: WordSuggestionPlacement
 
@@ -10,7 +11,15 @@ struct KeyboardPlacementSection: View {
         SettingsCard {
             sideRow(String(localized: "Dictation key"), onLeft: $dictationOnLeft)
             SettingsDivider()
-            sideRow(String(localized: "Corner hints"), onLeft: $hintsOnLeft)
+            SettingsToggleRow(
+                title: String(localized: "Show corner hints"),
+                detail: String(localized: "Numbers and symbols on English keys. Shortcuts work either way."),
+                isOn: $showEnglishCornerHints,
+                allowsLabelTap: true
+            )
+            .accessibilityIdentifier("keyboard.showEnglishCornerHints")
+            SettingsDivider()
+            sideRow(String(localized: "Hint position"), onLeft: $hintsOnLeft)
             SettingsDivider()
             let title = String(localized: "Word suggestions")
             SettingsAdaptiveRow(title: title, detail: String(localized: "Position of the best match")) {

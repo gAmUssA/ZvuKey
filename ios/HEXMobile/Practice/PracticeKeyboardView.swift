@@ -39,6 +39,7 @@ final class PracticeKeys: UIView {
         plane.addGestureRecognizer(keyPan)
         plane.palette = FullKeyboardPalette(isDark: true)
         plane.keyHintsOnLeft = practice.keyHintsOnLeft
+        plane.showEnglishCornerHints = practice.showEnglishCornerHints
         practice.engine.onChange = { [weak self] in
             self?.plane.invalidateChanges()
             self?.updateAccessibleKeys()

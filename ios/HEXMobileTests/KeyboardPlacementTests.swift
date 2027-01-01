@@ -31,13 +31,34 @@ final class KeyboardPlacementTests: XCTestCase {
         let settings = FullKeyboardSettings(defaults: defaults)
         XCTAssertEqual(settings.hexKeyPlacement, .stripLeading)
         XCTAssertFalse(settings.keyHintsOnLeft)
+        XCTAssertTrue(settings.showEnglishCornerHints)
         XCTAssertEqual(settings.wordSuggestionPlacement, .automatic)
         defaults.set("unrecognized", forKey: "settings.keyboardWordSuggestionPlacement")
         XCTAssertEqual(settings.wordSuggestionPlacement, .automatic)
         let unavailable = FullKeyboardSettings(defaults: nil)
         XCTAssertEqual(unavailable.hexKeyPlacement, .stripTrailing)
         XCTAssertFalse(unavailable.keyHintsOnLeft)
+        XCTAssertTrue(unavailable.showEnglishCornerHints)
         XCTAssertEqual(unavailable.wordSuggestionPlacement, .automatic)
+    }
+
+    func testEnglishHintVisibilitySurvivesReopeningAndDoesNotChangeSideOrFlicks() {
+        let view = FullKeyboardView(model: KeyboardViewModel(), target: FixtureTextTarget())
+        let settings = FullKeyboardSettings(defaults: defaults)
+        settings.keyHintsOnLeft = true
+        settings.keyFlicks = false
+        for show in [false, true] {
+            settings.showEnglishCornerHints = show
+            let saved = FullKeyboardSettings(defaults: defaults)
+            XCTAssertEqual(saved.showEnglishCornerHints, show)
+            XCTAssertFalse(saved.keyFlicks)
+            XCTAssertTrue(saved.keyHintsOnLeft)
+            view.syncPlacement(saved)
+            XCTAssertEqual(view.plane.showEnglishCornerHints, show)
+            XCTAssertTrue(view.plane.keyHintsOnLeft)
+        }
+        defaults.set("invalid", forKey: "settings.keyboardShowEnglishCornerHints")
+        XCTAssertTrue(settings.showEnglishCornerHints)
     }
 
     func testAllTwelvePlacementChoicesRoundTripAndUpdateTheOpenKeyboard() {

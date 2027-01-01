@@ -2,7 +2,7 @@ import SwiftUI
 
 enum HomeSheet: Identifiable {
     case acknowledgements
-    case practice
+    case practice(KeyboardPractice)
     case report
     case news(WhatsNewRelease)
 
@@ -33,10 +33,10 @@ struct HomeLinks: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SettingsCard {
-                Button { homeSheet = .practice } label: {
+                Button { homeSheet = .practice(KeyboardPractice()) } label: {
                     SettingsLinkLabel(
                         title: String(localized: "Try ZvuKey"),
-                        detail: String(localized: "Practice Russian typing, swipes and dictation"),
+                        detail: String(localized: "Practice Russian typing, symbols, swipes and dictation"),
                         icon: "hand.draw"
                     )
                 }
