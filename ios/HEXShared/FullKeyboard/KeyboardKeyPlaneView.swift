@@ -23,6 +23,10 @@ final class KeyboardKeyPlaneView: UIView {
     /// Settings › Keyboard › Incognito: a small glyph at the space bar's left end.
     var showsIncognito = false { didSet { if showsIncognito != oldValue { setNeedsDisplay() } } }
     var keyHintsOnLeft = false { didSet { if keyHintsOnLeft != oldValue { setNeedsDisplay() } } }
+    var showEnglishCornerHints = true {
+        didSet { if showEnglishCornerHints != oldValue { setNeedsDisplay() } }
+    }
+
     var suggestionFrame: CGRect?
     /// A key just let go whose pop-up is still up: drawn held a moment longer, with it.
     var lingeringKind: KeyKind? { didSet { if lingeringKind != oldValue { invalidateChanges() } } }
@@ -427,7 +431,10 @@ final class KeyboardKeyPlaneView: UIView {
         } else {
             drawText(label, in: labelFrame, font: style.font, color: palette.keyText, yOffset: style.yOffset)
         }
-        if let hint = key.hint { drawHint(hint, in: frame, scale: labelScale) }
+        // Holds, flicks and VoiceOver still use the symbol when its label is hidden.
+        if let hint = key.hint, showEnglishCornerHints || layout.language != .english {
+            drawHint(hint, in: frame, scale: labelScale)
+        }
     }
 
     /// Leave the tap area intact. Short landscape keys have room beside the Latin face,

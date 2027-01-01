@@ -26,8 +26,8 @@ enum PracticeLesson: String, CaseIterable {
 
 /// A document that lives only for this lesson. No proxy, journal, shared dictionary or pasteboard.
 @MainActor
-private final class PracticeField: KeyboardFlickTarget {
-    var onFlick: ((KeyboardKey, String) -> Void)?
+private final class PracticeField: KeyboardSymbolTarget {
+    var onSymbol: ((KeyboardKey, String, KeyboardSymbolGesture) -> Void)?
     var before = ""
     var after = ""
     var documentContextBeforeInput: String? { before }
@@ -41,8 +41,8 @@ private final class PracticeField: KeyboardFlickTarget {
     var smartQuotesType: UITextSmartQuotesType? { .no }
     var smartDashesType: UITextSmartDashesType? { .no }
 
-    func didFlick(_ key: KeyboardKey, symbol: String) {
-        onFlick?(key, symbol)
+    func didTypeSymbol(_ key: KeyboardKey, symbol: String, using gesture: KeyboardSymbolGesture) {
+        onSymbol?(key, symbol, gesture)
     }
 
     func insertText(_ text: String) {
@@ -70,10 +70,13 @@ final class KeyboardPractice {
     private let field = PracticeField()
     private let settings: LanguageSettings
     let keyHintsOnLeft: Bool
+    let showEnglishCornerHints: Bool
     let keyFlicks: Bool
     private let numberRow: Bool
     private(set) var voiceOver = false
     private(set) var flickExample: PracticeFlickExample?
+    private(set) var symbolPreview: String?
+    private(set) var symbolGestures: Set<KeyboardSymbolGesture> = []
     let wordSuggestionPlacement: WordSuggestionPlacement
     private(set) var lesson: PracticeLesson = .phonetic
     private(set) var layout: KeyboardLetterLayout
@@ -84,9 +87,13 @@ final class KeyboardPractice {
     private(set) var alternatives: [String] = []
     private(set) var swipeModel: TypingDecoderModel?
 
-    init(settings: LanguageSettings = LanguageSettings(), keyboard: FullKeyboardSettings = FullKeyboardSettings()) {
+    init(
+        settings: LanguageSettings = LanguageSettings(), keyboard: FullKeyboardSettings = FullKeyboardSettings(),
+        startingAt lesson: PracticeLesson = .phonetic
+    ) {
         self.settings = settings
         keyHintsOnLeft = keyboard.keyHintsOnLeft
+        showEnglishCornerHints = keyboard.showEnglishCornerHints
         keyFlicks = keyboard.keyFlicks
         numberRow = keyboard.numberRow
         wordSuggestionPlacement = keyboard.wordSuggestionPlacement
@@ -97,14 +104,15 @@ final class KeyboardPractice {
         engine.incognito = true
         engine.autoCapitalizes = false
         engine.flicksHints = keyFlicks
-        field.onFlick = { [weak self] key, symbol in
+        field.onSymbol = { [weak self] key, symbol, gesture in
             guard let self, let example = flickExample,
                   key.character == example.letter, symbol == example.symbol else { return }
+            symbolGestures.insert(gesture)
             finishLesson()
         }
         engine.onEdit = { [weak self] in self?.edited() }
         engine.onLanguageSwipe = { [weak self] _ in self?.switchLanguage() }
-        start(.phonetic)
+        start(lesson)
     }
 
     var alternativeSlots: [String?] {
@@ -117,7 +125,10 @@ final class KeyboardPractice {
     }
 
     var showsNumberRow: Bool { lesson == .flicks && numberRow }
-    var showsKeys: Bool { lesson != .dictation && (lesson != .flicks || (keyFlicks && !voiceOver)) }
+    var showsKeys: Bool {
+        if lesson == .flicks { return !voiceOver && (language == .english || keyFlicks) }
+        return lesson != .dictation
+    }
 
     func start(_ next: PracticeLesson) {
         let keepLanguage = next == .flicks && lesson == .flicks
@@ -128,6 +139,8 @@ final class KeyboardPractice {
     private func resetField(in selection: KeyboardLanguage) {
         engine.cancelAllTouches()
         matched = false
+        symbolPreview = nil
+        symbolGestures.removeAll()
         language = selection
         field.before = ""
         field.after = ""
@@ -156,6 +169,12 @@ final class KeyboardPractice {
         engine.flicksHints = keyFlicks && !enabled
     }
 
+    func updateSymbolPreview() {
+        guard lesson == .flicks else { return }
+        let selected = engine.activeAccentMenu?.selectedOption ?? engine.flickPreview
+        if selected != symbolPreview { symbolPreview = selected }
+    }
+
     func insertFlickExample() {
         guard let flickExample else { return }
         engine.cancelAllTouches()
@@ -172,7 +191,7 @@ final class KeyboardPractice {
     private func edited() {
         text = field.before + field.after
         alternatives = Array((engine.swipedWord?.alternatives ?? []).prefix(3))
-        guard lesson != .languages else { return }
+        guard lesson != .languages, lesson != .flicks else { return }
         matched = false
         guard let goal = lesson.example?.output,
               text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == goal else { return }

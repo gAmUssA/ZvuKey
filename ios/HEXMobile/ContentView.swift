@@ -84,7 +84,7 @@ struct ContentView: View {
                 OnboardingView(
                     dictation: dictation, monitor: setupMonitor, keyboardSpeech: keyboardSpeech, page: $onboardingPage
                 ) {
-                    homeSheet = .practice
+                    homeSheet = .practice(KeyboardPractice())
                 }
                     .transition(.opacity)
             } else {
@@ -210,13 +210,16 @@ struct ContentView: View {
         .sheet(item: $homeSheet) { sheet in
             switch sheet {
             case .news(let release):
-                WhatsNewSheet(release: release) { homeSheet = .practice }
+                WhatsNewSheet(release: release) {
+                    homeSheet = .practice(KeyboardPractice(startingAt: release.practiceLesson))
+                }
             case .acknowledgements:
                 AcknowledgementsView()
             case .report:
                 ProblemReportView()
-            case .practice:
+            case let .practice(session):
                 TryZvuKey(
+                    practice: session,
                     monitor: setupMonitor,
                     speechReady: dictation.isModelReady && keyboardSpeech.isReady,
                     setUpDictation: setUpDictation

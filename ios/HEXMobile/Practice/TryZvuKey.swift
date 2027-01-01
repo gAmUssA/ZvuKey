@@ -8,7 +8,7 @@ private extension PracticeLesson {
         case .phrase: "Write a phrase"
         case .swipe: "Swipe a word"
         case .languages: "Switch languages"
-        case .flicks: "Pull down for symbols"
+        case .flicks: "Type symbols"
         case .dictation: "Dictation (optional)"
         }
     }
@@ -20,7 +20,7 @@ private extension PracticeLesson {
         case .phrase: "Stay on Транслит. Use ya for я and lyu for лю. Include both spaces."
         case .swipe: "Start on s and slide through h, k, o, l and a without lifting your finger."
         case .languages: "Slide left or right across the space bar to switch to English. A long press moves the cursor."
-        case .flicks: "Tap for the letter. Flick for the corner symbol."
+        case .flicks: "Show or hide hints in Keyboard → Placement."
         case .dictation: "Try a short sentence with ZvuKey’s on-device speech recognition."
         }
     }
@@ -31,7 +31,7 @@ struct TryZvuKey: View {
     @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var practice = KeyboardPractice()
+    let practice: KeyboardPractice
     @State private var showActivation = false
     let monitor: KeyboardSetupMonitor
     let speechReady: Bool
@@ -44,11 +44,11 @@ struct TryZvuKey: View {
         NavigationStack {
             GeometryReader { geometry in
                 let across = compact && geometry.size.width >= 600 && practice.showsKeys
-                let short = geometry.size.height < 640
+                let short = geometry.size.height < 640 || practice.showsNumberRow
                 let layout = across ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                 layout {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: short ? 10 : 20) {
+                        VStack(alignment: .leading, spacing: short ? 10 : lesson == .flicks ? 12 : 20) {
                             lessonControls
                             instruction
                         }
@@ -217,12 +217,17 @@ struct TryZvuKey: View {
             .frame(height: KeyboardLayout.height(for: orientation, numberRow: practice.showsNumberRow))
             .overlay(alignment: .top) {
                 HStack {
-                    if practice.matched {
+                    if practice.matched, practice.symbolPreview == nil {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(HexTheme.success)
                             .accessibilityLabel("Completed")
                     }
-                    if practice.text.isEmpty {
+                    if let symbol = practice.symbolPreview {
+                        Text("Lift to type “\(symbol)”")
+                            .foregroundStyle(HexTheme.agentBlue)
+                            .minimumScaleFactor(0.75)
+                            .accessibilityIdentifier("practice.symbol.preview")
+                    } else if practice.text.isEmpty {
                         Text(lesson == .languages ? practice.language.displayName : String(localized: "Try it here"))
                             .foregroundStyle(HexTheme.textMuted)
                     } else {

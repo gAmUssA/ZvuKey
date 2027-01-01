@@ -1,9 +1,13 @@
 import CoreGraphics
 
-/// An opt-in target can distinguish a flick from a hold that inserts the same symbol.
+enum KeyboardSymbolGesture: Hashable {
+    case hold, flick
+}
+
+/// Only the practice field needs the originating key and gesture, including on rollover.
 @MainActor
-protocol KeyboardFlickTarget: KeyboardTextTarget {
-    func didFlick(_ key: KeyboardKey, symbol: String)
+protocol KeyboardSymbolTarget: KeyboardTextTarget {
+    func didTypeSymbol(_ key: KeyboardKey, symbol: String, using gesture: KeyboardSymbolGesture)
 }
 
 /// Key flicks (`KeyboardFlicks`): a key pulled down types the character over its letter on a
@@ -77,9 +81,13 @@ extension FullKeyboardEngine {
         typingLog?.ui("flick", [
             TypingLogField("key", .string(touch.key.label)), TypingLogField("chosen", .string(character))
         ])
-        typeSecondary(character, source: "flick")
-        (target as? KeyboardFlickTarget)?.didFlick(touch.key, symbol: character)
+        commitSymbol(character, on: touch.key, using: .flick)
         return true
+    }
+
+    func commitSymbol(_ symbol: String, on key: KeyboardKey, using gesture: KeyboardSymbolGesture) {
+        typeSecondary(symbol, source: gesture == .hold ? "hint" : "flick")
+        (target as? KeyboardSymbolTarget)?.didTypeSymbol(key, symbol: symbol, using: gesture)
     }
 
     /// A key's second character, pulled (a flick) or picked from its held callout (Jex's Gboard

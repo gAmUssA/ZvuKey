@@ -8,6 +8,7 @@ import UIKit
 extension FullKeyboardView {
     func syncPlacement(_ settings: FullKeyboardSettings) {
         plane.keyHintsOnLeft = settings.keyHintsOnLeft
+        plane.showEnglishCornerHints = settings.showEnglishCornerHints
         let words = settings.wordSuggestionPlacement
         if stripView.placement != words {
             stripView.placement = words

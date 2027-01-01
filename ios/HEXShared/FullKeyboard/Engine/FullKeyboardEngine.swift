@@ -642,7 +642,7 @@ final class FullKeyboardEngine {
                     TypingLogField("rollover", .bool(true)),
                 ])
                 if menu.selectedOption == touch.key.hint {
-                    typeSecondary(menu.selectedOption, source: "hint")
+                    commitSymbol(menu.selectedOption, on: touch.key, using: .hold)
                 } else {
                     commitAccentSelection(menu.selectedOption)
                 }
@@ -956,7 +956,7 @@ final class FullKeyboardEngine {
                     TypingLogField("chosen", .string(chosen)),
                 ])
                 if chosen == touch.key.hint {
-                    typeSecondary(chosen, source: "hint")
+                    commitSymbol(chosen, on: touch.key, using: .hold)
                 } else {
                     commitAccentSelection(chosen)
                 }

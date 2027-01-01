@@ -157,6 +157,7 @@ struct FullKeyboardSettings {
         static let hideWordSuggestions = "experiments.hideWordSuggestions"
         static let hexKeyOnLeft = "settings.keyboardHexKeyLeft"
         static let keyHintsOnLeft = "settings.keyboardKeyHintsLeft"
+        static let showEnglishCornerHints = "settings.keyboardShowEnglishCornerHints"
         static let wordSuggestionPlacement = "settings.keyboardWordSuggestionPlacement"
         static let numberRow = "settings.keyboardNumberRow"
         static let splitInLandscape = "settings.keyboardSplitInLandscape"
@@ -693,6 +694,11 @@ extension FullKeyboardSettings {
     var keyHintsOnLeft: Bool {
         get { defaults?.bool(forKey: Key.keyHintsOnLeft) ?? false }
         nonmutating set { defaults?.set(newValue, forKey: Key.keyHintsOnLeft) }
+    }
+
+    var showEnglishCornerHints: Bool {
+        get { defaults?.object(forKey: Key.showEnglishCornerHints) as? Bool ?? true }
+        nonmutating set { defaults?.set(newValue, forKey: Key.showEnglishCornerHints) }
     }
 
     var wordSuggestionPlacement: WordSuggestionPlacement {

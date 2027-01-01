@@ -197,8 +197,9 @@ struct KeyboardSettingsPage: View {
 
                         SettingsToggleRow(
                             title: String(localized: "Key flicks"),
-                            detail: String(localized: "Pull a letter down a little to type its corner symbol"),
-                            isOn: binding(\.keyFlicks)
+                            detail: String(localized: "Flick down for symbols. You can also hold English keys."),
+                            isOn: binding(\.keyFlicks),
+                            allowsLabelTap: true
                         )
                         if !FullKeyboardView.isFoldable {
                             SettingsDivider()
@@ -369,6 +370,7 @@ struct KeyboardSettingsPage: View {
             if fullKeyboard {
                 KeyboardPlacementSection(
                     dictationOnLeft: binding(\.hexKeyOnLeft),
+                    showEnglishCornerHints: binding(\.showEnglishCornerHints),
                     hintsOnLeft: binding(\.keyHintsOnLeft),
                     suggestions: binding(\.wordSuggestionPlacement)
                 )

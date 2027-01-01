@@ -67,9 +67,10 @@ Use `--snap-state onboarding-setup`, `-demo`, `-permissions`,
 
 ## Try ZvuKey
 
-Open **Try ZvuKey** from Home or **What’s new**. The lesson menu lets you
-skip or revisit any step. A checkmark means the lesson succeeded during
-this visit. **Try again** clears the current input.
+Open **Try ZvuKey** from Home to start with phonetic typing. From the
+build 22 **What’s new** page, **Try ZvuKey** goes straight to **Type symbols**.
+The lesson menu lets you skip or revisit any step. A checkmark means the
+lesson succeeded during this visit. **Try again** clears the current input.
 
 | Lesson | Try | Result |
 | --- | --- | --- |
@@ -78,7 +79,7 @@ this visit. **Try again** clears the current input.
 | Phrase | `ya lyublyu tebya` | я люблю тебя |
 | Swipe | Slide through `shkola` in one gesture | школа |
 | Languages | Swipe across the space bar | Русский → English |
-| Pull down for symbols | Pull down on English `e` or Russian `ю` and lift | `3` or `—` |
+| Type symbols | Hold English `e` or flick it down, then lift. In Russian, flick down on `ю`. | `3` or `—` |
 | Optional dictation | Use ZvuKey in the lesson’s text field | A new dictation is inserted |
 
 The first six lessons run the regular keyboard engine and touch handling in
@@ -89,13 +90,21 @@ clears the checkmarks. Dictation uses the installed keyboard with its usual
 permissions and speech settings. A new insertion ID and text in the field
 confirm that ZvuKey supplied the dictation.
 
-**Pull down for symbols** uses the hints on the practice keyboard. With
-**Number row** on, try `a` for `@` instead of `e` for `3`. The sample key
-mirrors the side chosen for hints. Taps and holds do not count as flicks.
-The button below the example inserts the same symbol without a gesture.
-With VoiceOver on or **Key flicks** off, the lesson hides the practice
-keyboard and keeps this button. You can switch between English and Russian
-without changing the installed layouts. **Try again** keeps the chosen language.
+In **Type symbols**, hold English `e` until `3` is selected and lift, or flick
+down a little and lift as on iPad. The line above the keys shows **Lift to
+type** and the selected character while your finger is down. Pulling back
+cancels the flick. Either shortcut completes the lesson when you lift.
+Try both in any order to see both checkmarks. With **Number row** on, the
+example changes to `a` for `@`. **Keyboard → Full → Placement → Show corner hints**
+controls the English labels on both the example and the keyboard. Both
+shortcuts still work with the labels hidden.
+
+Russian holds open letter variants such as ё. Use a flick for the em dash.
+Turning off **Key flicks** leaves the English hold available. With VoiceOver
+on, or in Russian with flicks off, the lesson offers the insertion button
+without showing the practice keys. The button counts as completing the lesson
+without marking a gesture. Switching languages here leaves installed layouts
+alone. **Try again** keeps the chosen language and clears the gesture marks.
 
 **Use in apps → Add layouts** saves English, ЙЦУКЕН, the selected phonetic
 map and Транслит. Existing languages stay in order, including the language

@@ -1,6 +1,294 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Lift to type “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпустите для ввода «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "松开手指即可输入「%@」"
+          }
+        }
+      }
+    },
+    "Practice Russian typing, symbols, swipes and dictation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский набор, символы, свайпы и диктовка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习俄语输入、符号、滑行输入和听写"
+          }
+        }
+      }
+    },
+    "Hide corner hints" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрывайте подсказки в углу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏按键角标"
+          }
+        }
+      }
+    },
+    "Prefer plain English keys? Open Keyboard → Full → Placement and turn off Show corner hints. Russian layouts keep their hints." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хотите видеть на английских клавишах только буквы? Откройте «Клавиатура» → «Полная» → «Расположение» и выключите «Показывать подсказки в углу». На русских раскладках подсказки останутся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只想在英文按键上看到字母？打开「键盘」→「全键盘」→「位置」，关闭「显示按键角标」。俄语布局的角标不受影响。"
+          }
+        }
+      }
+    },
+    "Two ways to type a symbol" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Два способа ввести символ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两种输入符号的方式"
+          }
+        }
+      }
+    },
+    "Hold an English key or flick down like on iPad. Both shortcuts work with hidden hints. Tap Try ZvuKey to practice." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте английскую клавишу или смахните по ней вниз, как на iPad. Оба жеста работают и без подсказок. Нажмите «Уроки ZvuKey», чтобы потренироваться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按英文按键，或像在 iPad 上一样向下轻扫。隐藏角标后两种手势仍然可用。轻点「试用 ZvuKey」即可练习。"
+          }
+        }
+      }
+    },
+    "Show corner hints" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать подсказки в углу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示按键角标"
+          }
+        }
+      }
+    },
+    "Numbers and symbols on English keys. Shortcuts work either way." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры и знаки на английских клавишах. Жесты работают и без подсказок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在英文键上显示数字和符号。隐藏角标后仍可使用快捷手势。"
+          }
+        }
+      }
+    },
+    "Hint position" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положение подсказок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "角标位置"
+          }
+        }
+      }
+    },
+    "Flick down for symbols. You can also hold English keys." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смахните вниз, чтобы ввести символ. На английской раскладке можно также удерживать клавишу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向下轻扫即可输入符号。使用英文键盘时也可以长按。"
+          }
+        }
+      }
+    },
+    "Type symbols" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод символов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入符号"
+          }
+        }
+      }
+    },
+    "Show or hide hints in Keyboard → Placement." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки можно скрыть в разделе «Клавиатура» → «Расположение»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「键盘」→「位置」中可显示或隐藏角标。"
+          }
+        }
+      }
+    },
+    "Type “%@” with %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите «%@» клавишей %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 %2$@ 键输入「%1$@」"
+          }
+        }
+      }
+    },
+    "Type %@ with %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите %@ клавишей %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 %2$@ 键输入 %1$@"
+          }
+        }
+      }
+    },
+    "Press and hold %@, then lift when “%@” is selected." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зажмите %@ и отпустите, когда выделится «%@»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按 %@ 键，选中「%@」后松开手指。"
+          }
+        }
+      }
+    },
+    "Or flick down on %@ and lift, like on iPad." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Или смахните вниз по %@, как на iPad."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也可以像在 iPad 上一样，在 %@ 键上向下轻扫后松开手指。"
+          }
+        }
+      }
+    },
+    "To flick down like on iPad, turn on Key flicks in Keyboard." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы смахивать вниз, как на iPad, включите «Смахивание по клавише» в разделе «Клавиатура»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要像在 iPad 上一样向下轻扫，请前往「键盘」打开「按键轻扫」。"
+          }
+        }
+      }
+    },
+    "Hold Russian letters for variants like ё. Flick down for symbols." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте букву для выбора варианта, например «ё». Для ввода символа смахните вниз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按俄文字母可选择 ё 等变体。向下轻扫可输入符号。"
+          }
+        }
+      }
+    },
     "Connecting…" : {
       "localizations" : {
         "ru" : {

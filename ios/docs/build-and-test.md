@@ -56,6 +56,10 @@ after checking ordinary typing and dictation. Only a result labelled
    layouts. On Транслит, use backspace in the middle of a combination.
    Typing `shkola` one letter at a time should leave the swipe lesson unchecked.
    Tap **Try again** and swipe the same word. Rotate and slide on the space bar.
+   In **Type symbols**, hold English `e`. Check for **Lift to type “3”** before
+   lifting. Then flick down on `e` and lift. Check for `33` and two checkmarks.
+   With **Number row** on, use `a` for `@`. A plain tap should leave both
+   gestures unchecked.
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
    hold the globe key and select ZvuKey. Try typing with Full Access off.
    Earlier language choices should still be there.
@@ -66,6 +70,10 @@ after checking ordinary typing and dictation. Only a result labelled
    keyboard. Check English hints, Транслит after `s`, corrections, swipe
    alternatives and a long press on the quoted spelling. Change the waveform
    side and repeat in split landscape. **Auto** should restore word order.
+   Turn off **Show corner hints**. Check that the English labels disappear in
+   Notes and practice, both shortcuts work and the Russian hints stay put.
+   Disable **Key flicks**. English holds should still work. Try the insertion
+   button with VoiceOver and check the saved hint position after relaunch.
 5. In **Report a problem**, enter a fictional example. Turn off device and
    layout details and check the draft. Cancel it without sending. On a device
    without a mail app, check that the support address and copy action appear.
@@ -73,8 +81,33 @@ after checking ordinary typing and dictation. Only a result labelled
    with the network off after installation. A real recording on a physical
    iPhone remains a separate manual check.
 
-The related test classes are `KeyboardFirstTests`, `KeyboardPracticeTests`, `ProblemReportTests`,
-`SettingsHierarchyTests` and `DictationControllerTests`.
+The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
+`KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
+`ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
+
+## Check Backspace on iPhone Duo
+
+Use a fresh note with synthetic text. Keep the cursor in that note throughout
+the fold and rotation checks. In **ZvuKey → Keyboard → Full**, leave
+**One keyboard when unfolded** off.
+
+1. On the cover, type `abcdefghmm` on English QWERTY. Open the Duo wide.
+   Expect two space bars. Tap Backspace three times. The note should read
+   `abcdefg`. Tap `m` once and delete it.
+2. Rotate to the tall orientation and back. Check for one space bar when
+   tall and two when wide. Repeat the taps after switching to ZvuKey with
+   the globe and after switching between two text apps.
+3. Hold Backspace and change the keyboard width. When the keys move, repeat
+   should stop. Lift, then check that fresh taps and a fresh hold work.
+   Repeat with **Delete slider** on, and on ЙЦУКЕН beside `ю`.
+4. Turn on **One keyboard when unfolded**. The wide keyboard should stay
+   joined. Check the same keys and restore the setting. Verify the separate
+   **Keypad on both sides** choice in a number field.
+
+`KeyboardDuoTransitionTests` covers conflicting screen and keyboard sizes,
+stale touches, repeat and ordinary redraws. Simulator checks complement the
+device test. Report the app, iOS version, layout and steps if a tap goes
+astray. Leave out personal text.
 
 ## Check Quick Fix in a text editor
 

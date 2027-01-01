@@ -163,7 +163,10 @@ extension FullKeyboardEngineTests {
         target.textContentType = nil
         engine.language = .english
         XCTAssertFalse(letter.activate(.accent("ё")))
+        plane.showEnglishCornerHints = false
+        engine.flicksHints = false
         let english = try key("q")
+        XCTAssertTrue(try XCTUnwrap(english.accessibilityCustomActions).map(\.name).contains("1"))
         XCTAssertTrue(english.activate(.secondary("1")))
         XCTAssertFalse(english.activate(.secondary("2")))
         XCTAssertEqual(target.text, "ёъЁ11")

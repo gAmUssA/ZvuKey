@@ -258,6 +258,22 @@ The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
 
+### What to Test in build 22
+
+English
+
+> - In **What’s new**, tap **Try ZvuKey**. Hold English `e` and lift on `3`. Then flick down on `e` and lift. Look for `33` and two checkmarks. With **Number row** on, try `a` for `@`.
+> - In **Keyboard → Full → Placement**, turn off **Show corner hints**. In Notes, try both shortcuts again on English QWERTY. Russian and Транслит should keep their hints.
+> - With **Key flicks** on, flick down on Russian `ю` for an em dash. Hold `е` for `ё`. Turn off **Key flicks** and check that English holds still work.
+> - On iPhone Duo, turn off **One keyboard when unfolded** in ZvuKey. Type `abcdefghmm` on the cover. Open wide. Check for two space bars and tap Backspace three times. You should see `abcdefg`. Rotate and try again. If letters appear, tell us which app, layout and iOS version you used.
+
+Русский
+
+> - Откройте **Что нового → Уроки ZvuKey**. На английской раскладке удерживайте `e` и отпустите, когда выделится `3`. Затем смахните по `e` вниз. Должны появиться `33` и две галочки. Если включён **Ряд цифр**, попробуйте оба жеста на `a` для ввода `@`.
+> - В разделе **Клавиатура → Полная → Расположение** выключите **Показывать подсказки в углу**. Повторите оба жеста на английской раскладке в «Заметках». На русских раскладках и в режиме «Транслит» подсказки должны остаться.
+> - Включите **Смахивание по клавише**. Смахните вниз по `ю`, чтобы ввести длинное тире. Удерживайте `е`, чтобы выбрать `ё`. Выключите смахивание и проверьте, что удержание английской клавиши по-прежнему работает.
+> - На iPhone Duo выключите **Цельная клавиатура в раскрытом виде** в ZvuKey. Наберите `abcdefghmm` на внешнем экране. Раскройте телефон широким экраном к себе. Должны появиться две клавиши пробела. Трижды нажмите клавишу удаления. Должно остаться `abcdefg`. Поверните телефон и повторите проверку. Если вместо удаления появляются буквы, укажите приложение, раскладку и версию iOS.
+
 ### Check download progress in build 21
 
 Upgrade over build 20. Keep existing model files and language choices.

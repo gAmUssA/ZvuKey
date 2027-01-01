@@ -6,7 +6,7 @@ struct WhatsNewRelease: Identifiable, Equatable {
     let version: String
     var minimumBuild = 0
     let items: [WhatsNewItem]
-
+    var practiceLesson: PracticeLesson = .phonetic
     var id: String { minimumBuild > 0 ? "\(version)+\(minimumBuild)" : version }
 }
 
@@ -40,7 +40,7 @@ struct WhatsNewMoment: Equatable {
 @MainActor
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = [
-        downloadProgress, rumble, tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate
+        symbolShortcuts, downloadProgress, rumble, tinyASR, bilingualTyping, modelFiles, englishRecording, keypadUpdate
     ]
         + (CompactUltraModel.included ? [compactTrial] : []) + [
         reviewUpdate,
