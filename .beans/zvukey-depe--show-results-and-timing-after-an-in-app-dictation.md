@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2027-01-01T19:21:08Z
-updated_at: 2027-01-01T19:58:57Z
+updated_at: 2027-01-01T20:05:57Z
 parent: zvukey-4jsr
 ---
 
@@ -29,3 +29,11 @@ Dictation → Test dictation records with the app’s local recognizer. The wind
 The iPhone simulator suite passed 1,973 tests with zero failures and 39 optional skips. All 14 result and session tests ran. Both pinned GigaAM models processed synthetic speech. A separate simulator build replaced the microphone input with local synthetic WAV files and muted replay. On the unfolded Duo, checked Play, Pause, resume, re-record, dismissal and an empty reopen. Checked English, Russian, Simplified Chinese and the largest text size on the SE. The standard build verified the Home actions. The local relay checks and the privacy and branding checks passed.
 
 Physical microphone routing, audible playback, headphones and a real warm session remain in the [device checklist](../ios/docs/build-and-test.md#check-in-app-dictation-results).
+
+## System commands
+
+The Action Button and Live Activity send toggle or stop through HexSystemCommandBus. DictateWithHexIntent returns the value to Shortcuts. Tests keep the previous Home transcript intact, so finishing a test through this shared command path must return no text. Ordinary shortcuts must continue returning the current dictation. Verify with xcodebuild test for DictationTestSessionTests and DictationStateMachineTests.
+
+- [x] Reproduce stopping a test with a previous Home transcript and prevent the command from returning it.
+
+Both system-stop tests initially reproduced stale output or orphaned test state. Stop and Toggle now return no text for a test, even on a repeated Stop, and Cancel clears the trial. Confirmed that ordinary dictation still returns its text. The focused 32-test command, controller, timing and audio run passed with no skips.

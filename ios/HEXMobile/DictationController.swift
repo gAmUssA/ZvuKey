@@ -1517,16 +1517,20 @@ final class DictationController {
         }
     }
 
+    private func finishForSystemCommand() async -> String? {
+        // Tests preserve the previous Home text. A shortcut stopping one must return neither transcript.
+        let wasTest = activeTest != nil
+        if phase == .recording {
+            finishFromApp()
+            await transcriptionTask?.value
+        }
+        return wasTest ? nil : transcript
+    }
+
     func performSystemCommand(_ command: HexSystemCommand) async -> String? {
         switch command {
         case .toggleDictation:
-            if phase == .recording {
-                finishFromApp()
-                if let task = transcriptionTask {
-                    await task.value
-                }
-                return transcript
-            }
+            if phase == .recording { return await finishForSystemCommand() }
             followDictationLanguageSetting()
             if phase == .modelRequired || isFailedPhase {
                 prepareModel()
@@ -1541,15 +1545,14 @@ final class DictationController {
             return ""
 
         case .stopDictation:
-            guard phase == .recording else { return transcript }
-            finishFromApp()
-            if let task = transcriptionTask {
-                await task.value
-            }
-            return transcript
+            return await finishForSystemCommand()
 
         case .cancelDictation:
-            cancelCurrentJob()
+            if let activeTest {
+                closeTest(activeTest)
+            } else {
+                cancelCurrentJob()
+            }
             return nil
 
         case .warmSession:

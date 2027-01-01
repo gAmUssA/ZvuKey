@@ -30,6 +30,8 @@ without installing the keyboard or enabling keyboard reports.
 discards the replay and test text. The temporary recording file is removed
 after transcription. Only the open test keeps a replay in memory. The test
 doesn’t copy text, replace your Home transcript or add a keyboard report.
+Using the Action Button to stop a test leaves its result in the window.
+Shortcuts receives no text from the test or from an earlier Home recording.
 
 After dictating on **Home**, tap **Stats** below the text to see the same
 measurements. Home doesn’t keep a replay. For a relay result the engine

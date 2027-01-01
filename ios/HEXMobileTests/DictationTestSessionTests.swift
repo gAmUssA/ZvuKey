@@ -84,33 +84,6 @@ final class DictationTestSessionTests: XCTestCase {
         XCTAssertNil(trial.result)
     }
 
-    func testHomeKeepsOnlyMatchingStats() async throws {
-        controller.performPrimaryAction()
-        try await waitForController { self.controller.isRecording }
-        let capture = try XCTUnwrap(audio.createdCaptures.last)
-        controller.finishFromApp()
-        try await waitForController { self.controller.phase == .ready }
-        XCTAssertEqual(controller.transcriptStats?.seconds, 1.4)
-        XCTAssertEqual(controller.transcriptStats?.modelName, "GigaAM Dev")
-        XCTAssertNil(controller.activeTest)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: capture.url.path))
-        let stats = controller.transcriptStats
-        controller.clearTranscript()
-        XCTAssertNil(controller.transcriptStats)
-        XCTAssertTrue(controller.transcript.isEmpty)
-        controller.transcriptStats = stats
-        controller.startRecording(keyboardJobID: "keyboard")
-        try await waitForController { self.controller.isRecording }
-        controller.startTest(trial)
-        controller.closeTest(trial)
-        XCTAssertNil(controller.activeTest)
-        XCTAssertEqual(controller.capture.keyboardJobID, "keyboard")
-        controller.finishRecording()
-        try await waitForController { self.controller.phase == .ready }
-        XCTAssertNil(controller.transcriptStats)
-        XCTAssertNotNil(controller.keyboardBridge.snapshot().transcript)
-    }
-
     func testNoSpeechAndErrorsDoNotReuseTheLastResult() async throws {
         _ = try await recordTest()
         controller.finishFromApp()
@@ -261,5 +234,66 @@ final class DictationTestSessionTests: XCTestCase {
         XCTAssertNil(session.stream)
         XCTAssertFalse(session.copyToPasteboard)
         return try XCTUnwrap(audio.createdCaptures.last)
+    }
+}
+
+extension DictationTestSessionTests {
+    func testSystemStopNeverReturnsHomeOrTestWordsForATrial() async throws {
+        controller.transcript = "Previous Home text"
+        await recognizer.setCannedOutput("Private test phrase")
+        for command in [HexSystemCommand.toggleDictation, .stopDictation] {
+            _ = try await recordTest()
+            let output = await controller.performSystemCommand(command)
+            XCTAssertNil(output)
+            XCTAssertEqual(controller.transcript, "Previous Home text")
+            XCTAssertEqual(trial.result?.text, "Private test phrase")
+            let repeated = await controller.performSystemCommand(.stopDictation)
+            XCTAssertNil(repeated)
+            controller.closeTest(trial)
+        }
+        controller.performPrimaryAction()
+        try await waitForController { self.controller.isRecording }
+        await recognizer.setCannedOutput("Ordinary recording")
+        let normal = await controller.performSystemCommand(.stopDictation)
+        XCTAssertEqual(normal, "Ordinary recording")
+    }
+
+    func testSystemCancelClearsTheTestWithoutTouchingHome() async throws {
+        controller.transcript = "Earlier text"
+        let capture = try await recordTest()
+        let result = await controller.performSystemCommand(.cancelDictation)
+        XCTAssertNil(result)
+        XCTAssertNil(controller.activeTest)
+        XCTAssertNil(trial.result)
+        XCTAssertEqual(controller.transcript, "Earlier text")
+        XCTAssertFalse(capture.isRecording)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: capture.url.path))
+    }
+
+    func testHomeKeepsOnlyMatchingStats() async throws {
+        controller.performPrimaryAction()
+        try await waitForController { self.controller.isRecording }
+        let capture = try XCTUnwrap(audio.createdCaptures.last)
+        controller.finishFromApp()
+        try await waitForController { self.controller.phase == .ready }
+        XCTAssertEqual(controller.transcriptStats?.seconds, 1.4)
+        XCTAssertEqual(controller.transcriptStats?.modelName, "GigaAM Dev")
+        XCTAssertNil(controller.activeTest)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: capture.url.path))
+        let stats = controller.transcriptStats
+        controller.clearTranscript()
+        XCTAssertNil(controller.transcriptStats)
+        XCTAssertTrue(controller.transcript.isEmpty)
+        controller.transcriptStats = stats
+        controller.startRecording(keyboardJobID: "keyboard")
+        try await waitForController { self.controller.isRecording }
+        controller.startTest(trial)
+        controller.closeTest(trial)
+        XCTAssertNil(controller.activeTest)
+        XCTAssertEqual(controller.capture.keyboardJobID, "keyboard")
+        controller.finishRecording()
+        try await waitForController { self.controller.phase == .ready }
+        XCTAssertNil(controller.transcriptStats)
+        XCTAssertNotNil(controller.keyboardBridge.snapshot().transcript)
     }
 }
