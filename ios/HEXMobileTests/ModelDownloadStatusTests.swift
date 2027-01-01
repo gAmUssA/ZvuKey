@@ -37,7 +37,9 @@ struct ModelDownloadStatusTests {
             "English only. Download size is %@.",
             "Parakeet Ultra covers 25 European languages. You can mix Russian and English in one sentence. " +
                 "Download size is %@.",
-            "Choose Wi-Fi or mobile data.", "Tap Download to choose Wi-Fi or mobile data.",
+            "Choose Wi-Fi or mobile data.", "Use mobile data once", "Allow cellular downloads",
+            "For new GigaAM, TinyASR Lite, Rumble and Compact Ultra downloads. Data charges may apply.",
+            "Download on Wi-Fi (%@)", "Retry on Wi-Fi (%@)", "Try again (%@)",
             "Check that ZvuKey can use mobile data in iPhone Settings, or switch to Wi-Fi."
         ] + release.items.flatMap { [$0.title.key, $0.detail.key] }
         for locale in ["ru", "zh-Hans"] {

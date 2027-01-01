@@ -105,9 +105,15 @@ On an eligible iPhone, use a data plan that permits the displayed size.
    starts. Switch models. The new download should wait for its own permission.
 3. Start Ultra on Wi-Fi, switch Wi-Fi off, then restore it or allow mobile
    data. Check that it resumes, including after a quick network change.
-4. For GigaAM, tap **Download** and confirm the two network choices. Test
-   **Wi-Fi only** and **Allow mobile data** separately. If iOS restricts
-   cellular access for ZvuKey, confirm the app explains where to check it.
+4. On GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra, start with
+   **Allow cellular downloads** off. Verify **Download on Wi-Fi** waits or
+   fails off Wi-Fi. Choose **Use mobile data once** and cancel. The switch
+   should stay off and the retry should offer both choices.
+5. Turn the switch on, close the app and reopen a different pack. Check
+   that **Download** permits cellular data. Choose **Wi-Fi only** and verify
+   the switch stays on. Turn it off again. Verify automatic Parakeet
+   downloads still require their own permission. If iOS restricts cellular
+   access for ZvuKey, confirm the app explains where to check it.
 
 ## Check Backspace on iPhone Duo
 

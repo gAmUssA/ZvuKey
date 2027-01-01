@@ -5,7 +5,7 @@ import Testing
 
 struct ModelDownloadTests {
     private func fetch(
-        _ path: String = "chunks", size: Int64 = 524_288,
+        _ path: String = "chunks", size: Int64 = 524_288, cellular: Bool = false,
         progress: @escaping @Sendable (Double) -> Void = { _ in },
         install: @Sendable (URL) throws -> Void = { _ in Issue.record("Unexpected installation") }
     ) async throws {
@@ -13,7 +13,7 @@ struct ModelDownloadTests {
         configuration.protocolClasses = [ModelResponse.self]
         let url = try #require(URL(string: "https://model.invalid/\(path)"))
         try await ModelDownload.fetch(
-            source: url, size: size, cellular: false,
+            source: url, size: size, cellular: cellular,
             configuration: configuration, progress: progress, install: install
         )
     }
@@ -100,11 +100,12 @@ struct ModelDownloadTests {
         }
     }
 
-    @Test(.timeLimit(.minutes(1))) func cancellationStopsAPartialDownloadAndAllowsRetry() async throws {
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+    func cancellationStopsAPartialDownloadAndAllowsRetry(cellular: Bool) async throws {
         let (events, continuation) = AsyncStream<Double>.makeStream()
         let download = Task {
             defer { continuation.finish() }
-            try await fetch("hold", progress: { continuation.yield($0) })
+            try await fetch("hold", cellular: cellular, progress: { continuation.yield($0) })
         }
         var iterator = events.makeAsyncIterator()
         let first = await iterator.next()

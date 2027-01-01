@@ -94,6 +94,9 @@ struct KeyboardPackPage: View {
                 note("Off restores your usual keyboard model. The app and active mic sessions keep their own model.")
             }
             SettingsSectionHeader(title: "Model files")
+            if !download.installed {
+                SettingsCard { SpeechPackNetworkRow() }
+            }
             SettingsCard {
                 VStack(alignment: .leading, spacing: 10) {
                     if let requirement {
@@ -190,27 +193,17 @@ struct KeyboardPackPage: View {
                 The pack downloads from Hugging Face and uses about 77 MB after setup. Choose a language to turn it on.
                 """)
         }
-        Button {
-            download.start(cellular: false)
-        } label: {
-            Group {
-                if rumble { Text("Download on Wi-Fi (440 MB)") } else { Text("Download on Wi-Fi (35 MB)") }
-            }
-            .foregroundStyle(HexTheme.textContrast)
-            .frame(maxWidth: .infinity, minHeight: 30)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .tint(HexTheme.bgContrast)
-        .accessibilityIdentifier("\(identifier).download")
-        Button("Use mobile data") { download.start(cellular: true) }
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("\(identifier).cellular")
+        SpeechPackDownloadButtons(
+            name: download.name, size: KeyboardParakeetDownload.format(downloadBytes),
+            identifier: identifier, retry: download.message != nil, start: download.start
+        )
     }
+
+    private var downloadBytes: Int64 { rumble ? RumbleInstaller.archive.bytes : TinyASRInstaller.downloadBytes }
 
     private func transfer(_ progress: Double) -> some View {
         ModelTransferProgress(
-            name: download.name, bytes: rumble ? RumbleInstaller.archive.bytes : TinyASRInstaller.downloadBytes,
+            name: download.name, bytes: downloadBytes,
             status: ModelDownloadStatus(progress: progress, installed: false),
             cancelIdentifier: "\(identifier).cancel", cancel: download.cancel
         )

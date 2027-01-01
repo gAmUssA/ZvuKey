@@ -129,22 +129,6 @@
         }
       }
     },
-    "Tap Download to choose Wi-Fi or mobile data." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите «Загрузить», чтобы выбрать Wi-Fi или сотовую сеть."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点「下载」，选择 Wi-Fi 或蜂窝数据。"
-          }
-        }
-      }
-    },
     "Choose Wi-Fi or mobile data." : {
       "localizations" : {
         "ru" : {
@@ -177,22 +161,6 @@
         }
       }
     },
-    "Download without Wi-Fi" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загрузка без Wi-Fi"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需 Wi-Fi 也能下载"
-          }
-        }
-      }
-    },
     "When Parakeet is waiting for Wi-Fi, tap Use mobile data on Home or in Dictation. The button shows the model size. Your choice applies only to that download." : {
       "localizations" : {
         "ru" : {
@@ -209,34 +177,146 @@
         }
       }
     },
-    "Choose how to download GigaAM" : {
+    "Use mobile data once" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как загрузить GigaAM"
+            "value" : "Загрузить по сотовой сети один раз"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择如何下载 GigaAM"
+            "value" : "仅此次使用蜂窝数据"
           }
         }
       }
     },
-    "In Dictation → Russian and English, tap Download and choose Wi-Fi only or Allow mobile data." : {
+    "Allow cellular downloads" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В разделе «Диктовка» → «Русский и английский» нажмите «Загрузить» и выберите «Только Wi-Fi» или «Разрешить сотовые данные»."
+            "value" : "Разрешить загрузки по сотовой сети"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「听写」→「俄语和英语」中轻点「下载」，然后选择「仅限无线局域网」或「允许使用蜂窝数据」。"
+            "value" : "允许使用蜂窝数据下载"
+          }
+        }
+      }
+    },
+    "For new GigaAM, TinyASR Lite, Rumble and Compact Ultra downloads. Data charges may apply." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для новых загрузок GigaAM, TinyASR Lite, Rumble и Compact Ultra. Оператор может взимать плату за трафик."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于新开始的 GigaAM、TinyASR Lite、Rumble 和 Compact Ultra 下载。可能产生流量费用。"
+          }
+        }
+      }
+    },
+    "Download on Wi-Fi (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить по Wi-Fi (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Wi-Fi 下载（%@）"
+          }
+        }
+      }
+    },
+    "Retry on Wi-Fi (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить по Wi-Fi (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Wi-Fi 重试（%@）"
+          }
+        }
+      }
+    },
+    "Try again (%@)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试（%@）"
+          }
+        }
+      }
+    },
+    "Mobile data for speech packs" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка моделей по сотовой сети"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用蜂窝数据下载语音包"
+          }
+        }
+      }
+    },
+    "Tap Use mobile data once under a speech pack. To save the choice for GigaAM, TinyASR Lite, Rumble and Compact Ultra, turn on Allow cellular downloads in Dictation → Models and downloads." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Загрузить по сотовой сети один раз» под нужной моделью. Чтобы запомнить выбор для GigaAM, TinyASR Lite, Rumble и Compact Ultra, включите «Разрешить загрузки по сотовой сети» в разделе «Диктовка» → «Модели и загрузки»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点语音包下方的「仅此次使用蜂窝数据」。如需为 GigaAM、TinyASR Lite、Rumble 和 Compact Ultra 记住此选择，请在「听写」→「模型与下载」中打开「允许使用蜂窝数据下载」。"
+          }
+        }
+      }
+    },
+    "Parakeet downloads" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка Parakeet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 Parakeet"
           }
         }
       }

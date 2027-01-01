@@ -57,7 +57,10 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
   [Keyboard diagnostics](dictation.md#keyboard-diagnostics) lets you keep,
   clear or share a report about the latest local keyboard recording. You
   can leave it off and still use [English once](dictation.md#english-once).
-  **Models and downloads**, after Microphone, has
+  **Models and downloads**, after Microphone, starts with **Allow cellular
+  downloads**. This switch applies to new GigaAM, TinyASR Lite, Rumble 2 Flash
+  and Compact Ultra downloads. It defaults to off. Each pack also offers a
+  [one-time choice](dictation.md#using-mobile-data). Below the switch are
   [Russian and English](dictation.md#russian-and-english-on-device), TinyASR Lite
   and Rumble 2 Flash. Compact Ultra is last, under **Experiments**.
   The Russian and English page (`settings-dictation-gigaam`,

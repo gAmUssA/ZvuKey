@@ -17,7 +17,7 @@ On some phones the keyboard may close during recognition.
 1. Give the keyboard Full Access and allow the microphone in ZvuKey.
    Turn off **English only** and any remote dictation provider.
 2. Go to **ZvuKey → Dictation → Change model → Rumble 2 Flash
-   (Experimental)**. Choose **Download on Wi-Fi** or **Use mobile data**.
+   (Experimental)**. Choose [Wi-Fi or mobile data](#using-mobile-data).
    The app downloads 440 MB from Hugging Face. Allow 1.5 GB free for setup.
    The installed files take about 470 MB. Downloading leaves Rumble off.
 3. Choose **Русский** or **English**. This turns off TinyASR Lite and keeps
@@ -52,8 +52,8 @@ Russian and English in the same sentence, try [GigaAM](#russian-and-english-on-d
 
 1. Allow Full Access for the keyboard and microphone access for ZvuKey.
    Turn off **English only** and any remote dictation provider.
-2. Open **ZvuKey → Dictation → TinyASR Lite (Experimental)**. Choose Wi-Fi
-   or mobile data. The app downloads 35.3 MB from Hugging Face. Allow room
+2. Open **ZvuKey → Dictation → TinyASR Lite (Experimental)**. Choose
+   [Wi-Fi or mobile data](#using-mobile-data). The app downloads 35.3 MB from Hugging Face. Allow room
    for about 77 MB of model files after setup. Downloading leaves Lite off.
 3. Choose **Русский**, **English** or **Українська**. End any active mic
    session in ZvuKey so the next recording runs in the keyboard.
@@ -237,7 +237,7 @@ is a separate text suggestion you can apply or dismiss after dictation.
 
 Open **ZvuKey → Dictation → Russian and English** or expand **Change model**
 and tap **Download or remove models**. The list groups installed and available
-downloads. Choose Wi-Fi only or allow mobile data. You can cancel while the
+downloads. Choose [Wi-Fi or mobile data](#using-mobile-data). You can cancel while the
 files download or during verification. Keep ZvuKey open for the transfer.
 
 **Connecting** appears before the first bytes arrive. The bar shows the
@@ -245,11 +245,10 @@ downloaded amount, total size and percentage. **Verifying** means ZvuKey
 has received the file and is checking it. Small downloads can finish before
 you see every stage. The **Model files** total counts installed files.
 
-If a download times out, check your connection and tap **Try again**.
-A retry starts a new transfer. A network that limits downloads may require
-a different Wi-Fi network. Allow mobile data only if you want ZvuKey to use
-it. Once the model appears under **Installed**, tap **Use** to switch to
-it. Downloading alone never switches engines.
+If a download times out, check your connection and choose the network
+again. A retry starts a new transfer. Once the model appears under
+**Installed**, tap **Use** to switch to it. Downloading alone never
+switches engines.
 
 The same list includes [Russian grammar](russian-grammar.md) for Quick Fix
 and [Russian punctuation](russian-dictation-review.md) for Dictation review.
@@ -1006,6 +1005,31 @@ on an iPhone are unmeasured.
 
 ## Using mobile data
 
+### GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra
+
+Open **Dictation → Models and downloads**. Each speech pack also shows
+the same **Allow cellular downloads** switch alongside its download options.
+Check the displayed size before starting. Data charges may apply.
+
+| Switch | Main button | Other choice |
+| --- | --- | --- |
+| Off (default) | **Download on Wi-Fi** keeps this transfer on Wi-Fi. | **Use mobile data once** allows cellular data for this transfer only. |
+| On | **Download** allows Wi-Fi or cellular data. | **Wi-Fi only** restricts this transfer and leaves the switch on. |
+
+The switch is shared across these packs and survives relaunch. Changing
+it does not start a transfer or change one already running. To change
+networks during a download, cancel and choose again. After a cancellation
+or failure, retries use the current switch and offer both choices again.
+One choice covers all files in the same pack.
+
+`SpeechPackNetwork` owns the app-only Boolean
+`settings.optionalSpeechPacks.allowCellular` in standard user defaults.
+It defaults to off. The installer passes the chosen value to each request
+in `ModelDownload.fetch`. Russian grammar and punctuation packs retain
+their own **Wi-Fi only** and **Allow mobile data** confirmation.
+
+### Automatic Parakeet downloads
+
 ZvuKey waits for Wi-Fi before automatically downloading Parakeet V2
 (about 464 MB) or Ultra (about 632 MB) for the keyboard. On Home or in
 **Dictation**, tap **Use mobile data** beside the waiting model. The button
@@ -1016,13 +1040,8 @@ ZvuKey. Installing the model, turning off its download or choosing the
 other model clears the choice. Switching models asks again. Turning on
 **Speech model in keyboard** alone does not grant permission.
 
-- For **GigaAM**, open **Dictation → Russian and English**. Tap **Download**
-  on a model and choose **Wi-Fi only** or **Allow mobile data**. Russian
-  grammar and punctuation packs offer the same choices.
-- **TinyASR Lite**, **Rumble 2 Flash** and **Compact Ultra** have separate
-  **Download on Wi-Fi** and **Use mobile data** buttons.
-- If the phone blocks mobile data, check ZvuKey's cellular access in iPhone
-  Settings or use Wi-Fi. Apple Speech language files are managed by iOS.
+If the phone blocks mobile data, check ZvuKey's cellular access in iPhone
+Settings or use Wi-Fi. Apple Speech language files are managed by iOS.
 
 See the [network checks](build-and-test.md#check-mobile-data-for-model-downloads).
 

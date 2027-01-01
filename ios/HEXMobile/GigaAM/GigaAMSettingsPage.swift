@@ -39,7 +39,6 @@ private struct GigaAMSettingsPage: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var downloads = GigaAMDownloads.shared
     @State private var removing: GigaAMModel?
-    @State private var requesting: GigaAMModel?
 
     private var activity: SpeechModelActivity {
         dictation.speechModelActivity(verifyingCopy: downloads.preparingKeyboard)
@@ -97,6 +96,7 @@ private struct GigaAMSettingsPage: View {
                 .disabled(!activity.allowsSelection)
                 .accessibilityAddTraits(usesStandardModels ? .isSelected : [])
             }
+            SettingsCard { SpeechPackNetworkRow() }
             if let message = downloads.errorMessage ?? dictation.gigaAMNotice {
                 Text(message)
                     .font(.subheadline)
@@ -106,9 +106,6 @@ private struct GigaAMSettingsPage: View {
             ForEach(groups) { group in
                 SettingsSectionHeader(title: group.title)
                     .accessibilityAddTraits(.isHeader)
-                if group.id == .available, !group.transferring {
-                    note("Tap Download to choose Wi-Fi or mobile data.")
-                }
                 ForEach(group.items, id: \.self) { item in
                     switch item {
                     case let .speech(model):
@@ -143,18 +140,6 @@ private struct GigaAMSettingsPage: View {
         }
         .onChange(of: downloads.errorMessage ?? dictation.gigaAMNotice) { _, message in
             if let message { AccessibilityNotification.Announcement(message).post() }
-        }
-        .confirmationDialog(
-            "Download GigaAM?",
-            isPresented: Binding(get: { requesting != nil }, set: { if !$0 { requesting = nil } }),
-            titleVisibility: .visible,
-            presenting: requesting
-        ) { model in
-            Button("Wi-Fi only") { downloads.start(model, cellular: false) }
-            Button("Allow mobile data") { downloads.start(model, cellular: true) }
-            Button("Cancel", role: .cancel) {}
-        } message: { model in
-            Text("\(model.name) · \(KeyboardParakeetDownload.format(model.artifact.bytes))")
         }
         .confirmationDialog(
             "Remove this model from your iPhone?",
@@ -298,12 +283,13 @@ private extension GigaAMSettingsPage {
                     useButton(model)
                 }
             } else {
-                ModelDownloadButton(name: model.name, size: size, retry: downloads.status(for: model) == .failed) {
-                    requesting = model
+                SpeechPackDownloadButtons(
+                    name: model.name, size: size, identifier: model.rawValue,
+                    retry: downloads.status(for: model) == .failed
+                ) { cellular in
+                    downloads.start(model, cellular: cellular)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(model.rawValue + ".download")
-                .disabled(downloads.downloading != nil)
+                .disabled(downloads.downloading != nil || downloads.preparingKeyboard)
             }
         }
         .frame(minHeight: 44)

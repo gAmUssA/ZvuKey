@@ -331,6 +331,7 @@ struct DictationSettingsPage: View {
 
             SettingsSectionHeader(title: "Models and downloads")
 
+            SettingsCard { SpeechPackNetworkRow() }
             SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
             SettingsCard { KeyboardPackRow(dictation: dictation, download: .tiny, identifier: "dictation.tinyASR") }
             SettingsCard { KeyboardPackRow(dictation: dictation, download: .rumble, identifier: "dictation.rumble") }
