@@ -6,7 +6,7 @@ import XCTest
 @testable import HEX
 
 @MainActor
-private final class FakeAudioCapture: ActiveAudioCapture {
+final class FakeAudioCapture: ActiveAudioCapture {
     let url: URL
     var isRecording = true
     var currentTime: TimeInterval
@@ -28,7 +28,7 @@ private final class FakeAudioCapture: ActiveAudioCapture {
 }
 
 @MainActor
-private final class FakeAudioManager: AudioManaging {
+final class FakeAudioManager: AudioManaging {
     var isKeepaliveRunning = false
     var captureChangesOtherAudio = false
     var sessionNeedsDeactivationToRestoreOtherAudio = false
@@ -130,7 +130,7 @@ private actor SilentTranscriber: LocalTranscribing {
     func transcribe(_ audioURL: URL) async throws -> String { "" }
 }
 
-private actor ControlledTranscriber: LocalTranscribing {
+actor ControlledTranscriber: LocalTranscribing {
     nonisolated let engine: DictationEngine
     nonisolated let displayName = "Controlled Speech"
     let languageName = "English"
@@ -145,14 +145,16 @@ private actor ControlledTranscriber: LocalTranscribing {
     private(set) var transcribedURLs: [URL] = []
     private(set) var vocabularyArguments: [[String]] = []
     private var suspendNext = false
+    private var onSuspension: (@Sendable () -> Void)?
     private var nextError: Error?
 
     func failNext(with error: Error) {
         nextError = error
     }
 
-    func armSuspension() {
+    func armSuspension(onStart: (@Sendable () -> Void)? = nil) {
         suspendNext = true
+        onSuspension = onStart
         pendingResume = nil
     }
 
@@ -181,6 +183,8 @@ private actor ControlledTranscriber: LocalTranscribing {
         }
         if suspendNext {
             suspendNext = false
+            onSuspension?()
+            onSuspension = nil
             if let early = pendingResume {
                 pendingResume = nil
                 return early

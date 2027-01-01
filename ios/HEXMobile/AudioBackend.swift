@@ -45,6 +45,7 @@ protocol AudioManaging: AnyObject {
     func startKeepalive(completion: @escaping AudioStartCompletion)
     func stopKeepalive()
     func deactivateSession()
+    func waitForSessionTransition() async
     /// Records from `microphone`'s input for this route (`MicrophoneRoute.capture`).
     func beginCapture(
         at url: URL, maxDuration: TimeInterval, microphone: MicrophoneChoice
@@ -52,6 +53,7 @@ protocol AudioManaging: AnyObject {
 }
 
 extension AudioManaging {
+    func waitForSessionTransition() async {}
     var isActivating: Bool { false }
     var recordPermission: AVAudioApplication.recordPermission { AVAudioApplication.shared.recordPermission }
     var delegatesLowerAudioToKeyboard: Bool { get { false } set {} }
@@ -153,6 +155,7 @@ private final class RecorderCaptureAdapter: NSObject, ActiveAudioCapture, AVAudi
 
 @MainActor
 final class SystemAudioManager: AudioManaging {
+    static let recordingSampleRate = 16000
     private static let log = Logger(subsystem: "anomaly.hex.mobile", category: "audio")
     private let session: any AudioSessionControlling
     private let transitions = AudioSessionTransitions()
@@ -364,7 +367,7 @@ final class SystemAudioManager: AudioManaging {
 
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
-            AVSampleRateKey: 16_000,
+            AVSampleRateKey: Self.recordingSampleRate,
             AVNumberOfChannelsKey: 1,
             AVLinearPCMBitDepthKey: 16,
             AVLinearPCMIsBigEndianKey: false,

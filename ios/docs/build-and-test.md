@@ -85,6 +85,30 @@ The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
 `KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
 `ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
 
+## Check in-app dictation results
+
+Run the DictationStatsTests and DictationTestSessionTests suites. The
+[synthetic Russian check](#check-gigaam-with-synthetic-speech) exercises
+both GigaAM models. The debug launch argument `--snap-state ready` gives
+Home a sample transcript with **Stats**. Use a regular launch for the
+physical microphone checks.
+
+1. With an installed app model, dictate a short sentence on Home and open
+   **Stats**. Check the wording and model, then close the sheet. The Home
+   text and Copy action should remain available without a Play button.
+2. Open **Dictation → Test dictation**. Record a phrase. Compare the
+   recording length and time after Stop against a stopwatch. Check the
+   app model even if you use a different model in the keyboard.
+3. Play, pause and resume. Check the speaker and headphones. Disconnect
+   headphones during playback and verify it stops. Repeat with a warm
+   mic session and check that the next keyboard recording still works.
+4. Record again, cancel while recording, then repeat and background the
+   app while it transcribes. Verify no replay or test words return and
+   the original Home text is unchanged. Check **Clear text** removes Stats.
+5. Check a silent or very short clip and denied microphone permission.
+   Check long text, Russian, larger Dynamic Type sizes and a wide window.
+   The transcript must scroll and all actions must remain reachable.
+
 ## Check mobile data for model downloads
 
 Use a disposable simulator for the two waiting screens. Launch the debug app
@@ -368,6 +392,8 @@ TEST_RUNNER_ZVUKEY_GIGAAM_FIXTURES="$fixtures" \
   xcodebuild test -project HEXMobile.xcodeproj -scheme HEXMobile \
   -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
   -only-testing:HEXMobileTests/GigaAMTests \
+  -only-testing:HEXMobileTests/DictationStatsTests \
+  -only-testing:HEXMobileTests/DictationTestSessionTests \
   -only-testing:HEXMobileTests/LocalSpeechCheckTests \
   -only-testing:HEXMobileTests/KeyboardDevVerificationTests \
   -only-testing:HEXMobileTests/KeyboardDevCacheTests \
