@@ -56,9 +56,10 @@ after checking ordinary typing and dictation. Only a result labelled
    layouts. On Транслит, use backspace in the middle of a combination.
    Typing `shkola` one letter at a time should leave the swipe lesson unchecked.
    Tap **Try again** and swipe the same word. Rotate and slide on the space bar.
-   In **Type symbols**, hold English `e` and release on `3`, then flick down
-   on `e` and lift. Check for `33` and two checkmarks. With **Number row** on,
-   use `a` for `@`. A plain tap should leave both gestures unchecked.
+   In **Type symbols**, hold English `e`. Check for **Lift to type “3”** before
+   lifting. Then flick down on `e` and lift. Check for `33` and two checkmarks.
+   With **Number row** on, use `a` for `@`. A plain tap should leave both
+   gestures unchecked.
 3. In **Use in apps**, enable ZvuKey in iOS and add the layouts. In Notes,
    hold the globe key and select ZvuKey. Try typing with Full Access off.
    Earlier language choices should still be there.

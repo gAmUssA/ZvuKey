@@ -75,6 +75,7 @@ final class KeyboardPractice {
     private let numberRow: Bool
     private(set) var voiceOver = false
     private(set) var flickExample: PracticeFlickExample?
+    private(set) var symbolPreview: String?
     private(set) var symbolGestures: Set<KeyboardSymbolGesture> = []
     let wordSuggestionPlacement: WordSuggestionPlacement
     private(set) var lesson: PracticeLesson = .phonetic
@@ -138,6 +139,7 @@ final class KeyboardPractice {
     private func resetField(in selection: KeyboardLanguage) {
         engine.cancelAllTouches()
         matched = false
+        symbolPreview = nil
         symbolGestures.removeAll()
         language = selection
         field.before = ""
@@ -165,6 +167,12 @@ final class KeyboardPractice {
         engine.cancelAllTouches()
         voiceOver = enabled
         engine.flicksHints = keyFlicks && !enabled
+    }
+
+    func updateSymbolPreview() {
+        guard lesson == .flicks else { return }
+        let selected = engine.activeAccentMenu?.selectedOption ?? engine.flickPreview
+        if selected != symbolPreview { symbolPreview = selected }
     }
 
     func insertFlickExample() {

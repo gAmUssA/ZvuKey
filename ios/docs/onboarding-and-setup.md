@@ -91,7 +91,9 @@ permissions and speech settings. A new insertion ID and text in the field
 confirm that ZvuKey supplied the dictation.
 
 In **Type symbols**, hold English `e` until `3` is selected and lift, or flick
-down a little and lift as on iPad. Either shortcut completes the lesson.
+down a little and lift as on iPad. The line above the keys shows **Lift to
+type** and the selected character while your finger is down. Pulling back
+cancels the flick. Either shortcut completes the lesson when you lift.
 Try both in any order to see both checkmarks. With **Number row** on, the
 example changes to `a` for `@`. **Keyboard → Full → Placement → Show corner hints**
 controls the English labels on both the example and the keyboard. Both

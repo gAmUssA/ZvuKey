@@ -217,12 +217,17 @@ struct TryZvuKey: View {
             .frame(height: KeyboardLayout.height(for: orientation, numberRow: practice.showsNumberRow))
             .overlay(alignment: .top) {
                 HStack {
-                    if practice.matched {
+                    if practice.matched, practice.symbolPreview == nil {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(HexTheme.success)
                             .accessibilityLabel("Completed")
                     }
-                    if practice.text.isEmpty {
+                    if let symbol = practice.symbolPreview {
+                        Text("Lift to type “\(symbol)”")
+                            .foregroundStyle(HexTheme.agentBlue)
+                            .minimumScaleFactor(0.75)
+                            .accessibilityIdentifier("practice.symbol.preview")
+                    } else if practice.text.isEmpty {
                         Text(lesson == .languages ? practice.language.displayName : String(localized: "Try it here"))
                             .foregroundStyle(HexTheme.textMuted)
                     } else {

@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Lift to type “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпустите для ввода «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "松开手指即可输入「%@」"
+          }
+        }
+      }
+    },
     "Practice Russian typing, symbols, swipes and dictation" : {
       "localizations" : {
         "ru" : {

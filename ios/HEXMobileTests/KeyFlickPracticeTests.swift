@@ -50,6 +50,7 @@ final class KeyFlickPracticeTests: XCTestCase {
             "Show corner hints", "Hint position", "Type symbols", "Type “%@” with %@", "Type %@ with %@",
             "Numbers and symbols on English keys. Shortcuts work either way.",
             "Press and hold %@, then lift when “%@” is selected.",
+            "Lift to type “%@”",
             "Or flick down on %@ and lift, like on iPad.",
             "To flick down like on iPad, turn on Key flicks in Keyboard.",
             "Hold Russian letters for variants like ё. Flick down for symbols.",
@@ -214,6 +215,39 @@ final class KeyFlickPracticeTests: XCTestCase {
 }
 
 extension KeyFlickPracticeTests {
+    func testPreviewFollowsTheFingerWithoutCommittingOrGivingCredit() throws {
+        keyboard.showEnglishCornerHints = false
+        start()
+        let keys = PracticeKeys(practice: practice)
+        let engine = practice.engine
+        let frame = try XCTUnwrap(engine.layout.key(.character("e"))).frame
+        let down = CGPoint(x: frame.midX, y: frame.midY)
+        let pull = CGPoint(x: down.x, y: down.y + 24)
+        engine.touchBegan(id: 1, at: down)
+        XCTAssertNil(practice.symbolPreview)
+        XCTAssertTrue(engine.openAccentMenuIfEligible(forTouch: 1))
+        XCTAssertEqual(practice.symbolPreview, "3")
+        XCTAssertTrue(practice.text.isEmpty)
+        XCTAssertFalse(practice.matched)
+        keys.plane.cancelAllTouches()
+        XCTAssertNil(practice.symbolPreview)
+        XCTAssertTrue(practice.symbolGestures.isEmpty)
+
+        engine.touchBegan(id: 2, at: down)
+        engine.touchMoved(id: 2, to: pull)
+        XCTAssertEqual(practice.symbolPreview, "3")
+        engine.touchMoved(id: 2, to: down)
+        XCTAssertNil(practice.symbolPreview)
+        engine.touchMoved(id: 2, to: pull)
+        XCTAssertEqual(practice.symbolPreview, "3")
+        XCTAssertTrue(practice.text.isEmpty)
+        engine.touchEnded(id: 2, at: pull)
+        XCTAssertNil(practice.symbolPreview)
+        XCTAssertEqual(practice.text, "3")
+        XCTAssertEqual(practice.symbolGestures, [.flick])
+        XCTAssertFalse(keys.plane.showEnglishCornerHints)
+    }
+
     func testEnglishHoldIsAvailableWhenFlicksAreOff() throws {
         keyboard.keyFlicks = false
         start()

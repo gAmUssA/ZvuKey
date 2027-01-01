@@ -41,6 +41,7 @@ final class PracticeKeys: UIView {
         plane.keyHintsOnLeft = practice.keyHintsOnLeft
         plane.showEnglishCornerHints = practice.showEnglishCornerHints
         practice.engine.onChange = { [weak self] in
+            self?.practice.updateSymbolPreview()
             self?.plane.invalidateChanges()
             self?.updateAccessibleKeys()
         }
