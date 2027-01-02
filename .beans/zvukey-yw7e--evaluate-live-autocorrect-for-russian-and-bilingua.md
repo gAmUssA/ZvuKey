@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: deferred
 created_at: 2026-12-30T03:40:06Z
-updated_at: 2027-01-02T01:36:37Z
-parent: zvukey-4gyr
+updated_at: 2027-01-02T14:47:39Z
+parent: zvukey-hjnx
 ---
 
 Follow up on [Hex #4351](https://github.com/anomalyco/hex/pull/4351) after the build 18 review (zvukey-tuyg). Its recorded sample improved before space but worsened after space (1.76% to 1.90% wrong). Leave live correction disabled until the measurements justify it.
