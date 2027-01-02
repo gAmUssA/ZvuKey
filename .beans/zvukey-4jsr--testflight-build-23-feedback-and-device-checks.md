@@ -1,24 +1,32 @@
 ---
 # zvukey-4jsr
 title: TestFlight build 23 — Feedback and device checks
-status: draft
+status: completed
 type: milestone
+priority: normal
 created_at: 2027-01-01T04:39:41Z
-updated_at: 2027-01-01T04:39:41Z
+updated_at: 2027-01-02T01:45:47Z
 ---
 
-Use feedback from [build 22](../ios/docs/testflight.md#what-to-test-in-build-22) to choose the next beta. Build 23 is provisional. Keep App Store submission separate (zvukey-o3yw).
+Build 23 adds cellular download choices (zvukey-ypgx) and a local dictation test with Home Stats (zvukey-depe). See the [tester instructions](../ios/docs/testflight.md#what-to-test-in-build-23). App Store submission stays separate (zvukey-o3yw).
 
-## Device checks
+## Delivery
 
-- [ ] Try the [symbol shortcuts](../ios/docs/testflight.md#what-to-test-in-build-22) in the lesson and in another app. Verify the saved hint side, hidden English hints, hold and flick, Number row, Russian variants, Транслит and spoken VoiceOver (zvukey-cfe4).
-- [ ] On a physical iPhone Duo, [fold, reopen and rotate while typing](../ios/docs/build-and-test.md#check-backspace-on-iphone-duo). Verify the split returns and Backspace taps and holds never type m. Compare both choices of One keyboard when unfolded and the Delete slider (zvukey-x1sh).
-- [ ] In **Dictation → Russian and English**, check the progress and cancellation of a new model on Wi-Fi. Try an interrupted connection and retry. Verify the mobile-data choice without enabling it unintentionally. Check the reading in English and Russian with VoiceOver.
-- [ ] Install over build 22 on an iPhone. Include upgrades from builds 17–21. Verify existing keyboard layouts, saved models, diagnostics consent and the app model. Try Fix Layout, Undo, Russian autocorrect and Quick Fix in another app.
-- [ ] Use build 20’s [GigaAM Dev test](../ios/docs/testflight.md#compare-gigaam-dev-recordings-in-build-20) in a separate text app on an older iPhone (zvukey-1un4). Record Full or Reused, verification, loading, recognition, Stop to result, memory warnings, restarts and heat. Check repair and cancellation. Leave out recordings and private messages.
-- [ ] Compare Rumble 2 Flash and GigaAM Dev on a lower-memory iPhone (zvukey-1un4). Check English spoken with a Russian accent, a fan alone, quiet speech, eight seconds and longer clips. Confirm Apple fallback in the same language, without truncation. Check app switching, the compact bar, offline recognition, keyboard restarts and heat. Keep both experiments optional.
-- [ ] With TinyASR Lite on an older iPhone, test Russian, English and Ukrainian separately in Notes. Check cold and warm runs, long and short recordings, cancellation and interruptions. Test switching to Rumble and back without deleting a pack.
-- [ ] With spoken VoiceOver, check Model files, keyboard copy removal, English and Russian keys on both halves, including ё and ъ (zvukey-uzw7). On the compact bar verify that only visible controls receive focus and audio starts the recording timer.
-- [ ] Compare guided dictation runs only when the recognizer, location and fallback reason match. Record time after Stop and memory warnings. Track Compact Ultra (zvukey-78f7) separately from smaller app models (zvukey-3sef). Omit recordings and private text from reports.
-- [ ] On full and split keyboards try the optional Delete slider. Check preview, reversal, changing fields and ordinary deletion with the switch off.
-- [ ] Choose the candidate, run release checks, verify the exact processed build, both translations and both TestFlight groups.
+- [x] Check the build slot, existing groups and notification settings.
+- [x] Verify the release source and sign the app, keyboard and widgets with Compact Ultra enabled.
+- [x] Match Apple’s upload and processed build to the verified local IPA.
+- [x] Check both What to Test translations, Beta App Review, both TestFlight groups and the public invitation.
+
+## Release source
+
+[PR #57](https://github.com/gAmUssA/ZvuKey/pull/57) and [PR #58](https://github.com/gAmUssA/ZvuKey/pull/58) are included. Fastlane built 1.0.0 (23) from `7a72bfe25c83fec69af59ede1059afcff9bb80da` on `main` with the shared signing project and `ZVUKEY_COMPACT_ULTRA=1`. Its source tree matches the tested revision `bb24db41c7f2ff763d5b6a3ed032b6a9e68b112d`.
+
+## Summary of Changes
+
+- Test dictation shows recording length, the delay after Stop, the app model and the text before and after formatting. Only the open test can replay the clip. Home Stats has no replay. System commands stopping a test return no text.
+- GigaAM, TinyASR Lite, Rumble and Compact Ultra offer one-time and saved cellular choices. Automatic Parakeet downloads have a separate per-model button on Home and in Dictation.
+- The signed project’s simulator run passed 1,975 tests, including all 19 feature tests. There were 39 optional skips and no failures. All 96 keyboard screenshots and 650 typing cases matched the release candidate.
+- Fastlane and the payload checks verified the signatures, entitlements, profiles, symbols, privacy manifests, icon and notices. All 44 new strings shipped in Russian and Simplified Chinese. The archive, IPA, symbols and upload receipt are retained locally.
+- Apple matched the 60,093,222-byte IPA and checksum to build 23. Processing completed, both English and Russian notes matched and Beta App Review approved the build. Both ZvuKey Internal and ZvuKey Public Beta show Testing with notifications enabled. The [public invitation](https://testflight.apple.com/join/dpqkwrCE) remains open with a limit of 1,000 testers.
+
+The 16 ongoing tasks and outstanding checks on physical iPhones moved to [build 24](./zvukey-4gyr--testflight-build-24-feedback-and-device-checks.md).

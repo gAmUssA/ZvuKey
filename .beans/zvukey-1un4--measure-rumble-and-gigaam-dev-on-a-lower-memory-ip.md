@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-31T03:02:50Z
-updated_at: 2027-01-01T04:46:52Z
-parent: zvukey-4jsr
+updated_at: 2027-01-02T01:36:36Z
+parent: zvukey-4gyr
 ---
 
 Follow up zvukey-uswj and zvukey-1otb on real hardware. Test after upgrading from build 18. Avoid recording private speech. Share only model, elapsed time, fallback and the observed behavior.

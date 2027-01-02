@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-24T07:15:20Z
-updated_at: 2027-01-01T04:46:52Z
-parent: zvukey-4jsr
+updated_at: 2027-01-02T01:36:36Z
+parent: zvukey-4gyr
 ---
 
 Keep the public beta available through launch preparation. A production submission is a separate decision.
