@@ -1,39 +1,7 @@
 import SwiftUI
 
-struct GigaAMSettingsRow: View {
-    let dictation: DictationController
-    @Binding var isOpen: Bool
-
-    var body: some View {
-        Button {
-            isOpen = true
-        } label: {
-            HStack(spacing: 12) {
-                SettingsRowLabel(
-                    title: String(localized: "Russian and English"),
-                    detail: dictation.englishOnly
-                        ? String(localized: "Paused while English only is on")
-                        : dictation.selectedGigaAM?.name ?? String(localized: "Optional GigaAM models for mixed speech")
-                )
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(HexTheme.textMuted)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(minHeight: 50)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("gigaam-settings")
-        .navigationDestination(isPresented: $isOpen) {
-            GigaAMSettingsPage(dictation: dictation)
-        }
-    }
-}
-
-private struct GigaAMSettingsPage: View {
+struct GigaAMSettingsPage: View {
+    let model: GigaAMModel
     let dictation: DictationController
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -44,25 +12,22 @@ private struct GigaAMSettingsPage: View {
         dictation.speechModelActivity(verifyingCopy: downloads.preparingKeyboard)
     }
 
-    private var groups: [ModelDownloadGroup] {
-        var entries: [(ModelDownloadGroup.Item, ModelDownloadStatus)] = GigaAMModel.allCases.map {
-            (.speech($0), downloads.status(for: $0))
-        }
-        entries.append((.grammar, RussianDownloads.grammar.status))
-        entries.append((.punctuation, RussianDownloads.punctuation.status))
-        return ModelDownloadGroup.sections(entries)
+    private var canManageKeyboardCopy: Bool {
+        guard #available(iOS 26.0, *), model == .developer, downloads.canShareDev else { return false }
+        return downloads.installed.contains(.developer) || downloads.keyboardDevEnabled
     }
 
-    private var usesStandardModels: Bool { !dictation.englishOnly && dictation.selectedGigaAM == nil }
+    private var message: String? {
+        if let failed = downloads.failedDownload, failed != model { return dictation.gigaAMNotice }
+        return downloads.errorMessage ?? dictation.gigaAMNotice
+    }
 
     var body: some View {
-        SettingsPageScaffold(title: "Russian and English") {
+        SettingsPageScaffold(title: LocalizedStringKey(model.name)) {
             SpeechModelStatusCard(activity: activity) { dictation.prepareModel() }
-            ModelFilesCard(downloads: downloads)
-            note("""
-                GigaAM recognizes both languages in the same sentence. Download a model, then choose Use. \
-                Other languages keep their usual models.
-                """)
+            if dictation.englishOnly {
+                note("Choosing a model turns off English only.")
+            }
             if let pack = KeyboardPackDownload.activeChoice {
                 note("""
                 This changes the app and active mic sessions. \
@@ -72,73 +37,31 @@ private struct GigaAMSettingsPage: View {
             if AstraDictation().isEnabled {
                 note("Remote dictation is on. Turn it off in Labs to keep all recordings on this iPhone.")
             }
-            if dictation.englishOnly {
-                note("English only is on. Turn it off in Dictation to resume your saved model.")
+            if let current = downloads.downloading, current != model, !downloads.installed.contains(model) {
+                note("Finish or cancel the \(current.name) download first.")
             }
-            SettingsCard {
-                Button { dictation.selectGigaAM(nil) } label: {
-                    HStack {
-                        SettingsRowLabel(
-                            title: String(localized: "Standard speech models"),
-                            detail: KeyboardParakeetSettings.fits() ? String(localized: """
-                                Choose this option, then go to Dictation → Model → Parakeet Ultra.
-                                """) : nil
-                        )
-                        Spacer()
-                        if usesStandardModels { selectionMark }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 52)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!activity.allowsSelection)
-                .accessibilityAddTraits(usesStandardModels ? .isSelected : [])
-            }
-            SettingsCard { SpeechPackNetworkRow() }
-            if let message = downloads.errorMessage ?? dictation.gigaAMNotice {
+            modelCard(model)
+            if let message {
                 Text(message)
                     .font(.subheadline)
                     .foregroundStyle(HexTheme.textBase)
                     .padding(.horizontal, 12)
             }
-            ForEach(groups) { group in
-                SettingsSectionHeader(title: group.title)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(group.items, id: \.self) { item in
-                    switch item {
-                    case let .speech(model):
-                        modelCard(model)
-                        if model == .developer, #available(iOS 26.0, *), downloads.canShareDev,
-                           downloads.installed.contains(.developer) || downloads.keyboardDevEnabled {
-                            keyboardDev
-                        }
-                    case .grammar:
-                        reviewPack(RussianDownloads.grammar)
-                    case .punctuation:
-                        reviewPack(RussianDownloads.punctuation)
-                    }
-                }
-            }
+            note("GigaAM can recognize Russian and English in one sentence. Other languages use the standard models.")
+            if canManageKeyboardCopy { keyboardDev }
             SettingsSectionHeader(title: "From the keyboard")
-            if downloads.keyboardDevEnabled, dictation.selectedGigaAM == .developer {
-                note("""
-                    If memory is low or the keyboard can’t record, open ZvuKey when prompted. \
-                    A warm mic session still uses the app.
-                    """)
-            } else {
-                note("""
-                    With Full Access on, tap the dictation key and open ZvuKey when prompted. \
-                    Return to your text field to finish. For back-to-back recordings, choose Keep mic warm in Dictation.
-                    """)
-            }
+            let route = KeyboardSpeechRoute.snapshot(devCopyReady: downloads.keyboardDevEnabled)
+            Text(route.detail(for: model, canShareDev: downloads.canShareDev))
+                .font(.subheadline)
+                .foregroundStyle(HexTheme.textBase)
+                .padding(.horizontal, 12)
+            note("For back-to-back recordings, open Dictation → Microphone and choose Keep mic warm.")
             note("GigaAM downloads come from Hugging Face. Switch models before removing the selected one.")
         }
         .onChange(of: scenePhase, initial: true) {
             if scenePhase == .active, SettingsSnapshotFixture.gigaAMState == nil { downloads.refresh() }
         }
-        .onChange(of: downloads.errorMessage ?? dictation.gigaAMNotice) { _, message in
+        .onChange(of: message) { _, message in
             if let message { AccessibilityNotification.Announcement(message).post() }
         }
         .confirmationDialog(
@@ -155,24 +78,6 @@ private struct GigaAMSettingsPage: View {
             } else {
                 Text(model.name)
             }
-        }
-    }
-
-    private func reviewPack<Installer: RussianPackInstaller>(_ pack: RussianPackDownload<Installer>) -> some View {
-        SettingsCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(pack.kind.name).font(.headline)
-                Text(pack.kind == .grammar
-                    ? "Quick Fix checks agreement and word endings with Proofbird."
-                    : "Dictation review finds more missing punctuation with RUPunct.")
-                    .font(.subheadline)
-                    .foregroundStyle(HexTheme.textMuted)
-                RussianPackControls(downloads: pack)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -218,13 +123,7 @@ private extension GigaAMSettingsPage {
         let size = KeyboardParakeetDownload.format(model.artifact.bytes)
         return SettingsCard {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(model.name).font(.headline)
-                    Spacer()
-                    if selected { selectionMark }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(selected ? .isSelected : [])
+                Text("Russian and English").font(.headline)
                 Text(model == .multilingual
                     ? String(localized: "Try this when you switch between Russian and English for a whole phrase.")
                     : String(localized: "A smaller model for Russian speech with English programming terms."))
@@ -271,7 +170,10 @@ private extension GigaAMSettingsPage {
                     .accessibilityValue(Text(size))
                 if !stacked { Spacer() }
                 if selected {
-                    Text("Selected").foregroundStyle(HexTheme.success)
+                    selectionMark.accessibilityHidden(true)
+                    Text("Selected")
+                        .foregroundStyle(HexTheme.success)
+                        .accessibilityAddTraits(.isSelected)
                 } else if dictation.selectedGigaAM == model {
                     useButton(model)
                 } else {

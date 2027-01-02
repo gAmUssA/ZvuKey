@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ModelFilesCard: View {
     let downloads: GigaAMDownloads
+    let ultra: ParakeetUltraDownload
     @Environment(\.scenePhase) private var scenePhase
     @State private var usage: ModelFileUsage?
     @State private var expanded = false
@@ -10,19 +11,24 @@ struct ModelFilesCard: View {
         let speech: Int
         let grammar: Int
         let punctuation: Int
+        let transferring: Bool
     }
 
     private var revision: Revision? {
         guard scenePhase == .active else { return nil }
         return Revision(
             speech: downloads.fileRevision, grammar: RussianDownloads.grammar.fileRevision,
-            punctuation: RussianDownloads.punctuation.fileRevision
+            punctuation: RussianDownloads.punctuation.fileRevision, transferring: transferring
         )
     }
 
     private var transferring: Bool {
-        downloads.downloading != nil || downloads.preparingKeyboard ||
-            RussianDownloads.grammar.progress != nil || RussianDownloads.punctuation.progress != nil
+        if case .downloading = ultra.state { return true }
+        if case .downloading = KeyboardParakeetDownload.shared.state { return true }
+        if CompactUltraModel.included, CompactUltraDownload.shared.progress != nil { return true }
+        return downloads.downloading != nil || downloads.preparingKeyboard ||
+            RussianDownloads.grammar.progress != nil || RussianDownloads.punctuation.progress != nil ||
+            KeyboardPackDownload.tiny.progress != nil || KeyboardPackDownload.rumble.progress != nil
     }
 
     var body: some View {
@@ -123,11 +129,11 @@ struct ModelFilesCard: View {
             }
             if !usage.entries.isEmpty {
                 Divider()
-                Text("Only files for models and packs on this page are included. Copies may share space on disk.")
+                Text("Excludes Apple’s language files and temporary download files. Copies may share space on disk.")
                     .font(.footnote)
                     .foregroundStyle(HexTheme.textMuted)
             } else if !usage.hasUnavailableFiles {
-                Text("Download a speech model or a Russian language pack below to see its size here.")
+                Text("Downloaded models and Russian text packs will appear here.")
                     .font(.footnote)
                     .foregroundStyle(HexTheme.textMuted)
             }
@@ -142,6 +148,11 @@ struct ModelFilesCard: View {
 private extension ModelFileUsage.Item {
     var name: String {
         switch self {
+        case .english: DictationRecognizer.parakeetV2.name
+        case .ultra: DictationRecognizer.parakeetUltra.name
+        case .tinyASR: DictationRecognizer.tinyASRLite.name
+        case .rumble: DictationRecognizer.rumble2Flash.name
+        case .compactUltra: DictationRecognizer.compactUltra.name
         case .appDev: String(localized: "GigaAM Dev · app")
         case .keyboardDev: String(localized: "Dev · keyboard copy")
         case .multilingual: GigaAMModel.multilingual.name
@@ -152,6 +163,11 @@ private extension ModelFileUsage.Item {
 
     var color: Color {
         switch self {
+        case .english: .cyan
+        case .ultra: .indigo
+        case .tinyASR: .yellow
+        case .rumble: .mint
+        case .compactUltra: .teal
         case .appDev: Color(red: 0.47, green: 0.73, blue: 1)
         case .keyboardDev: Color(red: 0.70, green: 0.60, blue: 0.99)
         case .multilingual: Color(red: 0.38, green: 0.85, blue: 0.75)

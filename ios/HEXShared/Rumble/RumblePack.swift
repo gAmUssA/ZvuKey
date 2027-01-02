@@ -8,7 +8,9 @@ nonisolated enum RumbleError: HexDescribedError, NoSpeechError, Equatable {
     var errorDescription: String? {
         switch self {
         case .integrity, .load:
-            String(localized: "Check Rumble 2 Flash in ZvuKey → Dictation. You may need to download it again.")
+            String(localized: """
+            Check Rumble 2 Flash in Dictation → Models and downloads. You may need to download it again.
+            """)
         case .memory: String(localized: "Not enough memory for Rumble 2 Flash.")
         case .busy: String(localized: "Wait for the previous dictation to finish.")
         case .duration: String(localized: "Try up to 8 seconds with Rumble.")

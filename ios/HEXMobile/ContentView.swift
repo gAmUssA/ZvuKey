@@ -51,8 +51,6 @@ struct ContentView: View {
     @State private var keyboardSpeech = KeyboardSpeechPreparation()
     @State private var onboardingPage = OnboardingProgress.launchPage
     @State private var settingsPath = SettingsSnapshotFixture.initialPath
-    /// Settings › Dictation opened from the speech model card: it starts at that card's row.
-    @State private var dictationOpensAtSpeechModel = false
     @State private var homeSheet: HomeSheet?
     /// Whether Hex went to the background, so only a real return starts the keyboard's check over.
     @State private var keyboardCheckWasInBackground = false
@@ -191,13 +189,24 @@ struct ContentView: View {
             homeView
                 .navigationTitle("ZvuKey")
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: SettingsPage.self) { page in
-                    settingsPage(page)
+                .navigationDestination(for: SettingsRoute.self) { route in
+                    switch route {
+                    case let .page(page): settingsPage(page)
+                    case .models: SpeechModelsPage(dictation: dictation)
+                    case let .model(model): model.destination(dictation: dictation)
+                    case .language: DictationLanguagePage(dictation: dictation)
+                    case .microphone: DictationMicrophonePage(dictation: dictation)
+                    case .formatting: DictationFormattingPage(dictation: dictation)
+                    case .vocabulary: DictationVocabularyPage()
+                    case .grammar: QuickFixSettings(downloads: RussianDownloads.grammar)
+                    case .review:
+                        RussianReviewPage(style: dictation.style, downloads: RussianDownloads.punctuation)
+                    }
                 }
         }
         .onChange(of: openPage.wrappedValue, initial: true) { _, page in
             guard let page else { return }
-            settingsPath = [page]
+            settingsPath = SettingsRoute.keyboardLink(to: page)
             openPage.wrappedValue = nil
         }
         .onChange(of: homeRequests) { _, _ in
@@ -264,9 +273,6 @@ struct ContentView: View {
                 setupMonitor.refresh()
                 try? await Task.sleep(for: .seconds(1))
             }
-        }
-        .onChange(of: settingsPath) { _, path in
-            if path.isEmpty { dictationOpensAtSpeechModel = false }
         }
     }
 
@@ -391,8 +397,7 @@ struct ContentView: View {
 
             if !dictation.speechDeferred && !dictation.engine.isGigaAM && !dictation.englishOnly {
                 SpeechModelHomeCard(download: KeyboardParakeetDownload.shared, open: {
-                    dictationOpensAtSpeechModel = true
-                    settingsPath = [.dictation]
+                    settingsPath = SettingsRoute.path(to: .standard)
                 })
             }
 
@@ -422,7 +427,7 @@ struct ContentView: View {
     private func settingsPage(_ page: SettingsPage) -> some View {
         switch page {
         case .dictation:
-            DictationSettingsPage(dictation: dictation, opensAtSpeechModel: dictationOpensAtSpeechModel)
+            DictationSettingsPage(dictation: dictation)
         case .keyboard:
             KeyboardSettingsPage(
                 fullAccessOn: setupMonitor.fullAccessOn,

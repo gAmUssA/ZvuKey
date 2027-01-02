@@ -32,7 +32,7 @@ setup sheet shows (and ZvuKey is active), Home reads the setup state once a seco
 keyboard reports Full Access, so a change made with ZvuKey still in front (the keyboard's Allow
 Paste flag in one of ZvuKey's own fields, a keyboard added from Settings beside ZvuKey in iPad
 Split View) shows within a second. On a Settings page it doesn't run. Tap the
-Parakeet V2 heading on Home to open **Dictation → Speech model in keyboard**.
+Parakeet V2 heading on Home to open **Dictation → Models and downloads → Standard speech models**.
 When a model waits for Wi-Fi, **Use mobile data** on Home starts that download
 without opening Settings. The button shows the download size.
 
@@ -44,55 +44,44 @@ each page's title lined up with its cards' leading edge. An iPhone (compact widt
 (`DictationSettingsPage`, `KeyboardSettingsPage`, `PrivacySettingsPage`,
 `ExperimentsSettingsPage`):
 
-- **Dictation** starts with **Speech model** (`SpeechModelSummary`): the model the app
-  uses or is preparing and what the keyboard can use now. Expand **Change model**
-  to compare installed options before picking one. The rows describe a new
-  dictation with Full Access on and the mic session off. A running mic session
-  takes priority. GigaAM Dev needs a verified keyboard copy and enough memory
-  to stay in the text field. Multilingual v2 opens ZvuKey. Other languages
-  still use standard models. Picking a model turns **English only** off.
-  Expanding the list never changes your selection or starts a download.
-  The line below says whether speech stays on the iPhone. Home shows the
-  model and where it runs under **Dictation**.
-  **Speech model in keyboard** sits just below the summary. On iPhones with
-  6 GB or more, pick Parakeet V2 or Parakeet Ultra. Download progress and the
-  [mobile data option](dictation.md#using-mobile-data) sit below the picker.
-  **Style and language** has Style, Dictation language,
-  [English only](dictation.md#english-only) and Translate what I say.
-  [Keyboard diagnostics](dictation.md#keyboard-diagnostics) lets you keep,
-  clear or share a report about the latest local keyboard recording. You
-  can leave it off and still use [English once](dictation.md#english-once).
-  **Models and downloads**, after Microphone, starts with **Allow cellular
-  downloads**. This switch applies to new GigaAM, TinyASR Lite, Rumble 2 Flash
-  and Compact Ultra downloads. It defaults to off. Each pack also offers a
-  [one-time choice](dictation.md#using-mobile-data). Below the switch are
-  [Russian and English](dictation.md#russian-and-english-on-device), TinyASR Lite
-  and Rumble 2 Flash. Compact Ultra is last, under **Experiments**.
-  The Russian and English page (`settings-dictation-gigaam`,
-  or `settings-dictation-gigaam-<preparing|loading|permission|recording|transcribing|verifying|failed|ready>`
-  for each state its status card explains; `settings-dictation-speech-<state>` shows
-  the same states on Dictation) groups both speech models and the optional
-  Russian grammar and punctuation packs by installation status. Expand
-  **Model files** below the current model to see the file sizes, including
-  the keyboard copy of Dev. Selecting a GigaAM model preserves the
-  in-keyboard model and Live words preferences for the standard engines.
-  Under **Formatting**, [Dictation review](russian-dictation-review.md)
-  (`settings-dictation-review`) offers **Review after dictation** for Russian
-  punctuation and capitalization. **English spelling** and **Developer terms**
-  are independent options under that switch. The example reflects your
-  choices. This page also manages the optional RUPunct download.
-  Formatting also includes Lowercase and Format lists. Verbatim hides
-  Spoken punctuation, Numbers as digits and End with a period. Switching
-  back to Polished or Casual restores those choices.
-  **Live words** (iOS 26 and later): **Off**, **In bar** or **Into field**, one choice
-  stored in Show what I say's and Type as I speak's two App Group keys (`LiveDictationMode`:
-  Into field when Type as I speak's is on, In bar when only Show what I say's is, Off when
-  neither; picking one writes both, so the two together, which 1.0.4 allowed, keep working
-  until another is picked); then Clean up what I say and Custom vocabulary (below the
-  switch while it's on: its list, then the **Word replacements** and **Words file** rows,
-  and **Undo last import** while an import can still be undone; see
-  [dictation.md](dictation.md#word-replacements-and-zvukey-words-files-settings--dictation--custom-vocabulary));
-  Keep mic warm and Microphone.
+- **Dictation** shows the current app and keyboard routes in one
+  **Models and downloads** row. Open it to choose a model or manage files.
+  The summary flags transfers and files needing attention. If remote
+  dictation is enabled it still names the provider. The rest of the page
+  groups settings by task.
+
+  | Section | Destination | Controls |
+  | --- | --- | --- |
+  | Voice | Language and translation | Dictation language, [English only](dictation.md#english-only), Translate what I say and language downloads |
+  | Voice | Microphone | Keep mic warm, input choice and Live words for supported models |
+  | Text | Style and formatting | Style, Lowercase, Format lists, Spoken punctuation, Numbers as digits and End with a period |
+  | Text | Vocabulary and cleanup | Clean up what I say, Custom vocabulary, replacements and word files |
+  | Text | [Dictation review](russian-dictation-review.md) | Russian review, English spelling, Developer terms and the punctuation pack |
+  | Tests and diagnostics | [Test dictation](dictation.md#test-dictation-in-the-app) | Record locally, check the transcript, replay and compare timing |
+  | Tests and diagnostics | [Keyboard diagnostics](dictation.md#keyboard-diagnostics) | Optional keyboard reports and the guided test |
+
+  **Models and downloads** separates the app and active mic sessions from
+  keyboard-only experiments. Open **Standard speech models** for Apple Speech
+  and the Parakeet V2 or Ultra picker on eligible iPhones. Each GigaAM model
+  has its own page for download, selection and removal. Dev also has the
+  optional keyboard copy. Selecting an app model turns off **English only**
+  and preserves any separate keyboard choice. Select **Off** on TinyASR Lite
+  or Rumble 2 Flash to restore the usual keyboard route. Compact Ultra appears
+  only in builds that include that experiment.
+
+  The [cellular setting](dictation.md#using-mobile-data) and file totals are
+  under **Downloads**. Russian grammar and punctuation link to the same pages
+  as Quick Fix and Dictation review. Opening a list never selects a model
+  or starts a download. The keyboard’s translation shortcut opens **Language
+  and translation**. Live words still reads the two original App Group keys.
+  Verbatim hides its three unused formatting switches and preserves the choices.
+
+  Launch with `--snap-state settings-dictation-models` for the list or
+  `settings-dictation-models-end` for storage and text packs.
+  `settings-dictation-gigaam-<state>` opens Dev and
+  `settings-dictation-speech-<state>` opens the summary. The states include
+  `preparing`, `loading`, `permission`, `recording`, `transcribing`, `verifying`,
+  `failed` and `ready`. Use `settings-dictation-review` for review settings.
 - **Keyboard:** Keyboard, **Full** (the default) or **Dictation bar** (stored
   as `FullKeyboardSettings.isEnabled`, App Group key `experiments.fullKeyboard`
   from when the full keyboard was an experiment: unset or true is Full, false
@@ -155,7 +144,7 @@ added, Full Access not confirmed yet), `setup-sheet`, `setup-sheet-microphone`
 `model-card-<waiting|downloading|ready>` (Home's speech model card, with English
 dictation and no keyboard limit, so nothing downloads),
 `settings-dictation-model-<english|multilingual>-<waiting|downloading|ready>` (Settings ›
-Dictation › Model with that model picked and its download in that state; waiting wants
+Dictation › Models and downloads › Standard speech models with that model picked and its download in that state; waiting wants
 `--simulate-cellular`, which makes ZvuKey read the connection as off Wi-Fi). Each settings scene writes
 its page's switches to the App Group: off by default, on with `-on`; switches that are
 on by default (Spatial autocorrect, Swipe typing, Emoji key, Emoji suggestions) stay on,

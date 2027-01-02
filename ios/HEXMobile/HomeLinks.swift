@@ -58,7 +58,7 @@ struct HomeLinks: View {
                     if index > 0 {
                         SettingsDivider(leading: 50)
                     }
-                    NavigationLink(value: page) {
+                    NavigationLink(value: SettingsRoute.page(page)) {
                         SettingsLinkLabel(
                             title: page.title, detail: page == .dictation ? speechLine : nil, icon: page.icon
                         )

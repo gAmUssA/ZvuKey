@@ -11,6 +11,10 @@ final class CompactUltraDownload {
     private(set) var installed = false
     private(set) var hasFiles = false
     private(set) var enabled = false
+    var menuStatus: ModelDownloadStatus {
+        ModelDownloadStatus(progress: progress, installed: installed, hasFiles: hasFiles, failed: message != nil)
+    }
+
     private let installer: CompactUltraInstaller
     private let settings: CompactUltraSettings
 
@@ -87,31 +91,6 @@ final class CompactUltraDownload {
     }
 }
 
-struct CompactUltraRow: View {
-    let dictation: DictationController
-    private let download = CompactUltraDownload.shared
-    @State private var open = SettingsSnapshotFixture.scene?.hasPrefix("settings-dictation-compact") == true
-
-    var body: some View {
-        SettingsCard {
-            Button {
-                open = true
-            } label: {
-                SettingsLinkLabel(
-                    title: "Compact Ultra",
-                    detail: download.enabled ? String(localized: "Experiment on") : String(localized: "Experimental"),
-                    icon: "waveform"
-                )
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("dictation.compactUltra")
-        }
-        .navigationDestination(isPresented: $open) {
-            CompactUltraPage(dictation: dictation, download: download)
-        }
-    }
-}
-
 struct CompactUltraPage: View {
     let dictation: DictationController
     let download: CompactUltraDownload
@@ -128,23 +107,25 @@ struct CompactUltraPage: View {
         }
         if dictation.speechDeferred { return String(localized: "Finish speech setup in Dictation first.") }
         if dictation.englishOnly || LanguageSettings().englishOnly {
-            return String(localized: "Turn off English only in Dictation.")
+            return String(localized: "Turn off English only in Language and translation.")
         }
         if dictation.engine.isGigaAM || LanguageSettings().gigaAMChoice() != nil {
-            return String(localized: "In Dictation → Russian and English, choose Standard speech models.")
+            return String(localized: "In Models and downloads, choose Standard speech models.")
         }
         if CohereNanoSettings().isEnabled || TwoLanguageDictationSettings().isEnabled || AstraDictation().isEnabled {
             return String(localized:
                 "Compact Ultra can’t run alongside two-language dictation, Cohere or remote dictation.")
         }
         if !KeyboardParakeetSettings().isOn || SpeechModelChoice.current != .multilingual {
-            return String(localized: "In Dictation, turn on Speech model in keyboard and choose Parakeet Ultra.")
+            return String(localized: """
+            In Standard speech models, turn on Speech model in keyboard and choose Parakeet Ultra.
+            """)
         }
         guard MultilingualParakeetSettings().language() != nil else {
             return String(localized: "Choose a language supported by Parakeet Ultra, such as Russian or English.")
         }
         guard SpeechModelStore.isComplete(SpeechModelStore.parakeetUltra) else {
-            return String(localized: "Wait for the regular Parakeet Ultra download to finish in Dictation.")
+            return String(localized: "Wait for Parakeet Ultra to finish downloading in Standard speech models.")
         }
         return nil
     }
@@ -155,9 +136,6 @@ struct CompactUltraPage: View {
             Compact Ultra splits speech into overlapping five-second windows to fit a smaller \
             keyboard memory limit.
             """)
-            if !download.installed {
-                SettingsCard { SpeechPackNetworkRow() }
-            }
             SettingsCard {
                 if download.installed {
                     Toggle(isOn: Binding(get: { download.enabled }, set: download.setEnabled)) {

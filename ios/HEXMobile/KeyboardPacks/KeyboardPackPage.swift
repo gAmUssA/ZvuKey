@@ -1,40 +1,20 @@
 import SwiftUI
 
-struct KeyboardPackRow: View {
-    let dictation: DictationController
-    let download: KeyboardPackDownload
-    let identifier: String
-    @State private var open = false
-
-    private var detail: String {
-        if download.progress != nil { return String(localized: "Preparing \(download.name)…") }
-        if download.needsRepair { return String(localized: "Download again") }
-        if download.installed {
-            if download.paused { return String(localized: "Paused") }
-            return download.language?.name ?? String(localized: "Installed · Off")
-        }
-        switch download.settings.model {
-        case .tinyASR: return String(localized: "Russian, English and Ukrainian · 35 MB")
-        case .rumble: return String(localized: "Russian or English · 8 seconds · 440 MB")
-        }
+extension KeyboardPackDownload {
+    var menuStatus: ModelDownloadStatus {
+        ModelDownloadStatus(progress: progress, installed: installed, hasFiles: needsRepair, failed: message != nil)
     }
 
-    var body: some View {
-        Button {
-            open = true
-        } label: {
-            SettingsLinkLabel(
-                title: String(localized: "\(download.name) (Experimental)"),
-                detail: detail,
-                icon: "waveform"
-            )
+    var menuDetail: String {
+        if installed {
+            if paused { return String(localized: "Paused") }
+            return language?.name ?? String(localized: "Installed · Off")
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
-        .accessibilityAddTraits(download.activeLanguage == nil ? [] : .isSelected)
-        .navigationDestination(isPresented: $open) {
-            KeyboardPackPage(dictation: dictation, download: download)
+        let description = switch settings.model {
+        case .tinyASR: String(localized: "Russian, English and Ukrainian · 35 MB")
+        case .rumble: String(localized: "Russian or English · 8 seconds · 440 MB")
         }
+        return menuStatus.menuDetail(available: description)
     }
 }
 
@@ -55,7 +35,7 @@ struct KeyboardPackPage: View {
             return String(localized: "The app and keyboard need a shared App Group.")
         }
         if dictation.englishOnly || LanguageSettings().englishOnly {
-            return String(localized: "Turn off English only in Dictation to use \(download.name).")
+            return String(localized: "Turn off English only in Language and translation to use \(download.name).")
         }
         if AstraDictation().isEnabled {
             return String(localized: "Turn off remote dictation in Labs to use \(download.name).")
@@ -94,9 +74,6 @@ struct KeyboardPackPage: View {
                 note("Off restores your usual keyboard model. The app and active mic sessions keep their own model.")
             }
             SettingsSectionHeader(title: "Model files")
-            if !download.installed {
-                SettingsCard { SpeechPackNetworkRow() }
-            }
             SettingsCard {
                 VStack(alignment: .leading, spacing: 10) {
                     if let requirement {

@@ -9,7 +9,7 @@ capture, audio and the Action Button. The keyboard's own keys are in
 
 ## Test dictation in the app
 
-Open **Dictation → Test dictation** under **Speech model**. Tap **Record**,
+Open **Dictation → Test dictation** under **Tests and diagnostics**. Tap **Record**,
 read the sample or say your own phrase, then tap **Stop**. The test uses the
 app’s current on-device model, even if you enabled a relay. You can use it
 without installing the keyboard or enabling keyboard reports.
@@ -51,8 +51,7 @@ On some phones the keyboard may close during recognition.
 
 1. Give the keyboard Full Access and allow the microphone in ZvuKey.
    Turn off **English only** and any remote dictation provider.
-2. Go to **ZvuKey → Dictation → Change model → Rumble 2 Flash
-   (Experimental)**. Choose [Wi-Fi or mobile data](#using-mobile-data).
+2. Go to **ZvuKey → Dictation → Models and downloads → Rumble 2 Flash**. Choose [Wi-Fi or mobile data](#using-mobile-data).
    The app downloads 440 MB from Hugging Face. Allow 1.5 GB free for setup.
    The installed files take about 470 MB. Downloading leaves Rumble off.
 3. Choose **Русский** or **English**. This turns off TinyASR Lite and keeps
@@ -87,7 +86,7 @@ Russian and English in the same sentence, try [GigaAM](#russian-and-english-on-d
 
 1. Allow Full Access for the keyboard and microphone access for ZvuKey.
    Turn off **English only** and any remote dictation provider.
-2. Open **ZvuKey → Dictation → TinyASR Lite (Experimental)**. Choose
+2. Open **ZvuKey → Dictation → Models and downloads → TinyASR Lite**. Choose
    [Wi-Fi or mobile data](#using-mobile-data). The app downloads 35.3 MB from Hugging Face. Allow room
    for about 77 MB of model files after setup. Downloading leaves Lite off.
 3. Choose **Русский**, **English** or **Українська**. End any active mic
@@ -102,7 +101,7 @@ The app and active mic sessions keep their own recognizer. Changing the
 typing layout leaves Lite's language alone. **English only** and remote
 dictation pause Lite. [English once](#english-once) uses its own route
 for one recording. To restore your usual keyboard model, choose **Off**
-on the Lite page or choose another model under **Change model**. **Remove
+on the Lite page or choose a language in **Rumble 2 Flash**. **Remove
 TinyASR Lite** also deletes the downloaded files and their local cache.
 
 ### What to expect
@@ -244,7 +243,7 @@ on the diagnostics page to delete it.
 ## English only
 
 When a whole English sentence comes out partly in Cyrillic, try
-**ZvuKey → Dictation → English only** before recording. On iOS 26 or later
+**ZvuKey → Dictation → Language and translation → English only** before recording. On iOS 26 or later
 with Full Access, slide from the keyboard waveform to **Language**, then
 tap **English only**. In the compact bar, tap the current language to find
 the same switch.
@@ -270,31 +269,34 @@ is a separate text suggestion you can apply or dismiss after dictation.
 
 ## Russian and English on device
 
-Open **ZvuKey → Dictation → Russian and English** or expand **Change model**
-and tap **Download or remove models**. The list groups installed and available
-downloads. Choose [Wi-Fi or mobile data](#using-mobile-data). You can cancel while the
-files download or during verification. Keep ZvuKey open for the transfer.
+Open **ZvuKey → Dictation → Models and downloads**. Choose **GigaAM Dev**
+or **GigaAM Multilingual v2** under **App and active mic sessions**.
+Check the size and choose [Wi-Fi or mobile data](#using-mobile-data).
+Keep ZvuKey open while it downloads. You can cancel during transfer or
+verification. If the connection fails, retry on the network you prefer.
 
-**Connecting** appears before the first bytes arrive. The bar shows the
-downloaded amount, total size and percentage. **Verifying** means ZvuKey
-has received the file and is checking it. Small downloads can finish before
-you see every stage. The **Model files** total counts installed files.
+**Connecting** appears before the first bytes arrive. The progress bar
+shows the downloaded amount, total size and percentage. **Verifying**
+means ZvuKey is checking the files. Tap **Use** when installation finishes.
+Downloading alone leaves the current model in place. To return to Apple
+Speech or Parakeet, open **Standard speech models** and tap **Use standard
+speech models**.
 
-If a download times out, check your connection and choose the network
-again. A retry starts a new transfer. Once the model appears under
-**Installed**, tap **Use** to switch to it. Downloading alone never
-switches engines.
+The keyboard can have a separate choice. Switching the app model preserves
+TinyASR Lite or Rumble 2 Flash. Turn off the keyboard-only choice in
+**Models and downloads** to use your usual keyboard route. An active
+mic session uses the app model.
 
-The same list includes [Russian grammar](russian-grammar.md) for Quick Fix
-and [Russian punctuation](russian-dictation-review.md) for Dictation review.
-Each pack shows its download and installed sizes. Installing a pack keeps your
-review settings intact. An incomplete pack needs removal before you retry.
+Under **Russian text packs**, [Russian grammar](russian-grammar.md) opens
+Quick Fix and [Russian punctuation](russian-dictation-review.md) opens
+Dictation review. These downloads do not change the recognizer.
 
-Tap **Model files** below the current model to see the installed file sizes.
-The total includes the two GigaAM models, the keyboard copy of Dev and both
-Russian packs when present. It excludes other models, temporary downloads
-and install receipts. Copies can share disk space, so removing one file may
-free less space than its size suggests. If only some files can be checked,
+Expand **Model files** under **Downloads** to see the local file sizes.
+The breakdown covers Parakeet, GigaAM with its optional Dev keyboard copy,
+TinyASR Lite, Rumble, the Compact Ultra encoder in trial builds, and the
+two Russian text packs. Apple-managed files and temporary download
+files are excluded. Finished files in an incomplete model folder count toward
+the subtotal. Copies can share disk space. If some files are unreadable,
 the card shows a subtotal or **Unavailable**.
 
 The app reads file information while this page is open. It refreshes the
@@ -318,14 +320,14 @@ The keyboard's copy of Dev and its switch don't follow the app's selection.
 
 Start with Multilingual v2 if you switch languages for several words at a
 time. For development work, try Dev. For other supported languages, choose
-**Standard speech models**, then **Dictation → Model → Parakeet Ultra**
-to try Parakeet Ultra on an eligible iPhone. See the
+**Models and downloads → Standard speech models → Parakeet Ultra**
+on an eligible iPhone. See the
 [synthetic speech comparison](../benchmark/dictation/README.md).
 Check your own names and terms before deciding.
 Both GigaAM models share the same language settings. Dictation language selects
 the formatting language. Recognition accepts both languages without a hint.
 
-Under **Formatting**, [Dictation review](russian-dictation-review.md)
+Under **Text**, [Dictation review](russian-dictation-review.md)
 can suggest Russian punctuation and capitals after a local recording.
 For an English sentence with Cyrillic spellings, turn on **Review after
 dictation** and **English spelling**. The keyboard inserts the original
@@ -345,7 +347,7 @@ eligible local engines. It leaves the speech model and language unchanged.
    the original text field. The app handles this recording. Tap **✓**
    to insert the result or **×** to discard it. The [recording meter](keyboard.md#recording-meter)
    responds during capture. GigaAM returns a single result after Stop.
-4. For repeated use, choose a duration under **Keep mic warm**. While the
+4. For repeated use, choose a duration under **Microphone → Keep mic warm**. While the
    session is active the keyboard starts the next recording in place. The
    orange iOS microphone indicator remains visible. Selecting GigaAM alone
    leaves warming off unless you already chose a duration.
@@ -437,7 +439,7 @@ dictation, iOS 26+): iOS refuses to record from a keyboard extension
 directly, so it captures through `getUserMedia` in a hidden `WKWebView`
 under ZvuKey's microphone permission, writes a temporary WAV, and transcribes
 it on-device with Apple Speech, downloading the speech assets on first use
-(`HEXKeyboard/KeyboardLocalDictation.swift`), or, with Settings › Dictation › Speech model in
+(`HEXKeyboard/KeyboardLocalDictation.swift`), or, with Settings › Dictation › Models and downloads › Standard speech models › Speech model in
 keyboard on, with Parakeet on the Neural Engine in the keyboard's own process
 (`HEXKeyboard/KeyboardParakeet.swift`, below). With Full Access, the web view
 and its page load as the keyboard shows (unless memory is already short), without
@@ -477,7 +479,7 @@ and **Settings › Labs › Dictation › Keyboard words in dictation**. The Lab
 off. It helps Apple's on-device speech recognizer, including when a remote
 attempt falls back to Apple Speech. It leaves Parakeet, translation, live
 previews, cleanup rules and the relay's [Work context](#work-context) alone.
-For exact spelling or a phrase, use **Settings › Dictation › Custom vocabulary**.
+For exact spelling or a phrase, use **Settings › Dictation › Vocabulary and cleanup › Custom vocabulary**.
 
 ZvuKey gives the recognizer your vocabulary and corrections first. It fills
 any remaining slots, up to 100 total, with single words the keyboard has
@@ -557,7 +559,7 @@ empty piece or relay error uses the complete local recording without a retry.
 ZvuKey inserts one final transcript. On prompt-capable routes Plain asks for
 punctuation and Verbatim asks for `[pause]` and `[laughs]`. Audio-only routes
 use the provider’s own transcription defaults. Existing local correction, style and translation
-steps still apply. The iPhone supplies [Live words](#while-the-keyboard-records-live-words-settings--dictation-ios-26)
+steps still apply. The iPhone supplies [Live words](#live-words-dictation--microphone-ios-26)
 where available. ZvuKey sends no typed words, local vocabulary or partial text.
 
 Incognito, protected fields, missing Full Access and recovered recordings stay
@@ -718,7 +720,7 @@ backspace. On an already punctuated sentence ("Sounds good, see you at
 5.") Polished and Verbatim read the same; they differ on fillers, missing
 capitals or endings, and with Clean up what I say on.
 
-## Lowercase (Settings › Dictation › Lowercase)
+## Lowercase (Settings › Dictation › Style and formatting › Lowercase)
 
 Off by default. After the
 style and custom vocabulary's spellings, everything is lowercased, custom
@@ -745,7 +747,7 @@ style but Verbatim took the space out ("ça va?"). Apple's French keyboards type
 no space before a mark (iOS 27.2 simulator, black box), so the full keyboard
 doesn't either.
 
-## Format lists (Settings › Dictation › Format lists)
+## Format lists (Settings › Dictation › Style and formatting › Format lists)
 
 On by default
 (`DictationListSettings`, App Group key `settings.dictationFormatLists`), in
@@ -765,7 +767,7 @@ words like "the first time", "second guess", "a new line of", "bullet
 points" stay as said. `TranscriptCleanupTests` holds the list cases and
 62 prose sentences that must not change.
 
-## Spoken punctuation (Settings › Dictation › Spoken punctuation)
+## Spoken punctuation (Settings › Dictation › Style and formatting › Spoken punctuation)
 
 On by
 default (`DictationPunctuationSettings`, App Group key
@@ -831,7 +833,7 @@ three", becomes "1, 2, 3" too (`SpokenCleanupRules.spokenCounts`, run by
 or off). Other numbers stay ("Chapter one, two and three", "room 123", "test
 123 passed").
 
-## Numbers as digits (Settings › Dictation, on by default; English, every style but Verbatim)
+## Numbers as digits (Dictation → Style and formatting)
 
 Numbers said in words are written in digits, as Apple's
 `SpeechTranscriber` writes them, so every engine reads the same
@@ -876,7 +878,7 @@ dictionary doesn't know in lowercase (likely names). German keeps the case,
 since its dictionary takes nouns in lowercase; so does a language with no
 dictionary on the iPhone (`TranscriptFormatter.insertionText`).
 
-## While the keyboard records: Live words (Settings › Dictation, iOS 26+)
+## Live words (Dictation → Microphone, iOS 26+)
 
 While the keyboard records by itself (in-keyboard dictation),
 the capture's chunks also go to Apple's `SpeechAnalyzer` as they arrive
@@ -976,12 +978,16 @@ the toggle is disabled with a reason when Apple Intelligence is unusable.
 
 ## Parakeet V2 and Parakeet Ultra
 
-On eligible iPhones with 6 GB or more, **Dictation → Model** offers
+On eligible iPhones with 6 GB or more, open **Dictation → Models and downloads →
+Standard speech models**. The picker offers
 **Parakeet V2** for English and **Parakeet Ultra** for 25 European languages.
 These are the existing English and Multilingual choices. The saved values
 and files stay compatible. V2 is the default. The picker shows each
 download size before you choose. Other languages use Apple Speech.
-Turn off **English only** to change the saved model.
+Turn off **English only** to change the saved model. If GigaAM is saved
+for Russian and English, a different dictation language such as French
+can still use the standard models. You can manage Parakeet for that
+language without removing your saved GigaAM choice.
 
 ZvuKey removes the previous model only after the chosen one has downloaded and loaded
 once, in ZvuKey or the keyboard (`SpeechModelChoice.unpicked`, checked whenever ZvuKey comes to the
@@ -1030,7 +1036,7 @@ with per-bundle cancellation checks) load it natively as `.ultra`. It is chosen 
 (`os_proc_available_memory`), and never again after a load that ended ZvuKey
 (`ParakeetLoadGuard`, its own keys) until Try again beside the status, or English
 picked and Multilingual again. The keyboard dictates its languages itself, as it does English: with
-it once Settings › Dictation › Speech model in keyboard has it loaded there (below), and
+it once Settings › Dictation › Models and downloads › Standard speech models › Speech model in keyboard has it loaded there (below), and
 with Apple's speech recognition until then or wherever it can't load. Which model is picked
 never opens ZvuKey (until 2026-11-24, once ZvuKey had it ready, Dictate and the dictation key opened
 ZvuKey for its languages unless the keyboard had it loaded too). Measured on macOS:
@@ -1042,8 +1048,8 @@ on an iPhone are unmeasured.
 
 ### GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra
 
-Open **Dictation → Models and downloads**. Each speech pack also shows
-the same **Allow cellular downloads** switch alongside its download options.
+Open **Dictation → Models and downloads**. Set **Allow cellular downloads**
+under **Downloads**. Each speech pack offers a one-time override.
 Check the displayed size before starting. Data charges may apply.
 
 | Switch | Main button | Other choice |
@@ -1066,8 +1072,8 @@ their own **Wi-Fi only** and **Allow mobile data** confirmation.
 ### Automatic Parakeet downloads
 
 ZvuKey waits for Wi-Fi before automatically downloading Parakeet V2
-(about 464 MB) or Ultra (about 632 MB) for the keyboard. On Home or in
-**Dictation**, tap **Use mobile data** beside the waiting model. The button
+(about 464 MB) or Ultra (about 632 MB) for the keyboard. On Home or in **Models and downloads
+→ Standard speech models**, tap **Use mobile data** beside the waiting model. The button
 shows the full download size. Leave it alone to wait for Wi-Fi.
 
 The choice covers one model download, including retries and reopening
@@ -1080,7 +1086,7 @@ Settings or use Wi-Fi. Apple Speech language files are managed by iOS.
 
 See the [network checks](build-and-test.md#check-mobile-data-for-model-downloads).
 
-## Speech model in keyboard (Settings › Dictation › Speech model in keyboard, iOS 26+)
+## Speech model in keyboard (Settings › Dictation › Models and downloads › Standard speech models › Speech model in keyboard, iOS 26+)
 
 **Build 12 experiment.** [Compact Ultra](compact-ultra.md) is a separate,
 optional download for a smaller keyboard memory budget. It still requires
@@ -1116,7 +1122,7 @@ Home shows the same status under **Parakeet V2** wherever the
 keyboard would use it (`SpeechModelHomeCard`: the switch on, an iPhone that fits, English
 and no other engine); once it's ready in the keyboard the card can be dismissed, for good. The keyboard's own dictation transcribes with Parakeet in
 the keyboard's process (`HEXKeyboard/KeyboardParakeet.swift`), with the app closed:
-V2 for English, and Parakeet Ultra for a language **Dictation → Model → Parakeet Ultra**
+V2 for English, and Parakeet Ultra for a language **Standard speech models → Parakeet Ultra**
 dictates once its files are there. Parakeet's files are in the App Group
 (`SpeechModelStore`); each folder is marked complete (`.hex-complete`) once every file
 is there, and the keyboard loads only a marked one. The keyboard loads it after its
@@ -1202,7 +1208,7 @@ there, so the keyboard never runs that. On 0.15.5, linking FluidAudio into the k
 `NemoTextProcessing` stay out) and, with the switch off, its footprint at launch by about 0.2 MB
 (writable data dyld fixes up), with no change to its first frame.
 
-## Clean up what I say (Settings › Dictation › Clean up what I say)
+## Clean up what I say (Settings › Dictation › Vocabulary and cleanup › Clean up what I say)
 
 On by default. For every style but `Verbatim`, Spanish, German and Norwegian run
 deterministic word rules (`SpokenCleanupRules`) in both the app and `HEXKeyboard.appex`,
@@ -1218,7 +1224,7 @@ warnings or when toggled off, and enforces pure safety invariants (`CleanupV3Saf
 post-tagger compound, email, 24-hour clock, and developer-token normalization within a
 350 ms–1,000 ms windowed budget while preserving every newline and paragraph break.
 
-## Custom vocabulary (Settings › Dictation › Custom vocabulary)
+## Custom vocabulary (Settings › Dictation › Vocabulary and cleanup › Custom vocabulary)
 
 Off by default.
 A local list of up to 100 names and phrases, applied to every engine, in the
@@ -1262,7 +1268,7 @@ in-keyboard dictation (through build 130 the keyboard sent only Learn how I
 type's words: #2103 added the list's rewrite there but not its hint);
 Parakeet's batch path gets no hint.
 
-## Word replacements and ZvuKey words files (Settings › Dictation › Custom vocabulary)
+## Word replacements and ZvuKey words files (Settings › Dictation › Vocabulary and cleanup › Custom vocabulary)
 
 While Custom vocabulary is on, its card adds two rows under the list (`HexWordsRows`), and
 **Undo last import** shows there whenever an import can still be undone. Off, nothing applies.
@@ -1322,7 +1328,7 @@ either list (Word replacements, the vocabulary list, Keyboard › Vocabulary, or
 to vocabulary) or importing again ends it. It survives a restart and never holds the file.
 `HexWordsSharedCasesTests` runs the spec's shared cases from [the shared fixtures](../Fixtures/hex-words/).
 
-## Dictation language (Settings › Dictation › Dictation language, iOS 26+)
+## Dictation language (Settings › Dictation › Language and translation › Dictation language, iOS 26+)
 
 Automatic by
 default: the first of the iPhone's preferred languages (then its region's
@@ -1522,7 +1528,7 @@ in-keyboard dictation uses it at once; a warm ZvuKey session follows it within
 100 ms and prepares the language between dictations, and a handoff or the
 Action Button picks it up before recording.
 
-## Translate what I say (Settings › Dictation, iOS 26+)
+## Translate what I say (Dictation → Language and translation, iOS 26+)
 
 Off by default. Translates
 each dictation on the iPhone with Apple's Translation framework into the

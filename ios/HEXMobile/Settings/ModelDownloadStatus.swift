@@ -71,6 +71,17 @@ extension GigaAMDownloads {
 struct ModelDownloadGroup: Identifiable {
     enum Item: Hashable {
         case speech(GigaAMModel), grammar, punctuation
+        case keyboard(KeyboardPack), compactUltra
+
+        var name: String {
+            switch self {
+            case let .speech(model): model.name
+            case let .keyboard(model): model.recognizer.name
+            case .compactUltra: DictationRecognizer.compactUltra.name
+            case .grammar: RussianPackKind.grammar.name
+            case .punctuation: RussianPackKind.punctuation.name
+            }
+        }
     }
 
     let id: ModelDownloadStatus.Group
@@ -78,6 +89,20 @@ struct ModelDownloadGroup: Identifiable {
     let transferring: Bool
 
     var title: LocalizedStringKey { transferring ? "Downloads" : id.title }
+
+    static func notice(for entries: [(Item, ModelDownloadStatus)]) -> String? {
+        let groups = sections(entries)
+        if groups.contains(where: \.transferring) {
+            for (item, status) in entries {
+                switch status {
+                case .downloading, .verifying: return item.name + " · " + status.menuDetail(available: "")
+                default: continue
+                }
+            }
+        }
+        guard let issue = groups.first(where: { $0.id == .attention })?.items.first else { return nil }
+        return issue.name + " · " + String(localized: "Needs attention")
+    }
 
     static func sections(_ entries: [(Item, ModelDownloadStatus)]) -> [Self] {
         ModelDownloadStatus.Group.allCases.compactMap { group in

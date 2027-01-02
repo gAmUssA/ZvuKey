@@ -20,7 +20,6 @@ struct DictationLanguageRow: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LanguageRowDivider()
             SettingsAdaptiveRow(stacksFrom: .accessibility1) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Dictation language")

@@ -35,16 +35,17 @@ The experiment sends no speech to GitHub.
 
 1. In ZvuKey, complete speech setup and allow the microphone and speech
    recognition. In iOS Settings, give the ZvuKey keyboard Full Access.
-2. In **ZvuKey → Settings → Dictation**, turn off **English only**.
+2. In **ZvuKey → Dictation → Language and translation**, turn off **English only**.
+   Pick a supported dictation language such as Russian or English.
+   Go back to **Dictation → Models and downloads**.
    If you tried [TinyASR Lite](dictation.md#tinyasr-lite) or
    [Rumble 2 Flash](dictation.md#rumble-2-flash), choose **Off** on its
-   page. Under **Russian and English**, select
-   **Standard speech models**. Pick a supported dictation language,
-   such as Russian or English. Turn off two-language dictation, Cohere
-   and remote dictation if available.
-3. Enable **Speech model in keyboard**. Under **Model**, select
+   page. Turn off two-language dictation, Cohere and remote dictation if available.
+3. Open **Standard speech models**. If GigaAM is selected, tap **Use standard
+   speech models**. Enable **Speech model in keyboard**. Under **Model**, select
    **Parakeet Ultra** and let it finish downloading.
-4. Open **Compact Ultra** in Dictation. Choose [Wi-Fi or mobile data](dictation.md#using-mobile-data)
+4. Return to **Models and downloads** and open **Compact Ultra** under
+   **Keyboard only**. Choose [Wi-Fi or mobile data](dictation.md#using-mobile-data)
    for the 605 MB encoder. Keep the app open. When
    installation finishes, turn on **Use Compact Ultra**. Installation
    alone leaves it off.

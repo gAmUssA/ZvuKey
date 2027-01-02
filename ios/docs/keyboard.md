@@ -333,7 +333,7 @@ beside the waveform or clock for the current route or the reason for fallback.
 The result stays for four seconds in the dictation bar or next to **Undo
 dictation**. The icon and Undo have separate tap targets. VoiceOver reads the
 outcome. Any live preview comes from the iPhone. To see one on supported
-in-keyboard recordings, choose **Settings › Dictation › Live words › In bar**.
+in-keyboard recordings, choose **Settings › Dictation › Microphone › Live words › In bar**.
 Open **Settings › Labs › Dictation diagnostics** (**Astra diagnostics** on the
 original route) for recent timings or to check
 the relay without recording. In phrase mode, **Started before stop** shows
@@ -433,7 +433,7 @@ for this download. Opening the app alone gives no permission. The notice
 (`KeyboardParakeetNotice`) appears at most once a day and three times in all, never
 again once tapped or put away with its ✕ (counts in the App Group), gone as
 soon as you type or dictate, and never in a password or one-time-code field.
-Turning off Speech model in keyboard (Settings › Dictation) stops it too.
+Turning off Speech model in keyboard (Dictation → Models and downloads → Standard speech models) stops it too.
 The temporary **English only** shortcut skips that download prompt.
 
 ## Learn how I type (Settings › Privacy › Learn how I type)
@@ -580,7 +580,7 @@ either (TestFlight build 56: "even with auto-capitalization off, many suggested 
 capitalized"): a spelling guess or completion iOS knows capitalised ("Mandy", "Monday")
 and the contraction "I'd" for "id" come lowercase there; sentence and clause starters
 keep "I" and "I'm" (#2135), and next words and swipe readings already had no capital.
-Dictation has its own switch (Settings › Dictation › Lowercase).
+Dictation has its own switch (Settings › Dictation › Style and formatting › Lowercase).
 
 ## Spatial autocorrect (Settings › Keyboard › Spatial autocorrect)
 
@@ -2332,7 +2332,7 @@ hex vocabulary list --json | python3 ios/scripts/export-vocabulary.py ~/my-words
 ```
 
 Move the file privately with AirDrop or Files. Open it in ZvuKey or use Settings ›
-Dictation › Custom vocabulary › Words file. Review the additions and clashes,
+Dictation › Vocabulary and cleanup › Custom vocabulary › Words file. Review the additions and clashes,
 choose Add, and turn on Custom vocabulary for dictation. The keyboard uses
 the saved terms for typing and swiping. The phone holds up to 100 terms.
 You can undo the import. Repeat to add new words. Removing a word on the

@@ -85,6 +85,43 @@ The related test classes include `KeyboardFirstTests`, `KeyboardPracticeTests`,
 `KeyFlickPracticeTests`, `KeyboardHintRenderTests`, `KeyboardPlacementTests`,
 `ProblemReportTests`, `SettingsHierarchyTests` and `DictationControllerTests`.
 
+## Check the Dictation menu
+
+Open **Dictation**. Check the app and keyboard lines against the saved
+model and the current mic session. Keep a copy of the starting preferences.
+
+1. Open **Models and downloads**. Browse Standard speech models, both
+   GigaAM models, TinyASR Lite and Rumble. Compact Ultra should appear
+   only in the trial build. Back should return to the same list.
+   Browsing should leave the selected model, files and data permissions alone.
+2. Select an installed GigaAM model, then return to **Standard speech
+   models** and tap **Use standard speech models**. If you chose TinyASR Lite
+   or Rumble for the keyboard, check that the choice is unchanged. Verify
+   that turning it off restores the usual keyboard route.
+3. With GigaAM saved, switch to French. Check that **Standard speech models**
+   still shows the keyboard switch and, on supported phones, the Parakeet
+   picker. A pending Ultra download should appear on Dictation and offer
+   **Use mobile data** on the detail page when waiting for Wi-Fi. Switch
+   back to Russian and check that GigaAM is still selected.
+4. Expand **Model files**. Check both GigaAM copies and any other installed
+   models. Follow **Russian grammar** and **Russian punctuation** to Quick Fix
+   and Dictation review. Check the download status after returning.
+5. Open the Parakeet card on Home and use Back to reach the model list.
+   A translation request from the keyboard should open **Language and
+   translation**. Try the microphone, formatting and vocabulary settings.
+   Test dictation and keyboard diagnostics should both open from Dictation.
+6. In **Vocabulary and cleanup**, start with **Custom vocabulary** off.
+   Import a test word and choose to enable vocabulary. Check that the switch
+   turns on and the word appears. In **Words file**, tap **Undo last import**.
+   Go back and check that the switch is off and the test word is gone.
+7. Check Russian and Simplified Chinese, large text and the unfolded Duo.
+   With VoiceOver, listen for the current selection and preparation status.
+   Restore your original choices.
+
+For simulator fixtures, see [Settings and Home](settings-and-home.md).
+The automated checks include DictationNavigationTests, ModelFileUsageTests,
+SpeechModelActivityTests and SpeechModelSummaryTests.
+
 ## Check in-app dictation results
 
 Run the DictationStatsTests and DictationTestSessionTests suites. The
@@ -114,7 +151,7 @@ physical microphone checks.
 Use a disposable simulator for the two waiting screens. Launch the debug app
 with `--snap-state settings-dictation-model-english-waiting --simulate-cellular`
 and repeat with `settings-dictation-model-multilingual-waiting`. Check the
-model, download size and **Use mobile data** in Dictation and on Home.
+model, download size and **Use mobile data** in Standard speech models and on Home.
 The simulation changes the connection report only. Allowing a download can
 still fetch real files. Use the network fixtures in `DictationControllerTests`,
 `ModelDownloadTests` and `SpeechModelIsolationTests` for offline checks.
@@ -129,8 +166,8 @@ On an eligible iPhone, use a data plan that permits the displayed size.
    starts. Switch models. The new download should wait for its own permission.
 3. Start Ultra on Wi-Fi, switch Wi-Fi off, then restore it or allow mobile
    data. Check that it resumes, including after a quick network change.
-4. On GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra, start with
-   **Allow cellular downloads** off. Verify **Download on Wi-Fi** waits or
+4. In **Dictation → Models and downloads**, turn off **Allow cellular downloads**.
+   For GigaAM, TinyASR Lite, Rumble 2 Flash and Compact Ultra, verify **Download on Wi-Fi** waits or
    fails off Wi-Fi. Choose **Use mobile data once** and cancel. The switch
    should stay off and the retry should offer both choices.
 5. Turn the switch on, close the app and reopen a different pack. Check
@@ -459,7 +496,7 @@ this in Airplane Mode.
    Turn off the experiment. Confirm Dev still works through the app.
    On iOS 18, expect the original app handoff and no experiment switch.
 6. While a Russian keyboard layout and GigaAM are selected, turn on
-   **Dictation → English only**. Dictate “Can you send the meeting notes
+   **Dictation → Language and translation → English only**. Dictate “Can you send the meeting notes
    by Friday?” Check the label beside **Undo** and under the app transcript.
    With remote dictation off, expect Parakeet V2 when available or Apple
    Speech. If the Apple asset needs installation, finish setup in ZvuKey.

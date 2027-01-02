@@ -179,12 +179,13 @@ struct SettingsLinkLabel: View {
     var detail: String?
     var icon: String?
     var trailingIcon = "chevron.right"
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 54
 
     var body: some View {
         HStack(spacing: 12) {
-            if let icon {
+            if let icon, !typeSize.isAccessibilitySize {
                 Image(systemName: icon)
                     .font(.body)
                     .foregroundStyle(HexTheme.textMuted)
@@ -196,6 +197,8 @@ struct SettingsLinkLabel: View {
             Spacer(minLength: 8)
             Image(systemName: trailingIcon)
                 .font(.subheadline.weight(.medium))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityHidden(true)
                 .foregroundStyle(HexTheme.textMuted)
         }
         .padding(.horizontal, 16)
@@ -489,21 +492,15 @@ enum SettingsSnapshotFixture {
         #endif
     }()
 
-    static var initialPath: [SettingsPage] {
-        guard let scene else { return [] }
-        let name = scene.dropFirst("settings-".count).split(separator: "-").first.map(String.init)
-        return name.flatMap(SettingsPage.init(rawValue:)).map { [$0] } ?? []
+    static var initialPath: [SettingsRoute] {
+        SettingsRoute.initialPath(scene: scene, includingCompact: CompactUltraModel.included)
     }
 
     static var showsSetupSheet: Bool {
         scene?.hasPrefix("setup-sheet") == true
     }
 
-    /// `settings-dictation-gigaam[-<state>]`: Dictation › Russian and English, with a state
-    /// from `applyGigaAMFixture` or, without one, what this iPhone has.
-    static var opensGigaAM: Bool { scene?.hasPrefix("settings-dictation-gigaam") == true }
-
-    /// The same states on Dictation itself, as `settings-dictation-speech-<state>`.
+    /// The same model states are available on Dictation and the GigaAM Dev detail page.
     static var gigaAMState: String? {
         for prefix in ["settings-dictation-gigaam-", "settings-dictation-speech-"] {
             if let scene, scene.hasPrefix(prefix) { return String(scene.dropFirst(prefix.count)) }

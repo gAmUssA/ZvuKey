@@ -17,9 +17,19 @@ enum KeyboardSpeechRoute: Equatable {
         var needsApp = false
         var picksOwnEngine = false
         var loadedModel: KeyboardParakeetPlan.Model?
+        var compactReady = false
         var captureUnavailable = false
         var languageUnavailable = false
         var verifyingCopy = false
+
+        var standardModel: DictationRecognizer {
+            if compactReady { return .compactUltra }
+            switch loadedModel {
+            case .parakeetV2: return .parakeetV2
+            case .parakeetUltra: return .parakeetUltra
+            case nil: return .appleSpeech
+            }
+        }
 
         func active(warm: Bool) -> KeyboardSpeechRoute {
             warm ? .warmSession : .resolve(self)
@@ -48,16 +58,12 @@ enum KeyboardSpeechRoute: Equatable {
         }
         if state.needsApp { return state.languageUnavailable ? .languageUnavailable : .opensApp }
         if state.picksOwnEngine { return .inKeyboard(nil) }
-        switch state.loadedModel {
-        case .parakeetV2: return .inKeyboard(DictationRecognizer.parakeetV2.name)
-        case .parakeetUltra: return .inKeyboard(DictationRecognizer.parakeetUltra.name)
-        case nil: return .inKeyboard(DictationRecognizer.appleSpeech.name)
-        }
+        return .inKeyboard(state.standardModel.name)
     }
 
     static func snapshot(
         defaults: UserDefaults? = KeyboardBridge.sharedDefaults,
-        devCopyReady: Bool, pack: KeyboardPackChoice? = nil
+        devCopyReady: Bool, pack: KeyboardPackChoice? = nil, compactAvailable: Bool = false
     ) -> State {
         let languages = LanguageSettings(defaults: defaults)
         let parakeet = KeyboardParakeetSettings(defaults: defaults)
@@ -75,6 +81,8 @@ enum KeyboardSpeechRoute: Equatable {
             picksOwnEngine: CohereNanoSettings(defaults: defaults).isEnabled
                 || TwoLanguageDictationSettings(defaults: defaults).isEnabled,
             loadedModel: loaded,
+            compactReady: compactAvailable && parakeet.keyboardState?.state == .ready
+                && parakeet.keyboardStateIsMultilingual,
             captureUnavailable: KeyboardCaptureAvailability(defaults: defaults).isUnavailable
                 || KeyboardSelfDictation.simulatesShortMemory(defaults),
             languageUnavailable: languages.keyboardLanguageUnavailable
@@ -107,13 +115,9 @@ extension SpeechModelActivity {
 
 struct SpeechModelSummary: View {
     let dictation: DictationController
-    /// Changes when a setting below may have moved the keyboard to another engine.
-    let refresh: Int
-    let openModels: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var downloads = GigaAMDownloads.shared
     @State private var snapshot = KeyboardSpeechRoute.State()
-    @State private var expanded = false
-    @State private var showsTest = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var routes: KeyboardSpeechRoute.State {
@@ -135,51 +139,78 @@ struct SpeechModelSummary: View {
         return astra.isEnabled ? astra.provider.name : nil
     }
 
+    private var downloadNotice: String? {
+        var entries: [(ModelDownloadGroup.Item, ModelDownloadStatus)] = GigaAMModel.allCases.map {
+            (.speech($0), downloads.status(for: $0))
+        }
+        for pack in KeyboardPack.allCases {
+            entries.append((.keyboard(pack), pack.download.menuStatus))
+        }
+        if CompactUltraModel.included { entries.append((.compactUltra, CompactUltraDownload.shared.menuStatus)) }
+        entries.append((.grammar, RussianDownloads.grammar.status))
+        entries.append((.punctuation, RussianDownloads.punctuation.status))
+        return ModelDownloadGroup.notice(for: entries) ?? StandardSpeechControls.notice(for: dictation)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SpeechModelStatusCard(activity: activity, prepare: { dictation.prepareModel() }, rows: {
-                SettingsDivider()
-                SettingsAdaptiveRow(title: String(localized: "In the keyboard")) {
-                    Text(route.label).foregroundStyle(HexTheme.textMuted)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(minHeight: 48)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("dictation-keyboard-route")
-
-                SettingsDivider()
-                picker
-                if expanded {
-                    SpeechModelOptions(
-                        dictation: dictation, downloads: downloads, routes: routes,
-                        openModels: openModels, close: { expanded = false }
-                    )
-                }
-                SettingsDivider()
-                Button { showsTest = true } label: {
-                    SettingsLinkLabel(
-                        title: String(localized: "Test dictation"),
-                        detail: String(localized: "Record a phrase and check the response time."),
-                        icon: "waveform"
-                    )
+            if dictation.speechDeferred {
+                SpeechSetupPrompt { dictation.prepareModel() }
+            } else {
+                SpeechModelStatusCard(activity: activity) { dictation.prepareModel() }
+            }
+            SettingsCard {
+                NavigationLink(value: SettingsRoute.models) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 10) {
+                            if !typeSize.isAccessibilitySize {
+                                Image(systemName: "shippingbox")
+                                    .foregroundStyle(HexTheme.agentBlue)
+                                    .accessibilityHidden(true)
+                            }
+                            Text("Models and downloads")
+                                .font(.headline)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.subheadline.weight(.medium))
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                .foregroundStyle(HexTheme.textMuted)
+                                .accessibilityHidden(true)
+                        }
+                        if case let .ready(name) = activity, !dictation.speechDeferred {
+                            summaryLine("In the app", value: name)
+                        }
+                        if !dictation.speechDeferred {
+                            summaryLine("In the keyboard", value: route.label)
+                        }
+                        if let downloadNotice {
+                            Text(downloadNotice)
+                                .foregroundStyle(HexTheme.agentBlue)
+                                .font(.footnote.monospacedDigit())
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .frame(minHeight: 54)
+                    .foregroundStyle(HexTheme.textBase)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(!dictation.canTestDictation)
-                .accessibilityIdentifier("dictation.test")
-            })
-            Text(footer)
-                .font(.footnote)
-                .foregroundStyle(HexTheme.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12)
-        }
-        .sheet(isPresented: $showsTest) {
-            DictationResultSheet(dictation: dictation)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("dictation.models")
+            }
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(HexTheme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12)
+            }
         }
         .onAppear(perform: refreshRoutes)
         .onChange(of: scenePhase) { if scenePhase == .active { refreshRoutes() } }
-        .onChange(of: refresh) { refreshRoutes() }
         .onChange(of: activity.title) { refreshRoutes() }
         .onChange(of: dictation.selectedGigaAM) { refreshRoutes() }
         .onChange(of: dictation.englishOnly) { refreshRoutes() }
@@ -195,15 +226,28 @@ struct SpeechModelSummary: View {
         KeyboardPackDownload.tiny.refresh()
         KeyboardPackDownload.rumble.refresh()
         let ready = downloads.keyboardDevEnabled && (fixture || KeyboardGigaAM.shared.hasCopy())
-        snapshot = KeyboardSpeechRoute.snapshot(devCopyReady: ready, pack: KeyboardPackDownload.activeChoice)
+        snapshot = KeyboardSpeechRoute.snapshot(
+            devCopyReady: ready, pack: KeyboardPackDownload.activeChoice,
+            compactAvailable: CompactUltraSettings().encoder(for: .current()) != nil
+        )
     }
 
-    private var footer: String {
+    private func summaryLine(_ label: LocalizedStringKey, value: String) -> some View {
+        SettingsAdaptiveRow {
+            Text(label).foregroundStyle(HexTheme.textMuted)
+        } control: {
+            Text(verbatim: value).multilineTextAlignment(.trailing)
+        }
+        .font(.subheadline)
+    }
+
+    private var footer: String? {
         if let remote {
             return String(localized: """
             Remote dictation is on: recordings go to \(remote). Turn it off in Labs to keep them on this iPhone.
             """)
         }
+        guard case .inKeyboard = route else { return nil }
         if routes.pack?.model == .rumble {
             return String(localized: """
             Rumble 2 Flash runs on this iPhone. For recordings over 8 seconds or when memory is low, \
@@ -216,38 +260,22 @@ struct SpeechModelSummary: View {
             an installed Apple model for the same language.
             """)
         }
-        return String(localized: """
-        Speech is recognized on this iPhone. If a model can’t load, ZvuKey goes back to the standard one.
-        """)
+        return nil
     }
+}
 
-    private var choice: String {
-        if let pack = routes.pack { return pack.model.recognizer.name }
-        if dictation.englishOnly { return String(localized: "English only") }
-        return dictation.selectedGigaAM?.name ?? String(localized: "Standard")
-    }
-
-    private var picker: some View {
-        Button {
-            if !expanded { refreshRoutes() }
-            expanded.toggle()
-        } label: {
-            HStack(spacing: 8) {
-                SettingsAdaptiveRow(title: String(localized: "Change model")) {
-                    Text(choice).foregroundStyle(HexTheme.textMuted)
-                }
-                Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(HexTheme.textMuted)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
+extension KeyboardSpeechRoute.State {
+    func detail(for model: GigaAMModel?, canShareDev: Bool) -> String {
+        let route = preview(for: model)
+        switch route {
+        case .inKeyboard:
+            if model == .developer { return String(localized: "In the keyboard if memory allows") }
+            return String(localized: "In the keyboard")
+        case .opensApp where model == .developer && osMajorVersion >= KeyboardSelfDictation.firstVersion
+            && canShareDev && !hasDevCopy && !captureUnavailable:
+            return String(localized: "Opens ZvuKey. To stay in your text field, enable GigaAM Dev in keyboard.")
+        case .opensApp, .languageUnavailable, .warmSession, .verifyingCopy:
+            return route.label
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Change model"))
-        .accessibilityValue(Text(choice))
-        .accessibilityIdentifier("dictation-change-model")
     }
 }

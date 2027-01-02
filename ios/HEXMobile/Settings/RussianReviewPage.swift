@@ -1,24 +1,18 @@
 import SwiftUI
 
 struct RussianReviewRow: View {
-    let style: DictationStyle
-    @State private var isOpen = SettingsSnapshotFixture.scene == "settings-dictation-review"
     @State private var enabled = RussianReviewSettings().isEnabled
 
     var body: some View {
-        Button {
-            isOpen = true
-        } label: {
+        NavigationLink(value: SettingsRoute.review) {
             SettingsLinkLabel(
                 title: String(localized: "Dictation review"),
-                detail: enabled ? String(localized: "On") : String(localized: "Off")
+                detail: enabled ? String(localized: "On") : String(localized: "Off"),
+                icon: "text.badge.checkmark"
             )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("dictation.review")
-        .navigationDestination(isPresented: $isOpen) {
-            RussianReviewPage(style: style, downloads: RussianDownloads.punctuation)
-        }
         .onAppear { enabled = RussianReviewSettings().isEnabled }
     }
 }
