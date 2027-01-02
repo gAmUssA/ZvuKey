@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 23 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
+Build 24 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 23 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 24 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 23. Confirm the next unused number before signing and keep
+   1 through 24. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=24
+   export ZVUKEY_BUILD=25
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-24.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-25.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -257,6 +257,36 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### What to Test in build 24
+
+English
+
+> Build 24 brings speech models, downloads and storage together in Dictation → Models and downloads. You can check the new menu without downloading anything.
+>
+> 1. After updating, open Dictation. Check which model appears for the app and which appears for the keyboard. Open Models and downloads, look at Model files and go back. Your choices and cellular download setting should stay the same.
+>
+> 2. If you already use TinyASR Lite or Rumble 2 Flash, switch between an installed GigaAM model and Standard speech models. Your keyboard choice should stay selected. With the app’s mic session off, try dictating in Notes. Compact Ultra is still optional.
+>
+> 3. With GigaAM selected, try French in Language and translation. Open Standard speech models and look for the Parakeet controls on supported iPhones. Switch back to Russian and check that GigaAM is still selected.
+>
+> 4. Find Keep mic warm under Microphone and Custom vocabulary under Vocabulary and cleanup. Try Test dictation from the main Dictation screen.
+>
+> Please report the iPhone model, iOS version, language and steps if anything changes unexpectedly. Leave out private text and recordings.
+
+Русский
+
+> В сборке 24 речевые модели, загрузки и сведения о занятом месте собраны в разделе «Диктовка» → «Модели и загрузки». Чтобы проверить новое меню, скачивать ничего не нужно.
+>
+> 1. После обновления откройте «Диктовку». Посмотрите, какие модели указаны для приложения и клавиатуры. В разделе «Модели и загрузки» откройте «Файлы моделей» и вернитесь назад. Выбор моделей и настройка загрузок по сотовой сети должны сохраниться.
+>
+> 2. Если вы уже пользуетесь TinyASR Lite или Rumble 2 Flash, переключитесь с установленной модели GigaAM на стандартные модели речи. Выбор модели для клавиатуры должен сохраниться. Завершите сеанс микрофона в приложении и попробуйте продиктовать фразу в «Заметках». Compact Ultra по-прежнему можно включить по желанию.
+>
+> 3. Выберите GigaAM, затем французский язык в разделе «Язык и перевод». На поддерживаемых iPhone в разделе «Стандартные модели речи» должны быть доступны настройки Parakeet. Вернитесь к русскому языку и проверьте, что по-прежнему выбрана GigaAM.
+>
+> 4. Найдите «Не выключать микрофон» в разделе «Микрофон» и «Свой словарь» в разделе «Словарь и очистка текста». Нажмите «Проверить диктовку» на главном экране раздела «Диктовка».
+>
+> Если настройки неожиданно изменились, укажите модель iPhone, версию iOS, язык и шаги для повтора. Не прикладывайте личные сообщения и записи.
 
 ### What to Test in build 23
 

@@ -5,8 +5,8 @@ status: todo
 type: task
 priority: normal
 created_at: 2026-12-19T16:23:54Z
-updated_at: 2027-01-02T01:36:36Z
-parent: zvukey-4gyr
+updated_at: 2027-01-02T14:47:38Z
+parent: zvukey-hjnx
 ---
 
 On the upstream iOS tree at a665894a, default SwiftLint reported 6,814 findings. Pyright found 31 in the two vocabulary conversion scripts with dependencies resolved. These tools had no project configuration or CI gate. Keep comparing changes with that baseline during adoption.
