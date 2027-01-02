@@ -5,8 +5,8 @@ status: in-progress
 type: bug
 priority: high
 created_at: 2026-12-25T15:24:36Z
-updated_at: 2027-01-01T04:46:51Z
-parent: zvukey-4jsr
+updated_at: 2027-01-02T01:36:36Z
+parent: zvukey-4gyr
 ---
 
 Build 12 TestFlight triage in zvukey-scbj. The tester confirmed that the Russian and English picker became usable again after selecting Standard speech models. The checkmark appears immediately, but the page gives no explanation while the controls are disabled. The duration on the phone is unknown. The keyboard copy switch can stay on because it tracks availability separately.

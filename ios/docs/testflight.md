@@ -27,7 +27,7 @@ Connect shows the exact build in the intended tester groups.
 
 Use a Mac with Xcode 26+, an iPhone simulator, XcodeGen 2.46+, Python 3.12+, [uv](https://docs.astral.sh/uv/)
 and a separate [Ruby and Bundler installation](https://docs.fastlane.tools/getting-started/ios/setup/).
-Build 22 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
+Build 23 used Xcode 27.3, Ruby 4.0.10, Bundler 4.1.0 and Fastlane 2.243.0.
 After an Xcode update, finish installing its components and check the
 [Metal toolchain](build-and-test.md) before starting the tests.
 For Homebrew Ruby, put `$(brew --prefix ruby)/bin` first on `PATH`.
@@ -85,7 +85,7 @@ Use a new build number for each upload.
 
 ### Reproduce the optional build 12 configuration
 
-Builds 12 through 22 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
+Builds 12 through 23 include this trial. Use the [Compact Ultra preparation steps](compact-ultra.md#build-the-trial)
 with the shared personal project. Set `ZVUKEY_COMPACT_ULTRA=1` for
 `verify`, `build_beta` and `upload_beta` in the same shell. The lanes
 check both bundle notices and reject packaged encoder weights. Set
@@ -167,18 +167,18 @@ a separate installation and data container.
    signing identities and profiles first. The lanes omit `-allowProvisioningUpdates`
    and cannot register identifiers or repair missing profiles for you.
 4. Check the build list above. Apple has already received 1.0.0 builds
-   1 through 22. Confirm the next unused number before signing and keep
+   1 through 23. Confirm the next unused number before signing and keep
    the same shell for the upload. Set the [Compact Ultra flags](#reproduce-the-optional-build-12-configuration)
    first to keep the trial available to testers.
 
    ```sh
-   export ZVUKEY_BUILD=23
+   export ZVUKEY_BUILD=24
    bundle exec fastlane ios build_beta version:1.0.0 build:"$ZVUKEY_BUILD"
    ```
 
    This signs a new archive and exports it locally using
    [ExportOptions.plist](../fastlane/ExportOptions.plist). Check for
-   `build/testflight/signed/ZvuKey-1.0.0-23.ipa`. The export must have valid
+   `build/testflight/signed/ZvuKey-1.0.0-24.ipa`. The export must have valid
    signatures, matching team and application identifiers, the app's
    [beta entitlement](https://developer.apple.com/library/archive/qa/qa1830/_index.html)
    and the shared App Group. Keep the archive for symbolication.
@@ -257,6 +257,32 @@ for that framework. Check the app, keyboard and widget dSYMs separately.
 The upstream [Hex release scripts](releasing.md) belong to a separate team.
 
 ## Check on an iPhone
+
+### What to Test in build 23
+
+English
+
+> Build 23 adds an on-device dictation test, Stats on Home and a choice of Wi-Fi or mobile data for speech downloads.
+>
+> 1. Open Dictation → Test dictation. Tap Record, say “Meet me at the station at six” or “Встретимся у станции в шесть”, then tap Stop. Check the model and After Stop time. Try Play, Pause and Record again. If Before formatting appears, compare the original words with the final text. Close the test and check that the recording is gone when you reopen it.
+>
+> 2. On Home, tap Dictate, speak, then tap Done. Open Stats under the text. Check that there’s no replay here and that Clear text also removes Stats. The app and keyboard can use different models.
+>
+> 3. In Dictation → Models and downloads, check that Allow cellular downloads starts off. On a GigaAM, TinyASR Lite, Rumble or Compact Ultra download, Use mobile data once should leave the switch off. Turn the switch on, reopen the app and try Wi-Fi only for one download. Check the size first. Skip cellular transfers if data charges are a concern.
+>
+> Please report your iPhone model, iOS version, speech model and what went wrong. Leave out private text and recordings.
+
+Русский
+
+> В сборке 23 можно проверить диктовку на iPhone, посмотреть статистику на главном экране и выбрать сеть для загрузки речевых моделей.
+>
+> 1. Откройте «Диктовка» → «Проверить диктовку». Нажмите «Записать», скажите «Встретимся у станции в шесть» или «Meet me at the station at six» и нажмите «Стоп». Проверьте название модели и время после остановки. Попробуйте «Слушать», «Пауза» и «Новая запись». Если есть раздел «До форматирования», сравните исходный текст с итоговым. Закройте тест и откройте снова. Записи уже не должно быть.
+>
+> 2. На главном экране нажмите «Диктовать», произнесите фразу и нажмите «Готово». Откройте «Статистика» под текстом. Здесь нет кнопки воспроизведения. Нажмите «Очистить» и проверьте, что статистика тоже исчезла. Приложение и клавиатура могут использовать разные модели.
+>
+> 3. В разделе «Диктовка» → «Модели и загрузки» проверьте, что «Разрешить загрузки по сотовой сети» по умолчанию выключено. Для GigaAM, TinyASR Lite, Rumble или Compact Ultra выберите «Загрузить по сотовой сети один раз». Переключатель должен остаться выключенным. Включите его, перезапустите приложение и попробуйте «Только Wi-Fi» для одной загрузки. Сначала проверьте размер файла. Если трафик платный, этот шаг можно пропустить.
+>
+> Если что-то не работает, укажите модель iPhone, версию iOS, речевую модель и шаги для повтора. Не прикладывайте личные сообщения и записи.
 
 ### What to Test in build 22
 
