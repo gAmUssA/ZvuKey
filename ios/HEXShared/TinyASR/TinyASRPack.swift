@@ -9,7 +9,9 @@ nonisolated enum TinyASRError: HexDescribedError, NoSpeechError, Equatable {
     var errorDescription: String? {
         switch self {
         case .integrity, .load:
-            String(localized: "Check TinyASR Lite in ZvuKey → Dictation. You may need to download it again.")
+            String(localized: """
+            Check TinyASR Lite in Dictation → Models and downloads. You may need to download it again.
+            """)
         case .memory: String(localized: "Not enough memory for TinyASR Lite.")
         case .busy: String(localized: "Wait for the previous dictation to finish.")
         case .duration: String(localized: "TinyASR Lite supports recordings up to 90 seconds.")

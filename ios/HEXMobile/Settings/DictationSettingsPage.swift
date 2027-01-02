@@ -1,19 +1,134 @@
 import SwiftUI
 
-/// Settings › Dictation: the speech model in use, Style and Language, Formatting (hiding controls
-/// Verbatim ignores), live words, cleanup/vocabulary and the microphone, then model downloads.
 struct DictationSettingsPage: View {
+    let dictation: DictationController
+    @State private var showsTest = false
+    @State private var translation: String?
+    @Environment(\.scenePhase) private var scene
+
+    private var language: String {
+        let input: String = if dictation.englishOnly {
+            String(localized: "English only")
+        } else if let identifier = dictation.dictationLanguage {
+            SpeechLanguagePicker.displayName(for: identifier)
+        } else {
+            String(localized: "Automatic")
+        }
+        guard let translation else { return input }
+        return input + " → " + translation
+    }
+
+    private var microphone: String {
+        let choice = dictation.microphone.label
+        if dictation.warmDuration == .off { return choice }
+        let duration = dictation.warmDuration.shortLabel
+        return String(localized: "\(choice) · Keep active for \(duration)")
+    }
+
+    var body: some View {
+        SettingsPageScaffold(title: "Dictation") {
+            SpeechModelSummary(dictation: dictation)
+
+            SettingsSectionHeader(title: "Voice")
+            SettingsCard {
+                NavigationLink(value: SettingsRoute.language) {
+                    SettingsLinkLabel(
+                        title: String(localized: "Language and translation"), detail: language, icon: "globe"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dictation.language")
+                SettingsDivider()
+                NavigationLink(value: SettingsRoute.microphone) {
+                    SettingsLinkLabel(
+                        title: String(localized: "Microphone"),
+                        detail: microphone,
+                        icon: "mic"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dictation.microphone")
+            }
+
+            SettingsSectionHeader(title: "Text")
+            SettingsCard {
+                NavigationLink(value: SettingsRoute.formatting) {
+                    SettingsLinkLabel(
+                        title: String(localized: "Style and formatting"),
+                        detail: dictation.style.label,
+                        icon: "textformat"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dictation.formatting")
+                SettingsDivider()
+                NavigationLink(value: SettingsRoute.vocabulary) {
+                    SettingsLinkLabel(
+                        title: String(localized: "Vocabulary and cleanup"),
+                        icon: "character.book.closed"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dictation.vocabulary")
+                SettingsDivider()
+                RussianReviewRow()
+            }
+
+            SettingsSectionHeader(title: "Tests and diagnostics")
+            SettingsCard {
+                Button { showsTest = true } label: {
+                    SettingsLinkLabel(
+                        title: String(localized: "Test dictation"),
+                        detail: String(localized: "Record a phrase and check the response time."),
+                        icon: "waveform"
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(!dictation.canTestDictation)
+                .accessibilityIdentifier("dictation.test")
+                SettingsDivider()
+                LocalDictationDiagnosticsRow()
+            }
+        }
+        .sheet(isPresented: $showsTest) {
+            DictationResultSheet(dictation: dictation)
+        }
+        .onAppear(perform: refreshTranslation)
+        .onChange(of: scene) { if scene == .active { refreshTranslation() } }
+    }
+
+    private func refreshTranslation() {
+        let settings = DictationTranslationSettings()
+        translation = settings.isEnabled ? SpeechLanguagePicker.displayName(for: settings.targetLanguage) : nil
+    }
+}
+
+struct DictationLanguagePage: View {
+    let dictation: DictationController
+
+    var body: some View {
+        SettingsPageScaffold(title: "Language and translation") {
+            SettingsCard {
+                DictationLanguageRow(dictation: dictation)
+
+                SettingsDivider()
+                EnglishOnlyRow(dictation: dictation)
+
+                SettingsDivider()
+
+                TranslateDictationRow()
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 50)
+            }
+        }
+    }
+}
+
+struct DictationFormattingPage: View {
+    let dictation: DictationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Bindable var dictation: DictationController
-    /// From Home's speech model card: the page starts at Speech model in keyboard.
-    var opensAtSpeechModel = false
-    static let speechModelRow = "speech-model-in-keyboard"
     @State private var revision = 0
-    @State private var keyboardParakeet = KeyboardParakeetSettings().isOn
-    private let keyboardParakeetFits = KeyboardParakeetSettings.fits()
-    /// Parakeet V2 or Ultra, on iPhones with the memory for either.
-    @State private var speechModel = SpeechModelChoice.current
-    @State private var showsModels = SettingsSnapshotFixture.opensGigaAM
 
     private var showsStyleFormatting: Bool {
         dictation.style != .verbatim
@@ -32,75 +147,8 @@ struct DictationSettingsPage: View {
         )
     }
 
-    private var liveMode: LiveDictationMode {
-        _ = revision
-        return LiveDictationMode.read()
-    }
-
-    private var customVocabularyOn: Bool {
-        _ = revision
-        return CustomVocabularySettings().isEnabled
-    }
-
-    private var keyboardSpeechSettings: some View {
-        SettingsCard {
-            SettingsToggleRow(
-                title: String(localized: "Speech model in keyboard"),
-                detail: keyboardParakeetFits
-                    ? String(localized: "Until it's ready, the keyboard uses Apple's speech recognition")
-                    : String(localized: "Needs an iPhone with 6 GB of memory or more"),
-                isOn: $keyboardParakeet
-            )
-            .disabled(!keyboardParakeetFits)
-
-            // Where the iPhone has the memory for either model (the switch above says why not).
-            if keyboardParakeetFits {
-                SettingsDivider()
-
-                SpeechModelChoiceRow(choice: speechModel, onSelect: selectSpeechModel) {
-                    if speechModel == .multilingual {
-                        MultilingualModelStatus(
-                            download: dictation.multilingualDownload,
-                            retry: dictation.retryMultilingualParakeet,
-                            turnOff: { selectSpeechModel(.english) },
-                            useMobileData: dictation.useMobileDataForMultilingualParakeet
-                        )
-                    }
-                    if keyboardParakeet {
-                        KeyboardParakeetStatus(
-                            download: KeyboardParakeetDownload.shared,
-                            multilingual: speechModel == .multilingual
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private func selectSpeechModel(_ choice: SpeechModelChoice) {
-        choice.select()
-        withAnimation(HexMotion.settleAnimation(reduceMotion: reduceMotion)) {
-            speechModel = SpeechModelChoice.current
-        }
-    }
-
     var body: some View {
-        SettingsPageScaffold(title: "Dictation", startsAt: opensAtSpeechModel ? Self.speechModelRow : nil) {
-            SettingsSectionHeader(title: "Speech model")
-            SpeechModelSummary(dictation: dictation, refresh: revision) { showsModels = true }
-
-            Group {
-                if dictation.speechDeferred {
-                    SpeechSetupPrompt { dictation.prepareModel() }
-                } else if dictation.englishOnly || dictation.engine.isGigaAM {
-                    SpeechModelNote(dictation: dictation)
-                } else {
-                    keyboardSpeechSettings
-                }
-            }
-            .id(Self.speechModelRow)
-
-            SettingsSectionHeader(title: "Style and language")
+        SettingsPageScaffold(title: "Style and formatting") {
             SettingsCard {
                 HStack(spacing: 12) {
                     SettingsRowLabel(title: String(localized: "Style"))
@@ -123,25 +171,9 @@ struct DictationSettingsPage: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: 48)
-
-                DictationLanguageRow(dictation: dictation)
-
-                SettingsDivider()
-                EnglishOnlyRow(dictation: dictation)
-
-                SettingsDivider()
-
-                TranslateDictationRow()
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 50)
             }
-
             SettingsSectionHeader(title: "Formatting")
-
             SettingsCard {
-                RussianReviewRow(style: dictation.style)
-                SettingsDivider()
                 // After the style, on every path (`DictationPipeline`). Casual lowercases sentence
                 // starts by itself, which read as this switch not working (TestFlight build 149).
                 SettingsToggleRow(
@@ -204,72 +236,66 @@ struct DictationSettingsPage: View {
                     )
                 }
             }
+        }
+        .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: showsStyleFormatting)
+    }
+}
 
-            // While the keyboard records by itself (iOS 26 and later): one 3-way choice for live
-            // words instead of two interacting switches.
-            if #available(iOS 26.0, *), !dictation.engine.isGigaAM {
-                SettingsCard {
-                    SettingsAdaptiveRow(
-                        title: String(localized: "Live words"),
-                        detail: liveMode.detail
-                    ) {
-                        SettingsSegments(
-                            items: LiveDictationMode.allCases,
-                            selected: liveMode,
-                            label: \.label,
-                            onSelect: { mode in
-                                mode.write()
-                                revision += 1
-                            }
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 50)
-                }
-            }
+struct DictationVocabularyPage: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var cleanup = CleanupTaggerSettings().isEnabled
+    @State private var customVocabularyOn = CustomVocabularySettings().isEnabled
 
+    var body: some View {
+        SettingsPageScaffold(title: "Vocabulary and cleanup") {
             SettingsCard {
                 SettingsToggleRow(
                     title: String(localized: "Clean up what I say"),
                     detail: String(localized: "Drops ums, repeats and corrected words"),
-                    isOn: toggleBinding(
-                        { CleanupTaggerSettings().isEnabled },
-                        { enabled in
-                            CleanupTaggerSettings().isEnabled = enabled
-                            if enabled {
-                                CleanupV3Engine.shared.prepare()
-                            } else {
-                                CleanupV3Engine.shared.unload()
-                            }
-                        }
-                    )
+                    isOn: $cleanup
                 )
-
                 SettingsDivider()
-
                 SettingsToggleRow(
                     title: String(localized: "Custom vocabulary"),
                     detail: String(localized: "Spell names and terms your way"),
-                    isOn: toggleBinding(
-                        { CustomVocabularySettings().isEnabled },
-                        { CustomVocabularySettings().isEnabled = $0 }
-                    )
+                    isOn: $customVocabularyOn
                 )
-
                 if customVocabularyOn {
                     CustomVocabularyEditor()
                         .padding(.horizontal, 16)
                         .padding(.top, 2)
                         .padding(.bottom, 14)
                 }
-
                 HexWordsRows(isOn: customVocabularyOn)
             }
+        }
+        .onChange(of: cleanup) { _, enabled in
+            CleanupTaggerSettings().isEnabled = enabled
+            if enabled {
+                CleanupV3Engine.shared.prepare()
+            } else {
+                CleanupV3Engine.shared.unload()
+            }
+        }
+        .onChange(of: customVocabularyOn) { _, enabled in
+            CustomVocabularySettings().isEnabled = enabled
+        }
+        .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: customVocabularyOn)
+    }
+}
 
-            // Keep mic warm and the microphone itself, apart from the speech model.
-            SettingsSectionHeader(title: "Microphone")
+struct DictationMicrophonePage: View {
+    let dictation: DictationController
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revision = 0
 
+    private var liveMode: LiveDictationMode {
+        _ = revision
+        return LiveDictationMode.read()
+    }
+
+    var body: some View {
+        SettingsPageScaffold(title: "Microphone") {
             SettingsCard {
                 // Available on every iOS version; Off remains the iOS 26+ default.
                 VStack(alignment: .leading, spacing: 4) {
@@ -327,33 +353,29 @@ struct DictationSettingsPage: View {
                 .frame(minHeight: 50)
             }
 
-            SettingsCard { LocalDictationDiagnosticsRow() }
-
-            SettingsSectionHeader(title: "Models and downloads")
-
-            SettingsCard { SpeechPackNetworkRow() }
-            SettingsCard { GigaAMSettingsRow(dictation: dictation, isOpen: $showsModels) }
-            SettingsCard { KeyboardPackRow(dictation: dictation, download: .tiny, identifier: "dictation.tinyASR") }
-            SettingsCard { KeyboardPackRow(dictation: dictation, download: .rumble, identifier: "dictation.rumble") }
-
-            if CompactUltraModel.included {
-                SettingsSectionHeader(title: "Experiments")
-                CompactUltraRow(dictation: dictation)
+            // While the keyboard records by itself (iOS 26 and later): one 3-way choice for live
+            // words instead of two interacting switches.
+            if #available(iOS 26.0, *), !dictation.engine.isGigaAM {
+                SettingsCard {
+                    SettingsAdaptiveRow(
+                        title: String(localized: "Live words"),
+                        detail: liveMode.detail
+                    ) {
+                        SettingsSegments(
+                            items: LiveDictationMode.allCases,
+                            selected: liveMode,
+                            label: \.label,
+                            onSelect: { mode in
+                                mode.write()
+                                revision += 1
+                            }
+                        )
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 50)
+                }
             }
-        }
-        .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: customVocabularyOn)
-        .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: showsStyleFormatting)
-        .onChange(of: keyboardParakeet) { _, enabled in
-            guard enabled != KeyboardParakeetSettings().isEnabled else { return }
-            KeyboardParakeetSettings().isEnabled = enabled
-            DictationController.shared.keyboardParakeetChanged()
-            revision += 1
-        }
-        .onChange(of: speechModel) { revision += 1 }
-        .onAppear {
-            keyboardParakeet = KeyboardParakeetSettings().isOn
-            speechModel = SpeechModelChoice.current
-            revision += 1
         }
     }
 }

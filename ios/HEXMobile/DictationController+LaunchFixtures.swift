@@ -30,6 +30,7 @@ extension DictationController {
                 controller.applyGigaAMFixture(state)
             } else {
                 controller.languageSettings.gigaAMModel = nil
+                controller.applyFixtureGigaAM(nil)
             }
 
         case "language-unavailable":

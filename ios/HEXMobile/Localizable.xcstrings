@@ -1,6 +1,598 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Finish or cancel the %@ download first." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала завершите или отмените загрузку %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先完成或取消 %@ 的下载。"
+          }
+        }
+      }
+    },
+    "For optional speech packs. Parakeet asks separately. Data charges may apply." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для дополнительных речевых моделей. Parakeet запросит разрешение отдельно. Возможна плата за трафик."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于可选语音模型。Parakeet 会单独请求许可。可能会产生流量费用。"
+          }
+        }
+      }
+    },
+    "%@ · Keep active for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Сеанс %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 麦克风待命 %@"
+          }
+        }
+      }
+    },
+    "Voice" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本"
+          }
+        }
+      }
+    },
+    "Tests and diagnostics" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка и диагностика"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试与诊断"
+          }
+        }
+      }
+    },
+    "Language and translation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык и перевод"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言与翻译"
+          }
+        }
+      }
+    },
+    "Style and formatting" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль и оформление"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风格与格式"
+          }
+        }
+      }
+    },
+    "Vocabulary and cleanup" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Словарь и очистка текста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词汇与文本整理"
+          }
+        }
+      }
+    },
+    "In the app" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 中"
+          }
+        }
+      }
+    },
+    "App and active mic sessions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение и активный микрофон"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 内和麦克风待命时"
+          }
+        }
+      }
+    },
+    "Keyboard only · Experimental" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только клавиатура · Эксперимент"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限键盘 · 实验性功能"
+          }
+        }
+      }
+    },
+    "These models run in the keyboard when the mic session is off." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти модели работают в клавиатуре, когда микрофон в приложении выключен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 的麦克风会话关闭时，键盘会使用这些模型。"
+          }
+        }
+      }
+    },
+    "Turn off %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 %@"
+          }
+        }
+      }
+    },
+    "Russian text packs" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакеты для русского текста"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俄语文本包"
+          }
+        }
+      }
+    },
+    "Apple Speech, Parakeet V2 and Ultra" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Speech, Parakeet V2 и Ultra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Speech、Parakeet V2 和 Ultra"
+          }
+        }
+      }
+    },
+    "Use standard speech models" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать стандартные модели"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用标准语音模型"
+          }
+        }
+      }
+    },
+    "ZvuKey chooses Apple Speech or Parakeet based on your language and available memory." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey выбирает Apple Speech или Parakeet с учётом языка и доступной памяти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZvuKey 会根据听写语言和可用内存选择 Apple Speech 或 Parakeet。"
+          }
+        }
+      }
+    },
+    "GigaAM can recognize Russian and English in one sentence. Other languages use the standard models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM распознаёт русскую и английскую речь в одном предложении. Для других языков используются стандартные модели."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigaAM 可以识别同一句话中的俄语和英语。其他语言使用标准模型。"
+          }
+        }
+      }
+    },
+    "For back-to-back recordings, open Dictation → Microphone and choose Keep mic warm." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы диктовать несколько раз подряд, откройте «Диктовка» → «Микрофон» и выберите «Не выключать микрофон»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需连续录音，请打开“听写” → “麦克风”，设置“麦克风待命”。"
+          }
+        }
+      }
+    },
+    "Turn off English only in Language and translation to resume your saved model." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Язык и перевод» отключите «Только английский», чтобы снова использовать выбранную модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“语言与翻译”中关闭“仅英语”，以恢复使用已选模型。"
+          }
+        }
+      }
+    },
+    "Turn off English only in Language and translation to use %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать %@, отключите «Только английский» в разделе «Язык и перевод»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“语言与翻译”中关闭“仅英语”后再使用 %@。"
+          }
+        }
+      }
+    },
+    "Turn off English only in Language and translation." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключите «Только английский» в разделе «Язык и перевод»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“语言与翻译”中关闭“仅英语”。"
+          }
+        }
+      }
+    },
+    "In Models and downloads, choose Standard speech models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Модели и загрузки» выберите «Стандартные модели речи»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“模型与下载”中选择“标准语音模型”。"
+          }
+        }
+      }
+    },
+    "In Standard speech models, turn on Speech model in keyboard and choose Parakeet Ultra." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Стандартные модели речи» включите «Модель речи в клавиатуре» и выберите Parakeet Ultra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“标准语音模型”中打开“键盘内语音模型”并选择 Parakeet Ultra。"
+          }
+        }
+      }
+    },
+    "Wait for Parakeet Ultra to finish downloading in Standard speech models." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дождитесь завершения загрузки Parakeet Ultra в разделе «Стандартные модели речи»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待“标准语音模型”中的 Parakeet Ultra 下载完成。"
+          }
+        }
+      }
+    },
+    "Check Rumble 2 Flash in Dictation → Models and downloads. You may need to download it again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте Rumble 2 Flash в разделе «Диктовка» → «Модели и загрузки». Возможно, модель нужно загрузить заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写” → “模型与下载”中检查 Rumble 2 Flash。可能需要重新下载。"
+          }
+        }
+      }
+    },
+    "Check TinyASR Lite in Dictation → Models and downloads. You may need to download it again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте TinyASR Lite в разделе «Диктовка» → «Модели и загрузки». Возможно, модель нужно загрузить заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“听写” → “模型与下载”中检查 TinyASR Lite。可能需要重新下载。"
+          }
+        }
+      }
+    },
+    "Downloading · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载 · %@"
+          }
+        }
+      }
+    },
+    "Verifying…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在验证…"
+          }
+        }
+      }
+    },
+    "Download interrupted" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка прервана"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载中断"
+          }
+        }
+      }
+    },
+    "Preparing Parakeet Ultra" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка Parakeet Ultra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备 Parakeet Ultra"
+          }
+        }
+      }
+    },
+    "Requires Parakeet Ultra" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Требуется Parakeet Ultra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Parakeet Ultra"
+          }
+        }
+      }
+    },
+    "Downloaded models and Russian text packs will appear here." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появятся загруженные модели и пакеты для русского текста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的模型和俄语文本包将显示在这里。"
+          }
+        }
+      }
+    },
+    "Excludes Apple’s language files and unfinished downloads. Copies may share space on disk." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языковые файлы Apple и незавершённые загрузки не учитываются. Копии могут занимать одно и то же место на диске."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不包含 Apple 的语言文件和未完成的下载。副本可能共用磁盘空间。"
+          }
+        }
+      }
+    },
+    "Open Dictation to see which model the app and keyboard use. Tap Models and downloads to change models, check storage or allow cellular downloads." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Диктовка» видно, какие модели используют приложение и клавиатура. В разделе «Модели и загрузки» можно сменить модель, проверить размер файлов и разрешить загрузку по сотовой сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“听写”，查看 App 和键盘各自使用的模型。轻点“模型与下载”即可切换模型、查看存储空间或允许使用蜂窝网络下载。"
+          }
+        }
+      }
+    },
+    "Find Keep mic warm and Live words under Dictation → Microphone." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки «Не выключать микрофон» и «Текст во время диктовки» теперь в разделе «Диктовка» → «Микрофон»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“麦克风待命”和“实时文字”现已移至“听写” → “麦克风”。"
+          }
+        }
+      }
+    },
     "After Stop" : {
       "localizations" : {
         "ru" : {
@@ -1564,7 +2156,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Русский или английский · 8 секунд · 440 МБ"
+            "value" : "Русский или английский · 8 с · 440 МБ"
           }
         }
       }
@@ -8976,6 +9568,12 @@
     },
     "1h" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ч"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8986,6 +9584,12 @@
     },
     "5m" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 мин"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8996,6 +9600,12 @@
     },
     "15m" : {
       "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 мин"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

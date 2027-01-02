@@ -92,6 +92,8 @@ final class SpeechModelActivityTests: XCTestCase {
     }
 
     func testDevToStandardAndBackWhileStandardStillPrepares() async throws {
+        let pack = KeyboardPackSettings(.tinyASR, defaults: defaults)
+        pack.language = .russian
         let folder = models.root.appending(path: "GigaAM")
         let files = GigaAMFiles(directory: folder)
         let keyboard = GigaAMFiles(directory: folder.appending(path: "KeyboardDev"))
@@ -111,6 +113,7 @@ final class SpeechModelActivityTests: XCTestCase {
 
         controller.selectGigaAM(nil)
         XCTAssertNil(controller.selectedGigaAM)
+        XCTAssertEqual(pack.language, .russian)
         try await waitForController { controller.preparingEngine == .appleSpeech }
         let waiting = controller.speechModelActivity()
         XCTAssertEqual(waiting.title, SpeechModelActivity.preparing(
@@ -119,6 +122,7 @@ final class SpeechModelActivityTests: XCTestCase {
         XCTAssertTrue(waiting.allowsSelection)
 
         controller.selectGigaAM(.developer)
+        XCTAssertEqual(pack.language, .russian)
         try await waitForController { controller.phase == .ready }
         XCTAssertEqual(controller.engine, .gigaAM(.developer))
         XCTAssertEqual(languages.gigaAMModel, .developer)

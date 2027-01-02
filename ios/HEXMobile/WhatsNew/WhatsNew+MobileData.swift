@@ -1,6 +1,22 @@
 import Foundation
 
 extension WhatsNew {
+    static let dictationMenu = WhatsNewRelease(version: "1.0.0", minimumBuild: 24, items: [
+        WhatsNewItem(
+            symbol: "shippingbox",
+            title: "Models and downloads",
+            detail: """
+            Open Dictation to see which model the app and keyboard use. Tap Models and downloads to change models, \
+            check storage or allow cellular downloads.
+            """
+        ),
+        WhatsNewItem(
+            symbol: "mic",
+            title: "Microphone",
+            detail: "Find Keep mic warm and Live words under Dictation → Microphone."
+        )
+    ])
+
     static let mobileData = WhatsNewRelease(version: "1.0.0", minimumBuild: 23, items: [
         WhatsNewItem(
             symbol: "stopwatch",

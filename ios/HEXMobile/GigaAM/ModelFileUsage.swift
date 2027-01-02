@@ -1,10 +1,10 @@
 import Foundation
 
-/// Counts the published payloads on the Russian and English page. File sizes don't
-/// predict space reclaimed by removal because separate copies may share disk blocks.
+/// Count only ZvuKey's published model folders. Separate copies may share disk blocks.
 nonisolated struct ModelFileUsage: Equatable, Sendable {
     enum Item: String, Sendable {
         case appDev, keyboardDev, multilingual, grammar, punctuation
+        case english, ultra, tinyASR, rumble, compactUltra
     }
 
     struct Entry: Identifiable, Equatable, Sendable {
@@ -21,16 +21,21 @@ nonisolated struct ModelFileUsage: Equatable, Sendable {
 
     @concurrent
     static func current() async -> Self {
-        measure(app: GigaAMFiles(), keyboard: .keyboard, grammar: .shared, punctuation: .shared)
+        measure(
+            app: GigaAMFiles(), keyboard: .keyboard, grammar: .shared, punctuation: .shared,
+            speechRoot: SpeechModelStore.root, includingCompact: CompactUltraModel.included
+        )
     }
 
     static func measure(
-        app: GigaAMFiles, keyboard: GigaAMFiles?, grammar: RussianGrammarPack?, punctuation: RussianPunctuationPack?
+        app: GigaAMFiles, keyboard: GigaAMFiles?, grammar: RussianGrammarPack?, punctuation: RussianPunctuationPack?,
+        speechRoot: URL? = nil, includingCompact: Bool = false
     ) -> Self {
         var inventory = Inventory()
         inventory.add(.appDev, .developer, from: app)
         inventory.add(.keyboardDev, .developer, from: keyboard)
         inventory.add(.multilingual, .multilingual, from: app)
+        if let speechRoot { inventory.addSpeech(at: speechRoot, includingCompact: includingCompact) }
         inventory.add(.grammar, pack: grammar)
         inventory.add(.punctuation, pack: punctuation)
         return Self(entries: inventory.entries, hasUnavailableFiles: inventory.unavailable)
@@ -42,6 +47,57 @@ private extension ModelFileUsage {
         var entries: [Entry] = []
         var unavailable = false
         private var seen: [any NSObjectProtocol] = []
+
+        mutating func addSpeech(at root: URL, includingCompact: Bool) {
+            guard canRead(root) else { return }
+            let english = root.appending(path: SpeechModelStore.parakeetV2Folder)
+            let ultra = root.appending(path: SpeechModelStore.parakeetUltraFolder)
+            let tiny = TinyASRPack(root: root)
+            let rumble = RumblePack(root: root)
+            addFolder(.english, english) { SpeechModelStore.isComplete(english) }
+            addFolder(.ultra, ultra) { SpeechModelStore.isComplete(ultra) }
+            addFolder(.tinyASR, tiny.directory) { tiny.hasFiles }
+            addFolder(.rumble, rumble.directory) { rumble.hasFiles }
+            if includingCompact {
+                addFolder(.compactUltra, CompactUltraModel.directory(in: root)) {
+                    CompactUltraModel.installedEncoder(in: root) != nil
+                }
+            }
+        }
+
+        private mutating func addFolder(_ item: Item, _ root: URL, complete: () -> Bool) {
+            guard canRead(root) else { return }
+            var pending = [root]
+            var total: Int64 = 0
+            var incomplete = false
+            while let directory = pending.popLast() {
+                let listing = Result {
+                    try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                }
+                guard case let .success(children) = listing else {
+                    unavailable = true
+                    incomplete = true
+                    continue
+                }
+                for child in children where child.pathExtension != "partial" {
+                    guard let info = metadata(child, keys: [.isDirectoryKey, .isSymbolicLinkKey]),
+                          info.isSymbolicLink == false
+                    else {
+                        unavailable = true
+                        incomplete = true
+                        continue
+                    }
+                    if child.lastPathComponent.hasPrefix(".") { continue }
+                    if info.isDirectory == true {
+                        pending.append(child)
+                    } else if let size = bytes(at: child) {
+                        total += size
+                    }
+                }
+            }
+            guard total > 0 else { return }
+            entries.append(Entry(id: item, bytes: total, incomplete: incomplete || !complete()))
+        }
 
         mutating func add(_ item: Item, _ model: GigaAMModel, from files: GigaAMFiles?) {
             guard canRead(files?.directory), let files, let size = bytes(at: files.file(model)) else { return }

@@ -38,9 +38,7 @@ struct SpeechPackNetworkRow: View {
     var body: some View {
         SettingsToggleRow(
             title: String(localized: "Allow cellular downloads"),
-            detail: String(localized: """
-            For new GigaAM, TinyASR Lite, Rumble and Compact Ultra downloads. Data charges may apply.
-            """),
+            detail: String(localized: "For optional speech packs. Parakeet asks separately. Data charges may apply."),
             isOn: $network.allowsCellular,
             allowsLabelTap: true
         )

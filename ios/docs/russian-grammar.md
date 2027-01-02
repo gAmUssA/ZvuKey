@@ -36,7 +36,7 @@ without the grammar pack.
 ### On the phone
 
 Tap **Download 102 MB** for the optional grammar pack here or in
-**Dictation → Russian and English**. Choose Wi-Fi only
+**Dictation → Models and downloads → Russian grammar**. Choose Wi-Fi only
 or allow mobile data. Keep the app open for the download. Allow 300 MB of
 free space for installation. The pack occupies about 160 MB afterwards.
 You can cancel the download or remove the installed pack on the same page.

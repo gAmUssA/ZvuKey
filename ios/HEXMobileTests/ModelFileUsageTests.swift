@@ -182,6 +182,53 @@ struct ModelFileUsageTests {
             #expect(result.entries.last?.incomplete == true)
         }
     }
+}
+
+extension ModelFileUsageTests {
+    @Test func modelCenterCountsOnlyPublishedSpeechFoldersAndTheIncludedTrial() throws {
+        try withFiles { files in
+            let root = files.root.appending(path: "SpeechModels")
+            let english = root.appending(path: SpeechModelStore.parakeetV2Folder)
+            let ultra = root.appending(path: SpeechModelStore.parakeetUltraFolder)
+            let tiny = TinyASRPack(root: root)
+            let rumble = RumblePack(root: root)
+            try files.write(english.appending(path: "encoder.mlmodelc/coremldata.bin"), size: 10)
+            try files.write(english.appending(path: "resuming.partial"), size: 99)
+            try files.write(root.appending(path: "unrelated/file"), size: 99)
+            try files.write(ultra.appending(path: "weights/file"), size: 20)
+            SpeechModelStore.markComplete(english)
+            try files.write(tiny.file(.recognizer), size: 30)
+            try files.write(rumble.decoder, size: 40)
+            try files.write(CompactUltraModel.directory(in: root).appending(path: "weights/bin"), size: 50)
+            let normal = files.inventory(root)
+            #expect(normal.entries.map(\.id) == [.english, .ultra, .tinyASR, .rumble])
+            #expect(normal.entries.map(\.incomplete) == [false, true, true, true])
+            #expect(normal.bytes == 100)
+            #expect(!normal.hasUnavailableFiles)
+            let trial = files.inventory(root, includingCompact: true)
+            #expect(trial.entries.last?.id == .compactUltra)
+            #expect(trial.bytes == 150)
+            #expect(trial.isSubtotal)
+        }
+    }
+
+    @Test func modelCenterSkipsAliasesAndCountsSharedFileIdentitiesOnce() throws {
+        try withFiles { files in
+            let manager = FileManager.default
+            let speech = files.root.appending(path: "SpeechModels")
+            let tiny = TinyASRPack(root: speech)
+            let external = files.root.appending(path: "external")
+            try files.write(external.appending(path: "weights"), size: 40)
+            try files.write(tiny.panels, size: 12)
+            try manager.linkItem(at: tiny.panels, to: tiny.file(.recognizer))
+            try manager.createSymbolicLink(at: tiny.directory.appending(path: "link"), withDestinationURL: external)
+            try manager.createSymbolicLink(at: RumblePack(root: speech).directory, withDestinationURL: external)
+            let usage = files.inventory(speech)
+            #expect(usage.entries == [.init(id: .tinyASR, bytes: 12, incomplete: true)])
+            #expect(usage.hasUnavailableFiles)
+            #expect(usage.isSubtotal)
+        }
+    }
 
     private func withFiles(_ check: (Files) throws -> Void) throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -202,6 +249,13 @@ struct ModelFileUsageTests {
 
         var usage: ModelFileUsage {
             ModelFileUsage.measure(app: app, keyboard: keyboard, grammar: grammar, punctuation: punctuation)
+        }
+
+        func inventory(_ folder: URL, includingCompact: Bool = false) -> ModelFileUsage {
+            ModelFileUsage.measure(
+                app: app, keyboard: keyboard, grammar: grammar, punctuation: punctuation,
+                speechRoot: folder, includingCompact: includingCompact
+            )
         }
 
         func installDev(in directory: GigaAMFiles) throws {

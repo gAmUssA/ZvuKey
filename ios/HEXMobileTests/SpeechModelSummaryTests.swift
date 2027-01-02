@@ -27,6 +27,23 @@ final class SpeechModelSummaryTests: XCTestCase {
         XCTAssertEqual(route(version: 18, gigaAM: .developer, devCopy: true), .opensApp)
     }
 
+    func testCompactUltraRequiresAReadyMultilingualKeyboardAndHonorsAnOverride() {
+        let keyboard = KeyboardParakeetSettings(defaults: defaults)
+        var state = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: false, compactAvailable: true)
+        XCTAssertFalse(state.compactReady)
+        keyboard.recordKeyboardLoad(multilingual: false, compact: false)
+        state = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: false, compactAvailable: true)
+        XCTAssertFalse(state.compactReady)
+        keyboard.recordKeyboardLoad(multilingual: true, compact: true)
+        state = KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: false, compactAvailable: true)
+        state.osMajorVersion = 26
+        XCTAssertEqual(state.active(warm: false), .inKeyboard("Compact Ultra"))
+        XCTAssertEqual(state.active(warm: true), .warmSession)
+        state.pack = KeyboardPackChoice(model: .tinyASR, language: .russian)
+        XCTAssertEqual(state.active(warm: false), .inKeyboard("TinyASR Lite · " + KeyboardPackLanguage.russian.name))
+        XCTAssertFalse(KeyboardSpeechRoute.snapshot(defaults: defaults, devCopyReady: false).compactReady)
+    }
+
     func testBuild12PreferencesReadTheSameAndStayAsTheyWere() throws {
         let languages = LanguageSettings(defaults: defaults)
         languages.dictationLanguage = "ru-RU"

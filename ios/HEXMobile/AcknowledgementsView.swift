@@ -229,7 +229,7 @@ extension AcknowledgementsView {
         Entry(
             title: "Parakeet Ultra",
             body: """
-            Settings › Dictation › Model › Parakeet Ultra downloads the model by Moondream \
+            In Models and downloads, Standard speech models offers Parakeet Ultra by Moondream \
             (huggingface.co/moondream/parakeet-ultra), a post-training of NVIDIA's Parakeet \
             TDT 0.6B v3 (huggingface.co/nvidia/parakeet-tdt-0.6b-v3), both licensed under \
             Creative Commons Attribution 4.0 International \
