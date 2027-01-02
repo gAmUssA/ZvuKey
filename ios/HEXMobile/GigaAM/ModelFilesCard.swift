@@ -129,7 +129,7 @@ struct ModelFilesCard: View {
             }
             if !usage.entries.isEmpty {
                 Divider()
-                Text("Excludes Apple’s language files and unfinished downloads. Copies may share space on disk.")
+                Text("Excludes Apple’s language files and temporary download files. Copies may share space on disk.")
                     .font(.footnote)
                     .foregroundStyle(HexTheme.textMuted)
             } else if !usage.hasUnavailableFiles {

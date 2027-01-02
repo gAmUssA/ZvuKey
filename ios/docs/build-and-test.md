@@ -98,14 +98,23 @@ model and the current mic session. Keep a copy of the starting preferences.
    models** and tap **Use standard speech models**. If you chose TinyASR Lite
    or Rumble for the keyboard, check that the choice is unchanged. Verify
    that turning it off restores the usual keyboard route.
-3. Expand **Model files**. Check both GigaAM copies and any other installed
+3. With GigaAM saved, switch to French. Check that **Standard speech models**
+   still shows the keyboard switch and, on supported phones, the Parakeet
+   picker. A pending Ultra download should appear on Dictation and offer
+   **Use mobile data** on the detail page when waiting for Wi-Fi. Switch
+   back to Russian and check that GigaAM is still selected.
+4. Expand **Model files**. Check both GigaAM copies and any other installed
    models. Follow **Russian grammar** and **Russian punctuation** to Quick Fix
    and Dictation review. Check the download status after returning.
-4. Open the Parakeet card on Home and use Back to reach the model list.
+5. Open the Parakeet card on Home and use Back to reach the model list.
    A translation request from the keyboard should open **Language and
    translation**. Try the microphone, formatting and vocabulary settings.
    Test dictation and keyboard diagnostics should both open from Dictation.
-5. Check Russian and Simplified Chinese, large text and the unfolded Duo.
+6. In **Vocabulary and cleanup**, start with **Custom vocabulary** off.
+   Import a test word and choose to enable vocabulary. Check that the switch
+   turns on and the word appears. In **Words file**, tap **Undo last import**.
+   Go back and check that the switch is off and the test word is gone.
+7. Check Russian and Simplified Chinese, large text and the unfolded Duo.
    With VoiceOver, listen for the current selection and preparation status.
    Restore your original choices.
 

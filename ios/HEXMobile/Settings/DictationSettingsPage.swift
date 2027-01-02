@@ -258,8 +258,12 @@ struct DictationVocabularyPage: View {
                 SettingsToggleRow(
                     title: String(localized: "Custom vocabulary"),
                     detail: String(localized: "Spell names and terms your way"),
-                    isOn: $customVocabularyOn
+                    isOn: Binding(get: { customVocabularyOn }, set: { enabled in
+                        CustomVocabularySettings().isEnabled = enabled
+                        customVocabularyOn = enabled
+                    })
                 )
+                .accessibilityIdentifier("dictation.vocabulary.enabled")
                 if customVocabularyOn {
                     CustomVocabularyEditor()
                         .padding(.horizontal, 16)
@@ -277,10 +281,15 @@ struct DictationVocabularyPage: View {
                 CleanupV3Engine.shared.unload()
             }
         }
-        .onChange(of: customVocabularyOn) { _, enabled in
-            CustomVocabularySettings().isEnabled = enabled
+        .onAppear(perform: refreshVocabulary)
+        .onReceive(NotificationCenter.default.publisher(for: .hexWordsListsDidChange)) { _ in
+            refreshVocabulary()
         }
         .animation(HexMotion.settleAnimation(reduceMotion: reduceMotion), value: customVocabularyOn)
+    }
+
+    private func refreshVocabulary() {
+        customVocabularyOn = CustomVocabularySettings().isEnabled
     }
 }
 

@@ -115,33 +115,10 @@ struct SpeechModelsPage: View {
     }
 
     private var standardDetail: String {
-        let ultra = dictation.multilingualDownload
-        let prefix = DictationRecognizer.parakeetUltra.name + " · "
-        switch ultra.state {
-        case .waitingForWiFi: return prefix + String(localized: "Waiting for Wi-Fi")
-        case .downloading: return prefix + ModelDownloadStatus.transferLabel(ultra.fraction ?? 0)
-        case .failed, .waiting: return prefix + String(localized: "Download interrupted")
-        case .loading: return String(localized: "Preparing Parakeet Ultra")
-        case .idle: break
-        }
-        let keyboard = KeyboardParakeetDownload.shared
-        let english = DictationRecognizer.parakeetV2.name + " · "
-        if case let .downloading(progress) = keyboard.state {
-            return english + ModelDownloadStatus.transferLabel(progress)
-        }
-        if case .failed = keyboard.state { return english + String(localized: "Download interrupted") }
-        if waitingForWiFi(keyboard) { return english + String(localized: "Waiting for Wi-Fi") }
+        if let notice = StandardSpeechControls.notice(for: dictation) { return notice }
         return KeyboardParakeetSettings.fits()
             ? String(localized: "Apple Speech, Parakeet V2 and Ultra")
             : DictationRecognizer.appleSpeech.name
-    }
-
-    private func waitingForWiFi(_ keyboard: KeyboardParakeetDownload) -> Bool {
-        guard !dictation.speechDeferred, !dictation.englishOnly, !dictation.engine.isGigaAM,
-              KeyboardParakeetSettings().isOn, SpeechModelChoice.current == .english else { return false }
-        return KeyboardParakeetStatus.offersMobileData(
-            state: keyboard.state, downloaded: keyboard.isDownloaded, hold: keyboard.hold
-        )
     }
 
     private func writingPack(_ kind: RussianPackKind, status: ModelDownloadStatus) -> some View {

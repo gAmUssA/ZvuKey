@@ -149,7 +149,7 @@ struct SpeechModelSummary: View {
         if CompactUltraModel.included { entries.append((.compactUltra, CompactUltraDownload.shared.menuStatus)) }
         entries.append((.grammar, RussianDownloads.grammar.status))
         entries.append((.punctuation, RussianDownloads.punctuation.status))
-        return ModelDownloadGroup.notice(for: entries)
+        return ModelDownloadGroup.notice(for: entries) ?? StandardSpeechControls.notice(for: dictation)
     }
 
     var body: some View {

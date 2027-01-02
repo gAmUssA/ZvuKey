@@ -3,6 +3,54 @@ import Foundation
 import Testing
 
 struct DictationNavigationTests {
+    @Test @MainActor func frenchKeepsParakeetControlsAndTheSavedRussianModel() throws {
+        let suite = "test.menu.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let languages = LanguageSettings(defaults: defaults)
+        languages.gigaAMModel = .developer
+        languages.dictationLanguage = "fr-FR"
+        #expect(languages.gigaAMChoice() == nil)
+        for engine in [DictationEngine.appleSpeech, .parakeetUltra, .onDeviceRecognizer] {
+            let page = StandardSpeechControls(
+                saved: languages.gigaAMModel, engine: engine, englishOnly: languages.englishOnly, deferred: false
+            )
+            #expect(page.showsParakeet)
+            #expect(page.offersStandard)
+        }
+        #expect(languages.gigaAMModel == .developer)
+        languages.dictationLanguage = "ru-RU"
+        let choice = try #require(languages.gigaAMChoice())
+        #expect(choice.model == .developer)
+        let active = StandardSpeechControls(
+            saved: choice.model, engine: .gigaAM(choice.model), englishOnly: false, deferred: false
+        )
+        #expect(!active.showsParakeet && active.offersStandard)
+        let setup = StandardSpeechControls(saved: nil, engine: .undecided, englishOnly: false, deferred: true)
+        #expect(!setup.showsParakeet && !setup.offersStandard)
+        let english = StandardSpeechControls(saved: nil, engine: .parakeetV2, englishOnly: true, deferred: false)
+        #expect(!english.showsParakeet && english.offersStandard)
+    }
+
+    @Test @MainActor func standardNoticesNameTheDownloadAndDistinguishLoadFailures() throws {
+        func line(
+            ultra: ParakeetUltraDownload.State = .idle,
+            english: KeyboardParakeetDownload.State = .idle, waiting: Bool = false
+        ) -> String? {
+            StandardSpeechControls.notice(ultra: ultra, fraction: 0.42, english: english, waitingForWiFi: waiting)
+        }
+        #expect(line() == nil)
+        #expect(try #require(line(waiting: true)).contains("Parakeet V2"))
+        #expect(try #require(line(english: .downloading(0.25))).contains("25"))
+        #expect(try #require(line(english: .failed("network"))).contains(String(localized: "Needs attention")))
+        #expect(try #require(line(ultra: .downloading(42))).contains("42"))
+        #expect(try #require(line(ultra: .waitingForWiFi(0))).contains("Parakeet Ultra"))
+        let failed = try #require(line(ultra: .failed("Insufficient memory")))
+        #expect(failed.contains(String(localized: "Needs attention")))
+        #expect(failed != line(ultra: .waiting(12, retryIn: 1)))
+        #expect(line(ultra: .loading) == String(localized: "Preparing Parakeet Ultra"))
+    }
+
     @Test @MainActor func build24ExplainsTheNewMenuInBothTranslations() throws {
         let release = try #require(WhatsNew.release(forAppVersion: "1.0.0", build: 24))
         #expect(release.id == "1.0.0+24")

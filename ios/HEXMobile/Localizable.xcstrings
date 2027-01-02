@@ -545,18 +545,18 @@
         }
       }
     },
-    "Excludes Apple’s language files and unfinished downloads. Copies may share space on disk." : {
+    "Excludes Apple’s language files and temporary download files. Copies may share space on disk." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Языковые файлы Apple и незавершённые загрузки не учитываются. Копии могут занимать одно и то же место на диске."
+            "value" : "Языковые файлы Apple и временные файлы загрузок не учитываются. Копии могут занимать одно и то же место на диске."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不包含 Apple 的语言文件和未完成的下载。副本可能共用磁盘空间。"
+            "value" : "不包含 Apple 的语言文件和临时下载文件。副本可能共用磁盘空间。"
           }
         }
       }

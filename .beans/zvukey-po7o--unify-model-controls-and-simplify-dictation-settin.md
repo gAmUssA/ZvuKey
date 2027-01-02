@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2027-01-02T03:39:12Z
-updated_at: 2027-01-02T04:25:52Z
+updated_at: 2027-01-02T04:40:37Z
 parent: zvukey-4gyr
 ---
 
@@ -35,3 +35,18 @@ Dictation opens with the current app and keyboard choices. Models and downloads 
 Voice, Text and Tests and diagnostics group the remaining settings. The Parakeet card and translation shortcut go to their controls with Back navigation. Added English, Russian and Simplified Chinese guidance and updated the iPhone checks.
 
 The standard iPhone suite passed 1,984 tests with 39 conditional skips and no failures. Verified real menu navigation on the simulator, installed GigaAM switching, the saved cellular choice, Russian text pack links, accessibility text sizes and both inner window sizes using Xcode resize. Physical hinge transitions and spoken VoiceOver remain device checks.
+
+## Independent review
+
+A single read-only review of 793503344 by Claude Opus identified two blockers and three related issues. No team round.
+
+- [x] Keep Parakeet controls and Wi-Fi actions reachable while GigaAM is saved for another language.
+- [x] Refresh the Custom vocabulary switch on return and after HexWords import and Undo.
+- [x] Show V2 and Ultra status in the main summary, distinguish loading failures from an interrupted transfer, and describe incomplete files precisely.
+- [x] Verify the corrected build in the app and repeat the checks.
+
+## Review resolution
+
+Reproduced both regressions in an isolated SE simulator. With GigaAM Dev saved and French active, Standard now shows the Parakeet controls, Ultra status and one-time mobile data action. Importing a synthetic word turns the switch on immediately. Undo on the Words file page turns it off on return. The test inputs stayed outside the project.
+
+The list and main summary now share Parakeet status. A failed load calls for attention and the file total excludes temporary downloads. All 76 focused tests passed. The four new Swift files pass strict lint and formatting, with no new findings on changed lines. The full suite and archive are checked again at the release commit.

@@ -294,8 +294,9 @@ Dictation review. These downloads do not change the recognizer.
 Expand **Model files** under **Downloads** to see the local file sizes.
 The breakdown covers Parakeet, GigaAM with its optional Dev keyboard copy,
 TinyASR Lite, Rumble, the Compact Ultra encoder in trial builds, and the
-two Russian text packs. Apple-managed files and partial downloads are
-excluded. Copies can share disk space. If a file is incomplete or unreadable,
+two Russian text packs. Apple-managed files and temporary download
+files are excluded. Finished files in an incomplete model folder count toward
+the subtotal. Copies can share disk space. If some files are unreadable,
 the card shows a subtotal or **Unavailable**.
 
 The app reads file information while this page is open. It refreshes the
@@ -983,7 +984,10 @@ Standard speech models**. The picker offers
 These are the existing English and Multilingual choices. The saved values
 and files stay compatible. V2 is the default. The picker shows each
 download size before you choose. Other languages use Apple Speech.
-Turn off **English only** to change the saved model.
+Turn off **English only** to change the saved model. If GigaAM is saved
+for Russian and English, a different dictation language such as French
+can still use the standard models. You can manage Parakeet for that
+language without removing your saved GigaAM choice.
 
 ZvuKey removes the previous model only after the chosen one has downloaded and loaded
 once, in ZvuKey or the keyboard (`SpeechModelChoice.unpicked`, checked whenever ZvuKey comes to the
